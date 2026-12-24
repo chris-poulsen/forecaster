@@ -47,6 +47,12 @@ Each row has `loaded_at`. A table is not replaced if the new file has less than 
 
 GitHub turns off scheduled workflows in a public repository after 60 days without activity. Turn it back on from the Actions tab.
 
+## The app
+
+`app/streamlit_app.py` shows claims and FEMA events. **Analyze** has a chart and an events ledger. **Forecast** is a placeholder. Table shaping lives in `forecaster.dashboard`, so it can be tested without Streamlit.
+
+To deploy it on [Streamlit Community Cloud](https://share.streamlit.io), create an app from this repository with `app/streamlit_app.py` as the main file, and add `DATABRICKS_HOST`, `DATABRICKS_HTTP_PATH` and `DATABRICKS_TOKEN` under Advanced settings, Secrets, as `NAME = "value"` lines. The app only reads, so give it its own token with read-only SQL access. Data is cached for six hours.
+
 ## Rules the code must keep
 
 - **No future data.** A forecast made on a date may use only what was published by that date. Pass `lag_days` when a source publishes late.
