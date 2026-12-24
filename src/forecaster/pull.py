@@ -1,0 +1,26 @@
+"""Download the public sources and report what they contain.
+
+Run with ``python -m forecaster.pull``. Files are saved in ``data/``, which Git ignores.
+"""
+
+from pathlib import Path
+
+from forecaster.events import fema
+from forecaster.outcomes import claims
+
+DATA = Path("data")
+
+
+def main() -> None:
+    events = fema.load(fema.fetch(DATA / "fema_declarations.csv"))
+    print(f"FEMA: {len(events):,} events, {events[0].start} to {events[-1].start}")
+
+    outcomes = claims.load(claims.fetch(DATA / "eta539.csv"))
+    weeks = outcomes["week"]
+    print(
+        f"Claims: {len(outcomes):,} state weeks, {weeks.min():%Y-%m-%d} to {weeks.max():%Y-%m-%d}"
+    )
+
+
+if __name__ == "__main__":
+    main()
