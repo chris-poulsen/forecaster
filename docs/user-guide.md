@@ -59,6 +59,8 @@ In the app you can:
 - hover over the orange markers to see which disasters began then
 - filter and search the list of events
 
+The app follows your device's light or dark setting.
+
 The **Forecast** tab is a placeholder.
 
 ## Reading the data
