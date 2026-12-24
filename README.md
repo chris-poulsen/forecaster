@@ -34,6 +34,10 @@ pytest                         # tests
 
 The backtest forecasts each event using only data published before the week it began. The method is worth using only if it beats the seasonal baseline on events it has not seen.
 
+## Documentation
+
+Technical docs, data sources and past decisions are in [`docs/`](docs/README.md). Planned work is in [Issues](https://github.com/chris-poulsen/forecaster/issues).
+
 ## Known limits
 
 - Events that overlap in the same region are not separated, so their effects would be mixed together.
