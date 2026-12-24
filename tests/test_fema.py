@@ -53,6 +53,18 @@ def test_statewide_is_the_highest_severity():
     assert fema.parse(table(statewide))[0].severity == 1.0
 
 
+def test_a_statewide_fire_grant_counts_as_one_area():
+    fire = row("3", "CA", "FM", "2003-10-26", "Fire", "2003-10-21", "0", "Statewide")
+
+    assert fema.parse(table(fire))[0].severity == fema.severity(1)
+
+
+def test_declarations_without_county_records_are_left_out():
+    old = row("4", "GA", "DR", "1953-05-02", "Tornado", "1953-05-02", "0", "Statewide")
+
+    assert fema.parse(table(old)) == []
+
+
 def test_severity_grows_with_area_and_stops_at_one():
     assert 0 < fema.severity(1) < fema.severity(10) < fema.severity(100) == 1.0
     assert fema.severity(500) == 1.0

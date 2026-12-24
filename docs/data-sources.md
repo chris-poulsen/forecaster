@@ -34,7 +34,7 @@ Run `python -m forecaster.pull` to download both loaded sources into `data/`, wh
 - **Events.** One per incident (`incidentId`) and state. FEMA often declares the same incident twice, first as an emergency and then as a major disaster, so those are merged.
 - **Category.** The incident type of the major disaster declaration if there is one, otherwise of the emergency, then the fire declaration.
 - **Start.** The earliest incident begin date.
-- **Severity.** `log(1 + areas) / log(1 + 100)`, at most 1, where `areas` is the number of counties or similar areas designated. A statewide declaration is 1. This measures how wide the event was, not how damaging.
+- **Severity.** `log(1 + areas) / log(1 + 100)`, at most 1, where `areas` is the number of counties or similar areas designated. A statewide emergency or major disaster is 1; a fire declaration marked statewide counts as one area. Declarations before 1964 name no counties and are left out. This measures how wide the event was, not how damaging.
 - **Timing.** Declarations come after the incident starts, sometimes months later. Pass `as_of` to use only declarations made by then.
 - **Limits.** `as_of` filters whole rows by declaration date, but the file does not say when a county was added to a declaration, so severity for an older `as_of` can include later additions. The pandemic appears as `biological` events in 2020.
 

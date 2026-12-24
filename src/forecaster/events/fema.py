@@ -27,6 +27,9 @@ COLUMNS = [
     "designatedArea",
 ]
 
+COUNTIES_SINCE = date(1964, 1, 1)
+"""Earlier declarations name no counties, so their size is unknown and they are left out."""
+
 FULL_SEVERITY_AREAS = 100
 """Number of designated areas at which severity reaches 1."""
 
@@ -56,6 +59,7 @@ def parse(declarations: pd.DataFrame, as_of: date | None = None) -> list[Event]:
         raise ValueError("declarations have empty values")
     for column in ("declarationDate", "incidentBeginDate"):
         rows[column] = pd.to_datetime(rows[column].str[:10], format="%Y-%m-%d")
+    rows = rows[rows["declarationDate"] >= pd.Timestamp(COUNTIES_SINCE)]
     if as_of is not None:
         rows = rows[rows["declarationDate"] <= pd.Timestamp(as_of)]
 
@@ -65,7 +69,9 @@ def parse(declarations: pd.DataFrame, as_of: date | None = None) -> list[Event]:
             group.itertuples(),
             key=lambda r: (TYPE_PRIORITY.get(r.declarationType, 3), r.declarationDate),
         )
-        statewide = (group["designatedArea"] == "Statewide").any()
+        # Fire declarations marked "Statewide" do not mean the whole state was affected.
+        whole_state = group["designatedArea"] == "Statewide"
+        statewide = (whole_state & (group["declarationType"] != "FM")).any()
         events.append(
             Event(
                 id=f"fema-{incident}-{state}",
