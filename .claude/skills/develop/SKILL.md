@@ -1,0 +1,31 @@
+---
+description: Read before starting any development task in this repository, including features, bug fixes, refactors, data, model, app or pipeline changes. Points to the technical docs and other skills, and says what to update when done.
+---
+
+# Develop
+
+## Before writing code
+
+1. Read [`docs/agents/context.md`](../../../docs/agents/context.md): the code map, invariants and traps.
+2. Read the pages it lists under "Read next" for your kind of task.
+3. Check the other skills and use any that fit:
+   - `add-data-source` for a new event, outcome or market source
+   - `check-backtest` for any change that could move forecast accuracy
+   - `record-decision` for a choice that is costly to reverse
+4. Read the issue, and the [project page](../../../docs/projects/README.md) it belongs to. If
+   there is no issue, say what "done" means before starting.
+
+## While working
+
+- Work on a branch. Do not push to `main` or merge.
+- Keep the rules in `CLAUDE.md`.
+- If the docs disagree with the code, trust the code and fix the docs.
+
+## Before opening the pull request
+
+1. Run `ruff check . && ruff format --check .` and `pytest`.
+2. Update the docs that describe what you changed, including the agent context.
+3. If this finishes a milestone or a major feature, update its project page and the status table
+   in `docs/projects/README.md`. Say what was done, why, what happened and where it stands.
+   Small fixes and routine commits do not need an entry.
+4. Fill in the pull request template and name the issue.

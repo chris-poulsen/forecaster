@@ -1,0 +1,37 @@
+# Projects
+
+What has been done, why, what happened and where each effort stands. For individual tasks, see
+[Issues](https://github.com/chris-poulsen/forecaster/issues) and
+[Milestones](https://github.com/chris-poulsen/forecaster/milestones).
+
+## Status
+
+Last updated 24 December 2026.
+
+| Project | Status | Next step |
+| --- | --- | --- |
+| [1. Foundation](01-foundation.md) | Done | None |
+| [2. Public data pipeline](02-public-data.md) | Built | Confirm the first scheduled load from `main` |
+| [3. Data explorer app](03-explorer-app.md) | First version built | Deploy it |
+| [4. Test the idea on real events](04-test-on-real-events.md) | In progress: data loaded, test not run | [#5](https://github.com/chris-poulsen/forecaster/issues/5) |
+| [5. Markets and scenario app](05-markets-and-scenarios.md) | Not started, apart from groundwork | Depends on project 4 |
+
+```mermaid
+flowchart LR
+    A[1. Foundation] --> B[2. Public data]
+    B --> C[3. Explorer app]
+    B --> D[4. Test on real events]:::current
+    D --> E[5. Markets and scenarios]
+    C --> E
+    classDef current stroke-width:3px
+```
+
+## Updating these pages
+
+Update a page when a milestone or major feature lands, not for every commit. Do it in the same
+pull request as the work.
+
+- Keep the four headings: **What**, **Why**, **What happened** and **Where it stands**.
+- Add to **What happened** with the date and a link to the pull request. Include what went wrong
+  and what was learned.
+- Update the status table above.
