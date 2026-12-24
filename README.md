@@ -7,7 +7,7 @@ It answers two questions separately:
 1. **How likely is the event?** Taken from a prediction market.
 2. **What would it do?** Estimated from what followed similar events in the past.
 
-> **Status:** early scaffolding. Everything here runs on synthetic data, so the numbers show that the method is wired up correctly, not that it works on real events.
+> **Status:** early. FEMA disasters and state unemployment claims can be loaded, but the demo and backtest still run on synthetic data, so nothing yet shows that the method works on real events.
 
 ## Try it
 
@@ -20,6 +20,7 @@ pip install -e ".[dev]"
 
 python -m forecaster.demo      # example forecast and backtest
 pytest                         # tests
+python -m forecaster.pull      # download the public data
 ```
 
 ## How it works
