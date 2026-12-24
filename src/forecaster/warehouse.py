@@ -21,6 +21,9 @@ SCHEMA = "workspace.forecaster"
 
 VOLUME = f"/Volumes/{SCHEMA.replace('.', '/')}/staging"
 
+CONNECTION_SECONDS = 300
+"""Long enough for a stopped SQL warehouse to start."""
+
 SMALLEST_SHARE = 0.9
 """A table is not replaced by one with fewer than this share of its rows."""
 
@@ -32,6 +35,11 @@ class Table:
     columns: str
     """Column names and types, in the order they appear in the file."""
     rows: int
+
+
+def report(message: str) -> None:
+    """Print at once, so that a slow run shows where it is."""
+    print(message, flush=True)
 
 
 def prepare(folder: Path) -> list[Table]:
@@ -104,7 +112,7 @@ def load(cursor, tables: list[Table]) -> None:
             f"mode => 'FAILFAST', schemaEvolutionMode => 'none', "
             f"schema => '{table.columns}')"
         )
-        print(f"{SCHEMA}.{table.name}: {current_rows(cursor, table.name):,} rows")
+        report(f"{SCHEMA}.{table.name}: {current_rows(cursor, table.name):,} rows")
 
 
 def hostname(value: str) -> str:
@@ -122,14 +130,21 @@ def main() -> None:
     host, http_path, token = (os.environ[name].strip() for name in names)
 
     with tempfile.TemporaryDirectory() as folder:
-        tables = prepare(Path(folder))
+        report("Connecting to Databricks")
         with sql.connect(
             server_hostname=hostname(host),
             http_path=http_path,
             access_token=token,
             staging_allowed_local_path=folder,
+            # Without these, a wrong setting is retried silently for many minutes.
+            _socket_timeout=CONNECTION_SECONDS,
+            _retry_stop_after_attempts_duration=CONNECTION_SECONDS,
         ) as connection:
             with connection.cursor() as cursor:
+                cursor.execute("SELECT 1")
+                report("Connected. Downloading the sources")
+                tables = prepare(Path(folder))
+                report("Downloaded. Loading the tables")
                 load(cursor, tables)
 
 
