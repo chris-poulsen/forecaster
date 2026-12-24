@@ -21,6 +21,8 @@ pip install -e ".[dev]"
 python -m forecaster.demo      # example forecast and backtest
 pytest                         # tests
 python -m forecaster.pull      # download the public data
+pip install -r app/requirements.txt
+streamlit run app/streamlit_app.py   # explore the data
 ```
 
 ## How it works

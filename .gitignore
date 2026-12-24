@@ -10,3 +10,4 @@ dist/
 .env
 .databrickscfg
 data/
+.streamlit/secrets.toml
