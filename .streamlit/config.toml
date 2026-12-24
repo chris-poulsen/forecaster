@@ -1,10 +1,18 @@
+# No `base`, so the app follows the operating system's light or dark setting.
 [theme]
-base = "light"
+baseRadius = "0.6rem"
+
+[theme.light]
 primaryColor = "#1a62b3"
 backgroundColor = "#f6f7f9"
 secondaryBackgroundColor = "#ffffff"
 textColor = "#14181f"
-baseRadius = "0.6rem"
+
+[theme.dark]
+primaryColor = "#4c9bf0"
+backgroundColor = "#0f1218"
+secondaryBackgroundColor = "#191e27"
+textColor = "#e6e9ee"
 
 [client]
 toolbarMode = "minimal"

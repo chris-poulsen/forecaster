@@ -3,5 +3,5 @@ numpy>=1.26
 openpyxl>=3.1
 pandas>=2.2
 plotly>=6
-streamlit>=1.50,<2
+streamlit>=1.51,<2
 xlrd>=2

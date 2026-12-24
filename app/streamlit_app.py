@@ -59,15 +59,21 @@ MEASURES = {
     ),
 }
 BLUE, ORANGE = "#257de0", "#d9581a"
-# Streamlit has no setting for a pill switch or white cards, so these are styled here.
+# Streamlit has no setting for a pill switch or filled cards, so these are styled here.
+# The media query follows the same OS setting as the themes in .streamlit/config.toml.
 STYLE = """
 <style>
-.st-key-mode [role="radiogroup"] {background:#eceef2; border-radius:999px; padding:4px; gap:4px}
+:root {--card:#ffffff; --track:#eceef2; --selected:#14181f; --selected-text:#ffffff}
+@media (prefers-color-scheme: dark) {
+  :root {--card:#191e27; --track:#252b36; --selected:#e6e9ee; --selected-text:#14181f}
+}
+.st-key-mode [role="radiogroup"] {background:var(--track); border-radius:999px; padding:4px;
+  gap:4px}
 .st-key-mode button {flex:1; border:0 !important; border-radius:999px !important;
   background:transparent}
-.st-key-mode button[aria-checked="true"] {background:#14181f !important}
-.st-key-mode button[aria-checked="true"] p {color:#ffffff}
-.st-key-claims_card, .st-key-events_card, [data-testid="stMetric"] {background:#ffffff}
+.st-key-mode button[aria-checked="true"] {background:var(--selected) !important}
+.st-key-mode button[aria-checked="true"] p {color:var(--selected-text)}
+.st-key-claims_card, .st-key-events_card, [data-testid="stMetric"] {background:var(--card)}
 .stMainBlockContainer {padding-top:3rem}
 </style>
 """
@@ -156,10 +162,11 @@ def chart(series: pd.Series, events: pd.DataFrame, measure: Measure, name: str) 
         height=360,
         margin={"l": 0, "r": 0, "t": 8, "b": 0},
         hovermode="x unified",
-        plot_bgcolor="white",
-        paper_bgcolor="white",
+        # See-through, so the card behind shows in both light and dark mode.
+        plot_bgcolor="rgba(0,0,0,0)",
+        paper_bgcolor="rgba(0,0,0,0)",
         legend={"orientation": "h", "y": 1.12, "x": 1, "xanchor": "right"},
-        yaxis={"rangemode": "tozero", "gridcolor": "#eef0f3", "tickformat": "~s"},
+        yaxis={"rangemode": "tozero", "gridcolor": "rgba(128,128,128,0.18)", "tickformat": "~s"},
         xaxis={"showgrid": False, "hoverformat": hover},
     )
     return figure

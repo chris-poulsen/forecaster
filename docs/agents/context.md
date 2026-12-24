@@ -62,6 +62,8 @@ Databricks tables add `loaded_at`.
 - Claims drop zero weeks; gaps raise `NotEnoughHistory`. The baseline needs 60 unbroken weeks.
 - SNAP cannot go into `run_backtest`: it is monthly.
 - Overlapping events are not separated. 2020 and 2021 distort baselines.
+- Light and dark colors live in `.streamlit/config.toml` and again in the `STYLE` CSS of the
+  app (card color matches `secondaryBackgroundColor`). Change both, and check both modes.
 - `dashboard.total_series` trims recent periods when states are missing.
 - The app inserts `src/` into `sys.path` and has its own `app/requirements.txt`. A new package
   dependency must be added there too.
