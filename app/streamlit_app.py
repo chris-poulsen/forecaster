@@ -1,4 +1,4 @@
-"""Explore unemployment claims and FEMA disasters.
+"""Explore SNAP households, unemployment claims and FEMA disasters.
 
 Run locally with ``streamlit run app/streamlit_app.py``. With Databricks secrets the app
 reads the stored tables. Without them it reads the files saved by
@@ -7,6 +7,7 @@ reads the stored tables. Without them it reads the files saved by
 
 import logging
 import sys
+from dataclasses import dataclass
 from pathlib import Path
 
 import pandas as pd
@@ -17,10 +18,46 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
 from forecaster import dashboard, warehouse  # noqa: E402
-from forecaster.outcomes import claims  # noqa: E402
+from forecaster.outcomes import claims, snap  # noqa: E402
+from forecaster.states import STATES  # noqa: E402
 
 SECRETS = ("DATABRICKS_HOST", "DATABRICKS_HTTP_PATH", "DATABRICKS_TOKEN")
-RANGES = {"6M": 26, "1Y": 52, "3Y": 156, "10Y": 520, "All": None}
+# The length of each date range in months.
+RANGES = {"6M": 6, "1Y": 12, "3Y": 36, "10Y": 120, "All": None}
+
+
+@dataclass(frozen=True)
+class Measure:
+    table: str
+    period: str
+    heading: str
+    unit: str
+    step: pd.DateOffset
+    window: int
+    note: str
+
+
+MEASURES = {
+    "SNAP households": Measure(
+        "snap_households",
+        "month",
+        "Households receiving SNAP each month",
+        "households",
+        pd.DateOffset(months=1),
+        3,
+        "Source: U.S. Department of Agriculture. Recent months are preliminary. February 2019 "
+        "is left out because a government shutdown distorted it.",
+    ),
+    "Unemployment claims": Measure(
+        "unemployment_claims",
+        "week",
+        "Initial claims per week",
+        "claims",
+        pd.DateOffset(weeks=1),
+        4,
+        "Source: U.S. Department of Labor.",
+    ),
+}
 BLUE, ORANGE = "#257de0", "#d9581a"
 # Streamlit has no setting for a pill switch or white cards, so these are styled here.
 STYLE = """
@@ -34,20 +71,6 @@ STYLE = """
 .stMainBlockContainer {padding-top:3rem}
 </style>
 """
-STATES = dict(
-    pair.split(":")
-    for pair in (
-        "AL:Alabama,AK:Alaska,AZ:Arizona,AR:Arkansas,CA:California,CO:Colorado,CT:Connecticut,"
-        "DE:Delaware,DC:District of Columbia,FL:Florida,GA:Georgia,HI:Hawaii,ID:Idaho,"
-        "IL:Illinois,IN:Indiana,IA:Iowa,KS:Kansas,KY:Kentucky,LA:Louisiana,ME:Maine,"
-        "MD:Maryland,MA:Massachusetts,MI:Michigan,MN:Minnesota,MS:Mississippi,MO:Missouri,"
-        "MT:Montana,NE:Nebraska,NV:Nevada,NH:New Hampshire,NJ:New Jersey,NM:New Mexico,"
-        "NY:New York,NC:North Carolina,ND:North Dakota,OH:Ohio,OK:Oklahoma,OR:Oregon,"
-        "PA:Pennsylvania,PR:Puerto Rico,RI:Rhode Island,SC:South Carolina,SD:South Dakota,"
-        "TN:Tennessee,TX:Texas,UT:Utah,VT:Vermont,VI:Virgin Islands,VA:Virginia,"
-        "WA:Washington,WV:West Virginia,WI:Wisconsin,WY:Wyoming"
-    ).split(",")
-)
 
 
 def databricks_settings() -> dict | None:
@@ -57,15 +80,15 @@ def databricks_settings() -> dict | None:
         return None
 
 
-def read_databricks(settings: dict) -> tuple[pd.DataFrame, pd.DataFrame]:
+def read_databricks(settings: dict) -> dict[str, pd.DataFrame]:
     from databricks import sql
 
-    columns = ", ".join(dashboard.DECLARATION_COLUMNS)
-    queries = (
-        f"SELECT region, week, value FROM {warehouse.SCHEMA}.unemployment_claims",
-        f"SELECT {columns} FROM {warehouse.SCHEMA}.fema_declarations",
-    )
-    tables = []
+    columns = {
+        "unemployment_claims": "region, week, value",
+        "snap_households": "region, month, value",
+        "fema_declarations": ", ".join(dashboard.DECLARATION_COLUMNS),
+    }
+    tables = {}
     with sql.connect(
         server_hostname=warehouse.hostname(settings["DATABRICKS_HOST"]),
         http_path=settings["DATABRICKS_HTTP_PATH"],
@@ -74,32 +97,37 @@ def read_databricks(settings: dict) -> tuple[pd.DataFrame, pd.DataFrame]:
         _retry_stop_after_attempts_duration=warehouse.CONNECTION_SECONDS,
     ) as connection:
         with connection.cursor() as cursor:
-            for query in queries:
-                cursor.execute(query)
+            for table, selected in columns.items():
+                cursor.execute(f"SELECT {selected} FROM {warehouse.SCHEMA}.{table}")
                 names = [column[0] for column in cursor.description]
-                tables.append(pd.DataFrame([list(r) for r in cursor.fetchall()], columns=names))
-    return tables[0], tables[1]
+                rows = [list(row) for row in cursor.fetchall()]
+                tables[table] = pd.DataFrame(rows, columns=names)
+    return tables
 
 
 @st.cache_data(ttl=6 * 3600, show_spinner="Loading data. The first visit can take a minute.")
-def load() -> tuple[pd.DataFrame, pd.DataFrame]:
-    """Return the claims table and the events ledger."""
+def load() -> tuple[dict[str, pd.DataFrame], pd.DataFrame]:
+    """Return the outcome tables by name, and the events ledger."""
     settings = databricks_settings()
     if settings:
-        outcomes, declarations = read_databricks(settings)
-        outcomes["week"] = pd.to_datetime(outcomes["week"])
+        tables = read_databricks(settings)
+        declarations = tables.pop("fema_declarations")
+        for measure in MEASURES.values():
+            frame = tables[measure.table]
+            frame[measure.period] = pd.to_datetime(frame[measure.period])
     else:
-        outcomes = claims.load(ROOT / "data" / "eta539.csv")
+        data = ROOT / "data"
+        tables = {
+            "unemployment_claims": claims.load(data / "eta539.csv"),
+            "snap_households": snap.load(data / "snap.zip"),
+        }
         declarations = pd.read_csv(
-            ROOT / "data" / "fema_declarations.csv",
-            dtype=str,
-            usecols=dashboard.DECLARATION_COLUMNS,
+            data / "fema_declarations.csv", dtype=str, usecols=dashboard.DECLARATION_COLUMNS
         )
-    return outcomes, dashboard.event_ledger(declarations)
+    return tables, dashboard.event_ledger(declarations)
 
 
-def chart(series: pd.Series, events: pd.DataFrame, smooth: bool) -> go.Figure:
-    name = "4-week average" if smooth else "Initial claims"
+def chart(series: pd.Series, events: pd.DataFrame, measure: Measure, name: str) -> go.Figure:
     figure = go.Figure(
         go.Scatter(
             x=series.index,
@@ -112,9 +140,9 @@ def chart(series: pd.Series, events: pd.DataFrame, smooth: bool) -> go.Figure:
             hovertemplate="%{y:,.0f}<extra>" + name + "</extra>",
         )
     )
-    marks = dashboard.events_by_week(events, series.index)
+    marks = dashboard.events_by_period(events, series.index, measure.period)
     figure.add_scatter(
-        x=marks["week"],
+        x=marks["start"],
         y=[0] * len(marks),
         name="Events began",
         mode="markers",
@@ -123,6 +151,7 @@ def chart(series: pd.Series, events: pd.DataFrame, smooth: bool) -> go.Figure:
         hovertemplate="%{customdata}<extra></extra>",
         cliponaxis=False,
     )
+    hover = "Week of %-d %b %Y" if measure.period == "week" else "%b %Y"
     figure.update_layout(
         height=360,
         margin={"l": 0, "r": 0, "t": 8, "b": 0},
@@ -131,7 +160,7 @@ def chart(series: pd.Series, events: pd.DataFrame, smooth: bool) -> go.Figure:
         paper_bgcolor="white",
         legend={"orientation": "h", "y": 1.12, "x": 1, "xanchor": "right"},
         yaxis={"rangemode": "tozero", "gridcolor": "#eef0f3", "tickformat": "~s"},
-        xaxis={"showgrid": False, "hoverformat": "Week of %-d %b %Y"},
+        xaxis={"showgrid": False, "hoverformat": hover},
     )
     return figure
 
@@ -140,10 +169,10 @@ def percent(value: float | None) -> str:
     return "No comparison" if value is None else f"{value:+.1%}"
 
 
-def analyze(outcomes: pd.DataFrame, ledger: pd.DataFrame, state: str) -> None:
+def analyze(tables: dict[str, pd.DataFrame], ledger: pd.DataFrame, state: str) -> None:
     title, picker = st.columns([3, 2], vertical_alignment="bottom")
     title.title(STATES.get(state, "All states"))
-    title.caption("Unemployment claims and federal disaster declarations")
+    title.caption("Food need and unemployment alongside federal disaster declarations")
     chosen = (
         picker.segmented_control(
             "Date range", list(RANGES), default="3Y", label_visibility="collapsed"
@@ -151,27 +180,45 @@ def analyze(outcomes: pd.DataFrame, ledger: pd.DataFrame, state: str) -> None:
         or "3Y"
     )
 
-    series = dashboard.claims_series(outcomes, state)
+    name = st.segmented_control(
+        "Measure", list(MEASURES), default=next(iter(MEASURES)), label_visibility="collapsed"
+    ) or next(iter(MEASURES))
+    measure = MEASURES[name]
+    series = dashboard.total_series(tables[measure.table], state, measure.period)
     if series.empty:
-        st.info("No claims data for this state.")
+        st.info(f"No {measure.unit} data for this state.")
         return
-    weeks = RANGES[chosen]
-    start = series.index[0 if weeks is None else max(len(series) - weeks, 0)]
+    latest = series.index[-1]
+    months = RANGES[chosen]
+    start = series.index[0] if months is None else latest - pd.DateOffset(months=months)
     events = ledger if state == dashboard.ALL_STATES else ledger[ledger["state"] == state]
     events = events[events["began"] >= start]
 
+    weekly = measure.period == "week"
+    label = f"Week of {latest:%-d %b %Y}" if weekly else f"{latest:%B %Y}"
+    year = pd.DateOffset(weeks=52) if weekly else pd.DateOffset(years=1)
     tiles = st.columns(4)
-    tiles[0].metric(f"Week of {series.index[-1]:%-d %b %Y}", f"{series.iloc[-1]:,.0f}", border=True)
-    tiles[1].metric("Against the week before", percent(dashboard.change(series, 1)), border=True)
-    tiles[2].metric("Against a year earlier", percent(dashboard.change(series, 52)), border=True)
+    tiles[0].metric(label, f"{series.iloc[-1]:,.0f}", border=True)
+    tiles[1].metric(
+        f"Against the {measure.period} before",
+        percent(dashboard.change(series, measure.step)),
+        border=True,
+    )
+    tiles[2].metric("Against a year earlier", percent(dashboard.change(series, year)), border=True)
     tiles[3].metric("Events in this range", f"{len(events):,}", border=True)
 
     with st.container(border=True, key="claims_card"):
         heading, toggle = st.columns([3, 1], vertical_alignment="center")
-        heading.subheader("Initial claims per week")
-        smooth = toggle.toggle("4-week average")
-        shown = series.rolling(4, min_periods=1).mean() if smooth else series
-        st.plotly_chart(chart(shown[start:], events, smooth), config={"displayModeBar": False})
+        heading.subheader(measure.heading)
+        average = f"{measure.window}-{measure.period} average"
+        smooth = toggle.toggle(average)
+        shown = series.rolling(measure.window, min_periods=1).mean() if smooth else series
+        line = average.capitalize() if smooth else measure.unit.capitalize()
+        st.plotly_chart(
+            chart(shown[shown.index >= start], events, measure, line),
+            config={"displayModeBar": False},
+        )
+        st.caption(measure.note)
 
     with st.container(border=True, key="events_card"):
         st.subheader("Events ledger")
@@ -227,7 +274,7 @@ def main() -> None:
         return
 
     try:
-        outcomes, ledger = load()
+        tables, ledger = load()
     except Exception:
         logging.exception("Could not load data")
         st.error("The data could not be loaded. Please try again in a few minutes.")
@@ -242,9 +289,9 @@ def main() -> None:
         source = "Databricks" if databricks_settings() else "local files"
         st.caption(
             f"Data from {source}. This product uses the Federal Emergency Management Agency's "
-            "OpenFEMA API, but is not endorsed by FEMA. Claims: U.S. Department of Labor."
+            "OpenFEMA API, but is not endorsed by FEMA."
         )
-    analyze(outcomes, ledger, state)
+    analyze(tables, ledger, state)
 
 
 main()

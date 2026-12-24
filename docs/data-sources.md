@@ -18,7 +18,7 @@ Do not add a Kalshi or Polymarket connector, or commit their data, until written
 | --- | --- | --- | --- |
 | [FEMA disaster declarations](https://www.fema.gov/about/openfema/disaster-declarations-summaries) | Past events | Since 1953, by county since 1964 | Loader in `events/fema.py` |
 | [Unemployment claims](https://catalog.data.gov/dataset/unemployment-insurance-weekly-claims-extended-benefits-trigger-data-eta-539) | Outcome | Weekly, by state since 1984 | Loader in `outcomes/claims.py` |
-| [SNAP participation](https://www.fna.usda.gov/pd/supplemental-nutrition-assistance-program-snap) | Outcome | Monthly, by state, about 3 months behind | Later |
+| [SNAP households](https://www.fna.usda.gov/pd/supplemental-nutrition-assistance-program-snap) | Outcome to forecast | Monthly, by state since October 1988, about 3 months behind | Loader in `outcomes/snap.py` |
 | [211 help requests](https://data.wprdc.org/dataset/211-requests) | Outcome | Western Pennsylvania, January 2020 to August 2025, no longer updated | To be assessed |
 
 ## Data from organizations
@@ -48,3 +48,14 @@ Run `python -m forecaster.pull` to download both loaded sources into `data/`, wh
 - **Revisions.** States revise recent weeks, and the file holds only the latest figures, so a backtest on it will look somewhat better than a live forecast would have.
 - **Gaps.** Weeks reporting zero claims are dropped. An estimate that needs a missing week raises `NotEnoughHistory`.
 - **Pandemic.** Claims in 2020 and 2021 are far outside the normal range and will distort baselines and estimates that touch them.
+
+## SNAP households
+
+[Terms](https://www.usda.gov/policies-and-links): most information on USDA sites is public domain and may be copied, with credit to the U.S. Department of Agriculture.
+
+- **Value.** Households participating in the month, without disaster supplements and replacements.
+- **Format.** `region`, `month`, `value`. It is monthly, so the weekly backtest cannot use it yet.
+- **Delay.** In December 2026 the newest month was September, so allow about three months.
+- **Revisions.** All figures can be revised, and the two newest months are marked preliminary or initial.
+- **Breaks.** February 2019 is left out: a government shutdown moved its benefits into January. Changes in program rules also move the counts, apart from any event.
+- **File.** The download's name changes with each release, so the loader finds it on the data page.

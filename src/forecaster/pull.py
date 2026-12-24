@@ -6,7 +6,7 @@ Run with ``python -m forecaster.pull``. Files are saved in ``data/``, which Git 
 from pathlib import Path
 
 from forecaster.events import fema
-from forecaster.outcomes import claims
+from forecaster.outcomes import claims, snap
 
 DATA = Path("data")
 
@@ -20,6 +20,10 @@ def main() -> None:
     print(
         f"Claims: {len(outcomes):,} state weeks, {weeks.min():%Y-%m-%d} to {weeks.max():%Y-%m-%d}"
     )
+
+    households = snap.load(snap.fetch(DATA / "snap.zip"))
+    months = households["month"]
+    print(f"SNAP: {len(households):,} state months, {months.min():%Y-%m} to {months.max():%Y-%m}")
 
 
 if __name__ == "__main__":

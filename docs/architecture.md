@@ -35,13 +35,14 @@ The shared formats are in [`types.py`](../src/forecaster/types.py) and [`outcome
 
 ## Where data lives
 
-GitHub holds code only. Every Friday the [Weekly load](../.github/workflows/weekly-load.yml) workflow downloads the public sources and runs `forecaster.warehouse`, which rebuilds three tables in Databricks:
+GitHub holds code only. Every Friday the [Weekly load](../.github/workflows/weekly-load.yml) workflow downloads the public sources and runs `forecaster.warehouse`, which rebuilds four tables in Databricks:
 
 | Table in `workspace.forecaster` | One row per |
 | --- | --- |
 | `fema_declarations` | declaration and county, as FEMA publishes it |
 | `fema_events` | incident and state, the `Event` format |
 | `unemployment_claims` | state and week, the outcome format |
+| `snap_households` | state and month |
 
 Each row has `loaded_at`. A table is not replaced if the new file has less than 90% of its rows. The workflow reads the secrets `DATABRICKS_HOST`, `DATABRICKS_HTTP_PATH` and `DATABRICKS_TOKEN`. The token expires, so replace it before it does.
 
@@ -49,7 +50,7 @@ GitHub turns off scheduled workflows in a public repository after 60 days withou
 
 ## The app
 
-`app/streamlit_app.py` shows claims and FEMA events. **Analyze** has a chart and an events ledger. **Forecast** is a placeholder. Table shaping lives in `forecaster.dashboard`, so it can be tested without Streamlit.
+`app/streamlit_app.py` shows SNAP households, claims and FEMA events. **Analyze** has a chart and an events ledger. **Forecast** is a placeholder. Table shaping lives in `forecaster.dashboard`, so it can be tested without Streamlit.
 
 To deploy it on [Streamlit Community Cloud](https://share.streamlit.io), create an app from this repository with `app/streamlit_app.py` as the main file, and add `DATABRICKS_HOST`, `DATABRICKS_HTTP_PATH` and `DATABRICKS_TOKEN` under Advanced settings, Secrets, as `NAME = "value"` lines. The app only reads, so give it its own token with read-only SQL access. Data is cached for six hours.
 
