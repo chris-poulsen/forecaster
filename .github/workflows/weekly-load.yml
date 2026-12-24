@@ -5,6 +5,8 @@ on:
     # Fridays, after the Labor Department's Thursday claims release.
     - cron: "17 14 * * 5"
   workflow_dispatch:
+  push:
+    branches: [add-weekly-load]
 
 permissions:
   contents: read
