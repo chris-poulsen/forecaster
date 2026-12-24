@@ -7,7 +7,7 @@ It answers two questions separately:
 1. **How likely is the event?** Taken from a prediction market.
 2. **What would it do?** Estimated from what followed similar events in the past.
 
-> **Status:** early. FEMA disasters and state unemployment claims can be loaded, but the demo and backtest still run on synthetic data, so nothing yet shows that the method works on real events.
+> **Status:** early. FEMA disasters, state unemployment claims and SNAP households can be loaded, but the demo and backtest still run on synthetic data, so nothing yet shows that the method works on real events.
 
 ## Try it
 
@@ -39,7 +39,7 @@ The backtest forecasts each event using only data published before the week it b
 
 ## Documentation
 
-Technical docs, data sources and past decisions are in [`docs/`](docs/README.md). Planned work is in [Issues](https://github.com/chris-poulsen/forecaster/issues).
+Start with the [user guide](docs/user-guide.md). Architecture, data sources, project history and past decisions are in [`docs/`](docs/README.md). Planned work is in [Issues](https://github.com/chris-poulsen/forecaster/issues).
 
 ## Known limits
 

@@ -1,0 +1,86 @@
+# Agent context
+
+Condensed map for agents. Code wins over this page; fix the page if they disagree.
+
+## State
+
+- Real: loaders (FEMA, claims, SNAP), weekly Databricks load, explorer app.
+- Synthetic only: impact estimate, scenario, backtest, demo.
+- Absent: market connectors, real forecasts, forecast UI, monthly forecasting.
+- Progress and next steps: `docs/projects/README.md`.
+
+## Map (`src/forecaster/`)
+
+| Path | Key symbols |
+| --- | --- |
+| `types.py` | `Event(id, category, region, start, severity 0..1)`, `MarketQuote(..., as_of tz-aware)`, `Impact(low, mean, high, similar_event_ids)` |
+| `events/fema.py` | `fetch(path)`, `parse(df, as_of=None)`, `load(path, as_of=None)`, `severity(areas)` |
+| `events/similarity.py` | `find_similar(target, candidates, limit)`; `SEVERITY_SCALE`, `OTHER_REGION_WEIGHT` |
+| `outcomes/weekly.py` | `validate`, `known_as_of(df, as_of, lag_days=0)`, `region_series`, `week_start` |
+| `outcomes/claims.py` | `fetch`, `parse`, `load`; `LAG_DAYS = 10`; weekly |
+| `outcomes/snap.py` | `fetch`, `parse_rows`, `parse`, `load`; monthly; no lag constant |
+| `outcomes/synthetic.py` | `make_dataset`, `true_lift`, `upcoming_storm` |
+| `markets/base.py` | `MarketSource.quote(market_id, as_of)`, `InMemoryMarket` |
+| `impact/baseline.py` | `seasonal_baseline(history, weeks)`, `NotEnoughHistory` |
+| `impact/estimate.py` | `estimate_impact(target, past_events, outcomes, as_of, weeks=6, similar=8, lag_days=0)`, `observed_lift`; `MIN_SIMILAR = 3` |
+| `impact/scenario.py` | `Scenario(quote, impact, weeks)` |
+| `backtest/` | `run_backtest(events, outcomes, test_from, weeks=6, lag_days=0)`, `brier_score` |
+| `warehouse.py` | `prepare`, `load`, `SCHEMA = "workspace.forecaster"`, `SMALLEST_SHARE = 0.9` |
+| `dashboard.py` | `total_series`, `change`, `event_ledger`, `events_by_period` |
+
+Outside the package: `app/streamlit_app.py`, `.github/workflows/{tests,weekly-load}.yml`.
+
+## Data shapes
+
+| Table | Columns | Region key |
+| --- | --- | --- |
+| weekly outcome | `region, week (Monday), value > 0` | state code |
+| SNAP | `region, month, value` | state code |
+| `fema_events` | `id (fema-{incidentId}-{state}), category, region, start, severity` | state code |
+| `fema_declarations` | raw FEMA columns, all STRING | `state` |
+
+Databricks tables add `loaded_at`.
+
+## Invariants
+
+- No data published after `as_of`. Test by changing future values and expecting the same forecast.
+- Report baseline error beside model error.
+- Label synthetic results.
+- Public repo: no credentials, personal records, private organization data or restricted data.
+- No Kalshi or Polymarket connector until `docs/data-sources.md` records written permission.
+- Tests make no network calls.
+
+## Traps
+
+- `lag_days` defaults to 0. Pass `claims.LAG_DAYS` for claims.
+- FEMA `as_of` filters declaration rows, not county additions, so severity can include later
+  information.
+- `run_backtest` takes finished `Event` objects and forecasts at the week each began. Events
+  parsed without `as_of` carry category and severity that may not have been known then, and
+  declarations can come after the incident starts. Resolve this before trusting a real backtest.
+- Claims and SNAP are latest revisions, not what was published at the time.
+- Claims drop zero weeks; gaps raise `NotEnoughHistory`. The baseline needs 60 unbroken weeks.
+- SNAP cannot go into `run_backtest`: it is monthly.
+- Overlapping events are not separated. 2020 and 2021 distort baselines.
+- `dashboard.total_series` trims recent periods when states are missing.
+- The app inserts `src/` into `sys.path` and has its own `app/requirements.txt`. A new package
+  dependency must be added there too.
+
+## Commands
+
+```bash
+pip install -e ".[dev]"
+ruff check . && ruff format --check .
+pytest
+python -m forecaster.demo    # synthetic
+python -m forecaster.pull    # network; writes data/
+```
+
+## Read next
+
+| Task | Read |
+| --- | --- |
+| Add or change a data source | `docs/data-sources.md`, skill `add-data-source` |
+| Change baseline, similarity or estimate | `docs/architecture.md`, skill `check-backtest` |
+| Change the load or app hosting | `docs/operations.md`, decision 0003 |
+| Choose between designs | `docs/decisions/README.md`, skill `record-decision` |

@@ -1,6 +1,8 @@
 # forecaster
 
-Estimates what upcoming public events would mean for an organization's demand. Start with `docs/architecture.md`.
+Estimates what upcoming public events would mean for an organization's demand.
+
+**Before any development task, use the `develop` skill** (`.claude/skills/develop/SKILL.md`). It starts from `docs/agents/context.md` and points to the other docs and skills.
 
 ## Commands
 
@@ -23,5 +25,6 @@ python -m forecaster.demo
 ## Working
 
 - Work on a branch and open a pull request that names its issue, such as `Closes #12`. Do not push to `main` or merge.
-- Update `docs/` in the same pull request when behavior, data sources or design change.
+- Update `docs/` in the same pull request when behavior, data sources or design change, including `docs/agents/context.md`.
+- When a milestone or major feature lands, update its page in `docs/projects/`. Routine commits do not need an entry.
 - Skills for recurring tasks are in `.claude/skills/`.

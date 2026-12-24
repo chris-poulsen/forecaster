@@ -1,0 +1,92 @@
+# User guide
+
+## What this is
+
+forecaster aims to answer one question: if an upcoming public event happens, such as a storm, a
+shutdown or a policy change, what would it do to demand for an organization's services?
+
+It treats that as two separate questions. A prediction market says how likely the event is. The
+record of similar past events says what it would do.
+
+## What works today
+
+| You can | State |
+| --- | --- |
+| Download FEMA disasters, weekly unemployment claims and monthly SNAP households | Works |
+| Explore that data in the app | Works |
+| Run a forecast and backtest on made-up data | Works, as a demonstration only |
+| Forecast a real upcoming event | Not built yet |
+| Get live probabilities from a prediction market | Not built yet |
+
+Nothing so far shows that the method works on real events. Testing that is the
+[current project](projects/04-test-on-real-events.md).
+
+## Set up
+
+You need Python 3.11 or later.
+
+```bash
+python -m venv .venv
+source .venv/bin/activate      # Windows: .venv\Scripts\activate
+pip install -e ".[dev]"
+```
+
+## See an example forecast
+
+```bash
+python -m forecaster.demo
+```
+
+This prints one scenario and a backtest. All of it is synthetic: the effect of each event was
+built into the data, so good results only show that the code works.
+
+## Explore the real data
+
+```bash
+python -m forecaster.pull            # saves the public files to data/
+pip install -r app/requirements.txt
+streamlit run app/streamlit_app.py
+```
+
+Without Databricks credentials the app reads the files in `data/`. With them it reads the stored
+tables (see [Operations](operations.md)).
+
+In the app you can:
+
+- pick a state, or all states together
+- switch between SNAP households and unemployment claims
+- change the date range and smooth the line with a moving average
+- hover over the orange markers to see which disasters began then
+- filter and search the list of events
+
+The **Forecast** tab is a placeholder.
+
+## Reading the data
+
+- **SNAP households** are monthly and arrive about three months late. Recent months can change.
+  February 2019 is missing on purpose.
+- **Unemployment claims** are weekly and states revise them. The pandemic years are far outside
+  the normal range.
+- **Events** come from disaster declarations. Severity reflects how many counties were
+  designated, not how much damage was done.
+- A marker shows that an event began then. It does not show that the event caused a change.
+
+[Data sources](data-sources.md) has the full list of limits and terms.
+
+## Reading a forecast
+
+A scenario reports a probability, an expected change in demand and a range.
+
+- A change of +8% means demand 8% above the seasonal baseline, which is what the same weeks a
+  year earlier suggest after adjusting for the recent level.
+- The range is the 10th to 90th percentile of what followed similar events. It rests on a few
+  events, so expect it to be too narrow.
+- Events that overlap in one region are not separated.
+
+## Using your own data
+
+The weekly format is a table with `region`, `week` (a Monday) and `value` (a positive total).
+There is no upload feature yet; you load it in Python and call the package.
+
+This repository is public. Never commit an organization's data, records about people or anything
+that identifies the organization without its written permission.

@@ -1,61 +1,102 @@
 # Architecture
 
-The package answers two questions separately, then combines them: how likely is an event, and what would it do to demand?
+## The system
+
+```mermaid
+flowchart LR
+    subgraph Sources
+        FEMA[FEMA declarations]
+        DOL[Unemployment claims]
+        USDA[SNAP households]
+    end
+    subgraph GitHub
+        CODE[Code and docs]
+        LOAD[Weekly load workflow]
+    end
+    subgraph Databricks
+        TABLES[(workspace.forecaster)]
+    end
+    APP[Streamlit app]
+
+    FEMA --> LOAD
+    DOL --> LOAD
+    USDA --> LOAD
+    CODE --> LOAD
+    LOAD -->|rebuilds tables| TABLES
+    TABLES -->|read only| APP
+```
+
+GitHub holds code only, never data. The app can also run from files downloaded with
+`python -m forecaster.pull`, without Databricks.
+
+## The forecasting pipeline
+
+A forecast keeps two questions apart, then combines them: how likely is the event, and what
+would it do?
 
 ```mermaid
 flowchart LR
     M[Prediction market] -->|probability| S[Scenario]
-    E[Past events] --> F[Find similar events]
-    O[Weekly outcomes] --> I[Estimate impact]
-    F --> I
+    T[Upcoming event] --> F[Find similar events]
+    E[Past events] --> F
+    O[Weekly outcomes known by the forecast date] --> L[Measure each past event against its baseline]
+    E --> L
+    F --> I[Estimate impact]
+    L --> I
     I -->|low, mean, high| S
-    E --> B[Backtest]
-    O --> B
-    I --> B
+```
+
+This pipeline runs today on synthetic data. It is not yet connected to the stored tables, the
+app or a real market.
+
+## How a backtest works
+
+```mermaid
+sequenceDiagram
+    participant B as Backtest
+    participant O as Outcomes
+    participant I as Impact
+    loop each event after the test start, oldest first
+        B->>O: what was published before the week it began?
+        O-->>B: history up to then
+        B->>I: baseline and estimated impact
+        I-->>B: forecast
+        B->>O: what actually happened?
+        O-->>B: following 6 weeks
+        B->>B: record baseline error, model error, coverage
+    end
 ```
 
 ## Parts
 
-| Module | Input | Output |
-| --- | --- | --- |
-| `markets` | A market ID and a time | The latest `MarketQuote` at or before that time |
-| `events` | A target `Event` and past events | Similar events, most similar first |
-| `outcomes` | A table with `region`, `week` and `value` | The same table, checked and limited to what was published by a given date |
-| `impact` | A target event, past events and outcomes | An `Impact`: the change in demand as a fraction of the baseline |
-| `backtest` | Events, outcomes and a start date | Errors for the baseline and the model, event by event |
-
-The shared formats are in [`types.py`](../src/forecaster/types.py) and [`outcomes/weekly.py`](../src/forecaster/outcomes/weekly.py).
+| Module | What it does |
+| --- | --- |
+| `types` | The shared formats: `Event`, `MarketQuote`, `Impact` |
+| `events` | Turns FEMA declarations into events and finds similar ones |
+| `outcomes` | Loads claims and SNAP households, checks the weekly format and hides unpublished weeks |
+| `markets` | Defines what a market connector must do. Only an in-memory one exists. |
+| `impact` | Seasonal baseline, impact estimate and scenario |
+| `backtest` | Replays past events and scores probabilities |
+| `download`, `pull` | Save the public files to disk |
+| `warehouse` | Loads the files into Databricks |
+| `dashboard`, `states` | Shape tables for the app, without any Streamlit code |
 
 ## How impact is estimated
 
-1. **Baseline.** Demand in the same weeks a year earlier, scaled by how the last 8 weeks compare with the same 8 weeks a year before. This needs 60 weeks of history.
-2. **Observed lift.** For each past event, actual demand over 6 weeks divided by its baseline, minus 1.
-3. **Similar events.** Same category, scored by closeness in severity. Events in another region count half as much.
-4. **Estimate.** The similarity-weighted average lift of up to 8 events. The range is their 10th to 90th percentile. Fewer than 3 usable events raises `NotEnoughHistory` instead of guessing.
-
-## Where data lives
-
-GitHub holds code only. Every Friday the [Weekly load](../.github/workflows/weekly-load.yml) workflow downloads the public sources and runs `forecaster.warehouse`, which rebuilds four tables in Databricks:
-
-| Table in `workspace.forecaster` | One row per |
-| --- | --- |
-| `fema_declarations` | declaration and county, as FEMA publishes it |
-| `fema_events` | incident and state, the `Event` format |
-| `unemployment_claims` | state and week, the outcome format |
-| `snap_households` | state and month |
-
-Each row has `loaded_at`. A table is not replaced if the new file has less than 90% of its rows. The workflow reads the secrets `DATABRICKS_HOST`, `DATABRICKS_HTTP_PATH` and `DATABRICKS_TOKEN`. The token expires, so replace it before it does.
-
-GitHub turns off scheduled workflows in a public repository after 60 days without activity. Turn it back on from the Actions tab.
-
-## The app
-
-`app/streamlit_app.py` shows SNAP households, claims and FEMA events. **Analyze** has a chart and an events ledger. **Forecast** is a placeholder. Table shaping lives in `forecaster.dashboard`, so it can be tested without Streamlit.
-
-To deploy it on [Streamlit Community Cloud](https://share.streamlit.io), create an app from this repository with `app/streamlit_app.py` as the main file, and add `DATABRICKS_HOST`, `DATABRICKS_HTTP_PATH` and `DATABRICKS_TOKEN` under Advanced settings, Secrets, as `NAME = "value"` lines. The app only reads, so give it its own token with read-only SQL access. Data is cached for six hours.
+1. **Baseline.** Demand in the same weeks a year earlier, scaled by how the last 8 weeks compare
+   with the same 8 weeks a year before. This needs 60 weeks of history.
+2. **Observed lift.** For each past event, actual demand over 6 weeks divided by its baseline,
+   minus 1.
+3. **Similar events.** Same category, scored by closeness in severity. Events in another region
+   count half as much.
+4. **Estimate.** The similarity-weighted average lift of up to 8 events. The range is their 10th
+   to 90th percentile. Fewer than 3 usable events raises `NotEnoughHistory` instead of guessing.
 
 ## Rules the code must keep
 
-- **No future data.** A forecast made on a date may use only what was published by that date. Pass `lag_days` when a source publishes late.
-- **Always compare with the baseline.** A model that does not beat the seasonal baseline on unseen events is not an improvement.
-- **Connectors are replaceable.** Nothing outside `markets` may depend on a particular prediction market.
+- **No future data.** A forecast made on a date may use only what was published by that date.
+  Pass `lag_days` when a source publishes late; it defaults to 0.
+- **Always compare with the baseline.** A model that does not beat the seasonal baseline on
+  unseen events is not an improvement.
+- **Connectors are replaceable.** Nothing outside `markets` may depend on a particular
+  prediction market.

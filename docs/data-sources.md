@@ -25,7 +25,7 @@ Do not add a Kalshi or Polymarket connector, or commit their data, until written
 
 Accept weekly totals only, never records about individual people. Keep the data out of this public repository, along with anything that identifies the organization without its written permission.
 
-Run `python -m forecaster.pull` to download both loaded sources into `data/`, which Git ignores.
+Run `python -m forecaster.pull` to download the three loaded sources into `data/`, which Git ignores.
 
 ## FEMA disaster declarations
 

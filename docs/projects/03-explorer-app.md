@@ -1,0 +1,27 @@
+# 3. Data explorer app
+
+**Status:** First version built, not yet deployed
+
+## What
+
+A Streamlit app showing SNAP households and unemployment claims by state, with disaster markers
+and a searchable list of events.
+
+## Why
+
+To look at the data before modelling it, and to give the later scenario app a place to live.
+
+## What happened
+
+All on 24 December 2026.
+
+- [#15](https://github.com/chris-poulsen/forecaster/pull/15): first version, with claims and
+  events. Checked locally and once against Databricks.
+- [#16](https://github.com/chris-poulsen/forecaster/pull/16): SNAP households became the opening
+  view.
+
+## Where it stands
+
+It runs locally. Deployment to Streamlit Community Cloud has not been recorded; see
+[Operations](../operations.md). The Forecast tab is a placeholder, and the rest of the app work
+is in [project 5](05-markets-and-scenarios.md).
