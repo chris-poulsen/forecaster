@@ -9,27 +9,27 @@ EXTRA_COLUMNS = ["declarationTitle"]
 DECLARATION_COLUMNS = fema.COLUMNS + EXTRA_COLUMNS
 
 
-def claims_series(claims: pd.DataFrame, state: str) -> pd.Series:
-    """Return weekly claims for one state, or the total for ``ALL_STATES``.
+def total_series(table: pd.DataFrame, state: str, period: str) -> pd.Series:
+    """Return one state's values by ``period`` ("week" or "month"), or the national total.
 
-    States report at different speeds, so the total stops at the last week that has as
-    many states as usual. Otherwise a missing state would look like a fall in claims.
+    States report at different speeds, so the total for ``ALL_STATES`` stops at the last
+    period that has as many states as usual. Otherwise a missing state would look like a fall.
     """
     if state != ALL_STATES:
-        rows = claims[claims["region"] == state]
-        return rows.set_index("week")["value"].sort_index()
-    by_week = claims.groupby("week")["value"].agg(["sum", "count"]).sort_index()
-    usual = by_week["count"].iloc[-9:-1].median() if len(by_week) > 1 else 0
-    while len(by_week) > 1 and by_week["count"].iloc[-1] < usual * 0.97:
-        by_week = by_week.iloc[:-1]
-    return by_week["sum"].rename("value")
+        rows = table[table["region"] == state]
+        return rows.set_index(period)["value"].sort_index()
+    totals = table.groupby(period)["value"].agg(["sum", "count"]).sort_index()
+    usual = totals["count"].iloc[-9:-1].median() if len(totals) > 1 else 0
+    while len(totals) > 1 and totals["count"].iloc[-1] < usual * 0.97:
+        totals = totals.iloc[:-1]
+    return totals["sum"].rename("value")
 
 
-def change(series: pd.Series, weeks_back: int) -> float | None:
-    """Return the latest value's change from ``weeks_back`` weeks earlier, as a fraction."""
+def change(series: pd.Series, back: pd.DateOffset) -> float | None:
+    """Return the latest value's change from the value ``back`` earlier, as a fraction."""
     if series.empty:
         return None
-    earlier = series.index[-1] - pd.Timedelta(weeks=weeks_back)
+    earlier = series.index[-1] - back
     if earlier not in series.index:
         return None
     return float(series.iloc[-1] / series[earlier] - 1)
@@ -63,15 +63,20 @@ def event_ledger(declarations: pd.DataFrame) -> pd.DataFrame:
     return ledger.sort_values("began", ascending=False, ignore_index=True)
 
 
-def events_by_week(events: pd.DataFrame, weeks: pd.DatetimeIndex, shown: int = 3) -> pd.DataFrame:
-    """Return ``week`` and a hover ``label`` for each charted week in which events began."""
-    monday = events["began"] - pd.to_timedelta(events["began"].dt.day_of_week, unit="D")
+def events_by_period(
+    events: pd.DataFrame, index: pd.DatetimeIndex, period: str, shown: int = 3
+) -> pd.DataFrame:
+    """Return ``start`` and a hover ``label`` for each charted period in which events began."""
+    if period == "week":
+        start = events["began"] - pd.to_timedelta(events["began"].dt.day_of_week, unit="D")
+    else:
+        start = events["began"].dt.to_period("M").dt.start_time
     rows = []
-    for week, group in events[monday.isin(weeks)].groupby(monday):
+    for when, group in events[start.isin(index)].groupby(start):
         names = [
             f"{state}: {title}" for state, title in zip(group["state"], group["title"], strict=True)
         ]
         if len(names) > shown:
             names = [*names[:shown], f"and {len(names) - shown} more"]
-        rows.append((week, "<br>".join(names)))
-    return pd.DataFrame(rows, columns=["week", "label"])
+        rows.append((when, "<br>".join(names)))
+    return pd.DataFrame(rows, columns=["start", "label"])

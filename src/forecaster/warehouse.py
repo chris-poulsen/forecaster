@@ -14,7 +14,7 @@ from pathlib import Path
 import pandas as pd
 
 from forecaster.events import fema
-from forecaster.outcomes import claims
+from forecaster.outcomes import claims, snap
 
 SCHEMA = "workspace.forecaster"
 """Catalog and schema that hold the tables. Free Edition has a ``workspace`` catalog."""
@@ -43,7 +43,7 @@ def report(message: str) -> None:
 
 
 def prepare(folder: Path) -> list[Table]:
-    """Download both sources into ``folder`` and return the tables to load."""
+    """Download the sources into ``folder`` and return the tables to load."""
     declarations = fema.fetch(folder / "fema_declarations.csv")
     raw = pd.read_csv(declarations, dtype=str)
 
@@ -54,6 +54,10 @@ def prepare(folder: Path) -> list[Table]:
     outcomes = folder / "unemployment_claims.csv"
     weekly = claims.load(claims.fetch(folder / "eta539.csv"))
     weekly.to_csv(outcomes, index=False, date_format="%Y-%m-%d")
+
+    households = folder / "snap_households.csv"
+    monthly = snap.load(snap.fetch(folder / "snap.zip"))
+    monthly.to_csv(households, index=False, date_format="%Y-%m-%d")
 
     return [
         Table(
@@ -73,6 +77,12 @@ def prepare(folder: Path) -> list[Table]:
             outcomes,
             "region STRING, week DATE, value DOUBLE",
             len(weekly),
+        ),
+        Table(
+            "snap_households",
+            households,
+            "region STRING, month DATE, value DOUBLE",
+            len(monthly),
         ),
     ]
 
