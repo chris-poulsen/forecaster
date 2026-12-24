@@ -1,0 +1,8 @@
+# Decisions
+
+One short file per choice that would be costly to reverse or that someone will later question. Number them in order. When a decision changes, add a new file and mark the old one as replaced.
+
+| Number | Decision | Status |
+| --- | --- | --- |
+| [0001](0001-separate-likelihood-and-impact.md) | Model likelihood and impact separately | Accepted |
+| [0002](0002-backtest-on-public-data-first.md) | Backtest on public data first | Accepted |
