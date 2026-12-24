@@ -33,6 +33,20 @@ The shared formats are in [`types.py`](../src/forecaster/types.py) and [`outcome
 3. **Similar events.** Same category, scored by closeness in severity. Events in another region count half as much.
 4. **Estimate.** The similarity-weighted average lift of up to 8 events. The range is their 10th to 90th percentile. Fewer than 3 usable events raises `NotEnoughHistory` instead of guessing.
 
+## Where data lives
+
+GitHub holds code only. Every Friday the [Weekly load](../.github/workflows/weekly-load.yml) workflow downloads the public sources and runs `forecaster.warehouse`, which rebuilds three tables in Databricks:
+
+| Table in `workspace.forecaster` | One row per |
+| --- | --- |
+| `fema_declarations` | declaration and county, as FEMA publishes it |
+| `fema_events` | incident and state, the `Event` format |
+| `unemployment_claims` | state and week, the outcome format |
+
+Each row has `loaded_at`. A table is not replaced if the new file has less than 90% of its rows. The workflow reads the secrets `DATABRICKS_HOST`, `DATABRICKS_HTTP_PATH` and `DATABRICKS_TOKEN`. The token expires, so replace it before it does.
+
+GitHub turns off scheduled workflows in a public repository after 60 days without activity. Turn it back on from the Actions tab.
+
 ## Rules the code must keep
 
 - **No future data.** A forecast made on a date may use only what was published by that date. Pass `lag_days` when a source publishes late.
