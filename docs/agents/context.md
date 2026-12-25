@@ -4,7 +4,7 @@ Condensed map for agents. Code wins over this page; fix the page if they disagre
 
 ## State
 
-- Real: loaders (FEMA, claims, SNAP), weekly Databricks load, explorer app.
+- Real: loaders (FEMA, claims, SNAP, BLS written but not yet run on real data), weekly Databricks load, explorer app.
 - Synthetic only: impact estimate, scenario, backtest, demo.
 - Absent: market connectors, real forecasts, forecast UI, monthly forecasting.
 - Progress and next steps: `docs/projects/README.md`.
@@ -25,7 +25,11 @@ Condensed map for agents. Code wins over this page; fix the page if they disagre
 | `impact/estimate.py` | `estimate_impact(target, past_events, outcomes, as_of, weeks=6, similar=8, lag_days=0)`, `observed_lift`; `MIN_SIMILAR = 3` |
 | `impact/scenario.py` | `Scenario(quote, impact, weeks)` |
 | `backtest/` | `run_backtest(events, outcomes, test_from, weeks=6, lag_days=0)`, `brier_score` |
-| `warehouse.py` | `prepare`, `load`, `record_versions`, `SCHEMA = "workspace.forecaster"`, `SMALLEST_SHARE = 0.9` |
+| `series/catalogue.py` | `CATALOGUE`, `Series(id, name, unit, frequency, lag_days, category, source, terms_url)`, `CATEGORIES` |
+| `series/observations.py` | `validate`, `from_outcomes(series, df, period)`, `known_as_of(df, as_of)` (delay from the catalogue) |
+| `series/sources.py` | `SOURCES`, `collect(folder)`: one failing source does not stop the others |
+| `series/bls.py` | `fetch` (needs `BLS_API_KEY`), `parse`, `load`; not seasonally adjusted |
+| `warehouse.py` | `prepare`, `load`, `record_versions`, `load_observations`, `SCHEMA = "workspace.forecaster"`, `SMALLEST_SHARE = 0.9` |
 | `dashboard.py` | `total_series`, `change`, `event_ledger`, `events_by_period` |
 
 Outside the package: `app/streamlit_app.py`, `.github/workflows/{tests,weekly-load}.yml`.
@@ -36,10 +40,11 @@ Outside the package: `app/streamlit_app.py`, `.github/workflows/{tests,weekly-lo
 | --- | --- | --- |
 | weekly outcome | `region, week (Monday), value > 0` | state code |
 | SNAP | `region, month, value` | state code |
+| `observations` | `series, region, period (Monday or first of month), value`; every series, long format | state code |
 | `fema_events` | `id (fema-{incidentId}-{state}), category, region, start, severity` | state code |
 | `fema_declarations` | raw FEMA columns, all STRING | `state` |
 
-Databricks tables add `loaded_at`. Declarations, claims and SNAP also have a `_history` table:
+Databricks tables add `loaded_at`. Declarations, claims and SNAP also have a `_history` table, as does `observations`:
 key and value columns, `seen_at`, `removed`. It is append-only and cannot be rebuilt.
 
 ## Invariants
@@ -52,6 +57,11 @@ key and value columns, `seen_at`, `removed`. It is append-only and cannot be reb
 - Tests make no network calls.
 
 ## Traps
+
+- Two functions are named `known_as_of`: `outcomes` takes `lag_days`, `series` reads the
+  catalogue.
+- New series go in `observations` only. Claims and SNAP also have their own tables because the
+  app reads them.
 
 - `lag_days` defaults to 0. Pass `claims.LAG_DAYS` for claims.
 - FEMA `as_of` filters declaration rows, not county additions, so severity can include later

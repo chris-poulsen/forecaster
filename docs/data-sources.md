@@ -19,6 +19,7 @@ Do not add a Kalshi or Polymarket connector, or commit their data, until written
 | [FEMA disaster declarations](https://www.fema.gov/about/openfema/disaster-declarations-summaries) | Past events | Since 1953, by county since 1964 | Loader in `events/fema.py` |
 | [Unemployment claims](https://catalog.data.gov/dataset/unemployment-insurance-weekly-claims-extended-benefits-trigger-data-eta-539) | Outcome | Weekly, by state since 1984 | Loader in `outcomes/claims.py` |
 | [SNAP households](https://www.fna.usda.gov/pd/supplemental-nutrition-assistance-program-snap) | Outcome to forecast | Monthly, by state since October 1988, about 3 months behind | Loader in `outcomes/snap.py` |
+| [State unemployment and employment](https://www.bls.gov/lau/) | Possible driver | Monthly, by state and Puerto Rico; requested from 1976 | Loader in `series/bls.py`, not yet run on real data |
 | [211 help requests](https://data.wprdc.org/dataset/211-requests) | Outcome | Western Pennsylvania, January 2020 to August 2025, no longer updated | To be assessed |
 
 ## Data from organizations
@@ -59,3 +60,18 @@ Run `python -m forecaster.pull` to download the three loaded sources into `data/
 - **Revisions.** All figures can be revised, and the two newest months are marked preliminary or initial. Versions seen since December 2026 are kept in `snap_households_history`.
 - **Breaks.** February 2019 is left out: a government shutdown moved its benefits into January. Changes in program rules also move the counts, apart from any event.
 - **File.** The download's name changes with each release, so the loader finds it on the data page.
+
+## State unemployment and employment (BLS LAUS)
+
+[Terms](https://www.bls.gov/developers/termsOfService.htm): cite the date the data were retrieved, and state "BLS.gov cannot vouch for the data or analyses derived from these data after the data have been retrieved from BLS.gov." Do not use the BLS logo. Checked on 25 December 2026.
+
+- **Values.** Unemployment rate and number of employed people, for 50 states, the District of Columbia and Puerto Rico.
+- **Not seasonally adjusted.** Adjusted figures are recalculated using later months, so a backtest on them would see the future.
+- **Access.** Needs a free key. It allows 500 requests a day, and a full load takes 9.
+- **Delay.** 45 days after the month ends. The [2027 schedule](https://www.bls.gov/schedule/news_release/laus.htm) is usually 17 to 26 days, but January's figures come out on 15 March.
+- **Revisions.** Recent months are preliminary and earlier ones can be revised. Versions seen by the load are kept in `observations_history`.
+- **Gaps.** Months marked "-" are left out.
+
+## Not usable
+
+**FRED.** Its [terms](https://fred.stlouisfed.org/legal/) prohibit storing its content in a database without written consent, and using it to develop AI or other software. Get the same series from the agency that publishes them.

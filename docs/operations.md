@@ -13,9 +13,17 @@ It downloads the three public sources and rebuilds these tables in `workspace.fo
 | `fema_events` | incident and state |
 | `unemployment_claims` | state and week |
 | `snap_households` | state and month |
+| `series` | data series: its unit, frequency, publication delay, category and terms |
+| `observations` | series, region and period, for every series in `series` |
 
-Three history tables keep every version of a row that a load has seen:
-`fema_declarations_history`, `unemployment_claims_history` and `snap_households_history`.
+`observations` is the shared table that forecasts will use. Claims and SNAP are in it as well as
+in their own tables, which the app still reads. If a source fails, or a series arrives with far
+fewer rows, its stored rows are kept, the other series are loaded, and the run ends as failed
+with the reason.
+
+Four history tables keep every version of a row that a load has seen:
+`fema_declarations_history`, `unemployment_claims_history`, `snap_households_history` and
+`observations_history`.
 Each load adds the rows that are new or changed, and marks rows the source no longer lists as
 `removed`. Nothing in them is overwritten, so **do not drop them: they cannot be rebuilt**. FEMA
 events have no history of their own because they are worked out from the declarations.
@@ -41,12 +49,20 @@ again is safe.
 It needs three repository secrets: `DATABRICKS_HOST`, `DATABRICKS_HTTP_PATH` and
 `DATABRICKS_TOKEN`.
 
+State unemployment also needs a `BLS_API_KEY` secret. Without it the load skips that source and
+says so in the log. To set it up, [register with BLS](https://data.bls.gov/registrationEngine/)
+for a free key and add it as a
+[repository secret](https://github.com/chris-poulsen/forecaster/settings/secrets/actions). The
+key has to be renewed every year.
+
 ### When a load fails
 
 | Symptom | What to do |
 | --- | --- |
 | "would go from ... to ... rows; nothing replaced" | A source arrived with less than 90% of the previous rows. Last week's tables are untouched. Check the source before running again. |
 | "has empty or repeated keys" | FEMA listed the same declaration and place twice, or left one blank. Nothing was replaced. Inspect the file before changing `DECLARATION_KEYS`. |
+| "Everything else was loaded, but" | The sources or series listed after it failed, and their earlier rows were kept. |
+| "BLS refused the request" | Read the reason. The key may have expired, or the day's 500 requests are used up. |
 | Cannot connect | Check the three secrets. The token expires and has to be replaced. |
 | "no longer links to the history file" | USDA changed its SNAP data page. Update `outcomes/snap.py`. |
 | The workflow stopped running | GitHub turns off scheduled workflows in a public repository after 60 days without activity. Turn it back on from the Actions tab. |

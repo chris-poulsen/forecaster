@@ -7,6 +7,7 @@ from pathlib import Path
 
 from forecaster.events import fema
 from forecaster.outcomes import claims, snap
+from forecaster.series import bls
 
 DATA = Path("data")
 
@@ -24,6 +25,14 @@ def main() -> None:
     households = snap.load(snap.fetch(DATA / "snap.zip"))
     months = households["month"]
     print(f"SNAP: {len(households):,} state months, {months.min():%Y-%m} to {months.max():%Y-%m}")
+
+    try:
+        monthly = bls.load(bls.fetch(DATA / "bls.json"))
+    except bls.MissingKey as reason:
+        print(f"BLS: skipped, {reason}")
+    else:
+        months = monthly["period"]
+        print(f"BLS: {len(monthly):,} values, {months.min():%Y-%m} to {months.max():%Y-%m}")
 
 
 if __name__ == "__main__":

@@ -16,6 +16,8 @@ import pandas as pd
 
 from forecaster.events import fema
 from forecaster.outcomes import claims, snap
+from forecaster.series import CATALOGUE
+from forecaster.series.sources import collect
 
 SCHEMA = "workspace.forecaster"
 """Catalog and schema that hold the tables. Free Edition has a ``workspace`` catalog."""
@@ -76,7 +78,18 @@ def prepare(folder: Path) -> list[Table]:
     monthly = snap.load(snap.fetch(folder / "snap.zip"))
     monthly.to_csv(households, index=False, date_format="%Y-%m-%d")
 
+    catalogue = folder / "series.csv"
+    described = pd.DataFrame([asdict(series) for series in CATALOGUE.values()])
+    described.to_csv(catalogue, index=False)
+
     return [
+        Table(
+            "series",
+            catalogue,
+            "id STRING, name STRING, unit STRING, frequency STRING, lag_days INT, "
+            "category STRING, source STRING, terms_url STRING",
+            len(described),
+        ),
         Table(
             "fema_declarations",
             declarations,
@@ -152,6 +165,57 @@ def record_versions(cursor, table: Table, schema: str = SCHEMA) -> None:
     )
 
 
+def upload(cursor, table: Table) -> str:
+    """Upload the table's file and return the query that reads it."""
+    remote = f"{VOLUME}/{table.name}.csv"
+    cursor.execute(f"PUT '{table.file.as_posix()}' INTO '{remote}' OVERWRITE")
+    return (
+        f"SELECT *, current_timestamp() AS loaded_at FROM read_files('{remote}', "
+        f"format => 'csv', header => true, multiLine => true, escape => '\"', "
+        f"mode => 'FAILFAST', schemaEvolutionMode => 'none', "
+        f"schema => '{table.columns}')"
+    )
+
+
+def load_observations(cursor, observations: pd.DataFrame, folder: Path) -> list[str]:
+    """Replace the series that arrived and keep the stored rows of those that did not.
+
+    Returns the ids of series that shrank too much, which are also left as they were.
+    """
+    stored = current_rows(cursor, "observations") > 0
+    before = {}
+    if stored:
+        cursor.execute(f"SELECT series, COUNT(*) FROM {SCHEMA}.observations GROUP BY series")
+        before = dict(tuple(row) for row in cursor.fetchall())
+    rows = observations["series"].value_counts()
+    shrunken = [s for s in rows.index if rows[s] < before.get(s, 0) * SMALLEST_SHARE]
+    arrived = observations[~observations["series"].isin(shrunken)]
+    if arrived.empty:
+        return shrunken
+
+    table = Table(
+        "observations",
+        folder / "observations.csv",
+        "series STRING, region STRING, period DATE, value DOUBLE",
+        len(arrived),
+        keys=("series", "region", "period"),
+        values=("value",),
+    )
+    arrived.to_csv(table.file, index=False, date_format="%Y-%m-%d")
+    query = upload(cursor, table)
+    if stored:
+        record_versions(cursor, table)
+        replaced = ", ".join(f"'{series}'" for series in sorted(set(arrived["series"])))
+        query += (
+            f" UNION ALL SELECT series, region, period, value, loaded_at "
+            f"FROM {SCHEMA}.observations WHERE series NOT IN ({replaced})"
+        )
+    cursor.execute(f"CREATE OR REPLACE TABLE {SCHEMA}.observations AS {query}")
+    record_versions(cursor, table)
+    report(f"{SCHEMA}.observations: {current_rows(cursor, 'observations'):,} rows")
+    return shrunken
+
+
 def load(cursor, tables: list[Table]) -> None:
     """Upload each file, rebuild its table and record what changed.
 
@@ -175,15 +239,8 @@ def load(cursor, tables: list[Table]) -> None:
         if table.keys and table.name in existing:
             # Usually adds nothing. It saves the last load if that was never recorded.
             record_versions(cursor, table)
-        remote = f"{VOLUME}/{table.name}.csv"
-        cursor.execute(f"PUT '{table.file.as_posix()}' INTO '{remote}' OVERWRITE")
-        cursor.execute(
-            f"CREATE OR REPLACE TABLE {SCHEMA}.{table.name} AS "
-            f"SELECT *, current_timestamp() AS loaded_at FROM read_files('{remote}', "
-            f"format => 'csv', header => true, multiLine => true, escape => '\"', "
-            f"mode => 'FAILFAST', schemaEvolutionMode => 'none', "
-            f"schema => '{table.columns}')"
-        )
+        uploaded = upload(cursor, table)
+        cursor.execute(f"CREATE OR REPLACE TABLE {SCHEMA}.{table.name} AS {uploaded}")
         if table.keys:
             record_versions(cursor, table)
         report(f"{SCHEMA}.{table.name}: {current_rows(cursor, table.name):,} rows")
@@ -220,6 +277,14 @@ def main() -> None:
                 tables = prepare(Path(folder))
                 report("Downloaded. Loading the tables")
                 load(cursor, tables)
+                collected = collect(Path(folder))
+                shrunken = load_observations(cursor, collected.observations, Path(folder))
+    for name, reason in collected.skipped.items():
+        report(f"Skipped {name}: {reason}")
+    problems = [f"{name}: {reason}" for name, reason in collected.failed.items()]
+    problems += [f"{series}: far fewer rows than before, so not replaced" for series in shrunken]
+    if problems:
+        raise SystemExit("Everything else was loaded, but:\n" + "\n".join(problems))
 
 
 if __name__ == "__main__":

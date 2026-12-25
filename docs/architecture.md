@@ -74,6 +74,7 @@ sequenceDiagram
 | `types` | The shared formats: `Event`, `MarketQuote`, `Impact` |
 | `events` | Turns FEMA declarations into events and finds similar ones |
 | `outcomes` | Loads claims and SNAP households, checks the weekly format and hides unpublished weeks |
+| `series` | One shared format and catalogue for every data series, and the loaders for new ones |
 | `markets` | Defines what a market connector must do. Only an in-memory one exists. |
 | `impact` | Seasonal baseline, impact estimate and scenario |
 | `backtest` | Replays past events and scores probabilities |

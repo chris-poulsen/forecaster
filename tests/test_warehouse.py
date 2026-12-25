@@ -137,3 +137,45 @@ def test_repeated_keys_are_refused():
 
     with pytest.raises(ValueError, match="repeated keys"):
         warehouse.check_keys("claims", rows, ("region", "week"))
+
+
+class ObservationsCursor(FakeCursor):
+    """Pretends the observations table already holds these many rows per series."""
+
+    def __init__(self, stored: dict[str, int]):
+        super().__init__(existing_rows=sum(stored.values()))
+        self.stored = stored
+
+    def fetchall(self) -> list:
+        if "GROUP BY series" in self.statements[-1]:
+            return list(self.stored.items())
+        return super().fetchall()
+
+
+def observations(**rows: int) -> pd.DataFrame:
+    months = pd.date_range("2000-01-01", periods=max(rows.values()), freq="MS")
+    return pd.concat(
+        pd.DataFrame({"series": name, "region": "PA", "period": months[:count], "value": 1.0})
+        for name, count in rows.items()
+    )
+
+
+def test_a_series_that_did_not_arrive_or_shrank_keeps_its_stored_rows(tmp_path):
+    cursor = ObservationsCursor({"employment": 100, "unemployment_rate": 100, "initial_claims": 9})
+
+    shrunken = warehouse.load_observations(
+        cursor, observations(employment=101, unemployment_rate=50), tmp_path
+    )
+
+    assert shrunken == ["unemployment_rate"]
+    assert set(pd.read_csv(tmp_path / "observations.csv")["series"]) == {"employment"}
+    (statement,) = replaced(cursor)
+    assert "WHERE series NOT IN ('employment')" in statement
+
+
+def test_nothing_is_replaced_when_no_series_arrived(tmp_path):
+    cursor = ObservationsCursor({"employment": 100})
+
+    warehouse.load_observations(cursor, observations(employment=1), tmp_path)
+
+    assert not replaced(cursor)

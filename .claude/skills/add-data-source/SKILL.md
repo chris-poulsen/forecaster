@@ -10,6 +10,7 @@ description: Add a new event, outcome or prediction-market data source to this r
 4. **Write the loader** in the matching module and return the shared format:
    - events: a list of `Event`, with a documented rule for turning the source into `severity` from 0 to 1
    - outcomes: a table that passes `outcomes.validate`
+   - any other data series: describe it in `series/catalogue.py`, return a table that passes `series.validate`, and add the reader to `SOURCES` in `series/sources.py`. Prefer figures that are not seasonally adjusted, because adjusted ones are recalculated using later periods
    - markets: a class that follows `MarketSource` and never returns a quote later than `as_of`
 5. **Keep download and parsing separate**, so parsing can be tested without the network.
 6. **Handle publication delay.** State the `lag_days` callers should use. If values are revised after publication, say so in the docs, because a backtest on revised data looks better than it should.
