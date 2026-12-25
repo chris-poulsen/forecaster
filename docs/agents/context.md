@@ -4,7 +4,7 @@ Condensed map for agents. Code wins over this page; fix the page if they disagre
 
 ## State
 
-- Real: loaders (FEMA, claims, SNAP, BLS written but not yet run on real data), weekly Databricks load, explorer app.
+- Real: loaders (FEMA, claims, SNAP, BLS, BEA), weekly Databricks load, explorer app.
 - Synthetic only: impact estimate, scenario, backtest, demo.
 - Absent: market connectors, real forecasts, forecast UI, monthly forecasting.
 - Progress and next steps: `docs/projects/README.md`.
@@ -29,6 +29,7 @@ Condensed map for agents. Code wins over this page; fix the page if they disagre
 | `series/observations.py` | `validate`, `from_outcomes(series, df, period)`, `for_state(df, series, state)` (falls back to the census region), `known_as_of(df, as_of)` (delay from the catalogue) |
 | `series/sources.py` | `SOURCES`, `collect(folder)`: one failing source does not stop the others |
 | `series/bls.py` | `fetch` (needs `BLS_API_KEY`), `parse`, `load`; not seasonally adjusted |
+| `series/bea.py` | `fetch(folder)`, `parse(table, lines)`, `load(folder)`; quarterly and yearly |
 | `warehouse.py` | `prepare`, `load`, `record_versions`, `load_observations`, `SCHEMA = "workspace.forecaster"`, `SMALLEST_SHARE = 0.9` |
 | `dashboard.py` | `total_series`, `change`, `event_ledger`, `events_by_period` |
 
@@ -40,7 +41,7 @@ Outside the package: `app/streamlit_app.py`, `.github/workflows/{tests,weekly-lo
 | --- | --- | --- |
 | weekly outcome | `region, week (Monday), value > 0` | state code |
 | SNAP | `region, month, value` | state code |
-| `observations` | `series, region, period (Monday or first of month), value`; every series, long format | state code, or `northeast`, `midwest`, `south`, `west` when `Series.area` is `census region` |
+| `observations` | `series, region, period (first day of the week, month, quarter or year), value`; every series, long format | state code, or `northeast`, `midwest`, `south`, `west` when `Series.area` is `census region` |
 | `fema_events` | `id (fema-{incidentId}-{state}), category, region, start, severity` | state code |
 | `fema_declarations` | raw FEMA columns, all STRING | `state` |
 
@@ -58,6 +59,7 @@ key and value columns, `seen_at`, `removed`. It is append-only and cannot be reb
 
 ## Traps
 
+- `transfer_receipts` includes SNAP benefits, so it cannot be used to explain SNAP.
 - Two functions are named `known_as_of`: `outcomes` takes `lag_days`, `series` reads the
   catalogue.
 - New series go in `observations` only. Claims and SNAP also have their own tables because the

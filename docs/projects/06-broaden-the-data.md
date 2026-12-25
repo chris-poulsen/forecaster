@@ -18,9 +18,11 @@ move it are in the warehouse too.
   format and catalogue ([decision 5](../decisions/0005-one-format-for-every-series.md)), and a
   loader for state unemployment and employment. FRED was ruled out because of its terms.
 - **25 December 2026, [#23](https://github.com/chris-poulsen/forecaster/issues/23):** food,
-  rent and energy prices by census region, because BLS publishes none by state.
+  rent and energy prices by census region, because BLS publishes none by state. The first real BLS load succeeded the same day, with 70,266 values.
+- **25 December 2026, [#25](https://github.com/chris-poulsen/forecaster/issues/25):** personal
+  income, benefits and Medicaid each quarter, and population each year, from BEA.
 
 ## Where it stands
 
-The BLS loader has been tested only on made-up replies, because BLS needs a key that is not set up
-yet ([Operations](../operations.md)). Next are income and population.
+Jobs, prices, income and population load. Next are benefit rules, such as state SNAP policy
+choices, and related programs. Nothing has been tested as a driver yet.

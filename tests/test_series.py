@@ -5,7 +5,7 @@ from datetime import date
 import pandas as pd
 import pytest
 
-from forecaster.series import CATALOGUE, bls, for_state, from_outcomes, known_as_of, validate
+from forecaster.series import CATALOGUE, bea, bls, for_state, from_outcomes, known_as_of, validate
 from forecaster.series.sources import collect
 from forecaster.states import CENSUS_REGIONS, STATES
 
@@ -50,6 +50,8 @@ def test_series_with_different_frequencies_share_one_table():
     [
         (("unemployment_rate", "PA", "2026-01-02", 4.0), "right day"),
         (("initial_claims", "PA", "2026-01-01", 4.0), "right day"),
+        (("personal_income", "PA", "2026-02-01", 4.0), "right day"),
+        (("population", "PA", "2026-04-01", 4.0), "right day"),
         (("mystery", "PA", "2026-01-01", 4.0), "unknown"),
         (("unemployment_rate", "ZZ", "2026-01-01", 4.0), "unknown"),
         (("unemployment_rate", "south", "2026-01-01", 4.0), "unknown"),
@@ -152,3 +154,42 @@ def test_every_state_but_not_territories_has_one_region():
 def test_every_bls_series_is_in_the_catalogue():
     assert {name for name, _ in bls.SERIES.values()} <= set(CATALOGUE)
     assert bls.SERIES["CUUR0300SAF11"] == ("food_prices", "south")
+
+
+@pytest.mark.parametrize("day, known", [(date(2027, 1, 8), 0), (date(2027, 1, 9), 1)])
+def test_a_quarter_is_known_only_after_it_ends_and_is_published(day, known):
+    income = frame(("personal_income", "PA", "2026-07-01", 1.0))
+
+    assert len(known_as_of(income, day)) == known
+
+
+def bea_table(**changes) -> pd.DataFrame:
+    """A made-up table in BEA's layout, with ``changes`` applied to Pennsylvania's row."""
+    areas = [("00000", "United States"), *((f, "State") for f in bea.STATES_BY_FIPS)]
+    rows = [
+        {"GeoFIPS": f' "{fips}"', "GeoName": name, "LineCode": line, "2026:Q2": "5", "2026:Q3": "6"}
+        for fips, name in areas
+        for line in ("10", "2110")
+    ]
+    for row in rows:
+        if "42000" in row["GeoFIPS"]:
+            row.update({key.replace("_", ":"): value for key, value in changes.items()})
+    return pd.DataFrame([*rows, {"GeoFIPS": "Note: See the included footnote file."}])
+
+
+def test_bea_table_keeps_only_states_and_chosen_lines():
+    table = bea.parse(bea_table(**{"2026_Q3": "(NA)"}), {"10": "personal_income"})
+
+    assert set(table["series"]) == {"personal_income"}
+    assert len(table) == 2 * len(bea.STATES_BY_FIPS) - 1
+    assert for_state(table, "personal_income", "PA").to_dict() == {pd.Timestamp("2026-04-01"): 5}
+
+
+def test_a_malformed_bea_value_is_an_error():
+    with pytest.raises(ValueError):
+        bea.parse(bea_table(**{"2026_Q3": "6 est."}), {"10": "personal_income"})
+
+
+def test_a_state_missing_from_the_bea_table_is_an_error():
+    with pytest.raises(ValueError, match="nothing for 1 series"):
+        bea.parse(bea_table(LineCode="99"), {"10": "personal_income"})

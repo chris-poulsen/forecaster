@@ -19,7 +19,7 @@ It downloads the three public sources and rebuilds these tables in `workspace.fo
 `observations` is the shared table that forecasts will use. Claims and SNAP are in it as well as
 in their own tables, which the app still reads. If a source fails, or a series arrives with far
 fewer rows, its stored rows are kept, the other series are loaded, and the run ends as failed
-with the reason.
+with the reason. The log ends with the rows, areas and dates held for each series.
 
 Four history tables keep every version of a row that a load has seen:
 `fema_declarations_history`, `unemployment_claims_history`, `snap_households_history` and
