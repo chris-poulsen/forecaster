@@ -31,8 +31,9 @@ PERIODS = {
 }
 
 
-def main() -> None:
-    observations = pd.concat(
+def observations() -> pd.DataFrame:
+    """Return the target and drivers from the files saved by ``forecaster.pull``."""
+    return pd.concat(
         [
             from_outcomes("snap_households", snap.load(DATA / "snap.zip"), "month"),
             from_outcomes("initial_claims", claims.load(DATA / "eta539.csv"), "week"),
@@ -40,8 +41,15 @@ def main() -> None:
         ],
         ignore_index=True,
     )
+
+
+def main() -> None:
     result = run_monthly_backtest(
-        observations, "snap_households", MODELS, first=date(1991, 1, 1), test_from=date(2000, 1, 1)
+        observations(),
+        "snap_households",
+        MODELS,
+        first=date(1991, 1, 1),
+        test_from=date(2000, 1, 1),
     )
     table = pd.DataFrame({name: result.errors(*period) for name, period in PERIODS.items()}).T
     areas = result.forecasts["region"].nunique()

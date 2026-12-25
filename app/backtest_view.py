@@ -1,0 +1,196 @@
+"""The Forecast view: how past SNAP forecasts compared with what happened.
+
+It draws the files written by ``app/export_backtest.py``. It does not forecast the future.
+"""
+
+from pathlib import Path
+
+import pandas as pd
+import plotly.graph_objects as go
+import streamlit as st
+
+from forecaster import dashboard
+from forecaster.states import STATES
+
+DATA = Path(__file__).with_name("backtest")
+EVERY_STATE = "all"
+
+# Method column in the files, and its name on screen.
+SIMPLE = {"unchanged": "No change", "baseline": "Seasonal baseline"}
+MODELS = {
+    "with income": "Model with income",
+    "with claims": "Model with claims",
+    "with both": "Model with both",
+    "past growth": "Model with past growth",
+}
+NAMES = SIMPLE | MODELS
+EXPLAINED = (
+    "**No change** repeats the latest known number. **Seasonal baseline** takes the same months "
+    "a year earlier, scaled to the recent level. Each **model** corrects the baseline using past "
+    "growth, and may also use unemployment claims, personal income or both."
+)
+# Chosen to stay apart for color-blind readers, on light and dark cards.
+MODEL_COLOR, BASELINE_COLOR, UNCHANGED_COLOR = "#2a78d6", "#d9581a", "#1baf7a"
+ACTUAL_COLOR = "#8a8f98"
+COLORS = {"unchanged": UNCHANGED_COLOR, "baseline": BASELINE_COLOR}
+GRID = "rgba(128,128,128,0.18)"
+
+
+@st.cache_data
+def load(modified: float) -> tuple[pd.DataFrame, pd.DataFrame]:
+    """Return the errors and forecast paths. ``modified`` reloads them when they change."""
+    errors = pd.read_csv(DATA / "errors.csv", dtype={"span": str})
+    paths = pd.read_csv(DATA / "paths.csv", parse_dates=["as_of", "month"])
+    return errors, paths
+
+
+def pivot(errors: pd.DataFrame, kind: str) -> pd.DataFrame:
+    """Return errors with a row per period or year, in file order, and a column per method."""
+    rows = errors[errors["kind"] == kind]
+    table = rows.pivot(index="span", columns="method", values="error")
+    return table.reindex(rows["span"].unique())[list(NAMES)]
+
+
+def verdict(overall: pd.Series) -> str:
+    """Say in one sentence which method had the lowest error, and by how much."""
+    best = overall.idxmin()
+    if best == "unchanged":
+        return (
+            "Over all years since 2000, no method beat assuming that nothing changes, "
+            f"which was off by {overall[best]:.1%} on average."
+        )
+    return (
+        f"Over all years since 2000, {NAMES[best].lower()} had the lowest average error, "
+        f"{overall[best]:.1%}, against {overall['unchanged']:.1%} for assuming that nothing "
+        "changes."
+    )
+
+
+def layout(figure: go.Figure, **axes) -> go.Figure:
+    figure.update_layout(
+        height=340,
+        margin={"l": 0, "r": 0, "t": 8, "b": 0},
+        hovermode="x unified",
+        plot_bgcolor="rgba(0,0,0,0)",
+        paper_bgcolor="rgba(0,0,0,0)",
+        legend={"orientation": "h", "y": 1.14, "x": 1, "xanchor": "right"},
+        **axes,
+    )
+    return figure
+
+
+def paths_chart(paths: pd.DataFrame, model: str) -> go.Figure:
+    """Draw what happened, with each six-month forecast as a short line leaving it."""
+    actual = paths.drop_duplicates("month").sort_values("month")
+    figure = go.Figure(
+        go.Scatter(
+            x=actual["month"],
+            y=actual["actual"],
+            name="What happened",
+            mode="lines",
+            line={"color": ACTUAL_COLOR, "width": 3},
+            hovertemplate="%{y:,.0f}",
+        )
+    )
+    # A gap after each forecast keeps separate forecasts from being joined.
+    months, values = [], []
+    for _, path in paths.groupby("as_of"):
+        months += [*path["month"], None]
+        values += [*path[model], None]
+    figure.add_scatter(
+        x=months,
+        y=values,
+        name=f"{NAMES[model]} forecasts",
+        mode="lines",
+        line={"color": COLORS.get(model, MODEL_COLOR), "width": 2},
+        hovertemplate="%{y:,.0f}",
+    )
+    return layout(
+        figure,
+        yaxis={"gridcolor": GRID, "tickformat": "~s"},
+        xaxis={"showgrid": False, "hoverformat": "%b %Y"},
+    )
+
+
+def years_chart(years: pd.DataFrame, methods: list[str]) -> go.Figure:
+    figure = go.Figure()
+    for method in methods:
+        figure.add_scatter(
+            x=years.index.astype(int),
+            y=years[method],
+            name=NAMES[method],
+            mode="lines+markers",
+            line={"color": COLORS.get(method, MODEL_COLOR), "width": 2},
+            marker={"size": 8},
+            hovertemplate="%{y:.1%}",
+        )
+    return layout(
+        figure,
+        yaxis={"rangemode": "tozero", "gridcolor": GRID, "tickformat": ".0%"},
+        xaxis={"showgrid": False},
+    )
+
+
+def show(state: str) -> None:
+    region = EVERY_STATE if state == dashboard.ALL_STATES else state
+    st.title(STATES.get(state, "All states"))
+    st.caption("Testing SNAP household forecasts on past data, up to six months ahead")
+
+    files = [DATA / "errors.csv", DATA / "paths.csv"]
+    errors, paths = load(max(file.stat().st_mtime for file in files))
+    errors = errors[errors["region"] == region]
+    paths = paths[paths["region"] == region]
+    if errors.empty or paths.empty:
+        st.info("There are no test results for this state.")
+        return
+
+    st.warning(
+        "These are tests of forecasts on months that have already happened, not predictions. "
+        "No method is accurate enough to plan with yet."
+    )
+    periods = pivot(errors, "period")
+    overall = periods.loc["All"]
+    st.markdown(f"**{verdict(overall)}**")
+
+    with st.container(border=True, key="errors_card"):
+        st.subheader("Average error")
+        st.caption("How far off the forecasts were, in percent. Lower is better.")
+        table = periods.rename(columns=NAMES).rename(index={"All": "All years"})
+        table.index.name = "Forecasts made"
+        # A see-through shade reads in both color modes.
+        st.dataframe(
+            table.style.format("{:.1%}").highlight_min(
+                axis=1, props="background-color: rgba(42,120,214,0.28)"
+            )
+        )
+        st.caption(f"The lowest error in each row is shaded. {EXPLAINED}")
+
+    model = st.selectbox(
+        "Method to chart",
+        list(NAMES),
+        index=list(NAMES).index("with income"),
+        format_func=NAMES.get,
+    )
+
+    with st.container(border=True, key="paths_card"):
+        st.subheader("Forecasts against what happened")
+        st.plotly_chart(paths_chart(paths, model), config={"displayModeBar": False})
+        total = " Totals are summed over all states." if region == EVERY_STATE else ""
+        st.caption(
+            "Each short line is one forecast, made every January and July for the six months "
+            f"from then.{total}"
+        )
+
+    with st.container(border=True, key="years_card"):
+        st.subheader("Error by year")
+        methods = list(dict.fromkeys([model, *SIMPLE]))
+        st.plotly_chart(
+            years_chart(pivot(errors, "year"), methods), config={"displayModeBar": False}
+        )
+        st.caption("By the year the forecast was made. The latest year is not complete.")
+
+    st.caption(
+        f"Tested on SNAP data up to {paths['month'].max():%B %Y}. Claims, income and SNAP are the "
+        "latest revised figures, so live forecasts would likely do somewhat worse. These results "
+        "are saved with the app and do not update with the weekly data load."
+    )
