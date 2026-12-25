@@ -5,7 +5,7 @@ for each federal fiscal year from 1989, with a sheet per region. Within a sheet,
 name is followed by one row per month.
 
 The result is monthly, with columns ``region``, ``month`` and ``value``, so it is not the
-weekly outcome format and cannot yet be used by the backtest.
+weekly outcome format used by ``run_backtest``. ``run_monthly_backtest`` uses it instead.
 """
 
 import io

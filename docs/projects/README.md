@@ -6,7 +6,7 @@ What has been done, why, what happened and where each effort stands. For individ
 
 ## Status
 
-Last updated 24 December 2026.
+Last updated 25 December 2026.
 
 | Project | Status | Next step |
 | --- | --- | --- |
@@ -16,6 +16,7 @@ Last updated 24 December 2026.
 | [4. Test the idea on real events](04-test-on-real-events.md) | In progress: data loaded, test not run | [#5](https://github.com/chris-poulsen/forecaster/issues/5) |
 | [5. Markets and scenario app](05-markets-and-scenarios.md) | Not started, apart from groundwork | Depends on project 4 |
 | [6. Broaden the data](06-broaden-the-data.md) | In progress | Add related programs and older state rules |
+| [7. Forecast SNAP](07-forecast-snap.md) | First backtest run; no model is good enough yet | Measure how many people each rule change reaches |
 
 ```mermaid
 flowchart LR
@@ -25,6 +26,7 @@ flowchart LR
     D --> E[5. Markets and scenarios]
     C --> E
     B --> F[6. Broaden the data]:::current
+    F --> G[7. Forecast SNAP]:::current
     classDef current stroke-width:3px
 ```
 
