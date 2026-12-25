@@ -1,5 +1,7 @@
+import sqlite3
 from pathlib import Path
 
+import pandas as pd
 import pytest
 
 from forecaster import warehouse
@@ -20,6 +22,43 @@ class FakeCursor:
 
     def fetchone(self) -> tuple:
         return (self.existing_rows or 0,)
+
+
+CLAIMS = warehouse.Table(
+    "claims", Path("claims.csv"), "", 1, keys=("region", "week"), values=("value",)
+)
+
+
+class Warehouse:
+    """Runs the history statements for real, in SQLite."""
+
+    def __init__(self):
+        self.db = sqlite3.connect(":memory:")
+
+    def load(self, day: str, rows: dict[tuple[str, str], float | None]) -> None:
+        self.db.execute("DROP TABLE IF EXISTS main.claims")
+        self.db.execute("CREATE TABLE claims (region, week, value, loaded_at)")
+        self.db.executemany(
+            "INSERT INTO claims VALUES (?, ?, ?, ?)",
+            [(*key, value, day) for key, value in rows.items()],
+        )
+        self.record()
+
+    def record(self) -> None:
+        warehouse.record_versions(self.db.cursor(), CLAIMS, "main")
+
+    def history(self) -> list[tuple]:
+        return self.db.execute("SELECT * FROM claims_history ORDER BY seen_at, region").fetchall()
+
+    def known_on(self, day: str) -> dict[tuple[str, str], float | None]:
+        """The query in docs/operations.md."""
+        rows = self.db.execute(
+            "SELECT region, week, value FROM (SELECT *, ROW_NUMBER() OVER "
+            "(PARTITION BY region, week ORDER BY seen_at DESC) AS age "
+            "FROM claims_history WHERE seen_at <= ?) WHERE age = 1 AND NOT removed",
+            (day,),
+        )
+        return {(region, week): value for region, week, value in rows}
 
 
 def table(name: str, rows: int) -> warehouse.Table:
@@ -54,3 +93,47 @@ def test_a_shrunken_source_replaces_nothing(rows):
 )
 def test_hostname_drops_the_scheme_and_slash(value):
     assert warehouse.hostname(value) == "abc.cloud.databricks.com"
+
+
+def test_history_rebuilds_what_each_load_showed():
+    store = Warehouse()
+    loads = {
+        "2026-01-02": {("PA", "w1"): 10, ("OH", "w1"): 20},
+        "2026-01-09": {("PA", "w1"): 11, ("OH", "w1"): 20, ("PA", "w2"): 5},
+        "2026-01-16": {("PA", "w1"): 11, ("PA", "w2"): None},
+        "2026-01-23": {("PA", "w1"): 10, ("OH", "w1"): 20, ("PA", "w2"): 5},
+    }
+
+    for day, rows in loads.items():
+        store.load(day, rows)
+
+    for day, rows in loads.items():
+        assert store.known_on(day) == rows
+
+
+def test_history_keeps_only_changes():
+    store = Warehouse()
+    store.load("2026-01-02", {("PA", "w1"): 10, ("OH", "w1"): None})
+    store.load("2026-01-09", {("PA", "w1"): 10, ("OH", "w1"): None})
+    store.record()
+
+    assert len(store.history()) == 2
+
+
+def test_the_last_load_is_recorded_before_it_is_replaced():
+    cursor = FakeCursor(existing_rows=1)
+
+    warehouse.load(cursor, [CLAIMS])
+
+    steps = [s.split(" AS ")[0].split(" WITH ")[0] for s in cursor.statements]
+    replace = steps.index("CREATE OR REPLACE TABLE workspace.forecaster.claims")
+    record = "INSERT INTO workspace.forecaster.claims_history"
+    assert record in steps[:replace]
+    assert record in steps[replace:]
+
+
+def test_repeated_keys_are_refused():
+    rows = pd.DataFrame({"region": ["PA", "PA"], "week": ["w1", "w1"]})
+
+    with pytest.raises(ValueError, match="repeated keys"):
+        warehouse.check_keys("claims", rows, ("region", "week"))
