@@ -25,7 +25,7 @@ Condensed map for agents. Code wins over this page; fix the page if they disagre
 | `impact/estimate.py` | `estimate_impact(target, past_events, outcomes, as_of, weeks=6, similar=8, lag_days=0)`, `observed_lift`; `MIN_SIMILAR = 3` |
 | `impact/scenario.py` | `Scenario(quote, impact, weeks)` |
 | `backtest/` | `run_backtest(events, outcomes, test_from, weeks=6, lag_days=0)`, `brier_score` |
-| `warehouse.py` | `prepare`, `load`, `SCHEMA = "workspace.forecaster"`, `SMALLEST_SHARE = 0.9` |
+| `warehouse.py` | `prepare`, `load`, `record_versions`, `SCHEMA = "workspace.forecaster"`, `SMALLEST_SHARE = 0.9` |
 | `dashboard.py` | `total_series`, `change`, `event_ledger`, `events_by_period` |
 
 Outside the package: `app/streamlit_app.py`, `.github/workflows/{tests,weekly-load}.yml`.
@@ -39,7 +39,8 @@ Outside the package: `app/streamlit_app.py`, `.github/workflows/{tests,weekly-lo
 | `fema_events` | `id (fema-{incidentId}-{state}), category, region, start, severity` | state code |
 | `fema_declarations` | raw FEMA columns, all STRING | `state` |
 
-Databricks tables add `loaded_at`.
+Databricks tables add `loaded_at`. Declarations, claims and SNAP also have a `_history` table:
+key and value columns, `seen_at`, `removed`. It is append-only and cannot be rebuilt.
 
 ## Invariants
 
@@ -58,7 +59,9 @@ Databricks tables add `loaded_at`.
 - `run_backtest` takes finished `Event` objects and forecasts at the week each began. Events
   parsed without `as_of` carry category and severity that may not have been known then, and
   declarations can come after the incident starts. Resolve this before trusting a real backtest.
-- Claims and SNAP are latest revisions, not what was published at the time.
+- Claims and SNAP are latest revisions, not what was published at the time. The `_history`
+  tables hold versions seen since December 2026. `seen_at` is the load time, not the
+  publication date, and no forecast code reads them yet.
 - Claims drop zero weeks; gaps raise `NotEnoughHistory`. The baseline needs 60 unbroken weeks.
 - SNAP cannot go into `run_backtest`: it is monthly.
 - Overlapping events are not separated. 2020 and 2021 distort baselines.

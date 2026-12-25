@@ -3,7 +3,8 @@
 Run with ``python -m forecaster.warehouse``. It needs the ``databricks`` extra and the
 environment variables DATABRICKS_HOST, DATABRICKS_HTTP_PATH and DATABRICKS_TOKEN.
 
-Each table is rebuilt from the full source file, so a repeated run is harmless.
+Each table is rebuilt from the full source file, so a repeated run is harmless. Sources
+revise figures without saying so, so every version seen is also kept in a ``_history`` table.
 """
 
 import os
@@ -28,6 +29,11 @@ SMALLEST_SHARE = 0.9
 """A table is not replaced by one with fewer than this share of its rows."""
 
 
+DECLARATION_KEYS = ("femaDeclarationString", "placeCode")
+DECLARATION_VALUES = (*(c for c in fema.COLUMNS if c != "placeCode"), "incidentEndDate")
+"""Leaves out FEMA's ``lastRefresh``, which changes without the declaration changing."""
+
+
 @dataclass(frozen=True)
 class Table:
     name: str
@@ -35,6 +41,16 @@ class Table:
     columns: str
     """Column names and types, in the order they appear in the file."""
     rows: int
+    keys: tuple[str, ...] = ()
+    """Columns that identify a row. A table with keys also gets a history table."""
+    values: tuple[str, ...] = ()
+    """Columns whose changes are kept in the history table."""
+
+
+def check_keys(name: str, frame: pd.DataFrame, keys: tuple[str, ...]) -> None:
+    """Raise ValueError unless ``keys`` identify every row, which the history relies on."""
+    if frame[list(keys)].isna().any().any() or frame.duplicated(list(keys)).any():
+        raise ValueError(f"{name} has empty or repeated keys: {', '.join(keys)}")
 
 
 def report(message: str) -> None:
@@ -46,6 +62,7 @@ def prepare(folder: Path) -> list[Table]:
     """Download the sources into ``folder`` and return the tables to load."""
     declarations = fema.fetch(folder / "fema_declarations.csv")
     raw = pd.read_csv(declarations, dtype=str)
+    check_keys("fema_declarations", raw, DECLARATION_KEYS)
 
     events = folder / "fema_events.csv"
     parsed = pd.DataFrame([asdict(event) for event in fema.parse(raw)])
@@ -65,6 +82,8 @@ def prepare(folder: Path) -> list[Table]:
             declarations,
             ", ".join(f"`{column}` STRING" for column in raw.columns),
             len(raw),
+            keys=DECLARATION_KEYS,
+            values=DECLARATION_VALUES,
         ),
         Table(
             "fema_events",
@@ -77,12 +96,16 @@ def prepare(folder: Path) -> list[Table]:
             outcomes,
             "region STRING, week DATE, value DOUBLE",
             len(weekly),
+            keys=("region", "week"),
+            values=("value",),
         ),
         Table(
             "snap_households",
             households,
             "region STRING, month DATE, value DOUBLE",
             len(monthly),
+            keys=("region", "month"),
+            values=("value",),
         ),
     ]
 
@@ -96,8 +119,41 @@ def current_rows(cursor, name: str) -> int:
     return cursor.fetchone()[0]
 
 
+def record_versions(cursor, table: Table, schema: str = SCHEMA) -> None:
+    """Add to the history every row that is new, changed or gone since it was last recorded.
+
+    Nothing in the history is ever changed. ``seen_at`` is when a load first saw that version,
+    and ``removed`` marks a row the source no longer lists. Running it twice adds nothing.
+    """
+    current, history = f"{schema}.{table.name}", f"{schema}.{table.name}_history"
+    columns = (*table.keys, *table.values)
+    keys = ", ".join(table.keys)
+    same_row = " AND ".join(f"c.{key} = l.{key}" for key in table.keys)
+    changed = " OR ".join(f"c.{value} IS DISTINCT FROM l.{value}" for value in table.values)
+
+    cursor.execute(
+        f"CREATE TABLE IF NOT EXISTS {history} AS "
+        f"SELECT {', '.join(columns)}, loaded_at AS seen_at, false AS removed "
+        f"FROM {current} WHERE 1 = 0"
+    )
+    cursor.execute(
+        f"INSERT INTO {history} "
+        f"WITH ranked AS (SELECT *, ROW_NUMBER() OVER "
+        f"(PARTITION BY {keys} ORDER BY seen_at DESC) AS age FROM {history}), "
+        f"latest AS (SELECT * FROM ranked WHERE age = 1 AND NOT removed) "
+        f"SELECT {', '.join(f'c.{column}' for column in columns)}, c.loaded_at, false "
+        f"FROM {current} c LEFT JOIN latest l ON {same_row} "
+        f"WHERE l.{table.keys[0]} IS NULL OR {changed} "
+        f"UNION ALL "
+        f"SELECT {', '.join(f'l.{column}' for column in columns)}, "
+        f"(SELECT MAX(loaded_at) FROM {current}), true "
+        f"FROM latest l LEFT JOIN {current} c ON {same_row} "
+        f"WHERE c.{table.keys[0]} IS NULL"
+    )
+
+
 def load(cursor, tables: list[Table]) -> None:
-    """Upload each file and rebuild its table.
+    """Upload each file, rebuild its table and record what changed.
 
     Every table is checked before any is replaced, so a source that arrives cut short
     leaves last week's data in place.
@@ -105,14 +161,20 @@ def load(cursor, tables: list[Table]) -> None:
     cursor.execute(f"CREATE SCHEMA IF NOT EXISTS {SCHEMA}")
     cursor.execute(f"CREATE VOLUME IF NOT EXISTS {SCHEMA}.staging")
 
+    existing = set()
     for table in tables:
         before = current_rows(cursor, table.name)
+        if before:
+            existing.add(table.name)
         if table.rows == 0 or table.rows < before * SMALLEST_SHARE:
             raise ValueError(
                 f"{table.name} would go from {before:,} to {table.rows:,} rows; nothing replaced"
             )
 
     for table in tables:
+        if table.keys and table.name in existing:
+            # Usually adds nothing. It saves the last load if that was never recorded.
+            record_versions(cursor, table)
         remote = f"{VOLUME}/{table.name}.csv"
         cursor.execute(f"PUT '{table.file.as_posix()}' INTO '{remote}' OVERWRITE")
         cursor.execute(
@@ -122,6 +184,8 @@ def load(cursor, tables: list[Table]) -> None:
             f"mode => 'FAILFAST', schemaEvolutionMode => 'none', "
             f"schema => '{table.columns}')"
         )
+        if table.keys:
+            record_versions(cursor, table)
         report(f"{SCHEMA}.{table.name}: {current_rows(cursor, table.name):,} rows")
 
 

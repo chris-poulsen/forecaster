@@ -45,7 +45,7 @@ Run `python -m forecaster.pull` to download the three loaded sources into `data/
 - **Value.** Initial claims (column `c3`), not seasonally adjusted, for 53 states and territories.
 - **Week.** Source weeks run Sunday to Saturday and are labelled with the Monday inside them.
 - **Delay.** Use `lag_days=claims.LAG_DAYS` (10). This is a cautious reading of one observation on 24 December 2026, not a published schedule.
-- **Revisions.** States revise recent weeks, and the file holds only the latest figures, so a backtest on it will look somewhat better than a live forecast would have.
+- **Revisions.** States revise recent weeks, and the file holds only the latest figures, so a backtest on it will look somewhat better than a live forecast would have. Versions seen since December 2026 are kept in `unemployment_claims_history`.
 - **Gaps.** Weeks reporting zero claims are dropped. An estimate that needs a missing week raises `NotEnoughHistory`.
 - **Pandemic.** Claims in 2020 and 2021 are far outside the normal range and will distort baselines and estimates that touch them.
 
@@ -56,6 +56,6 @@ Run `python -m forecaster.pull` to download the three loaded sources into `data/
 - **Value.** Households participating in the month, without disaster supplements and replacements.
 - **Format.** `region`, `month`, `value`. It is monthly, so the weekly backtest cannot use it yet.
 - **Delay.** In December 2026 the newest month was September, so allow about three months.
-- **Revisions.** All figures can be revised, and the two newest months are marked preliminary or initial.
+- **Revisions.** All figures can be revised, and the two newest months are marked preliminary or initial. Versions seen since December 2026 are kept in `snap_households_history`.
 - **Breaks.** February 2019 is left out: a government shutdown moved its benefits into January. Changes in program rules also move the counts, apart from any event.
 - **File.** The download's name changes with each release, so the loader finds it on the data page.

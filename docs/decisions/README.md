@@ -7,3 +7,4 @@ One short file per choice that would be costly to reverse or that someone will l
 | [0001](0001-separate-likelihood-and-impact.md) | Model likelihood and impact separately | Accepted |
 | [0002](0002-backtest-on-public-data-first.md) | Backtest on public data first | Accepted |
 | [0003](0003-load-databricks-from-github-actions.md) | Load Databricks from GitHub Actions | Accepted |
+| [0004](0004-keep-every-version-seen.md) | Keep every version of the data we see | Accepted |
