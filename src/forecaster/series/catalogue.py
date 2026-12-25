@@ -34,10 +34,14 @@ class Series:
     category: str
     source: str
     terms_url: str
+    area: str = "state"
+    """``state``, or ``census region`` when the source publishes nothing smaller."""
 
     def __post_init__(self) -> None:
         if self.frequency not in ("week", "month"):
             raise ValueError(f"{self.id}: unknown frequency {self.frequency!r}")
+        if self.area not in ("state", "census region"):
+            raise ValueError(f"{self.id}: unknown area {self.area!r}")
         if self.category not in CATEGORIES:
             raise ValueError(f"{self.id}: unknown category {self.category!r}")
         if self.lag_days < 0:
@@ -47,6 +51,7 @@ class Series:
 LABOR = "U.S. Department of Labor, ETA 539"
 LABOR_TERMS = "https://www.dol.gov/general/aboutdol/copyright"
 BLS = "U.S. Bureau of Labor Statistics, Local Area Unemployment Statistics"
+BLS_PRICES = "U.S. Bureau of Labor Statistics, Consumer Price Index"
 BLS_TERMS = "https://www.bls.gov/developers/termsOfService.htm"
 
 CATALOGUE = {
@@ -91,6 +96,39 @@ CATALOGUE = {
             "labor market",
             BLS,
             BLS_TERMS,
+        ),
+        Series(
+            "food_prices",
+            "Food at home prices, not seasonally adjusted",
+            "index, 1982-84 = 100",
+            "month",
+            20,
+            "prices",
+            BLS_PRICES,
+            BLS_TERMS,
+            "census region",
+        ),
+        Series(
+            "rent_prices",
+            "Rent prices, not seasonally adjusted",
+            "index, 1982-84 = 100",
+            "month",
+            20,
+            "housing",
+            BLS_PRICES,
+            BLS_TERMS,
+            "census region",
+        ),
+        Series(
+            "energy_prices",
+            "Energy prices, not seasonally adjusted",
+            "index, 1982-84 = 100",
+            "month",
+            20,
+            "energy",
+            BLS_PRICES,
+            BLS_TERMS,
+            "census region",
         ),
     )
 }

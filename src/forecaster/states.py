@@ -1,4 +1,4 @@
-"""Names of the states and territories that the sources cover."""
+"""Names of the states and territories that the sources cover, and the regions they are in."""
 
 STATES = dict(
     pair.split(":")
@@ -14,3 +14,13 @@ STATES = dict(
         "WA:Washington,WV:West Virginia,WI:Wisconsin,WY:Wyoming"
     ).split(",")
 )
+
+CENSUS_REGIONS = {
+    "northeast": "CT ME MA NH NJ NY PA RI VT".split(),
+    "midwest": "IL IN IA KS MI MN MO NE ND OH SD WI".split(),
+    "south": "AL AR DE DC FL GA KY LA MD MS NC OK SC TN TX VA WV".split(),
+    "west": "AK AZ CA CO HI ID MT NV NM OR UT WA WY".split(),
+}
+"""The four regions the Census Bureau groups states into. Territories belong to none."""
+
+REGION_OF = {state: region for region, states in CENSUS_REGIONS.items() for state in states}

@@ -20,6 +20,7 @@ Do not add a Kalshi or Polymarket connector, or commit their data, until written
 | [Unemployment claims](https://catalog.data.gov/dataset/unemployment-insurance-weekly-claims-extended-benefits-trigger-data-eta-539) | Outcome | Weekly, by state since 1984 | Loader in `outcomes/claims.py` |
 | [SNAP households](https://www.fna.usda.gov/pd/supplemental-nutrition-assistance-program-snap) | Outcome to forecast | Monthly, by state since October 1988, about 3 months behind | Loader in `outcomes/snap.py` |
 | [State unemployment and employment](https://www.bls.gov/lau/) | Possible driver | Monthly, by state and Puerto Rico; requested from 1976 | Loader in `series/bls.py`, not yet run on real data |
+| [Consumer prices](https://www.bls.gov/cpi/) | Possible driver | Monthly, by census region; food at home, rent and energy, requested from 1976 | Loader in `series/bls.py`, not yet run on real data |
 | [211 help requests](https://data.wprdc.org/dataset/211-requests) | Outcome | Western Pennsylvania, January 2020 to August 2025, no longer updated | To be assessed |
 
 ## Data from organizations
@@ -67,10 +68,19 @@ Run `python -m forecaster.pull` to download the three loaded sources into `data/
 
 - **Values.** Unemployment rate and number of employed people, for 50 states, the District of Columbia and Puerto Rico.
 - **Not seasonally adjusted.** Adjusted figures are recalculated using later months, so a backtest on them would see the future.
-- **Access.** Needs a free key. It allows 500 requests a day, and a full load takes 9.
+- **Access.** Needs a free key. It allows 500 requests a day, and a full load, with prices, takes 9.
 - **Delay.** 45 days after the month ends. The [2027 schedule](https://www.bls.gov/schedule/news_release/laus.htm) is usually 17 to 26 days, but January's figures come out on 15 March.
 - **Revisions.** Recent months are preliminary and earlier ones can be revised. Versions seen by the load are kept in `observations_history`.
 - **Gaps.** Months marked "-" are left out.
+
+## Consumer prices (BLS CPI)
+
+Same terms and key as state unemployment.
+
+- **Values.** Price indexes for food at home, rent and energy, not seasonally adjusted, where 1982-84 is 100.
+- **Area.** BLS publishes no index by state. We use the four census regions, so every state in a region has the same figure and prices cannot explain differences between them. BLS also publishes nine smaller divisions, but we have not confirmed which items they cover or how far back they go.
+- **Delay.** 20 days after the month ends. The [2027 schedule](https://www.bls.gov/schedule/2027/home.htm) is 10 to 14 days.
+- **Gaps.** [October 2025](https://www.bls.gov/cpi/additional-resources/2025-federal-government-shutdown-impact-cpi-faq.htm) is missing because a government shutdown stopped collection. It is left out, not filled in.
 
 ## Not usable
 

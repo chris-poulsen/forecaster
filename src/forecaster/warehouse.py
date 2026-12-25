@@ -87,7 +87,7 @@ def prepare(folder: Path) -> list[Table]:
             "series",
             catalogue,
             "id STRING, name STRING, unit STRING, frequency STRING, lag_days INT, "
-            "category STRING, source STRING, terms_url STRING",
+            "category STRING, source STRING, terms_url STRING, area STRING",
             len(described),
         ),
         Table(

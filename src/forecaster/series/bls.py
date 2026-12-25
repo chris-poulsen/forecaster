@@ -1,8 +1,8 @@
-"""Load monthly unemployment and employment by state.
+"""Load monthly unemployment and employment by state, and consumer prices by census region.
 
-Source: U.S. Bureau of Labor Statistics, Local Area Unemployment Statistics, through the BLS
-Public Data API. BLS.gov cannot vouch for the data or analyses derived from these data after
-the data have been retrieved from BLS.gov.
+Source: U.S. Bureau of Labor Statistics, Local Area Unemployment Statistics and Consumer Price
+Index, through the BLS Public Data API. BLS.gov cannot vouch for the data or analyses derived
+from these data after the data have been retrieved from BLS.gov.
 
 The API needs a free registration key in the environment variable BLS_API_KEY. Without one,
 the daily limit is shared with everyone on the same network address, so it is often used up.
@@ -31,6 +31,9 @@ YEARS_PER_REQUEST = 20
 
 MEASURES = {"03": "unemployment_rate", "05": "employment"}
 
+PRICES = {"SAF11": "food_prices", "SEHA": "rent_prices", "SA0E": "energy_prices"}
+PRICE_AREAS = {"northeast": "0100", "midwest": "0200", "south": "0300", "west": "0400"}
+
 STATE_NUMBERS = dict(
     zip(
         "AL AK AZ AR CA CO CT DE DC FL GA HI ID IL IN IA KS KY LA ME MD MA MI MN MS MO MT NE NV NH "
@@ -45,8 +48,12 @@ SERIES = {
     f"LAUST{number}{'0' * 11}{measure}": (name, state)
     for measure, name in MEASURES.items()
     for state, number in STATE_NUMBERS.items()
+} | {
+    f"CUUR{area}{item}": (name, region)
+    for item, name in PRICES.items()
+    for region, area in PRICE_AREAS.items()
 }
-"""BLS series id to our series and state."""
+"""BLS series id to our series and area."""
 
 
 class MissingKey(RuntimeError):
@@ -99,12 +106,12 @@ def parse(replies: list[dict]) -> pd.DataFrame:
         # The documentation shows a list here.
         for group in results if isinstance(results, list) else [results]:
             for series in group["series"]:
-                name, state = SERIES[series["seriesID"]]
+                name, area = SERIES[series["seriesID"]]
                 for item in series["data"]:
                     if item["period"] == "M13" or item["value"].strip() == "-":
                         continue
                     month = pd.Timestamp(int(item["year"]), int(item["period"][1:]), 1)
-                    rows.append((name, state, month, float(item["value"].replace(",", ""))))
+                    rows.append((name, area, month, float(item["value"].replace(",", ""))))
     table = validate(pd.DataFrame(rows, columns=["series", "region", "period", "value"]))
     absent = set(SERIES.values()) - set(zip(table["series"], table["region"], strict=True))
     if absent:

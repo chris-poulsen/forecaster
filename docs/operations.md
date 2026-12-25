@@ -49,7 +49,7 @@ again is safe.
 It needs three repository secrets: `DATABRICKS_HOST`, `DATABRICKS_HTTP_PATH` and
 `DATABRICKS_TOKEN`.
 
-State unemployment also needs a `BLS_API_KEY` secret. Without it the load skips that source and
+State unemployment and consumer prices also need a `BLS_API_KEY` secret. Without it the load skips BLS and
 says so in the log. To set it up, [register with BLS](https://data.bls.gov/registrationEngine/)
 for a free key and add it as a
 [repository secret](https://github.com/chris-poulsen/forecaster/settings/secrets/actions). The

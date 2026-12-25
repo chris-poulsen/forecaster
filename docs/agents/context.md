@@ -25,8 +25,8 @@ Condensed map for agents. Code wins over this page; fix the page if they disagre
 | `impact/estimate.py` | `estimate_impact(target, past_events, outcomes, as_of, weeks=6, similar=8, lag_days=0)`, `observed_lift`; `MIN_SIMILAR = 3` |
 | `impact/scenario.py` | `Scenario(quote, impact, weeks)` |
 | `backtest/` | `run_backtest(events, outcomes, test_from, weeks=6, lag_days=0)`, `brier_score` |
-| `series/catalogue.py` | `CATALOGUE`, `Series(id, name, unit, frequency, lag_days, category, source, terms_url)`, `CATEGORIES` |
-| `series/observations.py` | `validate`, `from_outcomes(series, df, period)`, `known_as_of(df, as_of)` (delay from the catalogue) |
+| `series/catalogue.py` | `CATALOGUE`, `Series(id, name, unit, frequency, lag_days, category, source, terms_url, area)`, `CATEGORIES` |
+| `series/observations.py` | `validate`, `from_outcomes(series, df, period)`, `for_state(df, series, state)` (falls back to the census region), `known_as_of(df, as_of)` (delay from the catalogue) |
 | `series/sources.py` | `SOURCES`, `collect(folder)`: one failing source does not stop the others |
 | `series/bls.py` | `fetch` (needs `BLS_API_KEY`), `parse`, `load`; not seasonally adjusted |
 | `warehouse.py` | `prepare`, `load`, `record_versions`, `load_observations`, `SCHEMA = "workspace.forecaster"`, `SMALLEST_SHARE = 0.9` |
@@ -40,7 +40,7 @@ Outside the package: `app/streamlit_app.py`, `.github/workflows/{tests,weekly-lo
 | --- | --- | --- |
 | weekly outcome | `region, week (Monday), value > 0` | state code |
 | SNAP | `region, month, value` | state code |
-| `observations` | `series, region, period (Monday or first of month), value`; every series, long format | state code |
+| `observations` | `series, region, period (Monday or first of month), value`; every series, long format | state code, or `northeast`, `midwest`, `south`, `west` when `Series.area` is `census region` |
 | `fema_events` | `id (fema-{incidentId}-{state}), category, region, start, severity` | state code |
 | `fema_declarations` | raw FEMA columns, all STRING | `state` |
 

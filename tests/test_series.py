@@ -5,8 +5,9 @@ from datetime import date
 import pandas as pd
 import pytest
 
-from forecaster.series import bls, from_outcomes, known_as_of, validate
+from forecaster.series import CATALOGUE, bls, for_state, from_outcomes, known_as_of, validate
 from forecaster.series.sources import collect
+from forecaster.states import CENSUS_REGIONS, STATES
 
 
 def frame(*rows) -> pd.DataFrame:
@@ -51,6 +52,8 @@ def test_series_with_different_frequencies_share_one_table():
         (("initial_claims", "PA", "2026-01-01", 4.0), "right day"),
         (("mystery", "PA", "2026-01-01", 4.0), "unknown"),
         (("unemployment_rate", "ZZ", "2026-01-01", 4.0), "unknown"),
+        (("unemployment_rate", "south", "2026-01-01", 4.0), "unknown"),
+        (("food_prices", "PA", "2026-01-01", 4.0), "unknown"),
         (("unemployment_rate", "PA", "2026-01-01", None), "empty"),
     ],
 )
@@ -125,3 +128,27 @@ def test_one_bad_source_does_not_stop_the_others(tmp_path, monkeypatch):
     assert len(result.observations) == 1
     assert result.failed == {"broken": "OSError: no answer"}
     assert list(result.skipped) == ["unset"]
+
+
+def test_a_state_gets_its_regions_prices():
+    prices = frame(
+        ("food_prices", "south", "2026-01-01", 310.0),
+        ("food_prices", "northeast", "2026-01-01", 320.0),
+        ("unemployment_rate", "PA", "2026-01-01", 4.0),
+    )
+
+    assert list(for_state(prices, "food_prices", "PA")) == [320.0]
+    assert list(for_state(prices, "unemployment_rate", "PA")) == [4.0]
+    assert for_state(prices, "food_prices", "PR").empty
+
+
+def test_every_state_but_not_territories_has_one_region():
+    in_regions = [state for states in CENSUS_REGIONS.values() for state in states]
+
+    assert len(in_regions) == len(set(in_regions)) == 51
+    assert set(STATES) - set(in_regions) == {"GU", "PR", "VI"}
+
+
+def test_every_bls_series_is_in_the_catalogue():
+    assert {name for name, _ in bls.SERIES.values()} <= set(CATALOGUE)
+    assert bls.SERIES["CUUR0300SAF11"] == ("food_prices", "south")
