@@ -6,7 +6,8 @@ Condensed map for agents. Code wins over this page; fix the page if they disagre
 
 - Real: loaders (FEMA, claims, SNAP, BLS, BEA, SNAP waivers), SNAP rule changes list, weekly Databricks load, explorer app.
 - Synthetic only: impact estimate, scenario, backtest, demo.
-- Absent: market connectors, real forecasts, forecast UI, monthly forecasting.
+- Real but not good enough to use: monthly SNAP backtest. "No change" beats every model since 2020.
+- Absent: market connectors, live forecasts, forecast UI.
 - Progress and next steps: `docs/projects/README.md`.
 
 ## Map (`src/forecaster/`)
@@ -26,6 +27,8 @@ Condensed map for agents. Code wins over this page; fix the page if they disagre
 | `impact/estimate.py` | `estimate_impact(target, past_events, outcomes, as_of, weeks=6, similar=8, lag_days=0)`, `observed_lift`; `MIN_SIMILAR = 3` |
 | `impact/scenario.py` | `Scenario(quote, impact, weeks)` |
 | `backtest/` | `run_backtest(events, outcomes, test_from, weeks=6, lag_days=0)`, `brier_score` |
+| `backtest/monthly.py` | `run_monthly_backtest(observations, target, models, first, test_from)`, `MonthlyBacktest.errors(start, end)`, `monthly_baseline` |
+| `backtest/snap.py` | `python -m forecaster.backtest.snap`; needs the files from `pull` |
 | `series/catalogue.py` | `CATALOGUE`, `Series(id, name, unit, frequency, lag_days, category, source, terms_url, area)`, `CATEGORIES` |
 | `series/observations.py` | `validate`, `from_outcomes(series, df, period)`, `for_state(df, series, state)` (falls back to the census region), `known_as_of(df, as_of)` (delay from the catalogue) |
 | `series/sources.py` | `SOURCES`, `collect(folder)`: one failing source does not stop the others |
@@ -81,7 +84,9 @@ key and value columns, `seen_at`, `removed`. It is append-only and cannot be reb
   tables hold versions seen since December 2026. `seen_at` is the load time, not the
   publication date, and no forecast code reads them yet.
 - Claims drop zero weeks; gaps raise `NotEnoughHistory`. The baseline needs 60 unbroken weeks.
-- SNAP cannot go into `run_backtest`: it is monthly.
+- SNAP cannot go into `run_backtest`: it is monthly. Use `run_monthly_backtest`, and report the
+  "no change" forecast beside the baseline, because it is harder to beat.
+- Results to September 2026 have been seen, so they are no longer an untouched test period.
 - Overlapping events are not separated. 2020 and 2021 distort baselines.
 - Light and dark colors live in `.streamlit/config.toml` and again in the `STYLE` CSS of the
   app (card color matches `secondaryBackgroundColor`). Change both, and check both modes.

@@ -60,7 +60,7 @@ Run `python -m forecaster.pull` to download the loaded sources into `data/`, whi
 [Terms](https://www.usda.gov/policies-and-links): most information on USDA sites is public domain and may be copied, with credit to the U.S. Department of Agriculture.
 
 - **Value.** Households participating in the month, without disaster supplements and replacements.
-- **Format.** `region`, `month`, `value`. It is monthly, so the weekly backtest cannot use it yet.
+- **Format.** `region`, `month`, `value`. It is monthly, so it has its own backtest, `backtest/snap.py`.
 - **Delay.** In December 2026 the newest month was September, so allow about three months.
 - **Revisions.** All figures can be revised, and the two newest months are marked preliminary or initial. Versions seen since December 2026 are kept in `snap_households_history`.
 - **Breaks.** February 2019 is left out: a government shutdown moved its benefits into January. Changes in program rules also move the counts, apart from any event.
