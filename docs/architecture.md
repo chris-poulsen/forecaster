@@ -77,7 +77,7 @@ sequenceDiagram
 | `series` | One shared format and catalogue for every data series, and the loaders for new ones |
 | `markets` | Defines what a market connector must do. Only an in-memory one exists. |
 | `impact` | Seasonal baseline, impact estimate and scenario |
-| `backtest` | Replays past events and scores probabilities |
+| `backtest` | Replays past events, tests monthly forecasts with and without drivers, and scores probabilities |
 | `download`, `pull` | Save the public files to disk |
 | `warehouse` | Loads the files into Databricks |
 | `dashboard`, `states` | Shape tables for the app, without any Streamlit code |

@@ -21,8 +21,11 @@ move it are in the warehouse too.
   rent and energy prices by census region, because BLS publishes none by state. The first real BLS load succeeded the same day, with 70,266 values.
 - **25 December 2026, [#25](https://github.com/chris-poulsen/forecaster/issues/25):** personal
   income, benefits and Medicaid each quarter, and population each year, from BEA.
+- **25 December 2026, [#27](https://github.com/chris-poulsen/forecaster/issues/27):** state
+  waivers of the SNAP work time limit since 2019, and a list of national rule changes. Two of
+  USDA's reports turned out to leave out or repeat a state.
 
 ## Where it stands
 
-Jobs, prices, income and population load. Next are benefit rules, such as state SNAP policy
-choices, and related programs. Nothing has been tested as a driver yet.
+Jobs, prices, income, population and SNAP rules load. Next are related programs and older state
+policy choices. Nothing has been tested as a driver yet.

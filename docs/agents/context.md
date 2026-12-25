@@ -4,9 +4,10 @@ Condensed map for agents. Code wins over this page; fix the page if they disagre
 
 ## State
 
-- Real: loaders (FEMA, claims, SNAP, BLS, BEA), weekly Databricks load, explorer app.
+- Real: loaders (FEMA, claims, SNAP, BLS, BEA, SNAP waivers), SNAP rule changes list, weekly Databricks load, explorer app.
 - Synthetic only: impact estimate, scenario, backtest, demo.
-- Absent: market connectors, real forecasts, forecast UI, monthly forecasting.
+- Real but not good enough to use: monthly SNAP backtest. "No change" beats every model since 2020.
+- Absent: market connectors, live forecasts, forecast UI.
 - Progress and next steps: `docs/projects/README.md`.
 
 ## Map (`src/forecaster/`)
@@ -15,6 +16,7 @@ Condensed map for agents. Code wins over this page; fix the page if they disagre
 | --- | --- |
 | `types.py` | `Event(id, category, region, start, severity 0..1)`, `MarketQuote(..., as_of tz-aware)`, `Impact(low, mean, high, similar_event_ids)` |
 | `events/fema.py` | `fetch(path)`, `parse(df, as_of=None)`, `load(path, as_of=None)`, `severity(areas)` |
+| `events/policy.py` | `load(path=LIST, as_of=None)`, `PolicyChange`; reads `snap_policy.csv`, edited by hand |
 | `events/similarity.py` | `find_similar(target, candidates, limit)`; `SEVERITY_SCALE`, `OTHER_REGION_WEIGHT` |
 | `outcomes/weekly.py` | `validate`, `known_as_of(df, as_of, lag_days=0)`, `region_series`, `week_start` |
 | `outcomes/claims.py` | `fetch`, `parse`, `load`; `LAG_DAYS = 10`; weekly |
@@ -25,11 +27,14 @@ Condensed map for agents. Code wins over this page; fix the page if they disagre
 | `impact/estimate.py` | `estimate_impact(target, past_events, outcomes, as_of, weeks=6, similar=8, lag_days=0)`, `observed_lift`; `MIN_SIMILAR = 3` |
 | `impact/scenario.py` | `Scenario(quote, impact, weeks)` |
 | `backtest/` | `run_backtest(events, outcomes, test_from, weeks=6, lag_days=0)`, `brier_score` |
+| `backtest/monthly.py` | `run_monthly_backtest(observations, target, models, first, test_from)`, `MonthlyBacktest.errors(start, end)`, `monthly_baseline` |
+| `backtest/snap.py` | `python -m forecaster.backtest.snap`; needs the files from `pull` |
 | `series/catalogue.py` | `CATALOGUE`, `Series(id, name, unit, frequency, lag_days, category, source, terms_url, area)`, `CATEGORIES` |
 | `series/observations.py` | `validate`, `from_outcomes(series, df, period)`, `for_state(df, series, state)` (falls back to the census region), `known_as_of(df, as_of)` (delay from the catalogue) |
 | `series/sources.py` | `SOURCES`, `collect(folder)`: one failing source does not stop the others |
 | `series/bls.py` | `fetch` (needs `BLS_API_KEY`), `parse`, `load`; not seasonally adjusted |
 | `series/bea.py` | `fetch(folder)`, `parse(table, lines)`, `load(folder)`; quarterly and yearly |
+| `series/waivers.py` | `fetch(folder)`, `parse(text)`, `load(folder)`; `REPORTS` lists file names by fiscal quarter |
 | `warehouse.py` | `prepare`, `load`, `record_versions`, `load_observations`, `SCHEMA = "workspace.forecaster"`, `SMALLEST_SHARE = 0.9` |
 | `dashboard.py` | `total_series`, `change`, `event_ledger`, `events_by_period` |
 
@@ -62,6 +67,10 @@ key and value columns, `seen_at`, `removed`. It is append-only and cannot be reb
 - `transfer_receipts` includes SNAP benefits, so it cannot be used to explain SNAP.
 - Two functions are named `known_as_of`: `outcomes` takes `lag_days`, `series` reads the
   catalogue.
+- A failing "SNAP waivers" source usually means a new report has an unexpected file name. Add it
+  to `waivers.REPORTS`.
+- `snap_time_limit_waiver` had little effect while the limit was suspended, April 2020 to June
+  2023.
 - New series go in `observations` only. Claims and SNAP also have their own tables because the
   app reads them.
 
@@ -75,7 +84,9 @@ key and value columns, `seen_at`, `removed`. It is append-only and cannot be reb
   tables hold versions seen since December 2026. `seen_at` is the load time, not the
   publication date, and no forecast code reads them yet.
 - Claims drop zero weeks; gaps raise `NotEnoughHistory`. The baseline needs 60 unbroken weeks.
-- SNAP cannot go into `run_backtest`: it is monthly.
+- SNAP cannot go into `run_backtest`: it is monthly. Use `run_monthly_backtest`, and report the
+  "no change" forecast beside the baseline, because it is harder to beat.
+- Results to September 2026 have been seen, so they are no longer an untouched test period.
 - Overlapping events are not separated. 2020 and 2021 distort baselines.
 - Light and dark colors live in `.streamlit/config.toml` and again in the `STYLE` CSS of the
   app (card color matches `secondaryBackgroundColor`). Change both, and check both modes.
