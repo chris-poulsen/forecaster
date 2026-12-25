@@ -1,0 +1,53 @@
+"""Collects observations from every source, so that one failing does not stop the others."""
+
+from collections.abc import Callable
+from dataclasses import dataclass, field
+from pathlib import Path
+
+import pandas as pd
+
+from forecaster.outcomes import claims, snap
+from forecaster.series import bls
+from forecaster.series.observations import COLUMNS, from_outcomes
+
+
+def read_claims(folder: Path) -> pd.DataFrame:
+    return from_outcomes("initial_claims", claims.load(folder / "eta539.csv"), "week")
+
+
+def read_snap(folder: Path) -> pd.DataFrame:
+    return from_outcomes("snap_households", snap.load(folder / "snap.zip"), "month")
+
+
+def read_bls(folder: Path) -> pd.DataFrame:
+    return bls.load(bls.fetch(folder / "bls.json"))
+
+
+SOURCES: dict[str, Callable[[Path], pd.DataFrame]] = {
+    "Unemployment claims": read_claims,
+    "SNAP households": read_snap,
+    "BLS": read_bls,
+}
+"""Each returns observations. Claims and SNAP read files that were downloaded earlier."""
+
+
+@dataclass
+class Collected:
+    observations: pd.DataFrame
+    skipped: dict[str, str] = field(default_factory=dict)
+    """Sources that are not set up, with the reason."""
+    failed: dict[str, str] = field(default_factory=dict)
+
+
+def collect(folder: Path, sources: dict | None = None) -> Collected:
+    """Read every source and return what arrived, and what did not."""
+    frames, skipped, failed = [], {}, {}
+    for name, read in (SOURCES if sources is None else sources).items():
+        try:
+            frames.append(read(folder))
+        except bls.MissingKey as reason:
+            skipped[name] = str(reason)
+        except Exception as error:  # Any fault in one source must leave the rest unaffected.
+            failed[name] = f"{type(error).__name__}: {error}"
+    table = pd.concat(frames, ignore_index=True) if frames else pd.DataFrame(columns=COLUMNS)
+    return Collected(table, skipped, failed)

@@ -32,6 +32,7 @@ streamlit run app/streamlit_app.py   # explore the data
 | `markets` | Supplies event probabilities. Each prediction market gets its own connector. |
 | `events` | Finds past events of the same type, close in severity and place. |
 | `outcomes` | Defines the weekly demand table and hides anything not yet published on a given date. |
+| `series` | Holds every data series in one shared format, whatever its source or frequency. |
 | `impact` | Compares demand after similar events with a seasonal baseline, giving a likely range. |
 | `backtest` | Replays past events in order and compares the forecasts with the baseline. |
 
