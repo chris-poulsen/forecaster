@@ -23,5 +23,6 @@ All on 24 December 2026.
 ## Where it stands
 
 It runs locally. Deployment to Streamlit Community Cloud has not been recorded; see
-[Operations](../operations.md). The Forecast tab is a placeholder, and the rest of the app work
+[Operations](../operations.md). The Forecast tab shows the SNAP test results
+([project 7](07-forecast-snap.md)), and the rest of the app work
 is in [project 5](05-markets-and-scenarios.md).

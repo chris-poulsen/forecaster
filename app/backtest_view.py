@@ -61,7 +61,8 @@ def verdict(overall: pd.Series) -> str:
         )
     return (
         f"Over all years since 2000, {NAMES[best].lower()} had the lowest average error, "
-        f"{overall[best]:.1%}, against {overall['unchanged']:.1%} for assuming that nothing changes."
+        f"{overall[best]:.1%}, against {overall['unchanged']:.1%} for assuming that nothing "
+        "changes."
     )
 
 
