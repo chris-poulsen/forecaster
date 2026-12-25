@@ -14,6 +14,7 @@ record of similar past events says what it would do.
 | --- | --- |
 | Download FEMA disasters, weekly unemployment claims and monthly SNAP households | Works |
 | Explore that data in the app | Works |
+| See how past SNAP forecasts did, in the app | Works, not accurate enough to use |
 | Run a forecast and backtest on made-up data | Works, as a demonstration only |
 | Forecast a real upcoming event | Not built yet |
 | Get live probabilities from a prediction market | Not built yet |
@@ -61,7 +62,9 @@ In the app you can:
 
 The app follows your device's light or dark setting.
 
-The **Forecast** tab is a placeholder.
+The **Forecast** tab shows how SNAP household forecasts did on past months. For a state, or all
+states together, it has a table of errors by period, a chart of forecasts against what happened,
+and the error for each year. It does not predict future months.
 
 ## Reading the data
 

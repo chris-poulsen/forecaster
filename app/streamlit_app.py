@@ -17,6 +17,8 @@ import streamlit as st
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
+import backtest_view  # noqa: E402
+
 from forecaster import dashboard, warehouse  # noqa: E402
 from forecaster.outcomes import claims, snap  # noqa: E402
 from forecaster.states import STATES  # noqa: E402
@@ -73,7 +75,8 @@ STYLE = """
   background:transparent}
 .st-key-mode button[aria-checked="true"] {background:var(--selected) !important}
 .st-key-mode button[aria-checked="true"] p {color:var(--selected-text)}
-.st-key-claims_card, .st-key-events_card, [data-testid="stMetric"] {background:var(--card)}
+.st-key-claims_card, .st-key-events_card, .st-key-errors_card, .st-key-paths_card,
+.st-key-years_card, [data-testid="stMetric"] {background:var(--card)}
 .stMainBlockContainer {padding-top:3rem}
 </style>
 """
@@ -258,6 +261,15 @@ def analyze(tables: dict[str, pd.DataFrame], ledger: pd.DataFrame, state: str) -
         )
 
 
+def state_picker() -> str:
+    return st.selectbox(
+        "State",
+        [dashboard.ALL_STATES, *sorted(STATES, key=STATES.get)],
+        format_func=lambda code: STATES.get(code, "All states"),
+        key="state",
+    )
+
+
 def main() -> None:
     st.set_page_config(page_title="Forecaster", layout="wide")
     st.markdown(STYLE, unsafe_allow_html=True)
@@ -276,8 +288,9 @@ def main() -> None:
         )
 
     if mode == "Forecast":
-        st.title("Forecast")
-        st.info("Coming in a later version.")
+        with st.sidebar:
+            state = state_picker()
+        backtest_view.show(state)
         return
 
     try:
@@ -288,11 +301,7 @@ def main() -> None:
         return
 
     with st.sidebar:
-        state = st.selectbox(
-            "State",
-            [dashboard.ALL_STATES, *sorted(STATES, key=STATES.get)],
-            format_func=lambda code: STATES.get(code, "All states"),
-        )
+        state = state_picker()
         source = "Databricks" if databricks_settings() else "local files"
         st.caption(
             f"Data from {source}. This product uses the Federal Emergency Management Agency's "

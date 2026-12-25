@@ -37,6 +37,10 @@ using only months published by then. Average percentage error, where lower is be
   either (23). This looks back at few states, so it is a lead and not proof. The largest fall,
   Arizona at 46%, was not explained by it alone.
 
+**25 December 2026, results in the app.** The Forecast tab now shows the test results by state:
+errors by period and year, and past forecasts against what happened. The results are saved in
+`app/backtest/` by `python app/export_backtest.py`, so they change only when that is run again.
+
 ## Limits
 
 - Claims, income and SNAP are the latest revised figures, so live forecasts would do somewhat worse.
