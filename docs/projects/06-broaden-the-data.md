@@ -24,8 +24,12 @@ move it are in the warehouse too.
 - **25 December 2026, [#27](https://github.com/chris-poulsen/forecaster/issues/27):** state
   waivers of the SNAP work time limit since 2019, and a list of national rule changes. Two of
   USDA's reports turned out to leave out or repeat a state.
+- **25 December 2026, [#31](https://github.com/chris-poulsen/forecaster/issues/31):** monthly
+  Medicaid enrollment by state since June 2017. USAFacts, Our World in Data and Google Trends were
+  checked too. The agencies they draw on are the better source.
 
 ## Where it stands
 
-Jobs, prices, income, population and SNAP rules load. Next are related programs and older state
-policy choices. Nothing has been tested as a driver yet.
+Jobs, prices, income, population, Medicaid and SNAP rules load. Next is USDA's sample of SNAP
+households, which has to be downloaded by hand, and then older state policy choices. Claims and
+income have been tested as drivers of SNAP ([project 7](07-forecast-snap.md)).

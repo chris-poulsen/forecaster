@@ -4,7 +4,7 @@ Condensed map for agents. Code wins over this page; fix the page if they disagre
 
 ## State
 
-- Real: loaders (FEMA, claims, SNAP, BLS, BEA, SNAP waivers), SNAP rule changes list, weekly Databricks load, explorer app.
+- Real: loaders (FEMA, claims, SNAP, BLS, BEA, Medicaid, SNAP waivers), SNAP rule changes list, weekly Databricks load, explorer app.
 - Synthetic only: impact estimate, scenario, backtest, demo.
 - Real but not good enough to use: monthly SNAP backtest. "No change" beats every model since 2020.
 - Absent: market connectors, live forecasts, forecast UI.
@@ -34,6 +34,7 @@ Condensed map for agents. Code wins over this page; fix the page if they disagre
 | `series/sources.py` | `SOURCES`, `collect(folder)`: one failing source does not stop the others |
 | `series/bls.py` | `fetch` (needs `BLS_API_KEY`), `parse`, `load`; not seasonally adjusted |
 | `series/bea.py` | `fetch(folder)`, `parse(table, lines)`, `load(folder)`; quarterly and yearly |
+| `series/medicaid.py` | `fetch(path)`, `parse(table)`, `load(path)`; monthly since June 2017 |
 | `series/waivers.py` | `fetch(folder)`, `parse(text)`, `load(folder)`; `REPORTS` lists file names by fiscal quarter |
 | `warehouse.py` | `prepare`, `load`, `record_versions`, `load_observations`, `SCHEMA = "workspace.forecaster"`, `SMALLEST_SHARE = 0.9` |
 | `dashboard.py` | `total_series`, `change`, `event_ledger`, `events_by_period` |
@@ -67,6 +68,8 @@ key and value columns, `seen_at`, `removed`. It is append-only and cannot be reb
 - `transfer_receipts` includes SNAP benefits, so it cannot be used to explain SNAP.
 - Two functions are named `known_as_of`: `outcomes` takes `lag_days`, `series` reads the
   catalogue.
+- `medicaid_enrollment` is people each month, and `medicaid_benefits` is spending each quarter.
+  Removals were frozen from March 2020 to March 2023.
 - A failing "SNAP waivers" source usually means a new report has an unexpected file name. Add it
   to `waivers.REPORTS`.
 - `snap_time_limit_waiver` had little effect while the limit was suspended, April 2020 to June

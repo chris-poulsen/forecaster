@@ -7,7 +7,7 @@ from pathlib import Path
 import pandas as pd
 
 from forecaster.outcomes import claims, snap
-from forecaster.series import bea, bls, waivers
+from forecaster.series import bea, bls, medicaid, waivers
 from forecaster.series.observations import COLUMNS, from_outcomes
 
 
@@ -27,6 +27,10 @@ def read_bea(folder: Path) -> pd.DataFrame:
     return bea.load(bea.fetch(folder))
 
 
+def read_medicaid(folder: Path) -> pd.DataFrame:
+    return medicaid.load(medicaid.fetch(folder / "medicaid.csv"))
+
+
 def read_waivers(folder: Path) -> pd.DataFrame:
     return waivers.load(waivers.fetch(folder / "waivers"))
 
@@ -36,6 +40,7 @@ SOURCES: dict[str, Callable[[Path], pd.DataFrame]] = {
     "SNAP households": read_snap,
     "BLS": read_bls,
     "BEA": read_bea,
+    "Medicaid": read_medicaid,
     "SNAP waivers": read_waivers,
 }
 """Each returns observations. Claims and SNAP read files that were downloaded earlier."""

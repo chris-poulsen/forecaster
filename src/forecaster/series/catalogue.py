@@ -164,6 +164,16 @@ CATALOGUE = {
             BEA_TERMS,
         ),
         Series(
+            "medicaid_enrollment",
+            "People enrolled in Medicaid or CHIP",
+            "people",
+            "month",
+            100,
+            "benefit administration",
+            "Centers for Medicare & Medicaid Services, Performance Indicator dataset",
+            "https://www.usa.gov/government-works",
+        ),
+        Series(
             "population",
             "Population at midyear",
             "people",
