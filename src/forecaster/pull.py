@@ -7,7 +7,7 @@ from pathlib import Path
 
 from forecaster.events import fema
 from forecaster.outcomes import claims, snap
-from forecaster.series import bea, bls, waivers
+from forecaster.series import bea, bls, medicaid, waivers
 
 DATA = Path("data")
 
@@ -36,6 +36,9 @@ def main() -> None:
 
     slow = bea.load(bea.fetch(DATA))
     print(f"BEA: {len(slow):,} values for {', '.join(sorted(set(slow['series'])))}")
+
+    enrolled = medicaid.load(medicaid.fetch(DATA / "medicaid.csv"))
+    print(f"Medicaid: {len(enrolled):,} state months to {enrolled['period'].max():%Y-%m}")
 
     rules = waivers.load(waivers.fetch(DATA / "waivers"))
     print(f"SNAP waivers: {len(rules):,} state quarters to {rules['period'].max():%Y-%m}")

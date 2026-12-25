@@ -23,6 +23,7 @@ Do not add a Kalshi or Polymarket connector, or commit their data, until written
 | [Consumer prices](https://www.bls.gov/cpi/) | Possible driver | Monthly, by census region; food at home, rent and energy, requested from 1976 | Loader in `series/bls.py` |
 | [Personal income and benefits](https://www.bea.gov/data/income-saving/personal-income-by-state) | Possible driver | Quarterly, by state since 1948, about 3 months behind | Loader in `series/bea.py` |
 | [Population](https://www.bea.gov/data/income-saving/personal-income-by-state) | To turn counts into rates | Yearly, by state since 1929 | Loader in `series/bea.py` |
+| [Medicaid and CHIP enrollment](https://data.medicaid.gov/dataset/6165f45b-ca93-5bb5-9d06-db29c692a360) | Possible driver | Monthly, by state since June 2017, about 3 months behind | Loader in `series/medicaid.py` |
 | [SNAP time limit waivers](https://www.fna.usda.gov/snap/waivers/timelimit/2025-2029) | Possible driver | Quarterly, by state since January 2019, with gaps | Loader in `series/waivers.py` |
 | National SNAP rule changes | Possible driver | 13 changes since 2020, kept by hand | List in `events/snap_policy.csv` |
 | [211 help requests](https://data.wprdc.org/dataset/211-requests) | Outcome | Western Pennsylvania, January 2020 to August 2025, no longer updated | To be assessed |
@@ -96,6 +97,19 @@ Same terms and key as state unemployment.
 - **Seasonally adjusted.** BEA has no unadjusted quarterly figures by state in this file. A revised quarter can reflect later ones, so a backtest will look somewhat better than a live forecast.
 - **Delay.** 100 days after the quarter ends: the third quarter of 2026 came out on 23 December and the fourth is due on 31 March. For population, 120 days after the year ends is an estimate; on 25 December 2026 the newest year was 2025.
 
+## Medicaid and CHIP enrollment
+
+[Terms](https://www.usa.gov/government-works): listed by the source as a U.S. government work. Checked on 25 December 2026.
+
+- **Value.** People enrolled in Medicaid or the Children's Health Insurance Program, for 50 states and the District of Columbia.
+- **Different from `medicaid_benefits`.** That series is quarterly spending, from BEA.
+- **Delay.** 100 days after the month ends. August 2026 came out on 30 November.
+- **Revisions.** Each month is published as preliminary, then updated a month later. We use the updated count where there is one, so a backtest will look slightly better than a live forecast.
+- **Gaps.** Rhode Island reported zero for December 2024, so that month is left out. The source also has September 2013, which is left out because nothing follows it until 2017.
+- **Not strictly comparable between states.** Footnotes say that some count anyone enrolled during the month or include people with limited benefits. Compare changes within a state.
+- **Applications.** The same file counts new applications. They are not loaded, because many states report zeros or change what they count.
+- **Pandemic.** States could not remove most people from Medicaid from March 2020 to March 2023, so enrollment rose and then fell for reasons unrelated to need.
+
 ## SNAP time limit waivers
 
 Same terms as SNAP households. Checked on 25 December 2026.
@@ -119,3 +133,15 @@ Kept by hand in `src/forecaster/events/snap_policy.csv` and loaded into `snap_po
 ## Not usable
 
 **FRED.** Its [terms](https://fred.stlouisfed.org/legal/) prohibit storing its content in a database without written consent, and using it to develop AI or other software. Get the same series from the agency that publishes them.
+
+## Sites that republish agency data
+
+Checked on 25 December 2026. Use them to find out what exists, then load it from the agency.
+
+- **[USAFacts](https://usafacts.org/terms-and-conditions).** Its own content is CC BY-SA 4.0, and it says the government figures it quotes are not under copyright.
+- **[Our World in Data](https://ourworldindata.org/faqs).** Its own data is CC BY, but most of what it shows belongs to other providers with their own terms. It is mainly by country.
+- **[Google Trends](https://developers.google.com/search/apis/trends).** The official API is open only to approved testers and covers the last five years. Do not scrape the website instead.
+
+## Waiting for a way to get it
+
+**SNAP household sample.** USDA's [public use files](https://snapqcdata.net/datafiles) describe a sample of SNAP households each year since 1996, by state, including adults who could face the work time limit. The site refuses automated downloads, so the files have to be downloaded by hand. Commit only totals by state, never household rows.
