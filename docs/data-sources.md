@@ -19,8 +19,10 @@ Do not add a Kalshi or Polymarket connector, or commit their data, until written
 | [FEMA disaster declarations](https://www.fema.gov/about/openfema/disaster-declarations-summaries) | Past events | Since 1953, by county since 1964 | Loader in `events/fema.py` |
 | [Unemployment claims](https://catalog.data.gov/dataset/unemployment-insurance-weekly-claims-extended-benefits-trigger-data-eta-539) | Outcome | Weekly, by state since 1984 | Loader in `outcomes/claims.py` |
 | [SNAP households](https://www.fna.usda.gov/pd/supplemental-nutrition-assistance-program-snap) | Outcome to forecast | Monthly, by state since October 1988, about 3 months behind | Loader in `outcomes/snap.py` |
-| [State unemployment and employment](https://www.bls.gov/lau/) | Possible driver | Monthly, by state and Puerto Rico; requested from 1976 | Loader in `series/bls.py`, not yet run on real data |
-| [Consumer prices](https://www.bls.gov/cpi/) | Possible driver | Monthly, by census region; food at home, rent and energy, requested from 1976 | Loader in `series/bls.py`, not yet run on real data |
+| [State unemployment and employment](https://www.bls.gov/lau/) | Possible driver | Monthly, by state and Puerto Rico; requested from 1976 | Loader in `series/bls.py` |
+| [Consumer prices](https://www.bls.gov/cpi/) | Possible driver | Monthly, by census region; food at home, rent and energy, requested from 1976 | Loader in `series/bls.py` |
+| [Personal income and benefits](https://www.bea.gov/data/income-saving/personal-income-by-state) | Possible driver | Quarterly, by state since 1948, about 3 months behind | Loader in `series/bea.py` |
+| [Population](https://www.bea.gov/data/income-saving/personal-income-by-state) | To turn counts into rates | Yearly, by state since 1929 | Loader in `series/bea.py` |
 | [211 help requests](https://data.wprdc.org/dataset/211-requests) | Outcome | Western Pennsylvania, January 2020 to August 2025, no longer updated | To be assessed |
 
 ## Data from organizations
@@ -81,6 +83,16 @@ Same terms and key as state unemployment.
 - **Area.** BLS publishes no index by state. We use the four census regions, so every state in a region has the same figure and prices cannot explain differences between them. BLS also publishes nine smaller divisions, but we have not confirmed which items they cover or how far back they go.
 - **Delay.** 20 days after the month ends. The [2027 schedule](https://www.bls.gov/schedule/2027/home.htm) is 10 to 14 days.
 - **Gaps.** [October 2025](https://www.bls.gov/cpi/additional-resources/2025-federal-government-shutdown-impact-cpi-faq.htm) is missing because a government shutdown stopped collection. It is left out, not filled in.
+
+## Income, benefits and population (BEA)
+
+[Terms](https://apps.bea.gov/API/_pdf/bea_api_tos.pdf), written for its API: say "This product uses the Bureau of Economic Analysis (BEA) Data API but is not endorsed or certified by BEA." We use its zip files, which need no key. Checked on 25 December 2026.
+
+- **Values.** Personal income, all government benefits paid to people, and Medicaid benefits, in thousands of dollars at annual rates and not adjusted for inflation. Population is the Census Bureau's midyear estimate, taken from BEA's file because it covers every year since 1929 in one place.
+- **Coverage.** 50 states and the District of Columbia, not Puerto Rico. Alaska and Hawaii start in 1950.
+- **Benefits include SNAP.** Do not use `transfer_receipts` to explain SNAP: part of it is SNAP itself.
+- **Seasonally adjusted.** BEA has no unadjusted quarterly figures by state in this file. A revised quarter can reflect later ones, so a backtest will look somewhat better than a live forecast.
+- **Delay.** 100 days after the quarter ends: the third quarter of 2026 came out on 23 December and the fourth is due on 31 March. For population, 120 days after the year ends is an estimate; on 25 December 2026 the newest year was 2025.
 
 ## Not usable
 

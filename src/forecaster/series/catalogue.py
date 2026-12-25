@@ -28,7 +28,7 @@ class Series:
     name: str
     unit: str
     frequency: str
-    """``week`` (starting Monday) or ``month``."""
+    """``week`` (starting Monday), ``month``, ``quarter`` or ``year``."""
     lag_days: int
     """Days from the end of a period until its value is published. Err on the late side."""
     category: str
@@ -38,7 +38,7 @@ class Series:
     """``state``, or ``census region`` when the source publishes nothing smaller."""
 
     def __post_init__(self) -> None:
-        if self.frequency not in ("week", "month"):
+        if self.frequency not in ("week", "month", "quarter", "year"):
             raise ValueError(f"{self.id}: unknown frequency {self.frequency!r}")
         if self.area not in ("state", "census region"):
             raise ValueError(f"{self.id}: unknown area {self.area!r}")
@@ -52,6 +52,8 @@ LABOR = "U.S. Department of Labor, ETA 539"
 LABOR_TERMS = "https://www.dol.gov/general/aboutdol/copyright"
 BLS = "U.S. Bureau of Labor Statistics, Local Area Unemployment Statistics"
 BLS_PRICES = "U.S. Bureau of Labor Statistics, Consumer Price Index"
+BEA = "U.S. Bureau of Economic Analysis, regional accounts"
+BEA_TERMS = "https://apps.bea.gov/API/_pdf/bea_api_tos.pdf"
 BLS_TERMS = "https://www.bls.gov/developers/termsOfService.htm"
 
 CATALOGUE = {
@@ -129,6 +131,46 @@ CATALOGUE = {
             BLS_PRICES,
             BLS_TERMS,
             "census region",
+        ),
+        Series(
+            "personal_income",
+            "Personal income, seasonally adjusted",
+            "thousands of dollars, annual rate",
+            "quarter",
+            100,
+            "income and wages",
+            BEA,
+            BEA_TERMS,
+        ),
+        Series(
+            "transfer_receipts",
+            "Government benefits paid to people, seasonally adjusted",
+            "thousands of dollars, annual rate",
+            "quarter",
+            100,
+            "benefit administration",
+            BEA,
+            BEA_TERMS,
+        ),
+        Series(
+            "medicaid_benefits",
+            "Medicaid benefits, seasonally adjusted",
+            "thousands of dollars, annual rate",
+            "quarter",
+            100,
+            "benefit administration",
+            BEA,
+            BEA_TERMS,
+        ),
+        Series(
+            "population",
+            "Population at midyear",
+            "people",
+            "year",
+            120,
+            "population and migration",
+            BEA,
+            BEA_TERMS,
         ),
     )
 }

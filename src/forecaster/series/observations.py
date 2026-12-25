@@ -4,7 +4,7 @@ One row per series, region and period, with these columns:
 
     series  id in the catalogue
     region  state or territory code, or a census region such as ``south``
-    period  first day of the week (a Monday) or month
+    period  first day of the week (a Monday), month, quarter or year
     value   the figure, in the series' unit
 """
 
@@ -17,6 +17,19 @@ from forecaster.states import CENSUS_REGIONS, REGION_OF, STATES
 
 COLUMNS = ["series", "region", "period", "value"]
 KEYS = ["series", "region", "period"]
+
+LENGTHS = {
+    "week": pd.DateOffset(weeks=1),
+    "month": pd.DateOffset(months=1),
+    "quarter": pd.DateOffset(months=3),
+    "year": pd.DateOffset(years=1),
+}
+STARTS = {
+    "week": lambda days: days.day_of_week == 0,
+    "month": lambda days: days.is_month_start,
+    "quarter": lambda days: days.is_quarter_start,
+    "year": lambda days: days.is_year_start,
+}
 
 
 def validate(observations: pd.DataFrame) -> pd.DataFrame:
@@ -38,8 +51,7 @@ def validate(observations: pd.DataFrame) -> pd.DataFrame:
         if unknown:
             raise ValueError(f"{series} has unknown regions: {sorted(unknown)}")
         days = pd.DatetimeIndex(rows["period"])
-        weekly = CATALOGUE[series].frequency == "week"
-        if not ((days.day_of_week == 0) if weekly else (days.day == 1)).all():
+        if not STARTS[CATALOGUE[series].frequency](days).all():
             raise ValueError(f"{series}: a period does not start on the right day")
     return table.sort_values(KEYS, ignore_index=True)
 
@@ -58,8 +70,7 @@ def known_as_of(observations: pd.DataFrame, as_of: date) -> pd.DataFrame:
     kept = []
     for series, rows in observations.groupby("series"):
         about = CATALOGUE[series]
-        length = pd.DateOffset(weeks=1) if about.frequency == "week" else pd.DateOffset(months=1)
-        published = rows["period"] + length + pd.Timedelta(days=about.lag_days)
+        published = rows["period"] + LENGTHS[about.frequency] + pd.Timedelta(days=about.lag_days)
         kept.append(rows[published <= pd.Timestamp(as_of)])
     return pd.concat(kept) if kept else observations
 

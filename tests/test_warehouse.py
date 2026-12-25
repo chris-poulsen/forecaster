@@ -179,3 +179,14 @@ def test_nothing_is_replaced_when_no_series_arrived(tmp_path):
     warehouse.load_observations(cursor, observations(employment=1), tmp_path)
 
     assert not replaced(cursor)
+
+
+def test_the_log_describes_each_series(capsys):
+    class Cursor(FakeCursor):
+        def fetchall(self) -> list:
+            return [("employment", 63440, 52, "1976-01-01", "2026-11-01")]
+
+    warehouse.report_series(Cursor())
+
+    expected = "employment: 63,440 rows, 52 areas, 1976-01-01 to 2026-11-01"
+    assert expected in capsys.readouterr().out

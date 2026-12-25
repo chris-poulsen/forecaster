@@ -7,7 +7,7 @@ from pathlib import Path
 import pandas as pd
 
 from forecaster.outcomes import claims, snap
-from forecaster.series import bls
+from forecaster.series import bea, bls
 from forecaster.series.observations import COLUMNS, from_outcomes
 
 
@@ -23,10 +23,15 @@ def read_bls(folder: Path) -> pd.DataFrame:
     return bls.load(bls.fetch(folder / "bls.json"))
 
 
+def read_bea(folder: Path) -> pd.DataFrame:
+    return bea.load(bea.fetch(folder))
+
+
 SOURCES: dict[str, Callable[[Path], pd.DataFrame]] = {
     "Unemployment claims": read_claims,
     "SNAP households": read_snap,
     "BLS": read_bls,
+    "BEA": read_bea,
 }
 """Each returns observations. Claims and SNAP read files that were downloaded earlier."""
 

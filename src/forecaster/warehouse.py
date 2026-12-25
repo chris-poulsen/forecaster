@@ -216,6 +216,16 @@ def load_observations(cursor, observations: pd.DataFrame, folder: Path) -> list[
     return shrunken
 
 
+def report_series(cursor) -> None:
+    """Print what the shared table holds for each series, so a run can be checked by eye."""
+    cursor.execute(
+        f"SELECT series, COUNT(*), COUNT(DISTINCT region), MIN(period), MAX(period) "
+        f"FROM {SCHEMA}.observations GROUP BY series ORDER BY series"
+    )
+    for series, rows, areas, first, last in cursor.fetchall():
+        report(f"  {series}: {rows:,} rows, {areas} areas, {first} to {last}")
+
+
 def load(cursor, tables: list[Table]) -> None:
     """Upload each file, rebuild its table and record what changed.
 
@@ -279,6 +289,8 @@ def main() -> None:
                 load(cursor, tables)
                 collected = collect(Path(folder))
                 shrunken = load_observations(cursor, collected.observations, Path(folder))
+                if current_rows(cursor, "observations"):
+                    report_series(cursor)
     for name, reason in collected.skipped.items():
         report(f"Skipped {name}: {reason}")
     problems = [f"{name}: {reason}" for name, reason in collected.failed.items()]

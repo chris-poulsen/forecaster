@@ -7,7 +7,7 @@ from pathlib import Path
 
 from forecaster.events import fema
 from forecaster.outcomes import claims, snap
-from forecaster.series import bls
+from forecaster.series import bea, bls
 
 DATA = Path("data")
 
@@ -33,6 +33,9 @@ def main() -> None:
     else:
         months = monthly["period"]
         print(f"BLS: {len(monthly):,} values, {months.min():%Y-%m} to {months.max():%Y-%m}")
+
+    slow = bea.load(bea.fetch(DATA))
+    print(f"BEA: {len(slow):,} values for {', '.join(sorted(set(slow['series'])))}")
 
 
 if __name__ == "__main__":
