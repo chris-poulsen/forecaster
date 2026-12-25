@@ -14,6 +14,7 @@ It downloads the three public sources and rebuilds these tables in `workspace.fo
 | `unemployment_claims` | state and week |
 | `snap_households` | state and month |
 | `series` | data series: its unit, frequency, publication delay, category and terms |
+| `snap_policy_changes` | national SNAP rule changes, from the list in the code |
 | `observations` | series, region and period, for every series in `series` |
 
 `observations` is the shared table that forecasts will use. Claims and SNAP are in it as well as

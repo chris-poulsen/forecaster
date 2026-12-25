@@ -4,7 +4,7 @@ Condensed map for agents. Code wins over this page; fix the page if they disagre
 
 ## State
 
-- Real: loaders (FEMA, claims, SNAP, BLS, BEA), weekly Databricks load, explorer app.
+- Real: loaders (FEMA, claims, SNAP, BLS, BEA, SNAP waivers), SNAP rule changes list, weekly Databricks load, explorer app.
 - Synthetic only: impact estimate, scenario, backtest, demo.
 - Absent: market connectors, real forecasts, forecast UI, monthly forecasting.
 - Progress and next steps: `docs/projects/README.md`.
@@ -15,6 +15,7 @@ Condensed map for agents. Code wins over this page; fix the page if they disagre
 | --- | --- |
 | `types.py` | `Event(id, category, region, start, severity 0..1)`, `MarketQuote(..., as_of tz-aware)`, `Impact(low, mean, high, similar_event_ids)` |
 | `events/fema.py` | `fetch(path)`, `parse(df, as_of=None)`, `load(path, as_of=None)`, `severity(areas)` |
+| `events/policy.py` | `load(path=LIST, as_of=None)`, `PolicyChange`; reads `snap_policy.csv`, edited by hand |
 | `events/similarity.py` | `find_similar(target, candidates, limit)`; `SEVERITY_SCALE`, `OTHER_REGION_WEIGHT` |
 | `outcomes/weekly.py` | `validate`, `known_as_of(df, as_of, lag_days=0)`, `region_series`, `week_start` |
 | `outcomes/claims.py` | `fetch`, `parse`, `load`; `LAG_DAYS = 10`; weekly |
@@ -30,6 +31,7 @@ Condensed map for agents. Code wins over this page; fix the page if they disagre
 | `series/sources.py` | `SOURCES`, `collect(folder)`: one failing source does not stop the others |
 | `series/bls.py` | `fetch` (needs `BLS_API_KEY`), `parse`, `load`; not seasonally adjusted |
 | `series/bea.py` | `fetch(folder)`, `parse(table, lines)`, `load(folder)`; quarterly and yearly |
+| `series/waivers.py` | `fetch(folder)`, `parse(text)`, `load(folder)`; `REPORTS` lists file names by fiscal quarter |
 | `warehouse.py` | `prepare`, `load`, `record_versions`, `load_observations`, `SCHEMA = "workspace.forecaster"`, `SMALLEST_SHARE = 0.9` |
 | `dashboard.py` | `total_series`, `change`, `event_ledger`, `events_by_period` |
 
@@ -62,6 +64,10 @@ key and value columns, `seen_at`, `removed`. It is append-only and cannot be reb
 - `transfer_receipts` includes SNAP benefits, so it cannot be used to explain SNAP.
 - Two functions are named `known_as_of`: `outcomes` takes `lag_days`, `series` reads the
   catalogue.
+- A failing "SNAP waivers" source usually means a new report has an unexpected file name. Add it
+  to `waivers.REPORTS`.
+- `snap_time_limit_waiver` had little effect while the limit was suspended, April 2020 to June
+  2023.
 - New series go in `observations` only. Claims and SNAP also have their own tables because the
   app reads them.
 

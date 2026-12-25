@@ -23,13 +23,15 @@ Do not add a Kalshi or Polymarket connector, or commit their data, until written
 | [Consumer prices](https://www.bls.gov/cpi/) | Possible driver | Monthly, by census region; food at home, rent and energy, requested from 1976 | Loader in `series/bls.py` |
 | [Personal income and benefits](https://www.bea.gov/data/income-saving/personal-income-by-state) | Possible driver | Quarterly, by state since 1948, about 3 months behind | Loader in `series/bea.py` |
 | [Population](https://www.bea.gov/data/income-saving/personal-income-by-state) | To turn counts into rates | Yearly, by state since 1929 | Loader in `series/bea.py` |
+| [SNAP time limit waivers](https://www.fna.usda.gov/snap/waivers/timelimit/2025-2029) | Possible driver | Quarterly, by state since January 2019, with gaps | Loader in `series/waivers.py` |
+| National SNAP rule changes | Possible driver | 13 changes since 2020, kept by hand | List in `events/snap_policy.csv` |
 | [211 help requests](https://data.wprdc.org/dataset/211-requests) | Outcome | Western Pennsylvania, January 2020 to August 2025, no longer updated | To be assessed |
 
 ## Data from organizations
 
 Accept weekly totals only, never records about individual people. Keep the data out of this public repository, along with anything that identifies the organization without its written permission.
 
-Run `python -m forecaster.pull` to download the three loaded sources into `data/`, which Git ignores.
+Run `python -m forecaster.pull` to download the loaded sources into `data/`, which Git ignores.
 
 ## FEMA disaster declarations
 
@@ -93,6 +95,26 @@ Same terms and key as state unemployment.
 - **Benefits include SNAP.** Do not use `transfer_receipts` to explain SNAP: part of it is SNAP itself.
 - **Seasonally adjusted.** BEA has no unadjusted quarterly figures by state in this file. A revised quarter can reflect later ones, so a backtest will look somewhat better than a live forecast.
 - **Delay.** 100 days after the quarter ends: the third quarter of 2026 came out on 23 December and the fourth is due on 31 March. For population, 120 days after the year ends is an estimate; on 25 December 2026 the newest year was 2025.
+
+## SNAP time limit waivers
+
+Same terms as SNAP households. Checked on 25 December 2026.
+
+- **What it is.** Adults without dependents can lose SNAP after three months unless they work. A state can have that limit waived everywhere or in some areas.
+- **Value.** 1 for the whole state, 0.5 for part of it, 0 for none. The reports do not say how large a part is.
+- **Format.** One PDF each fiscal quarter. The loader checks the states it reads against the counts printed in the report. File names vary, so known ones are listed in the code. Later ones are tried under the usual name, and the load reports a failure if a past quarter cannot be found.
+- **Gaps.** 27 reports were found. None was found for April and July 2019, July 2020, April 2022 or April 2025. Montana has no value for October 2022, nor Montana and Alaska for January 2023, because the reports leave them out or list them twice.
+- **Delay.** Treated as known once its quarter ends. Reports describe the start of the quarter but do not say when they were published, and some were corrected later.
+- **Suspension.** From April 2020 to June 2023 the limit was suspended nationwide, so a waiver changed little.
+
+## National SNAP rule changes
+
+Kept by hand in `src/forecaster/events/snap_policy.csv` and loaded into `snap_policy_changes`. Each entry has the date it was announced, the date it started, and a link to the USDA or Federal Register document, except the 2020 suspension, which links to a copy of the USDA memo.
+
+- Forecasts may use a change only from its announcement. Where that date is not confirmed, the start date is used, which is later.
+- Proposed rules are left out until they are final.
+- Many rules reach a household only when its benefits are next renewed, so the effect spreads over months after the start date.
+- The list is not complete. It leaves out the reduced payments of early November 2025, which were reversed on 13 November.
 
 ## Not usable
 

@@ -54,6 +54,7 @@ BLS = "U.S. Bureau of Labor Statistics, Local Area Unemployment Statistics"
 BLS_PRICES = "U.S. Bureau of Labor Statistics, Consumer Price Index"
 BEA = "U.S. Bureau of Economic Analysis, regional accounts"
 BEA_TERMS = "https://apps.bea.gov/API/_pdf/bea_api_tos.pdf"
+USDA_TERMS = "https://www.usda.gov/policies-and-links"
 BLS_TERMS = "https://www.bls.gov/developers/termsOfService.htm"
 
 CATALOGUE = {
@@ -77,7 +78,7 @@ CATALOGUE = {
             100,
             "benefit administration",
             "U.S. Department of Agriculture, SNAP Data Tables",
-            "https://www.usda.gov/policies-and-links",
+            USDA_TERMS,
         ),
         Series(
             "unemployment_rate",
@@ -171,6 +172,16 @@ CATALOGUE = {
             "population and migration",
             BEA,
             BEA_TERMS,
+        ),
+        Series(
+            "snap_time_limit_waiver",
+            "SNAP work time limit waived",
+            "1 = whole state, 0.5 = part, 0 = none",
+            "quarter",
+            0,
+            "benefit rules",
+            "U.S. Department of Agriculture, ABAWD Waiver Status",
+            USDA_TERMS,
         ),
     )
 }

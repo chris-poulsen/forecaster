@@ -14,7 +14,7 @@ from pathlib import Path
 
 import pandas as pd
 
-from forecaster.events import fema
+from forecaster.events import fema, policy
 from forecaster.outcomes import claims, snap
 from forecaster.series import CATALOGUE
 from forecaster.series.sources import collect
@@ -82,7 +82,17 @@ def prepare(folder: Path) -> list[Table]:
     described = pd.DataFrame([asdict(series) for series in CATALOGUE.values()])
     described.to_csv(catalogue, index=False)
 
+    rules = folder / "snap_policy_changes.csv"
+    changes = pd.DataFrame([asdict(change) for change in policy.load()])
+    changes.to_csv(rules, index=False)
+
     return [
+        Table(
+            "snap_policy_changes",
+            rules,
+            "id STRING, announced DATE, starts DATE, category STRING, change STRING, source STRING",
+            len(changes),
+        ),
         Table(
             "series",
             catalogue,

@@ -1,0 +1,14 @@
+id,announced,starts,category,change,source
+time-limit-suspended,2020-03-20,2020-04-01,benefit rules,Work time limit suspended nationwide during the pandemic,https://www.cwda.org/sites/main/files/file-attachments/ffcra-impact-on-abawd-timelimit.pdf
+food-plan-raised,2021-08-16,2021-10-01,benefit rules,Benefits raised after the Thrifty Food Plan was re-evaluated,https://www.usda.gov/about-usda/news/press-releases/2021/08/16/usda-modernizes-thrifty-food-plan-updates-snap-benefits
+emergency-allotments-end,2022-12-29,2023-03-01,benefit rules,Pandemic emergency allotments ended in every state still paying them,https://ers.usda.gov/sites/default/files/_laserfiche/publications/112884/EIB-291.pdf
+time-limit-returns,2023-07-01,2023-07-01,benefit rules,Work time limit back in force after the pandemic suspension,https://ers.usda.gov/sites/default/files/_laserfiche/publications/112884/EIB-291.pdf
+time-limit-age-50,2023-06-03,2023-09-01,benefit rules,"Work time limit extended to age 50, with new exceptions for veterans, homeless people and former foster youth",https://www.federalregister.gov/d/2024-08338
+time-limit-age-52,2023-06-03,2023-10-01,benefit rules,Work time limit extended to age 52,https://www.federalregister.gov/d/2024-08338
+time-limit-age-54,2023-06-03,2024-10-01,benefit rules,Work time limit extended to age 54,https://www.federalregister.gov/d/2024-08338
+time-limit-age-64,2025-07-04,2025-07-04,benefit rules,"Work time limit extended to age 64 and to parents whose children are all 14 or older, and the 2023 exceptions removed",https://www.usda.gov/sites/default/files/guidance-documents/fns.snap-obbb-implementation.pdf
+noncitizen-limits,2025-07-04,2025-07-04,benefit rules,Fewer groups of noncitizens are eligible,https://www.usda.gov/sites/default/files/guidance-documents/fns.snap-obbb-alien-eligibility.pdf
+utility-allowance-limits,2025-07-04,2025-07-04,benefit rules,Energy assistance no longer brings a higher utility deduction unless someone in the household is elderly or disabled,https://www.usda.gov/sites/default/files/guidance-documents/fns.snap-obbb-implementation.pdf
+job-shortage-waivers-end,2025-10-03,2025-11-02,benefit rules,Time limit waivers granted for a lack of jobs were ended early,https://www.usda.gov/sites/default/files/guidance-documents/fns.snap-obbb-abawd-waivers-implementation.pdf
+state-admin-share-rises,2025-07-04,2026-10-01,government funding,States pay 75% of administrative costs instead of 50%,https://www.usda.gov/sites/default/files/guidance-documents/fns.snap-obbb-implementation.pdf
+state-benefit-share-begins,2025-07-04,2027-10-01,government funding,States with high payment error rates begin paying up to 15% of benefits,https://www.usda.gov/sites/default/files/guidance-documents/fns.snap-obbb-implementation.pdf
