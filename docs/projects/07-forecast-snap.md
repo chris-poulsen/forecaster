@@ -41,6 +41,11 @@ using only months published by then. Average percentage error, where lower is be
 errors by period and year, and past forecasts against what happened. The results are saved in
 `app/backtest/` by `python app/export_backtest.py`, so they change only when that is run again.
 
+**26 December 2026, How it works page
+([#34](https://github.com/chris-poulsen/forecaster/issues/34)).** The Forecast tab explains the
+logic in plain language, with diagrams, and marks what works today and what is planned. It is
+updated with every change to the logic.
+
 ## Limits
 
 - Claims, income and SNAP are the latest revised figures, so live forecasts would do somewhat worse.
