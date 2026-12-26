@@ -26,5 +26,6 @@ python -m forecaster.demo
 
 - Work on a branch and open a pull request that names its issue, such as `Closes #12`. Do not push to `main` or merge.
 - Update `docs/` in the same pull request when behavior, data sources or design change, including `docs/agents/context.md`.
+- When the way a forecast is made, tested or fed changes, update the app's **How it works** page (`app/how_it_works.py`) in the same pull request. Keep it readable for someone non-technical, and mark what works today and what is planned.
 - When a milestone or major feature lands, update its page in `docs/projects/`. Routine commits do not need an entry.
 - Skills for recurring tasks are in `.claude/skills/`.

@@ -1,0 +1,256 @@
+"""The How it works page: what the forecasting logic does, in plain language.
+
+Keep it matching the code. When the way a forecast is made, tested or fed changes, change this
+page in the same pull request. The data table and the numbers in the text are read from the code.
+"""
+
+from html import escape
+
+import pandas as pd
+import streamlit as st
+
+from forecaster.backtest.monthly import MONTHS_AHEAD, RECENT
+from forecaster.backtest.snap import MODELS, PERIODS
+from forecaster.series import CATALOGUE
+
+TARGET = "snap_households"
+DRIVERS = sorted({driver for drivers in MODELS.values() for driver in drivers})
+FIRST_YEAR = PERIODS["All"][0].year
+
+UPDATED = {"week": "Weekly", "month": "Monthly", "quarter": "Every 3 months", "year": "Yearly"}
+AREAS = {"state": "State", "census region": "Region of the country"}
+
+# Each diagram sizes itself to the space it has, and stacks when that is narrow.
+STYLE = """
+<style>
+.flow-box {container-type:inline-size; margin:0.25rem 0 0.5rem}
+.status + .flow-box {margin-top:1rem}
+.flow {display:flex; align-items:stretch; list-style:none; margin:0 !important;
+  padding:0 !important}
+.flow > .step {flex:1 1 0; min-width:0; margin:0 !important; padding:0.9rem 1rem !important;
+  border-radius:0.6rem; border:1px solid rgba(128,128,128,0.3); background:var(--card);
+  font-size:0.95rem; line-height:1.45}
+.flow .step b {display:block; margin-bottom:0.2rem; font-size:1rem}
+.flow .step .example {display:block; margin-top:0.5rem; font-weight:600; color:var(--accent)}
+.flow > .step.result {border:2px solid var(--accent)}
+.flow > .join {flex:0 0 2.2rem; display:flex; align-items:center; justify-content:center;
+  font-size:1.3rem; margin:0 !important; padding:0 !important; opacity:0.75}
+.flow > .join.arrow::before {content:"\\2192"}
+.flow .drop {display:block; margin-top:0.7rem; padding-top:0.6rem;
+  border-top:1px dashed rgba(128,128,128,0.5)}
+.loop {margin:0 12% 0; padding:0.5rem 0.75rem 0.45rem; text-align:center; font-size:0.95rem;
+  border:2px solid var(--accent); border-top:0; border-radius:0 0 0.6rem 0.6rem;
+  position:relative}
+.loop::before {content:""; position:absolute; left:-7px; top:-2px; border:6px solid transparent;
+  border-top:0; border-bottom:9px solid var(--accent)}
+.status {display:inline-block; padding:0.1rem 0.6rem; border-radius:999px; font-size:0.85rem;
+  font-weight:600; border:1px solid var(--accent); color:var(--accent)}
+.status.planned {border-style:dashed; border-color:currentColor; color:inherit; opacity:0.8}
+:root {--accent:#1a62b3}
+@media (prefers-color-scheme: dark) {:root {--accent:#6cb0f7}}
+@container (max-width: 760px) {
+  .flow {flex-direction:column}
+  .flow > .join {flex-basis:2rem}
+  .flow > .join.arrow::before {content:"\\2193"}
+  .loop {margin:0.5rem 0 0; border:2px solid var(--accent); border-radius:0.6rem}
+  .loop::before {display:none}
+}
+</style>
+"""
+
+
+def step(title: str, text: str, example: str = "", drop: str = "", result: bool = False) -> str:
+    """Return one box. ``example`` is a sample number and ``drop`` says when to stop here."""
+    extra = f'<span class="example">{escape(example)}</span>' if example else ""
+    extra += f'<span class="drop">{escape(drop)}</span>' if drop else ""
+    kind = "step result" if result else "step"
+    return f'<li class="{kind}"><b>{escape(title)}</b>{escape(text)}{extra}</li>'
+
+
+def flow(steps: list[str], joins: list[str] | None = None, loop: str = "") -> str:
+    """Join boxes with arrows, or with the signs in ``joins`` such as ``=``."""
+    signs = joins or [""] * (len(steps) - 1)
+    parts = [steps[0]]
+    for sign, box in zip(signs, steps[1:], strict=True):
+        kind = "join" if sign else "join arrow"
+        hidden = "" if sign else ' aria-hidden="true"'
+        parts += [f'<li class="{kind}"{hidden}>{escape(sign)}</li>', box]
+    again = f'<div class="loop">{escape(loop)}</div>' if loop else ""
+    return f'<div class="flow-box"><ol class="flow">{"".join(parts)}</ol>{again}</div>'
+
+
+def status(working: bool) -> str:
+    kind, label = ("status", "Working today") if working else ("status planned", "Planned")
+    return f'<span class="{kind}">{label}</span>'
+
+
+def overview() -> str:
+    return flow(
+        [
+            step("1. Collect", "Every week, download public figures from government agencies."),
+            step("2. Store", "Keep them in one database, with every version we have seen."),
+            step("3. Forecast", "Use past patterns to estimate the months ahead."),
+            step("4. Test", "Check the method on past months, where the answer is known."),
+            step("5. Show", "Share the results in this app, including the misses."),
+        ]
+    )
+
+
+def baseline() -> str:
+    return flow(
+        [
+            step("Same month last year", "Captures the time of year.", "100,000 households"),
+            step(
+                "Recent change",
+                f"The latest {RECENT['month']} months against the same months a year earlier.",
+                "5% lower",
+            ),
+            step("Starting estimate", "We call this the seasonal baseline.", "95,000", result=True),
+        ],
+        ["×", "="],
+    )
+
+
+def correction() -> str:
+    return flow(
+        [
+            step("Starting estimate", "From the step above.", "95,000"),
+            step(
+                "Correction",
+                "How far off the starting estimate was in the past, when growth, jobs and "
+                "income looked like they do now.",
+                "1,000 too high",
+            ),
+            step("Forecast", "The estimate after the correction.", "94,000", result=True),
+        ],
+        ["−", "="],
+    )
+
+
+def testing() -> str:
+    return flow(
+        [
+            step("Go back in time", "Pick a past date, such as January 2015."),
+            step("Hide the future", "Use only the months already published by then."),
+            step("Forecast", f"Estimate that month and the next {MONTHS_AHEAD - 1}."),
+            step("Compare", "Measure how far each estimate was from what happened."),
+        ],
+        loop=f"Repeat for every month since {FIRST_YEAR} and every state",
+    )
+
+
+def choosing() -> str:
+    return flow(
+        [
+            step("A new idea", "For example: rising rents push up SNAP."),
+            step("Does it make sense?", "AI and people judge it first.", drop="No: leave it out"),
+            step(
+                "Does it help?",
+                "It must make forecasts of past months more accurate.",
+                drop="No: leave it out",
+            ),
+            step("Use it", "And keep checking it as new months arrive.", result=True),
+        ]
+    )
+
+
+def data_table() -> pd.DataFrame:
+    """Return every series in the database, with those used in a forecast first."""
+    rows = []
+    for series in CATALOGUE.values():
+        if series.id == TARGET:
+            use = "Forecast target"
+        else:
+            use = "Being tested" if series.id in DRIVERS else "Not yet"
+        rows.append(
+            (
+                series.name.split(", ")[0],
+                UPDATED[series.frequency],
+                AREAS[series.area],
+                use,
+                series.source.split(", ")[0],
+            )
+        )
+    table = pd.DataFrame(
+        rows, columns=["Data", "Published", "Level of detail", "Used in forecasts?", "Source"]
+    )
+    order = {"Forecast target": 0, "Being tested": 1, "Not yet": 2}
+    return table.sort_values("Used in forecasts?", key=lambda use: use.map(order), kind="stable")
+
+
+def show() -> None:
+    st.html(STYLE)
+    st.title("How it works")
+    st.markdown(
+        "Forecaster estimates where a number is heading by learning from how it moved before. "
+        "It is starting with one number: how many households receive SNAP, the food assistance "
+        "program once called food stamps."
+    )
+    st.info(
+        "Today it only makes test forecasts of months that have already happened. It does not "
+        "predict future months yet, because no method has been accurate enough."
+    )
+
+    st.header("The big picture")
+    st.html(status(True) + overview())
+
+    st.header("How a forecast is made")
+    st.html(status(True))
+    st.markdown(
+        "**First, make a simple estimate.** Take the same month last year and adjust it for how "
+        "things have changed since. The numbers here are made up."
+    )
+    st.html(baseline())
+    st.markdown(
+        "**Then, correct it.** The simple estimate tends to miss in similar ways, so we look at "
+        "its past misses and adjust. The app compares several versions of this step, which use "
+        "different information: recent growth, unemployment claims, personal income, or all of "
+        "them."
+    )
+    st.html(correction())
+
+    st.header("How we test it")
+    st.html(status(True))
+    st.markdown(
+        "A forecast is only worth trusting if it would have worked before. So we replay the past "
+        "and score every method."
+    )
+    st.html(testing())
+    st.markdown(
+        "Every method also has to beat a very simple rival: assuming that nothing changes. So "
+        "far, averaged over every state and year tested, none has. **Past results** in the sidebar "
+        "shows the scores for each state.\n\n"
+        "One caution: agencies correct their figures later, and the tests use the corrected "
+        "ones. Real forecasts would probably do a little worse."
+    )
+
+    st.header("How new information earns its place")
+    st.html(status(False))
+    st.markdown(
+        "Two numbers can move together by chance. To avoid being fooled, each new idea will have "
+        "to pass two questions, in this order."
+    )
+    st.html(choosing())
+
+    st.header("What information we have")
+    st.markdown(
+        "All of it is public. Having a set of figures does not mean that the forecast uses it."
+    )
+    st.dataframe(data_table(), hide_index=True, height="content")
+    st.caption(
+        "The database also holds federal disaster declarations and a list of national SNAP rule "
+        "changes. Neither is used in SNAP forecasts yet."
+    )
+
+    st.header("What comes next")
+    st.html(status(False))
+    st.markdown(
+        "- **Rule changes.** Work out how many people each new SNAP rule could affect in each "
+        "state. Every method missed the fall that began in 2025, and rule changes are a likely "
+        "reason.\n"
+        "- **News and events.** Sort them by what they could affect, such as jobs or prices.\n"
+        "- **Your own information.** Let an organization add its own history and plans.\n"
+        "- **Questions before answers.** Have the AI ask what you expect when it has to assume "
+        "something.\n"
+        "- **Real forecasts.** Show a likely range for future months, with the reasons behind it."
+    )

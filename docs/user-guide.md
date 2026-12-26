@@ -64,7 +64,8 @@ The app follows your device's light or dark setting.
 
 The **Forecast** tab shows how SNAP household forecasts did on past months. For a state, or all
 states together, it has a table of errors by period, a chart of forecasts against what happened,
-and the error for each year. It does not predict future months.
+and the error for each year. It does not predict future months. Its **How it works** page explains
+the logic with diagrams, for readers who are not technical.
 
 ## Reading the data
 

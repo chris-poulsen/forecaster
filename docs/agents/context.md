@@ -39,7 +39,8 @@ Condensed map for agents. Code wins over this page; fix the page if they disagre
 | `warehouse.py` | `prepare`, `load`, `record_versions`, `load_observations`, `SCHEMA = "workspace.forecaster"`, `SMALLEST_SHARE = 0.9` |
 | `dashboard.py` | `total_series`, `change`, `event_ledger`, `events_by_period` |
 
-Outside the package: `app/streamlit_app.py`, `app/backtest_view.py` (Forecast tab),
+Outside the package: `app/streamlit_app.py`, `app/backtest_view.py` (Forecast tab), `app/how_it_works.py` (plain-language
+page in the same tab; update it when the logic changes),
 `app/export_backtest.py` (writes `app/backtest/*.csv`), `.github/workflows/{tests,weekly-load}.yml`.
 
 ## Data shapes

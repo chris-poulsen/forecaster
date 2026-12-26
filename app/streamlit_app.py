@@ -18,6 +18,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
 import backtest_view  # noqa: E402
+import how_it_works  # noqa: E402
 
 from forecaster import dashboard, warehouse  # noqa: E402
 from forecaster.outcomes import claims, snap  # noqa: E402
@@ -60,6 +61,7 @@ MEASURES = {
         "Source: U.S. Department of Labor.",
     ),
 }
+FORECAST_PAGES = ["Past results", "How it works"]
 BLUE, ORANGE = "#257de0", "#d9581a"
 # Streamlit has no setting for a pill switch or filled cards, so these are styled here.
 # The media query follows the same OS setting as the themes in .streamlit/config.toml.
@@ -288,6 +290,24 @@ def main() -> None:
         )
 
     if mode == "Forecast":
+        with st.sidebar:
+            page = (
+                st.segmented_control(
+                    "Page",
+                    FORECAST_PAGES,
+                    default=FORECAST_PAGES[0],
+                    label_visibility="collapsed",
+                    width="stretch",
+                    key="forecast_page",
+                )
+                or FORECAST_PAGES[0]
+            )
+        if page == "How it works":
+            # Streamlit forgets a widget that is not drawn, so keep the chosen state.
+            if "state" in st.session_state:
+                st.session_state["state"] = st.session_state["state"]
+            how_it_works.show()
+            return
         with st.sidebar:
             state = state_picker()
         backtest_view.show(state)
