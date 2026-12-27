@@ -4,7 +4,7 @@ Condensed map for agents. Code wins over this page; fix the page if they disagre
 
 ## State
 
-- Real: loaders (FEMA, claims, SNAP, BLS, BEA, Medicaid, SNAP waivers), SNAP rule changes list, weekly Databricks load, explorer app with SNAP backtest results in its Forecast tab.
+- Real: loaders (FEMA, claims, SNAP, BLS, BEA, Medicaid, SNAP waivers), SNAP rule changes list, weekly Databricks load, explorer app with SNAP backtest results on its Track record page.
 - Synthetic only: impact estimate, scenario, backtest, demo.
 - Real but not good enough to use: monthly SNAP backtest. "No change" beats every model since 2020.
 - Absent: market connectors, live forecasts, forecast UI.
@@ -39,8 +39,8 @@ Condensed map for agents. Code wins over this page; fix the page if they disagre
 | `warehouse.py` | `prepare`, `load`, `record_versions`, `load_observations`, `SCHEMA = "workspace.forecaster"`, `SMALLEST_SHARE = 0.9` |
 | `dashboard.py` | `total_series`, `change`, `event_ledger`, `events_by_period` |
 
-Outside the package: `app/streamlit_app.py`, `app/backtest_view.py` (Forecast tab), `app/how_it_works.py` (plain-language
-page in the same tab; update it when the logic changes),
+Outside the package: `app/streamlit_app.py` (menu in `MENU`; Overview and Events pages), `app/data_view.py` (Data page),
+`app/backtest_view.py` (Track record page), `app/how_it_works.py` (plain-language page; update it when the logic changes),
 `app/export_backtest.py` (writes `app/backtest/*.csv`), `.github/workflows/{tests,weekly-load}.yml`.
 
 ## Data shapes
@@ -95,7 +95,7 @@ key and value columns, `seen_at`, `removed`. It is append-only and cannot be reb
 - Overlapping events are not separated. 2020 and 2021 distort baselines.
 - Light and dark colors live in `.streamlit/config.toml` and again in the `STYLE` CSS of the
   app (card color matches `secondaryBackgroundColor`). Change both, and check both modes.
-- The Forecast tab draws saved files. After a change to the SNAP backtest or its data, run
+- The Track record page draws saved files. After a change to the SNAP backtest or its data, run
   `python -m forecaster.pull` and `python app/export_backtest.py`, and commit `app/backtest/`.
 - `dashboard.total_series` trims recent periods when states are missing.
 - The app inserts `src/` into `sys.path` and has its own `app/requirements.txt`. A new package

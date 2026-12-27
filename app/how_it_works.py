@@ -218,7 +218,7 @@ def show() -> None:
     st.html(testing())
     st.markdown(
         "Every method also has to beat a very simple rival: assuming that nothing changes. So "
-        "far, averaged over every state and year tested, none has. **Past results** in the sidebar "
+        "far, averaged over every state and year tested, none has. **Track record** in the menu "
         "shows the scores for each state.\n\n"
         "One caution: agencies correct their figures later, and the tests use the corrected "
         "ones. Real forecasts would probably do a little worse."

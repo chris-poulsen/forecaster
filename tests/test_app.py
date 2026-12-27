@@ -1,33 +1,46 @@
-"""Runs the app's Forecast pages, which need neither the network nor Databricks."""
+"""Runs the app's pages without the network or Databricks."""
 
 from pathlib import Path
 
 import pytest
 from streamlit.testing.v1 import AppTest
+from streamlit.util import calc_hash
+
+from forecaster.series import CATALOGUE
 
 APP = Path(__file__).resolve().parents[1] / "app" / "streamlit_app.py"
 
 
 @pytest.fixture
-def app(monkeypatch) -> AppTest:
-    # The app opens on Analyze, which would read the data. Start on Forecast instead.
-    test = AppTest.from_file(str(APP), default_timeout=30)
-    test.session_state["mode"] = "Forecast"
-    return test
+def app() -> AppTest:
+    return AppTest.from_file(str(APP), default_timeout=30)
 
 
-def test_past_results_is_the_first_forecast_page(app):
+def visit(app: AppTest, path: str) -> AppTest:
+    """Open a page by its address. AppTest has no public way to do this for pages in a menu."""
+    app._page_hash = calc_hash(path)
     app.run()
-
     assert not app.exception
-    assert app.title[0].value == "All states"
+    return app
+
+
+def test_the_menu_lists_every_page(app):
+    visit(app, "how-it-works")
+
+    links = [link.proto.label for link in app.sidebar.get("page_link")]
+    assert links == ["Overview", "Events", "Data", "Track record", "How it works"]
+
+
+def test_data_lists_every_series(app):
+    visit(app, "data")
+
+    assert app.title[0].value == "Data"
+    assert len(app.dataframe[0].value) == len(CATALOGUE)
 
 
 def test_how_it_works_lists_what_the_forecast_uses(app):
-    app.session_state["forecast_page"] = "How it works"
-    app.run()
+    visit(app, "how-it-works")
 
-    assert not app.exception
     assert app.title[0].value == "How it works"
     used = app.dataframe[0].value.set_index("Data")["Used in forecasts?"]
     assert used["Households receiving SNAP"] == "Forecast target"
@@ -35,12 +48,12 @@ def test_how_it_works_lists_what_the_forecast_uses(app):
     assert used["Rent prices"] == "Not yet"
 
 
-def test_the_chosen_state_survives_a_visit_to_how_it_works(app):
-    app.session_state["state"] = "PA"
-    app.run()
-    app.session_state["forecast_page"] = "How it works"
-    app.run()
-    app.session_state["forecast_page"] = "Past results"
-    app.run()
+def test_the_chosen_state_survives_a_visit_to_a_page_without_it(app):
+    visit(app, "track-record")
+    assert app.title[0].value == "All states"
+    app.sidebar.selectbox[0].set_value("PA").run()
+    visit(app, "how-it-works")
+    assert not app.sidebar.selectbox
+    visit(app, "track-record")
 
     assert app.title[0].value == "Pennsylvania"

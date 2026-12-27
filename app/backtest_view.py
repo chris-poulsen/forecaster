@@ -1,4 +1,4 @@
-"""The Forecast view: how past SNAP forecasts compared with what happened.
+"""The Track record page: how past SNAP forecasts compared with what happened.
 
 It draws the files written by ``app/export_backtest.py``. It does not forecast the future.
 """
