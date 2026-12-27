@@ -42,9 +42,13 @@ The COVID figures come from 208 files, two every 14 days, and the Iran figures f
 14 days. They are samples, not full counts.
 
 **26 December 2026, approvals agreed.** AI drafts stories, because reading everything by hand would
-be too much for one person. There are two approvals: the project owner confirms that a story is
-logical, and later each user confirms which stories and types of event their own forecast uses.
-Users can also add events they expect in the future.
+be too much for one person. There are two approvals, both in the app: a reviewer confirms that a
+story is logical, and later each user confirms which stories and types of event their own forecast
+uses. Users can also add events they expect in the future.
+
+**26 December 2026, single events.** FEMA declarations will count as events like any other. There are
+994 since 2019, counting each state separately. One incident, COVID-19, accounts for 56 of them and
+belongs in that story. Most of the rest, including 423 fires, need no story.
 
 ## Where it stands
 
@@ -55,7 +59,7 @@ collecting news.
 | --- | --- |
 | [#36](https://github.com/chris-poulsen/forecaster/issues/36) Agree the design | Done |
 | [#37](https://github.com/chris-poulsen/forecaster/issues/37) Format for events, stories and phases | Not started |
-| [#38](https://github.com/chris-poulsen/forecaster/issues/38) First stories, drafted by AI and approved by the owner | Not started |
+| [#38](https://github.com/chris-poulsen/forecaster/issues/38) First stories, drafted by AI and approved in the app | Not started |
 | [#39](https://github.com/chris-poulsen/forecaster/issues/39) Test on the SNAP forecast | Not started |
 | [#40](https://github.com/chris-poulsen/forecaster/issues/40) Try GDELT on one week of news | Not started |
 
