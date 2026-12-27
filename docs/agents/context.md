@@ -114,6 +114,8 @@ key and value columns, `seen_at`, `removed`. It is append-only and cannot be reb
 - The Track record page draws saved files. After a change to the SNAP backtest or its data, run
   `python -m forecaster.pull` and `python app/export_backtest.py`, and commit `app/backtest/`.
 - `dashboard.total_series` trims recent periods when states are missing.
+- The hosted app updates its files without restarting. `app/fresh.py` drops the project's modules
+  when a file changes, and has to be called before they are imported.
 - The app inserts `src/` into `sys.path` and has its own `app/requirements.txt`. A new package
   dependency must be added there too.
 
