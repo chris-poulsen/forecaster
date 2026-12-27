@@ -1,0 +1,313 @@
+# Drafted by AI, mostly from official records. Not yet approved by a reviewer.
+# Phases are worked out from these events by the rules in stories/phases.py.
+
+title = "Inflation since 2021"
+summary = """
+Prices rose quickly from 2021, and the Federal Reserve raised interest rates until July 2023 to slow \
+them. Inflation came back in 2026, reaching 3.7% in November, and rates are rising again."""
+drafted = 2026-12-27
+uncertain = [
+    "Phases follow the Federal Reserve's decisions, because price figures are data and not events. The Federal Reserve acts after prices move, so the phases run late.",
+    "The Federal Reserve also responds to jobs. Its cuts in 2024 and 2025 were not only about inflation.",
+    "The story goes dormant in July 2024, a year after the last rise. Rate cuts after that change nothing, because the rules treat them as good news for a story already over.",
+    "Interest rates are not loaded as a data series yet, so these decisions cannot be linked to one.",
+    "Energy prices rose in 2026, and the war in Iran may be a cause. That needs its own story.",
+]
+
+[[channels]]
+series = "snap_households"
+name = "Prices rise faster than pay"
+direction = "up"
+lag_months = [1, 6]
+reason = "Household budgets stretch less far, so more people who already qualify apply."
+carried_by = "food_prices"
+
+[[channels]]
+series = "snap_households"
+name = "Benefits rise each October"
+direction = "up"
+lag_months = [0, 3]
+reason = "USDA adjusts benefits for food prices, and larger benefits are more worth applying for."
+
+[[channels]]
+series = "snap_households"
+name = "Higher interest rates slow hiring"
+direction = "up"
+lag_months = [6, 18]
+reason = "Borrowing costs more, so employers hire less."
+carried_by = "unemployment_rate"
+
+[[events]]
+id = "transitory"
+title = "Federal Reserve notes higher inflation and calls its causes transitory"
+known = 2021-04-28
+starts = 2021-04-28
+category = "prices"
+signal = "worse"
+reports = [
+    { publisher = "Federal Reserve", url = "https://www.federalreserve.gov/econres/notes/feds-notes/the-federal-reserves-responses-to-the-post-covid-period-of-high-inflation-20240214.html" },
+]
+
+[[events]]
+id = "taper"
+title = "Federal Reserve starts to withdraw support for the economy"
+known = 2021-11-03
+starts = 2021-11-03
+category = "interest rates and credit"
+signal = "worse"
+binding = true
+reports = [
+    { publisher = "Federal Reserve", url = "https://www.federalreserve.gov/econres/notes/feds-notes/the-federal-reserves-responses-to-the-post-covid-period-of-high-inflation-20240214.html" },
+]
+
+[[events]]
+id = "transitory-dropped"
+title = "Federal Reserve stops calling inflation transitory"
+known = 2021-12-15
+starts = 2021-12-15
+category = "interest rates and credit"
+signal = "worse"
+binding = true
+reports = [
+    { publisher = "Federal Reserve", url = "https://www.federalreserve.gov/econres/notes/feds-notes/the-federal-reserves-responses-to-the-post-covid-period-of-high-inflation-20240214.html" },
+]
+
+[[events]]
+id = "rates-up-2022-03-16"
+title = "Interest rates raised for the first time since 2018, by 0.25 points"
+known = 2022-03-16
+starts = 2022-03-17
+category = "interest rates and credit"
+signal = "worse"
+binding = true
+reports = [
+    { publisher = "Federal Reserve", url = "https://www.federalreserve.gov/monetarypolicy/openmarket.htm" },
+]
+
+[[events]]
+id = "rates-up-2022-05-04"
+title = "Interest rates raised by 0.5 points"
+known = 2022-05-04
+starts = 2022-05-05
+category = "interest rates and credit"
+signal = "worse"
+binding = true
+reports = [
+    { publisher = "Federal Reserve", url = "https://www.federalreserve.gov/monetarypolicy/openmarket.htm" },
+]
+
+[[events]]
+id = "rates-up-2022-06-15"
+title = "Interest rates raised by 0.75 points"
+known = 2022-06-15
+starts = 2022-06-16
+category = "interest rates and credit"
+signal = "worse"
+binding = true
+reports = [
+    { publisher = "Federal Reserve", url = "https://www.federalreserve.gov/monetarypolicy/openmarket.htm" },
+]
+
+[[events]]
+id = "rates-up-2022-07-27"
+title = "Interest rates raised by 0.75 points"
+known = 2022-07-27
+starts = 2022-07-28
+category = "interest rates and credit"
+signal = "worse"
+binding = true
+reports = [
+    { publisher = "Federal Reserve", url = "https://www.federalreserve.gov/monetarypolicy/openmarket.htm" },
+]
+
+[[events]]
+id = "rates-up-2022-09-21"
+title = "Interest rates raised by 0.75 points"
+known = 2022-09-21
+starts = 2022-09-22
+category = "interest rates and credit"
+signal = "worse"
+binding = true
+reports = [
+    { publisher = "Federal Reserve", url = "https://www.federalreserve.gov/monetarypolicy/openmarket.htm" },
+]
+
+[[events]]
+id = "rates-up-2022-11-02"
+title = "Interest rates raised by 0.75 points"
+known = 2022-11-02
+starts = 2022-11-03
+category = "interest rates and credit"
+signal = "worse"
+binding = true
+reports = [
+    { publisher = "Federal Reserve", url = "https://www.federalreserve.gov/monetarypolicy/openmarket.htm" },
+]
+
+[[events]]
+id = "rates-up-2022-12-14"
+title = "Interest rates raised by 0.5 points"
+known = 2022-12-14
+starts = 2022-12-15
+category = "interest rates and credit"
+signal = "worse"
+binding = true
+reports = [
+    { publisher = "Federal Reserve", url = "https://www.federalreserve.gov/monetarypolicy/openmarket.htm" },
+]
+
+[[events]]
+id = "rates-up-2023-02-01"
+title = "Interest rates raised by 0.25 points"
+known = 2023-02-01
+starts = 2023-02-02
+category = "interest rates and credit"
+signal = "worse"
+binding = true
+reports = [
+    { publisher = "Federal Reserve", url = "https://www.federalreserve.gov/monetarypolicy/openmarket.htm" },
+]
+
+[[events]]
+id = "rates-up-2023-03-22"
+title = "Interest rates raised by 0.25 points"
+known = 2023-03-22
+starts = 2023-03-23
+category = "interest rates and credit"
+signal = "worse"
+binding = true
+reports = [
+    { publisher = "Federal Reserve", url = "https://www.federalreserve.gov/monetarypolicy/openmarket.htm" },
+]
+
+[[events]]
+id = "rates-up-2023-05-03"
+title = "Interest rates raised by 0.25 points"
+known = 2023-05-03
+starts = 2023-05-04
+category = "interest rates and credit"
+signal = "worse"
+binding = true
+reports = [
+    { publisher = "Federal Reserve", url = "https://www.federalreserve.gov/monetarypolicy/openmarket.htm" },
+]
+
+[[events]]
+id = "rates-up-2023-07-26"
+title = "Interest rates raised by 0.25 points"
+known = 2023-07-26
+starts = 2023-07-27
+category = "interest rates and credit"
+signal = "worse"
+binding = true
+reports = [
+    { publisher = "Federal Reserve", url = "https://www.federalreserve.gov/monetarypolicy/openmarket.htm" },
+]
+
+[[events]]
+id = "rates-up-2026-09-16"
+title = "Interest rates raised for the first time since 2023, by 0.25 points"
+known = 2026-09-16
+starts = 2026-09-17
+category = "interest rates and credit"
+signal = "worse"
+binding = true
+reports = [
+    { publisher = "Federal Reserve", url = "https://www.federalreserve.gov/monetarypolicy/files/monetary20260916a1.pdf" },
+    { publisher = "Federal Reserve", url = "https://www.federalreserve.gov/monetarypolicy/openmarket.htm" },
+]
+
+[[events]]
+id = "rates-up-2026-12-09"
+title = "Interest rates raised by 0.25 points"
+known = 2026-12-09
+starts = 2026-12-10
+category = "interest rates and credit"
+signal = "worse"
+binding = true
+reports = [
+    { publisher = "Federal Reserve", url = "https://www.federalreserve.gov/monetarypolicy/files/monetary20261209a1.pdf" },
+    { publisher = "Federal Reserve", url = "https://www.federalreserve.gov/monetarypolicy/openmarket.htm" },
+]
+
+[[events]]
+id = "rates-down-2024-09-18"
+title = "Interest rates cut by 0.5 points"
+known = 2024-09-18
+starts = 2024-09-19
+category = "interest rates and credit"
+signal = "better"
+binding = true
+reports = [
+    { publisher = "Federal Reserve", url = "https://www.federalreserve.gov/monetarypolicy/openmarket.htm" },
+]
+
+[[events]]
+id = "rates-down-2024-11-07"
+title = "Interest rates cut by 0.25 points"
+known = 2024-11-07
+starts = 2024-11-08
+category = "interest rates and credit"
+signal = "better"
+binding = true
+reports = [
+    { publisher = "Federal Reserve", url = "https://www.federalreserve.gov/monetarypolicy/openmarket.htm" },
+]
+
+[[events]]
+id = "rates-down-2024-12-18"
+title = "Interest rates cut by 0.25 points"
+known = 2024-12-18
+starts = 2024-12-19
+category = "interest rates and credit"
+signal = "better"
+binding = true
+reports = [
+    { publisher = "Federal Reserve", url = "https://www.federalreserve.gov/monetarypolicy/openmarket.htm" },
+]
+
+[[events]]
+id = "rates-down-2025-09-17"
+title = "Interest rates cut by 0.25 points"
+known = 2025-09-17
+starts = 2025-09-18
+category = "interest rates and credit"
+signal = "better"
+binding = true
+reports = [
+    { publisher = "Federal Reserve", url = "https://www.federalreserve.gov/monetarypolicy/openmarket.htm" },
+]
+
+[[events]]
+id = "rates-down-2025-10-29"
+title = "Interest rates cut by 0.25 points"
+known = 2025-10-29
+starts = 2025-10-30
+category = "interest rates and credit"
+signal = "better"
+binding = true
+reports = [
+    { publisher = "Federal Reserve", url = "https://www.federalreserve.gov/monetarypolicy/openmarket.htm" },
+]
+
+[[events]]
+id = "rates-down-2025-12-10"
+title = "Interest rates cut by 0.25 points"
+known = 2025-12-10
+starts = 2025-12-11
+category = "interest rates and credit"
+signal = "better"
+binding = true
+reports = [
+    { publisher = "Federal Reserve", url = "https://www.federalreserve.gov/monetarypolicy/openmarket.htm" },
+]
+
+[[events]]
+id = "benefits-adjusted-2022"
+title = "SNAP benefits rise with food prices, to at most $939 a month for a family of four"
+known = 2022-08-31
+starts = 2022-10-01
+category = "benefit rules"
+reports = [
+    { publisher = "USDA", url = "https://www.usda.gov/sites/default/files/guidance-documents/fns.snap-COLAMemoFY23_0.pdf" },
+]

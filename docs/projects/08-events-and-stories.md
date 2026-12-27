@@ -1,6 +1,6 @@
 # 8. Events and stories
 
-**Status:** In progress. One story drafted, not approved or tested
+**Status:** In progress. Four stories drafted, none approved or tested
 ([milestone 3](https://github.com/chris-poulsen/forecaster/milestone/3))
 
 ## What
@@ -63,6 +63,25 @@ phases, from January 2020 to May 2023.
 - **A phase says that things changed, not by how much.** Case counts are figures, so they are not
   events, and none are loaded.
 
+**26 December 2026, three more drafts
+([#38](https://github.com/chris-poulsen/forecaster/issues/38)).** AI drafted the 2025 SNAP law,
+inflation since 2021 and government shutdowns, using the phase rules unchanged. The Stories page now
+shows every story under one SNAP chart. What we learned about the rules:
+
+- **They fit shutdowns well**, which start and end on known days. They cannot tell a lapse that
+  stops SNAP from one that does not.
+- **They follow decisions, not effects.** The SNAP law reads as easing from February to September
+  2026, while SNAP households kept falling. For laws, the dates that rules start may be the better
+  input to a forecast.
+- **They run late for inflation**, because price figures are data and only the Federal Reserve's
+  decisions count as events.
+- **One clarification.** Court orders that are temporary or cover part of a policy are not binding,
+  so one alone does not change a phase. This changes nothing in COVID-19.
+
+Two entries were added to the SNAP rule list: waivers restored in February 2026, and the farm law
+signed on 23 December 2026, which moves the state share of benefits from October 2027 to October
+2029.
+
 ## Where it stands
 
 AI drafts the first four stories from official records, so that we learn whether stories help before
@@ -72,7 +91,7 @@ collecting news.
 | --- | --- |
 | [#36](https://github.com/chris-poulsen/forecaster/issues/36) Agree the design | Done |
 | [#37](https://github.com/chris-poulsen/forecaster/issues/37) Format for events, stories and phases | Built; approvals are not saved yet |
-| [#38](https://github.com/chris-poulsen/forecaster/issues/38) First stories, drafted by AI and approved in the app | COVID-19 drafted, waiting for review |
+| [#38](https://github.com/chris-poulsen/forecaster/issues/38) First stories, drafted by AI and approved in the app | All four drafted, waiting for approval |
 | [#39](https://github.com/chris-poulsen/forecaster/issues/39) Test on the SNAP forecast | Not started |
 | [#40](https://github.com/chris-poulsen/forecaster/issues/40) Try GDELT on one week of news | Not started |
 

@@ -8,7 +8,7 @@ Condensed map for agents. Code wins over this page; fix the page if they disagre
 - Synthetic only: impact estimate, scenario, backtest, demo.
 - Real but not good enough to use: monthly SNAP backtest. "No change" beats every model since 2020.
 - Absent: market connectors, live forecasts, forecast UI, news, saved approvals.
-- Draft only: stories (decision 0006). COVID-19 is unapproved, and no forecast reads stories.
+- Draft only: stories (decision 0006). All four are unapproved, and no forecast reads stories.
 - Progress and next steps: `docs/projects/README.md`.
 
 ## Map (`src/forecaster/`)
@@ -87,6 +87,9 @@ key and value columns, `seen_at`, `removed`. It is append-only and cannot be reb
 - Story phases are never written in the TOML file. Do not tune the day limits to improve one
   story. `Story.corrections` is for charts only; no forecast or backtest may read it.
 - `Story.drafted` is when the story was chosen. A backtest over earlier dates has that hindsight.
+- `snap_policy.csv` keeps what was known at each date, so a changed plan has two rows. The state
+  share of benefits starts in October 2029, not 2027 (`state-benefit-share-delayed`), and the 2025
+  end of job shortage waivers was reversed (`job-shortage-waivers-restored`).
 - `StoryEvent.known` is the first day the public could have known. When unsure, use a later day.
 - `lag_days` defaults to 0. Pass `claims.LAG_DAYS` for claims.
 - FEMA `as_of` filters declaration rows, not county additions, so severity can include later

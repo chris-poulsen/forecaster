@@ -13,7 +13,11 @@ uncertain = [
     "Extra unemployment pay may have kept some households off SNAP. No channel covers this yet.",
     "Some states stopped the extra SNAP benefits before March 2023. Those dates are not included.",
 ]
-snap_rule_changes = ["time-limit-suspended", "emergency-allotments-end", "time-limit-returns"]
+snap_rule_changes = [
+    { id = "time-limit-suspended" },
+    { id = "emergency-allotments-end" },
+    { id = "time-limit-returns" },
+]
 fema_incidents = ["2020030901"]
 
 [[channels]]
