@@ -1,6 +1,6 @@
 # 8. Events and stories
 
-**Status:** Design proposed, nothing built
+**Status:** Design agreed, nothing built
 ([milestone 3](https://github.com/chris-poulsen/forecaster/milestone/3))
 
 ## What
@@ -24,9 +24,9 @@ users upload.
 
 ## What happened
 
-**27 December 2026, design and a first look at the data
+**26 December 2026, design and a first look at the data
 ([#36](https://github.com/chris-poulsen/forecaster/issues/36)).** News sources and their terms
-were checked ([data sources](../data-sources.md#news)), and the structure was proposed in
+were checked ([data sources](../data-sources.md#news)), and the structure was set in
 [decision 6](../decisions/0006-events-stories-and-phases.md). A sample of GDELT, a free news
 index, showed that:
 
@@ -41,15 +41,21 @@ index, showed that:
 The COVID figures come from 208 files, two every 14 days, and the Iran figures from one day every
 14 days. They are samples, not full counts.
 
+**26 December 2026, approvals agreed.** AI drafts stories, because reading everything by hand would
+be too much for one person. There are two approvals: the project owner confirms that a story is
+logical, and later each user confirms which stories and types of event their own forecast uses.
+Users can also add events they expect in the future.
+
 ## Where it stands
 
-Stories are built by hand first, so that we learn whether they help before collecting news.
+AI drafts the first four stories from official records, so that we learn whether stories help before
+collecting news.
 
 | Task | State |
 | --- | --- |
-| [#36](https://github.com/chris-poulsen/forecaster/issues/36) Agree the design | In review |
+| [#36](https://github.com/chris-poulsen/forecaster/issues/36) Agree the design | Done |
 | [#37](https://github.com/chris-poulsen/forecaster/issues/37) Format for events, stories and phases | Not started |
-| [#38](https://github.com/chris-poulsen/forecaster/issues/38) First stories by hand | Not started |
+| [#38](https://github.com/chris-poulsen/forecaster/issues/38) First stories, drafted by AI and approved by the owner | Not started |
 | [#39](https://github.com/chris-poulsen/forecaster/issues/39) Test on the SNAP forecast | Not started |
 | [#40](https://github.com/chris-poulsen/forecaster/issues/40) Try GDELT on one week of news | Not started |
 

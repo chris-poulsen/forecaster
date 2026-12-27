@@ -1,6 +1,6 @@
 # 6. Group events into stories with phases
 
-**Status:** Proposed, December 2026
+**Status:** Accepted, December 2026
 
 ## Context
 
@@ -16,11 +16,16 @@ News volume is a poor substitute. COVID had almost left the news by 2023 while S
 - Keep each phase as it was known at the time, and any later correction separately. Forecasts and backtests read only the first.
 - Tie impact to a pairing of story and data series, through named channels with a direction and lag written down before testing.
 - Record an owner on every event, story and pairing, so uploaded data can use the same format without being shared.
-- Build the first stories by hand and test them on SNAP before collecting news.
+- Let AI draft stories. The project owner approves each new story and each change of phase before any forecast uses it.
+- Let the person asking for a forecast approve, separately, which stories and types of event it uses. That choice affects only their forecast. They can add assumed future events, each with a date, a likelihood, an expected effect and a comment.
+- Record the date of every approval. Approval does not replace the test against past data. A story that is untested, or did not help, may be used only as a labelled assumption.
+- Draft the first stories from official records and test them on SNAP before collecting news.
 
 ## Consequences
 
 - Stories can explain a chart even if they do not improve a forecast.
-- Building by hand is slow and covers few stories, but it avoids paying for a news pipeline that may not help.
+- Starting with a few stories covers little, but it avoids paying for a news pipeline that may not help.
+- Reviews take the owner's time, and a phase change is not used until it is approved. Short summaries and one weekly list keep this small.
+- Someone who picks a story because it matches a past rise makes a backtest look better than it should. The approval dates show which results came after the choice.
 - Few stories have three comparable past cases, so most effects will be labelled assumptions, not measurements.
 - Effects already carried by another series, such as job losses in claims, must not be counted twice.

@@ -30,7 +30,7 @@ Do not add a Kalshi or Polymarket connector, or commit their data, until written
 
 ## News
 
-Checked on 27 December 2026. None is loaded yet. See [project 8](projects/08-events-and-stories.md).
+Checked on 26 December 2026. None is loaded yet. See [project 8](projects/08-events-and-stories.md).
 
 | Source | Status | What we found |
 | --- | --- | --- |
