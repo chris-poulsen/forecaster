@@ -17,7 +17,7 @@ Last updated 27 December 2026.
 | [5. Markets and scenario app](05-markets-and-scenarios.md) | Not started, apart from groundwork | Depends on project 4 |
 | [6. Broaden the data](06-broaden-the-data.md) | In progress | Add related programs and older state rules |
 | [7. Forecast SNAP](07-forecast-snap.md) | First backtest run; no model is good enough yet | Measure how many people each rule change reaches |
-| [8. Events and stories](08-events-and-stories.md) | Design agreed, nothing built | Add the story format, [#37](https://github.com/chris-poulsen/forecaster/issues/37) |
+| [8. Events and stories](08-events-and-stories.md) | In progress, COVID-19 drafted | Review it, then draft three more, [#38](https://github.com/chris-poulsen/forecaster/issues/38) |
 
 ```mermaid
 flowchart LR

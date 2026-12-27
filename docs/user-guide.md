@@ -58,6 +58,7 @@ happen next. The state you pick stays selected as you move between pages.
 | Page | What you can do there |
 | --- | --- |
 | Overview | Chart SNAP households or unemployment claims, change the dates, smooth the line, and hover over the orange markers to see which disasters began then |
+| Stories | See a story's phases beside SNAP households, what caused each phase, and what the AI was unsure about. COVID-19 is the only one so far, and it is a draft |
 | Events | Filter and search the list of federal disaster declarations |
 | Data | See every series the project loads, its source and how late it is published |
 | Track record | See how forecasts did on past months |

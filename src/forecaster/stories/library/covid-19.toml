@@ -1,0 +1,413 @@
+# Drafted by AI from official records. Not yet approved by a reviewer.
+# Phases are worked out from these events by the rules in stories/phases.py.
+
+title = "COVID-19"
+summary = """
+A pandemic that closed much of the US economy in March 2020 and came back in waves until 2022. \
+Emergency rules made SNAP easier to get and more generous, and most of them ended in 2023."""
+drafted = 2026-12-27
+uncertain = [
+    "The size of each wave shows only in case counts, which this project does not load, so a phase says that things changed and not by how much.",
+    "Phases are national. States closed and reopened at different times.",
+    "The 15% SNAP increase ended on the day that a lasting increase began, so their effects cannot be told apart.",
+    "Extra unemployment pay may have kept some households off SNAP. No channel covers this yet.",
+    "Some states stopped the extra SNAP benefits before March 2023. Those dates are not included.",
+]
+snap_rule_changes = ["time-limit-suspended", "emergency-allotments-end", "time-limit-returns"]
+fema_incidents = ["2020030901"]
+
+[[channels]]
+series = "snap_households"
+name = "Job losses"
+direction = "up"
+lag_months = [0, 3]
+reason = "People who lose their income become eligible and apply."
+carried_by = "initial_claims"
+
+[[channels]]
+series = "snap_households"
+name = "Easier SNAP rules and larger benefits"
+direction = "up"
+lag_months = [0, 2]
+reason = "Fewer people lose SNAP, and a larger benefit is more worth applying for."
+
+[[channels]]
+series = "snap_households"
+name = "Emergency rules ending"
+direction = "down"
+lag_months = [1, 6]
+reason = "Benefits shrink and work rules return, so households leave as their cases are reviewed."
+
+[[events]]
+id = "first-us-case"
+title = "First US case confirmed"
+known = 2020-01-21
+starts = 2020-01-20
+category = "public health"
+signal = "worse"
+reports = [
+    { publisher = "CDC", url = "https://www.cdc.gov/museum/timeline/covid19.html" },
+]
+
+[[events]]
+id = "health-emergency"
+title = "Federal public health emergency declared"
+known = 2020-01-31
+starts = 2020-01-31
+category = "public health"
+signal = "worse"
+binding = true
+reports = [
+    { publisher = "Federal Register", url = "https://www.federalregister.gov/documents/2020/03/18/2020-05794/declaring-a-national-emergency-concerning-the-novel-coronavirus-disease-covid-19-outbreak" },
+]
+
+[[events]]
+id = "who-pandemic"
+title = "World Health Organization calls COVID-19 a pandemic"
+known = 2020-03-11
+starts = 2020-03-11
+category = "public health"
+signal = "worse"
+reports = [
+    { publisher = "CDC", url = "https://www.cdc.gov/museum/timeline/covid19.html" },
+]
+
+[[events]]
+id = "national-emergency"
+title = "National emergency declared"
+known = 2020-03-13
+starts = 2020-03-13
+category = "public health"
+signal = "worse"
+binding = true
+reports = [
+    { publisher = "Federal Register", url = "https://www.federalregister.gov/documents/2020/03/18/2020-05794/declaring-a-national-emergency-concerning-the-novel-coronavirus-disease-covid-19-outbreak" },
+]
+
+[[events]]
+id = "shutdowns-begin"
+title = "States begin closing schools, bars and restaurants"
+known = 2020-03-15
+starts = 2020-03-15
+category = "public health"
+signal = "worse"
+binding = true
+reports = [
+    { publisher = "CDC", url = "https://www.cdc.gov/museum/timeline/covid19.html" },
+]
+
+[[events]]
+id = "stay-at-home"
+title = "States begin ordering people to stay home"
+known = 2020-03-19
+starts = 2020-03-19
+category = "public health"
+signal = "worse"
+binding = true
+reports = [
+    { publisher = "CDC", url = "https://www.cdc.gov/mmwr/volumes/69/wr/pdfs/mm6935a2-H.pdf" },
+    { publisher = "CDC", url = "https://www.cdc.gov/museum/timeline/covid19.html" },
+]
+
+[[events]]
+id = "jobless-pay-raised"
+title = "CARES Act adds $600 a week to unemployment benefits"
+known = 2020-03-27
+starts = 2020-03-27
+category = "income and wages"
+reports = [
+    { publisher = "Department of Labor", url = "https://www.dol.gov/sites/dolgov/files/ETA/advisories/UIPL/2021/UIPL_14-21_acc.pdf" },
+    { publisher = "Department of Labor", url = "https://www.dol.gov/newsroom/releases/eta/eta20200404" },
+]
+
+[[events]]
+id = "emergency-allotments"
+title = "Extra SNAP benefits approved in all 50 states"
+known = 2020-04-22
+starts = 2020-04-22
+category = "benefit rules"
+reports = [
+    { publisher = "USDA", url = "https://www.usda.gov/about-usda/news/press-releases/2020/04/22/usda-increases-monthly-snap-benefits-40" },
+]
+
+[[events]]
+id = "first-reopenings"
+title = "Georgia, Alaska and Oklahoma begin to reopen"
+known = 2020-04-24
+starts = 2020-04-24
+category = "public health"
+signal = "better"
+binding = true
+reports = [
+    { publisher = "CDC", url = "https://www.cdc.gov/museum/timeline/covid19.html" },
+    { publisher = "CDC", url = "https://www.cdc.gov/mmwr/volumes/69/wr/pdfs/mm6935a2-H.pdf" },
+]
+
+[[events]]
+id = "reopenings-postponed"
+title = "Several states, including California, postpone reopening"
+known = 2020-07-16
+starts = 2020-07-16
+category = "public health"
+signal = "worse"
+binding = true
+reports = [
+    { publisher = "CDC", url = "https://www.cdc.gov/museum/timeline/covid19.html" },
+]
+
+[[events]]
+id = "jobless-pay-cut"
+title = "Extra $600 a week in unemployment benefits ends"
+known = 2020-04-04
+starts = 2020-07-31
+category = "income and wages"
+reports = [
+    { publisher = "Department of Labor", url = "https://www.dol.gov/newsroom/releases/eta/eta20200404" },
+]
+
+[[events]]
+id = "thanksgiving-advice"
+title = "CDC advises people to stay home for Thanksgiving"
+known = 2020-11-20
+starts = 2020-11-20
+category = "public health"
+signal = "worse"
+reports = [
+    { publisher = "CDC", url = "https://www.cdc.gov/museum/timeline/covid19.html" },
+]
+
+[[events]]
+id = "travel-level-four"
+title = "CDC adds a fourth, highest level of travel warning"
+known = 2020-11-21
+starts = 2020-11-21
+category = "public health"
+signal = "worse"
+reports = [
+    { publisher = "CDC", url = "https://www.cdc.gov/museum/timeline/covid19.html" },
+]
+
+[[events]]
+id = "first-vaccine"
+title = "First vaccine authorized"
+known = 2020-12-11
+starts = 2020-12-11
+category = "public health"
+signal = "better"
+reports = [
+    { publisher = "CDC", url = "https://www.cdc.gov/museum/timeline/covid19.html" },
+]
+
+[[events]]
+id = "benefits-up-15"
+title = "Maximum SNAP benefits raised 15% for a limited time"
+known = 2020-12-27
+starts = 2021-01-01
+category = "benefit rules"
+reports = [
+    { publisher = "USDA", url = "https://www.usda.gov/sites/default/files/guidance-documents/fns.snap-provisions-consolidatedApprops2021.pdf" },
+]
+
+[[events]]
+id = "flight-tests"
+title = "Negative test required for all air passengers entering the US"
+known = 2021-01-12
+starts = 2021-01-12
+category = "public health"
+signal = "worse"
+binding = true
+reports = [
+    { publisher = "CDC", url = "https://www.cdc.gov/museum/timeline/covid19.html" },
+]
+
+[[events]]
+id = "transit-masks"
+title = "Masks required on public transportation"
+known = 2021-01-30
+starts = 2021-02-02
+category = "public health"
+signal = "worse"
+binding = true
+reports = [
+    { publisher = "CDC", url = "https://www.cdc.gov/museum/timeline/covid19.html" },
+]
+
+[[events]]
+id = "vaccinated-gather"
+title = "CDC says vaccinated people can gather indoors without masks"
+known = 2021-03-08
+starts = 2021-03-08
+category = "public health"
+signal = "better"
+reports = [
+    { publisher = "CDC", url = "https://www.cdc.gov/museum/timeline/covid19.html" },
+]
+
+[[events]]
+id = "jobless-programs-end"
+title = "Pandemic unemployment programs end"
+known = 2021-03-15
+starts = 2021-09-06
+category = "income and wages"
+reports = [
+    { publisher = "Department of Labor", url = "https://www.dol.gov/sites/dolgov/files/ETA/advisories/UIPL/2021/UIPL_14-21_acc.pdf" },
+]
+
+[[events]]
+id = "vaccinated-travel"
+title = "CDC says vaccinated people can travel at lower risk"
+known = 2021-04-02
+starts = 2021-04-02
+category = "public health"
+signal = "better"
+reports = [
+    { publisher = "CDC", url = "https://www.cdc.gov/museum/timeline/covid19.html" },
+]
+
+[[events]]
+id = "allotment-minimum"
+title = "Extra SNAP benefits raised to at least $95 a month for every household"
+known = 2021-04-01
+starts = 2021-04-01
+category = "benefit rules"
+reports = [
+    { publisher = "USDA", url = "https://ers.usda.gov/amber-waves/2022/september/pandemic-related-program-changes-continued-to-shape-the-u-s-food-and-nutrition-assistance-landscape-in-fiscal-year-2021" },
+]
+
+[[events]]
+id = "benefits-15-end"
+title = "Temporary 15% SNAP increase ends"
+known = 2021-03-22
+starts = 2021-10-01
+category = "benefit rules"
+reports = [
+    { publisher = "USDA", url = "https://www.usda.gov/about-usda/news/press-releases/2021/03/22/usda-increases-snap-benefits-15-funding-american-rescue-plan" },
+]
+
+[[events]]
+id = "vaccinated-masks-off"
+title = "CDC says vaccinated people no longer need masks in most places"
+known = 2021-05-13
+starts = 2021-05-13
+category = "public health"
+signal = "better"
+reports = [
+    { publisher = "CDC", url = "https://stacks.cdc.gov/view/cdc/106177/cdc_106177_DS1.pdf" },
+]
+
+[[events]]
+id = "masks-again"
+title = "CDC advises masks indoors again as Delta spreads"
+known = 2021-07-27
+starts = 2021-07-27
+category = "public health"
+signal = "worse"
+reports = [
+    { publisher = "CDC", url = "https://www.cdc.gov/museum/timeline/covid19.html" },
+]
+
+[[events]]
+id = "eviction-ban"
+title = "New eviction ban where COVID-19 is spreading fastest"
+known = 2021-08-03
+starts = 2021-08-03
+category = "public health"
+signal = "worse"
+binding = true
+reports = [
+    { publisher = "CDC", url = "https://www.cdc.gov/museum/timeline/covid19.html" },
+]
+
+[[events]]
+id = "omicron-named"
+title = "World Health Organization names Omicron a variant of concern"
+known = 2021-11-26
+starts = 2021-11-26
+category = "public health"
+signal = "worse"
+reports = [
+    { publisher = "CDC", url = "https://www.cdc.gov/museum/timeline/covid19.html" },
+]
+
+[[events]]
+id = "omicron-in-us"
+title = "First Omicron case found in the US"
+known = 2021-12-01
+starts = 2021-12-01
+category = "public health"
+signal = "worse"
+reports = [
+    { publisher = "CDC", url = "https://www.cdc.gov/museum/timeline/covid19.html" },
+]
+
+[[events]]
+id = "faster-flight-tests"
+title = "Travelers must test within a day of flying to the US"
+known = 2021-12-06
+starts = 2021-12-06
+category = "public health"
+signal = "worse"
+binding = true
+reports = [
+    { publisher = "CDC", url = "https://www.cdc.gov/museum/timeline/covid19.html" },
+]
+
+[[events]]
+id = "community-levels"
+title = "CDC limits mask advice to areas with high levels"
+known = 2022-02-25
+starts = 2022-02-25
+category = "public health"
+signal = "better"
+reports = [
+    { publisher = "CDC", url = "https://archive.cdc.gov/www_cdc_gov/media/releases/2022/t0225-covid-19-update.html" },
+]
+
+[[events]]
+id = "last-state-mandate"
+title = "Hawaii is the last state to end its indoor mask mandate"
+known = 2022-03-08
+starts = 2022-03-08
+category = "public health"
+signal = "better"
+binding = true
+reports = [
+    { publisher = "CDC", url = "https://www.cdc.gov/museum/timeline/covid19.html" },
+]
+
+[[events]]
+id = "flight-tests-end"
+title = "Negative test no longer required to fly to the US"
+known = 2022-06-10
+starts = 2022-06-12
+category = "public health"
+signal = "better"
+binding = true
+reports = [
+    { publisher = "CDC", url = "https://archive.cdc.gov/www_cdc_gov/media/releases/2022/s0610-COVID-19-test.html" },
+]
+
+[[events]]
+id = "national-emergency-ends"
+title = "National emergency ended by Congress and the President"
+known = 2023-04-10
+starts = 2023-04-10
+category = "public health"
+signal = "better"
+binding = true
+reports = [
+    { publisher = "Public Law 118-3", url = "https://www.govinfo.gov/content/pkg/PLAW-118publ3/html/PLAW-118publ3.htm" },
+]
+
+[[events]]
+id = "health-emergency-ends"
+title = "Federal public health emergency ends"
+known = 2023-02-09
+starts = 2023-05-11
+category = "public health"
+signal = "over"
+binding = true
+reports = [
+    { publisher = "Federal Register", url = "https://www.federalregister.gov/documents/2023/03/13/2023-05094/guidance-documents-related-to-coronavirus-disease-2019-covid-19" },
+    { publisher = "CMS", url = "https://www.cms.gov/files/document/snapshotupdate02162023.pdf" },
+]

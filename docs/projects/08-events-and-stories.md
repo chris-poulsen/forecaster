@@ -1,6 +1,6 @@
 # 8. Events and stories
 
-**Status:** Design agreed, nothing built
+**Status:** In progress. One story drafted, not approved or tested
 ([milestone 3](https://github.com/chris-poulsen/forecaster/milestone/3))
 
 ## What
@@ -50,6 +50,19 @@ uses. Users can also add events they expect in the future.
 994 since 2019, counting each state separately. One incident, COVID-19, accounts for 56 of them and
 belongs in that story. Most of the rest, including 423 fires, need no story.
 
+**26 December 2026, format and first draft
+([#37](https://github.com/chris-poulsen/forecaster/issues/37)).** Stories now have a format, fixed
+rules for phases and a page in the app. AI drafted COVID-19 from official records: 36 events and 13
+phases, from January 2020 to May 2023.
+
+- **Phases do not use the future.** A test rebuilds them for every day from 2020 to August 2023
+  and rewrites everything that was not yet public. Nothing changes.
+- **Hindsight remains in the choice.** The story and its events were picked in 2026, by an AI that
+  knows how it ended. The waiting times in the rules (60 days to confirm or settle, a year to fade)
+  were guessed while drafting this one story. The next stories will show whether they hold.
+- **A phase says that things changed, not by how much.** Case counts are figures, so they are not
+  events, and none are loaded.
+
 ## Where it stands
 
 AI drafts the first four stories from official records, so that we learn whether stories help before
@@ -58,8 +71,8 @@ collecting news.
 | Task | State |
 | --- | --- |
 | [#36](https://github.com/chris-poulsen/forecaster/issues/36) Agree the design | Done |
-| [#37](https://github.com/chris-poulsen/forecaster/issues/37) Format for events, stories and phases | Not started |
-| [#38](https://github.com/chris-poulsen/forecaster/issues/38) First stories, drafted by AI and approved in the app | Not started |
+| [#37](https://github.com/chris-poulsen/forecaster/issues/37) Format for events, stories and phases | Built; approvals are not saved yet |
+| [#38](https://github.com/chris-poulsen/forecaster/issues/38) First stories, drafted by AI and approved in the app | COVID-19 drafted, waiting for review |
 | [#39](https://github.com/chris-poulsen/forecaster/issues/39) Test on the SNAP forecast | Not started |
 | [#40](https://github.com/chris-poulsen/forecaster/issues/40) Try GDELT on one week of news | Not started |
 
