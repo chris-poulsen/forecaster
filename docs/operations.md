@@ -87,7 +87,15 @@ GRANT USE SCHEMA, SELECT ON SCHEMA workspace.forecaster TO `app-principal`;
 GRANT MODIFY ON TABLE workspace.forecaster.story_approvals TO `app-principal`;
 ```
 
-With a read-only token everything else still works, and approving says that it could not be saved.
+The table's owner does not need these grants. The token also needs the right scope. Databricks makes
+new tokens [read-only for SQL by default](https://docs.databricks.com/aws/en/dev-tools/auth/scope-modifiers),
+and those cannot write even to a table their user owns. When generating the token, choose **Other
+APIs**, add the `sql` scope and set it to **Full access**, not "Restricted query". After replacing
+the token in the app's secrets, reboot the app.
+
+With a read-only token everything else still works, and approving says that the token is not allowed
+to write. For any other failed save, the reason is in the app's log, under **Manage app**, after
+"Could not save the approvals".
 On local data, approvals go to `data/story_approvals.csv`, which Git ignores.
 
 The app has no sign-in. Anyone who can open it can approve, and a reviewer's name is only what they

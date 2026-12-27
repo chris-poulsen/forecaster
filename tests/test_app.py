@@ -122,3 +122,26 @@ def test_an_approval_needs_a_name(stories):
 
     assert "type your name" in stories.warning[-1].value
     assert reviews(stories)["COVID-19"] == "Waiting for review"
+
+
+@pytest.mark.parametrize(
+    ("reason", "shown"),
+    [
+        (
+            "[INSUFFICIENT_PERMISSIONS] Insufficient privileges: secret detail",
+            "not allowed to write",
+        ),
+        ("Connection lost: secret detail", "The app's log gives the reason"),
+    ],
+)
+def test_a_failed_save_says_why_without_details(stories, monkeypatch, reason, shown):
+    def refuse(*_):
+        raise RuntimeError(reason)
+
+    monkeypatch.setattr("forecaster.stories.store.FileStore.add", refuse)
+    stories.multiselect(key="to_review").select("COVID-19")
+    stories.text_input(key="reviewer").input("Sam")
+    next(button for button in stories.button if button.label == "Approve").click().run()
+    (error,) = stories.error
+    assert shown in error.value
+    assert "secret detail" not in error.value
