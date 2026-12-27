@@ -7,7 +7,7 @@ Condensed map for agents. Code wins over this page; fix the page if they disagre
 - Real: loaders (FEMA, claims, SNAP, BLS, BEA, Medicaid, SNAP waivers), SNAP rule changes list, weekly Databricks load, explorer app with SNAP backtest results on its Track record page.
 - Synthetic only: impact estimate, scenario, backtest, demo.
 - Real but not good enough to use: monthly SNAP backtest. "No change" beats every model since 2020.
-- Absent: market connectors, live forecasts, forecast UI.
+- Absent: market connectors, live forecasts, forecast UI, news, stories and phases (designed in decision 0006, no code).
 - Progress and next steps: `docs/projects/README.md`.
 
 ## Map (`src/forecaster/`)
