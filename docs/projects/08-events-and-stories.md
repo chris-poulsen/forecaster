@@ -1,6 +1,6 @@
 # 8. Events and stories
 
-**Status:** In progress. Four stories drafted, none approved or tested
+**Status:** In progress. Four stories drafted, ready to review in the app
 ([milestone 3](https://github.com/chris-poulsen/forecaster/milestone/3))
 
 ## What
@@ -82,6 +82,12 @@ Two entries were added to the SNAP rule list: waivers restored in February 2026,
 signed on 23 December 2026, which moves the state share of benefits from October 2027 to October
 2029.
 
+**26 December 2026, approvals in the app
+([#43](https://github.com/chris-poulsen/forecaster/issues/43)).** The Stories page lists what is
+waiting, with stories still under way first. A reviewer can approve several at once with a name and
+a comment, and undo any approval. Each decision is a new row, so nothing is overwritten. A change
+of phase asks for a new review.
+
 ## Where it stands
 
 AI drafts the first four stories from official records, so that we learn whether stories help before
@@ -90,8 +96,9 @@ collecting news.
 | Task | State |
 | --- | --- |
 | [#36](https://github.com/chris-poulsen/forecaster/issues/36) Agree the design | Done |
-| [#37](https://github.com/chris-poulsen/forecaster/issues/37) Format for events, stories and phases | Built; approvals are not saved yet |
+| [#37](https://github.com/chris-poulsen/forecaster/issues/37) Format for events, stories and phases | Done |
 | [#38](https://github.com/chris-poulsen/forecaster/issues/38) First stories, drafted by AI and approved in the app | All four drafted, waiting for approval |
+| [#43](https://github.com/chris-poulsen/forecaster/issues/43) Review stories in the app | Built. The deployed app needs write access to one table |
 | [#39](https://github.com/chris-poulsen/forecaster/issues/39) Test on the SNAP forecast | Not started |
 | [#40](https://github.com/chris-poulsen/forecaster/issues/40) Try GDELT on one week of news | Not started |
 

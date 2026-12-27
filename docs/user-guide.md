@@ -58,7 +58,7 @@ happen next. The state you pick stays selected as you move between pages.
 | Page | What you can do there |
 | --- | --- |
 | Overview | Chart SNAP households or unemployment claims, change the dates, smooth the line, and hover over the orange markers to see which disasters began then |
-| Stories | See every story's phases beside SNAP households, then read one: what caused each phase, how it could affect SNAP, and what the AI was unsure about. There are four, all unapproved drafts |
+| Stories | See every story's phases beside SNAP households, then read one: what caused each phase, how it could affect SNAP, and what the AI was unsure about. There are four, all drafted by AI. Under **Review** you can approve one or several, or undo an approval. No forecast uses them yet |
 | Events | Filter and search the list of federal disaster declarations |
 | Data | See every series the project loads, its source and how late it is published |
 | Track record | See how forecasts did on past months |

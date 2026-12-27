@@ -1,6 +1,7 @@
 """The Stories page: each story's phases beside SNAP, its events and what to check."""
 
-from datetime import date
+import logging
+from datetime import UTC, date, datetime
 
 import pandas as pd
 import plotly.graph_objects as go
@@ -8,7 +9,17 @@ import streamlit as st
 
 from forecaster import dashboard
 from forecaster.states import STATES
-from forecaster.stories import Phase, Story, load_all, phases
+from forecaster.stories import (
+    Approval,
+    Phase,
+    Story,
+    is_approved,
+    latest,
+    load_all,
+    phases,
+    version,
+)
+from forecaster.stories.store import FileStore, TableStore
 
 BLUE = "#257de0"
 ROW, LINE = 50, 300  # Heights in pixels of one story's bar and of the line above them.
@@ -125,8 +136,117 @@ def dates(*names: str) -> dict:
     return {name: st.column_config.DateColumn(format="D MMM YYYY") for name in names}
 
 
-def show(state: str, snap: pd.DataFrame, ledger: pd.DataFrame) -> None:
-    """Draw one story beside ``snap``. ``ledger`` holds the FEMA events."""
+def read_approvals(store: FileStore | TableStore) -> list[Approval] | None:
+    """Return the approvals, or None if they cannot be read. Kept for this visit only."""
+    if "approvals" not in st.session_state:
+        try:
+            st.session_state["approvals"] = store.read()
+        except Exception:
+            logging.exception("Could not read the approvals")
+            return None
+    return st.session_state["approvals"]
+
+
+def decision(approvals: list[Approval], story: Story, now: datetime) -> str:
+    """Describe where a story stands with its reviewers."""
+    last = latest(approvals, story, now)
+    if last is None:
+        return "Waiting for review"
+    who = f"{last.reviewer}, {last.decided:%-d %b %Y}"
+    if not last.approved:
+        return f"Approval undone by {who}"
+    if is_approved(approvals, story, now):
+        return f"Approved by {who}"
+    return f"Changed since it was approved by {who}"
+
+
+def save(store: FileStore | TableStore, stories: dict[str, Story], approved: bool) -> None:
+    """Record a decision about each story picked in the form. Runs before the page is drawn."""
+    picked = [stories[title] for title in st.session_state["to_review"]]
+    reviewer = st.session_state["reviewer"].strip()
+    if not picked or not reviewer:
+        st.session_state["review_result"] = ("warning", "Pick a story and type your name first.")
+        return
+    now = datetime.now(UTC)
+    note = st.session_state["review_note"].strip()
+    try:
+        store.add(
+            Approval(story.id, version(story, now), reviewer, now, approved, comment=note)
+            for story in picked
+        )
+    except Exception:
+        logging.exception("Could not save the approvals")
+        st.session_state["review_result"] = ("error", "This could not be saved. Nothing changed.")
+        return
+    st.session_state.pop("approvals", None)
+    st.session_state["to_review"] = []
+    st.session_state["review_note"] = ""
+    names = ", ".join(story.title for story in picked)
+    done = "Approved" if approved else "Approval undone"
+    st.session_state["review_result"] = ("success", f"{done}: {names}.")
+
+
+def review_card(
+    stories: dict[str, Story], found: dict[str, list[Phase]], store: FileStore | TableStore
+) -> None:
+    """List every story with its approval, and let a reviewer decide on several at once."""
+    now = datetime.now(UTC)
+    with st.container(border=True, key="review_card"):
+        st.subheader("Review")
+        approvals = read_approvals(store)
+        if approvals is None:
+            st.info("Approvals are not available right now. You can still read the stories.")
+            return
+        # Waiting before approved, and stories still under way before those that are over.
+        order = sorted(
+            stories,
+            key=lambda title: (
+                is_approved(approvals, stories[title], now),
+                found[title][-1].name == "dormant",
+                -found[title][-1].starts.toordinal(),
+            ),
+        )
+        st.dataframe(
+            pd.DataFrame(
+                {
+                    "Story": order,
+                    "Phase now": [found[title][-1].name.capitalize() for title in order],
+                    "Review": [decision(approvals, stories[title], now) for title in order],
+                }
+            ),
+            hide_index=True,
+            height="content",
+        )
+        with st.form("review", border=False):
+            st.multiselect("Stories", order, key="to_review", placeholder="Pick one or more")
+            name, note = st.columns(2)
+            name.text_input("Your name", key="reviewer", max_chars=60)
+            note.text_input("Comment (optional)", key="review_note", max_chars=300)
+            yes, no, _ = st.columns([1, 1, 3])
+            yes.form_submit_button(
+                "Approve",
+                type="primary",
+                width="stretch",
+                on_click=save,
+                args=(store, stories, True),
+            )
+            no.form_submit_button(
+                "Undo approval", width="stretch", on_click=save, args=(store, stories, False)
+            )
+        if "review_result" in st.session_state:
+            kind, message = st.session_state.pop("review_result")
+            getattr(st, kind)(message)
+        st.caption(
+            "Approve a story if its events and phases make sense. That does not mean it improves a "
+            "forecast. A change of phase asks for a new review. Anyone who can open this app can "
+            "approve, and names are not checked."
+        )
+
+
+def show(
+    state: str, snap: pd.DataFrame, ledger: pd.DataFrame, store: FileStore | TableStore
+) -> None:
+    """Draw every story beside ``snap``, then one in full. ``ledger`` holds the FEMA events."""
     today = date.today()
     stories = {story.title: story for story in load_all()}
     found = {title: phases(story, today) for title, story in stories.items()}
@@ -134,10 +254,7 @@ def show(state: str, snap: pd.DataFrame, ledger: pd.DataFrame) -> None:
     found = {title: found[title] for title in stories}
     st.title("Stories")
     st.caption("Related events over time, and the phases they move through")
-    st.warning(
-        "Drafts written by AI, mostly from official records. Nobody has approved them, and no "
-        "forecast uses them."
-    )
+    st.warning("AI wrote these stories, mostly from official records. No forecast uses them yet.")
 
     with st.container(border=True, key="story_card"):
         st.subheader(f"SNAP households in {STATES.get(state, 'all states')}, and every story")
@@ -154,6 +271,8 @@ def show(state: str, snap: pd.DataFrame, ledger: pd.DataFrame) -> None:
             "national. The scale does not start at zero. Moving together does not prove that one "
             "caused the other."
         )
+
+    review_card(stories, found, store)
 
     title = st.selectbox("Story to read", list(stories))
     story = stories[title]

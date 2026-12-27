@@ -1,3 +1,5 @@
+import sqlite3
+from contextlib import closing
 from dataclasses import replace
 from datetime import UTC, date, datetime, timedelta
 
@@ -18,6 +20,7 @@ from forecaster.stories import (
     phases,
 )
 from forecaster.stories.approvals import version
+from forecaster.stories.store import CREATE, FileStore, TableStore
 from forecaster.stories.story import from_fema, from_policy
 
 SOURCE = (Report("Example", "https://example.org"),)
@@ -214,3 +217,72 @@ def test_a_lapse_in_funding_starts_and_ends_a_shutdown():
 
     assert during[-1].name == "escalating"
     assert after[-1].name == "dormant"
+
+
+def decisions() -> list[Approval]:
+    when = datetime(2026, 12, 27, 4, 0, tzinfo=UTC)
+    return [
+        Approval("covid-19", "abc", "Sam", when, True, comment="Looks right, mostly"),
+        Approval("covid-19", "abc", "Sam", when + timedelta(hours=1), False, "food bank"),
+    ]
+
+
+def test_a_file_keeps_every_decision(tmp_path):
+    saved = FileStore(tmp_path / "data" / "approvals.csv")
+    assert saved.read() == []
+
+    for approval in decisions():
+        saved.add([approval])
+
+    assert saved.read() == decisions()
+
+
+def test_the_table_only_gains_rows_and_text_cannot_change_the_statement(tmp_path):
+    path = tmp_path / "approvals.db"
+    statements = []
+
+    class Connection:
+        """Runs the statements in SQLite, which has no true or false or time type."""
+
+        def __enter__(self):
+            self.db = sqlite3.connect(path)
+            return self
+
+        def __exit__(self, *error):
+            self.db.commit()
+            self.db.close()
+
+        def cursor(self):
+            cursor = self.db.cursor()
+
+            class Cursor:
+                def execute(self, statement, given=None):
+                    statements.append(statement)
+                    values = {
+                        k: v.isoformat() if isinstance(v, datetime) else v
+                        for k, v in (given or {}).items()
+                    }
+                    cursor.execute(statement, values)
+
+                def fetchall(self):
+                    return [
+                        (*row[:3], datetime.fromisoformat(row[3]), bool(row[4]), *row[5:])
+                        for row in cursor.fetchall()
+                    ]
+
+                def close(self):
+                    cursor.close()
+
+            return closing(Cursor())
+
+    with Connection() as connection, connection.cursor() as cursor:
+        cursor.execute(CREATE.format(table="approvals"))
+    saved = TableStore(Connection, "approvals")
+    hostile = replace(decisions()[0], comment="'); DROP TABLE approvals; --")
+
+    saved.add(decisions())
+    saved.add([hostile])
+    saved.add([])
+
+    assert saved.read() == [*decisions(), hostile]
+    assert not any("DROP" in statement for statement in statements)

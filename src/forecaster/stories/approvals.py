@@ -2,7 +2,7 @@
 
 A reviewer approves that the story is logical. Separately, whoever asks for a forecast approves
 its use in that forecast. Approvals are only ever added, never changed, so undoing one adds
-another that says no. They are not stored anywhere yet.
+another that says no. ``store`` keeps them.
 """
 
 import hashlib
@@ -43,6 +43,20 @@ def version(story: Story, as_of: datetime) -> str:
     return hashlib.sha256(text.encode()).hexdigest()[:12]
 
 
+def latest(
+    approvals: Iterable[Approval], story: Story, as_of: datetime, forecast: str | None = None
+) -> Approval | None:
+    """Return the last decision about the story by ``as_of``, whichever version it was about."""
+    made = [
+        approval
+        for approval in approvals
+        if approval.story == story.id
+        and approval.forecast == forecast
+        and approval.decided <= as_of
+    ]
+    return max(made, key=lambda approval: approval.decided, default=None)
+
+
 def is_approved(
     approvals: Iterable[Approval], story: Story, as_of: datetime, forecast: str | None = None
 ) -> bool:
@@ -51,10 +65,9 @@ def is_approved(
     A forecast needs both approvals.
     """
     current = version(story, as_of)
-    needed = {None, forecast}
-    latest: dict[str | None, Approval] = {}
-    for approval in sorted(approvals, key=lambda item: item.decided):
-        matches = approval.story == story.id and approval.version == current
-        if matches and approval.forecast in needed and approval.decided <= as_of:
-            latest[approval.forecast] = approval
-    return all(key in latest and latest[key].approved for key in needed)
+    approvals = list(approvals)
+    decisions = [latest(approvals, story, as_of, needed) for needed in {None, forecast}]
+    return all(
+        decision is not None and decision.approved and decision.version == current
+        for decision in decisions
+    )
