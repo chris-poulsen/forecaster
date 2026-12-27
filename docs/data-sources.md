@@ -1,6 +1,6 @@
 # Data sources
 
-Terms were last checked on 24 December 2026. Check them again before building on a source.
+Terms were last checked on 24 December 2026, unless a section gives a later date. Check them again before building on a source.
 
 ## Prediction markets
 
@@ -27,6 +27,24 @@ Do not add a Kalshi or Polymarket connector, or commit their data, until written
 | [SNAP time limit waivers](https://www.fna.usda.gov/snap/waivers/timelimit/2025-2029) | Possible driver | Quarterly, by state since January 2019, with gaps | Loader in `series/waivers.py` |
 | National SNAP rule changes | Possible driver | 13 changes since 2020, kept by hand | List in `events/snap_policy.csv` |
 | [211 help requests](https://data.wprdc.org/dataset/211-requests) | Outcome | Western Pennsylvania, January 2020 to August 2025, no longer updated | To be assessed |
+
+## News
+
+Checked on 27 December 2026. None is loaded yet. See [project 8](projects/08-events-and-stories.md).
+
+| Source | Status | What we found |
+| --- | --- | --- |
+| [GDELT](https://gdeltproject.org/about) | Planned first | Free for any use, including redistribution, with a citation and a link to the project. Events since 1979. Headlines only since late September 2019, and no excerpts. |
+| [Federal Register](https://www.federalregister.gov/reader-aids/developer-resources/rest-api) | Planned | Documents since 1994, no key. Do not use its logos or seals. |
+| [Geopolitical Risk Index](https://www.matteoiacoviello.com/gpr.htm) | Planned, to check war phases | CC BY. Monthly since 1985, with 44 countries. Recent figures are revised. |
+| [UCDP](https://ucdp.uu.se/apidocs/) | License to confirm | Conflict events, updated monthly. Free, but needs a token on request. |
+| [NewsAPI.ai](https://newsapi.ai/plans) | Fallback, terms not read | Groups articles into events. Archive since 2014 from $90 a month. |
+| [NewsAPI.org](https://newsapi.org/pricing) | Not planned | The free plan is for development only. The paid plan is $449 a month. |
+| Guardian | Blocked until permission | We could not open its terms. A developer [quotes them](https://groups.google.com/g/guardian-api-talk/c/23KRpGToOBk) as barring machine learning, text mining and data analysis. |
+| [ACLED](https://acleddata.com/eula) | Blocked until permission | Non-commercial use only, and no use as training data, embeddings or a knowledge base for a model without written consent. |
+| New York Times | Not available | [Closing its APIs](https://thenextweb.com/news/new-york-times-shuts-apis-unauthorised-use). Existing keys are deleted from 4 January 2027. |
+
+Store a headline, publisher and link. Do not copy article text.
 
 ## Data from organizations
 

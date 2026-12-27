@@ -9,3 +9,4 @@ One short file per choice that would be costly to reverse or that someone will l
 | [0003](0003-load-databricks-from-github-actions.md) | Load Databricks from GitHub Actions | Accepted |
 | [0004](0004-keep-every-version-seen.md) | Keep every version of the data we see | Accepted |
 | [0005](0005-one-format-for-every-series.md) | One format for every data series | Accepted |
+| [0006](0006-events-stories-and-phases.md) | Group events into stories with phases | Proposed |
