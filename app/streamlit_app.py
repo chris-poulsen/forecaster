@@ -19,6 +19,11 @@ import streamlit as st
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
+import fresh  # noqa: E402
+
+# This has to run before the imports below.
+fresh.forget_changed_code([ROOT / "app", ROOT / "src"])
+
 import backtest_view  # noqa: E402
 import data_view  # noqa: E402
 import how_it_works  # noqa: E402
