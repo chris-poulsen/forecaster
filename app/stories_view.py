@@ -160,6 +160,17 @@ def decision(approvals: list[Approval], story: Story, now: datetime) -> str:
     return f"Changed since it was approved by {who}"
 
 
+def why_not_saved(error: Exception) -> str:
+    """Say what to do about a failed save, without showing the database's own message."""
+    # Databricks names the first for a read-only token and either for a missing grant.
+    if any(name in str(error) for name in ("INSUFFICIENT_PERMISSIONS", "PERMISSION_DENIED")):
+        return (
+            "This could not be saved, because the app's Databricks token is not allowed to write "
+            "to the approvals table. Nothing changed. The operations guide says how to fix it."
+        )
+    return "This could not be saved. Nothing changed. The app's log gives the reason."
+
+
 def save(store: FileStore | TableStore, stories: dict[str, Story], approved: bool) -> None:
     """Record a decision about each story picked in the form. Runs before the page is drawn."""
     picked = [stories[title] for title in st.session_state["to_review"]]
@@ -174,9 +185,9 @@ def save(store: FileStore | TableStore, stories: dict[str, Story], approved: boo
             Approval(story.id, version(story, now), reviewer, now, approved, comment=note)
             for story in picked
         )
-    except Exception:
+    except Exception as error:
         logging.exception("Could not save the approvals")
-        st.session_state["review_result"] = ("error", "This could not be saved. Nothing changed.")
+        st.session_state["review_result"] = ("error", why_not_saved(error))
         return
     st.session_state.pop("approvals", None)
     st.session_state["to_review"] = []
