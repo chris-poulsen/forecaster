@@ -1,6 +1,7 @@
 # 8. Events and stories
 
-**Status:** In progress. Four stories drafted, ready to review in the app
+**Status:** In progress. Four stories approved. A first test found that
+their phases do not improve the SNAP forecast
 ([milestone 3](https://github.com/chris-poulsen/forecaster/milestone/3))
 
 ## What
@@ -88,18 +89,53 @@ waiting, with stories still under way first. A reviewer can approve several at o
 a comment, and undo any approval. Each decision is a new row, so nothing is overwritten. A change
 of phase asks for a new review.
 
+**27 December 2026, tested on the SNAP forecast
+([#39](https://github.com/chris-poulsen/forecaster/issues/39)).** All four stories were approved
+in the app, and then tested. **They made the forecasts worse.** Average percentage error, where lower
+is better:
+
+| Forecasts made | No change | No change, with stories | Seasonal baseline | Past growth | Past growth, with stories | Claims | Claims, with stories |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 2020 | 8.4 | 8.4 | 11.3 | 10.0 | 10.0 | 17.7 | 17.6 |
+| 2021 to 2022 | 5.9 | 9.3 | 10.3 | 8.5 | 14.9 | 11.5 | 16.2 |
+| 2023 to June 2025 | 3.7 | 5.1 | 6.2 | 5.1 | 6.8 | 5.3 | 8.1 |
+| July 2025 on | 8.6 | 7.5 | 9.6 | 11.0 | 9.5 | 10.8 | 9.4 |
+| **2021 on** | **5.4** | 7.1 | 8.3 | 7.4 | 10.2 | 8.6 | 11.2 |
+
+The rules were committed before any result was seen: from 2021, stories had to lower the error, beat
+"no change", and gain more than at least 90% of the same stories placed at the wrong dates. They
+failed all three, for every model. Adding them at the right dates was worse than at 93% or more of
+the 28 wrong dates.
+
+These explanations come from looking at the results afterwards:
+
+- **COVID-19 caused most of the harm.** SNAP jumped once, in spring 2020. By January 2021 the model
+  had learned to add about 10% whenever the story was active, and kept doing so while SNAP
+  was flat. A phase says that a situation is serious, not that its effect will repeat.
+- **The gain since July 2025 is not evidence that stories work.** It came from the shutdown story,
+  whose effect was learned from a single month, January 2019. The later shutdowns happened
+  while the 2025 SNAP law was also reducing SNAP. The law's own story could barely be used, because almost
+  nothing had been published after it began.
+- **Double counting could not be settled.** Stories raised the error by a similar amount with claims
+  (2.7 points) and without (2.8), so there was no benefit to count twice.
+
+Limits: the stories are national, there are only four, and they were chosen in December 2026 with
+hindsight. This tests one simple use of phases, not every use of events.
+
 ## Where it stands
 
-AI drafts the first four stories from official records, so that we learn whether stories help before
-collecting news.
+Stories explain the past on the Stories page, and no forecast uses them. The better lead is the date
+each rule starts and how many people it reaches in each state, which is the next step in
+[project 7](07-forecast-snap.md). A daily news feed should wait until events of some kind improve a
+forecast.
 
 | Task | State |
 | --- | --- |
 | [#36](https://github.com/chris-poulsen/forecaster/issues/36) Agree the design | Done |
 | [#37](https://github.com/chris-poulsen/forecaster/issues/37) Format for events, stories and phases | Done |
-| [#38](https://github.com/chris-poulsen/forecaster/issues/38) First stories, drafted by AI and approved in the app | All four drafted, waiting for approval |
-| [#43](https://github.com/chris-poulsen/forecaster/issues/43) Review stories in the app | Built. The deployed app needs write access to one table |
-| [#39](https://github.com/chris-poulsen/forecaster/issues/39) Test on the SNAP forecast | Not started |
+| [#38](https://github.com/chris-poulsen/forecaster/issues/38) First stories, drafted by AI and approved in the app | Done. All four approved |
+| [#43](https://github.com/chris-poulsen/forecaster/issues/43) Review stories in the app | Done |
+| [#39](https://github.com/chris-poulsen/forecaster/issues/39) Test on the SNAP forecast | Done. Phases made it worse |
 | [#40](https://github.com/chris-poulsen/forecaster/issues/40) Try GDELT on one week of news | Not started |
 
 Stories in the app, daily updates and uploaded events come later, and depend on those results.
