@@ -21,6 +21,7 @@ sys.path.insert(0, str(ROOT / "src"))
 import backtest_view  # noqa: E402
 import data_view  # noqa: E402
 import how_it_works  # noqa: E402
+import stories_view  # noqa: E402
 
 from forecaster import dashboard, warehouse  # noqa: E402
 from forecaster.outcomes import claims, snap  # noqa: E402
@@ -73,7 +74,9 @@ STYLE = """
 @media (prefers-color-scheme: dark) {:root {--card:#191e27}}
 [data-testid="stPageLink"] a {min-height:2.75rem; padding:0.25rem 0.75rem}
 .st-key-claims_card, .st-key-events_card, .st-key-data_card, .st-key-errors_card,
-.st-key-paths_card, .st-key-years_card, [data-testid="stMetric"] {background:var(--card)}
+.st-key-paths_card, .st-key-years_card, .st-key-story_card, .st-key-phases_card,
+.st-key-channels_card, .st-key-uncertain_card, .st-key-story_events_card,
+[data-testid="stMetric"] {background:var(--card)}
 .stMainBlockContainer {padding-top:3rem}
 </style>
 """
@@ -287,6 +290,15 @@ def events_page(state: str) -> None:
     source_note()
 
 
+def stories_page(state: str) -> None:
+    loaded = load_or_explain()
+    if loaded is None:
+        return
+    tables, ledger = loaded
+    stories_view.show(state, tables["snap_households"], ledger)
+    source_note()
+
+
 def load_or_explain() -> tuple[dict[str, pd.DataFrame], pd.DataFrame] | None:
     try:
         return load()
@@ -316,6 +328,7 @@ class Page:
 MENU = {
     ("Analyze", "What happened, and why?"): [
         Page("Overview", "overview", overview),
+        Page("Stories", "stories", stories_page),
         Page("Events", "events", events_page),
         Page("Data", "data", data_view.show, by_state=False),
     ],

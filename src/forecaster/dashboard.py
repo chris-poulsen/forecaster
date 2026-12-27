@@ -54,10 +54,16 @@ def event_ledger(declarations: pd.DataFrame) -> pd.DataFrame:
         )
     ledger = pd.DataFrame(
         [
-            (pd.Timestamp(e.start), e.region, *details[e.id], e.category.replace("_", " ").title())
+            (
+                pd.Timestamp(e.start),
+                e.region,
+                *details[e.id],
+                e.category.replace("_", " ").title(),
+                e.id.split("-")[1],
+            )
             for e in events
         ],
-        columns=["began", "state", "title", "counties", "declared", "type"],
+        columns=["began", "state", "title", "counties", "declared", "type", "incident"],
     )
     ledger["counties"] = ledger["counties"].astype("Int64")
     return ledger.sort_values("began", ascending=False, ignore_index=True)
