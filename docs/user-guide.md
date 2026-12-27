@@ -52,20 +52,21 @@ streamlit run app/streamlit_app.py
 Without Databricks credentials the app reads the files in `data/`. With them it reads the stored
 tables (see [Operations](operations.md)).
 
-In the app you can:
+The menu has two groups. **Analyze** is about what happened, and **Forecast** is about what could
+happen next. The state you pick stays selected as you move between pages.
 
-- pick a state, or all states together
-- switch between SNAP households and unemployment claims
-- change the date range and smooth the line with a moving average
-- hover over the orange markers to see which disasters began then
-- filter and search the list of events
+| Page | What you can do there |
+| --- | --- |
+| Overview | Chart SNAP households or unemployment claims, change the dates, smooth the line, and hover over the orange markers to see which disasters began then |
+| Events | Filter and search the list of federal disaster declarations |
+| Data | See every series the project loads, its source and how late it is published |
+| Track record | See how forecasts did on past months |
+| How it works | Read how a forecast is made, with diagrams |
 
 The app follows your device's light or dark setting.
 
-The **Forecast** tab shows how SNAP household forecasts did on past months. For a state, or all
-states together, it has a table of errors by period, a chart of forecasts against what happened,
-and the error for each year. It does not predict future months. Its **How it works** page explains
-the logic with diagrams, for readers who are not technical.
+**Track record** covers SNAP household forecasts. For a state, or all states together, it has a table of errors by period, a chart of forecasts against what happened,
+and the error for each year. It does not predict future months.
 
 ## Reading the data
 

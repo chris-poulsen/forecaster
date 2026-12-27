@@ -7,6 +7,7 @@ reads the stored tables. Without them it reads the files saved by
 
 import logging
 import sys
+from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -18,6 +19,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
 import backtest_view  # noqa: E402
+import data_view  # noqa: E402
 import how_it_works  # noqa: E402
 
 from forecaster import dashboard, warehouse  # noqa: E402
@@ -27,6 +29,7 @@ from forecaster.states import STATES  # noqa: E402
 SECRETS = ("DATABRICKS_HOST", "DATABRICKS_HTTP_PATH", "DATABRICKS_TOKEN")
 # The length of each date range in months.
 RANGES = {"6M": 6, "1Y": 12, "3Y": 36, "10Y": 120, "All": None}
+DEFAULT_RANGE = "3Y"
 
 
 @dataclass(frozen=True)
@@ -61,24 +64,16 @@ MEASURES = {
         "Source: U.S. Department of Labor.",
     ),
 }
-FORECAST_PAGES = ["Past results", "How it works"]
 BLUE, ORANGE = "#257de0", "#d9581a"
-# Streamlit has no setting for a pill switch or filled cards, so these are styled here.
+# Streamlit has no setting for filled cards or taller menu links, so these are styled here.
 # The media query follows the same OS setting as the themes in .streamlit/config.toml.
 STYLE = """
 <style>
-:root {--card:#ffffff; --track:#eceef2; --selected:#14181f; --selected-text:#ffffff}
-@media (prefers-color-scheme: dark) {
-  :root {--card:#191e27; --track:#252b36; --selected:#e6e9ee; --selected-text:#14181f}
-}
-.st-key-mode [role="radiogroup"] {background:var(--track); border-radius:999px; padding:4px;
-  gap:4px}
-.st-key-mode button {flex:1; border:0 !important; border-radius:999px !important;
-  background:transparent}
-.st-key-mode button[aria-checked="true"] {background:var(--selected) !important}
-.st-key-mode button[aria-checked="true"] p {color:var(--selected-text)}
-.st-key-claims_card, .st-key-events_card, .st-key-errors_card, .st-key-paths_card,
-.st-key-years_card, [data-testid="stMetric"] {background:var(--card)}
+:root {--card:#ffffff}
+@media (prefers-color-scheme: dark) {:root {--card:#191e27}}
+[data-testid="stPageLink"] a {min-height:2.75rem; padding:0.25rem 0.75rem}
+.st-key-claims_card, .st-key-events_card, .st-key-data_card, .st-key-errors_card,
+.st-key-paths_card, .st-key-years_card, [data-testid="stMetric"] {background:var(--card)}
 .stMainBlockContainer {padding-top:3rem}
 </style>
 """
@@ -181,15 +176,31 @@ def percent(value: float | None) -> str:
     return "No comparison" if value is None else f"{value:+.1%}"
 
 
-def analyze(tables: dict[str, pd.DataFrame], ledger: pd.DataFrame, state: str) -> None:
+def page_heading(state: str, caption: str) -> str:
+    """Draw the state's name beside the date ranges, and return the chosen range."""
     title, picker = st.columns([3, 2], vertical_alignment="bottom")
     title.title(STATES.get(state, "All states"))
-    title.caption("Food need and unemployment alongside federal disaster declarations")
-    chosen = (
+    title.caption(caption)
+    return (
         picker.segmented_control(
-            "Date range", list(RANGES), default="3Y", label_visibility="collapsed"
+            "Date range", list(RANGES), label_visibility="collapsed", key="range"
         )
-        or "3Y"
+        or DEFAULT_RANGE
+    )
+
+
+def events_since(ledger: pd.DataFrame, state: str, start: pd.Timestamp | None) -> pd.DataFrame:
+    events = ledger if state == dashboard.ALL_STATES else ledger[ledger["state"] == state]
+    return events if start is None else events[events["began"] >= start]
+
+
+def overview(state: str) -> None:
+    loaded = load_or_explain()
+    if loaded is None:
+        return
+    tables, ledger = loaded
+    chosen = page_heading(
+        state, "Food need and unemployment alongside federal disaster declarations"
     )
 
     name = st.segmented_control(
@@ -203,8 +214,7 @@ def analyze(tables: dict[str, pd.DataFrame], ledger: pd.DataFrame, state: str) -
     latest = series.index[-1]
     months = RANGES[chosen]
     start = series.index[0] if months is None else latest - pd.DateOffset(months=months)
-    events = ledger if state == dashboard.ALL_STATES else ledger[ledger["state"] == state]
-    events = events[events["began"] >= start]
+    events = events_since(ledger, state, start)
 
     weekly = measure.period == "week"
     label = f"Week of {latest:%-d %b %Y}" if weekly else f"{latest:%B %Y}"
@@ -231,6 +241,18 @@ def analyze(tables: dict[str, pd.DataFrame], ledger: pd.DataFrame, state: str) -
             config={"displayModeBar": False},
         )
         st.caption(measure.note)
+
+    source_note()
+
+
+def events_page(state: str) -> None:
+    loaded = load_or_explain()
+    if loaded is None:
+        return
+    chosen = page_heading(state, "Federal disaster declarations, newest first")
+    months = RANGES[chosen]
+    start = None if months is None else pd.Timestamp.now() - pd.DateOffset(months=months)
+    events = events_since(loaded[1], state, start)
 
     with st.container(border=True, key="events_card"):
         st.subheader("Events ledger")
@@ -262,6 +284,47 @@ def analyze(tables: dict[str, pd.DataFrame], ledger: pd.DataFrame, state: str) -
             },
         )
 
+    source_note()
+
+
+def load_or_explain() -> tuple[dict[str, pd.DataFrame], pd.DataFrame] | None:
+    try:
+        return load()
+    except Exception:
+        logging.exception("Could not load data")
+        st.error("The data could not be loaded. Please try again in a few minutes.")
+        return None
+
+
+def source_note() -> None:
+    source = "Databricks" if databricks_settings() else "local files"
+    st.caption(
+        f"Data from {source}. This product uses the Federal Emergency Management Agency's "
+        "OpenFEMA API, but is not endorsed by FEMA."
+    )
+
+
+@dataclass(frozen=True)
+class Page:
+    title: str
+    path: str
+    show: Callable
+    by_state: bool = True
+
+
+# The menu. Add a page here only once it works, so that no entry leads to an empty page.
+MENU = {
+    ("Analyze", "What happened, and why?"): [
+        Page("Overview", "overview", overview),
+        Page("Events", "events", events_page),
+        Page("Data", "data", data_view.show, by_state=False),
+    ],
+    ("Forecast", "What could happen next?"): [
+        Page("Track record", "track-record", backtest_view.show),
+        Page("How it works", "how-it-works", how_it_works.show, by_state=False),
+    ],
+}
+
 
 def state_picker() -> str:
     return st.selectbox(
@@ -275,59 +338,29 @@ def state_picker() -> str:
 def main() -> None:
     st.set_page_config(page_title="Forecaster", layout="wide")
     st.markdown(STYLE, unsafe_allow_html=True)
+    # Streamlit forgets a widget that is not drawn, so keep these choices on every page.
+    for choice, first in (("state", dashboard.ALL_STATES), ("range", DEFAULT_RANGE)):
+        st.session_state[choice] = st.session_state.get(choice, first)
+
+    def body(page: Page) -> Callable:
+        # The state is read when the page runs, after the menu has been drawn.
+        return lambda: page.show(st.session_state["state"]) if page.by_state else page.show()
+
+    pages = [page for group in MENU.values() for page in group]
+    links = {
+        page: st.Page(body(page), title=page.title, url_path=page.path, default=page is pages[0])
+        for page in pages
+    }
+    current = st.navigation(list(links.values()), position="hidden")
     with st.sidebar:
         st.markdown("### Forecaster")
-        mode = (
-            st.segmented_control(
-                "Mode",
-                ["Analyze", "Forecast"],
-                default="Analyze",
-                label_visibility="collapsed",
-                width="stretch",
-                key="mode",
-            )
-            or "Analyze"
-        )
-
-    if mode == "Forecast":
-        with st.sidebar:
-            page = (
-                st.segmented_control(
-                    "Page",
-                    FORECAST_PAGES,
-                    default=FORECAST_PAGES[0],
-                    label_visibility="collapsed",
-                    width="stretch",
-                    key="forecast_page",
-                )
-                or FORECAST_PAGES[0]
-            )
-        if page == "How it works":
-            # Streamlit forgets a widget that is not drawn, so keep the chosen state.
-            if "state" in st.session_state:
-                st.session_state["state"] = st.session_state["state"]
-            how_it_works.show()
-            return
-        with st.sidebar:
-            state = state_picker()
-        backtest_view.show(state)
-        return
-
-    try:
-        tables, ledger = load()
-    except Exception:
-        logging.exception("Could not load data")
-        st.error("The data could not be loaded. Please try again in a few minutes.")
-        return
-
-    with st.sidebar:
-        state = state_picker()
-        source = "Databricks" if databricks_settings() else "local files"
-        st.caption(
-            f"Data from {source}. This product uses the Federal Emergency Management Agency's "
-            "OpenFEMA API, but is not endorsed by FEMA."
-        )
-    analyze(tables, ledger, state)
+        for (heading, question), group in MENU.items():
+            st.markdown(f"**{heading}**  \n:small[{question}]")
+            for page in group:
+                st.page_link(links[page])
+        if any(page.by_state and links[page] == current for page in pages):
+            state_picker()
+    current.run()
 
 
 main()

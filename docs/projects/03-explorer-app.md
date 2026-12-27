@@ -20,9 +20,13 @@ All on 24 December 2026.
 - [#16](https://github.com/chris-poulsen/forecaster/pull/16): SNAP households became the opening
   view.
 
+**26 December 2026, menu ([#42](https://github.com/chris-poulsen/forecaster/issues/42)).** The app
+now has five pages in two groups, Analyze and Forecast, to make room for stories. The events list
+moved from Overview to its own page, and a Data page lists every series.
+
 ## Where it stands
 
 It runs locally. Deployment to Streamlit Community Cloud has not been recorded; see
-[Operations](../operations.md). The Forecast tab shows the SNAP test results
+[Operations](../operations.md). The Track record page shows the SNAP test results
 ([project 7](07-forecast-snap.md)), and the rest of the app work
 is in [project 5](05-markets-and-scenarios.md).
