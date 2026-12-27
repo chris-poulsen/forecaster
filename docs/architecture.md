@@ -23,7 +23,8 @@ flowchart LR
     USDA --> LOAD
     CODE --> LOAD
     LOAD -->|rebuilds tables| TABLES
-    TABLES -->|read only| APP
+    TABLES --> APP
+    APP -->|story approvals only| TABLES
 ```
 
 GitHub holds code only, never data. The app can also run from files downloaded with

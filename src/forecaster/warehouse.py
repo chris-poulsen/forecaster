@@ -18,9 +18,13 @@ from forecaster.events import fema, policy
 from forecaster.outcomes import claims, snap
 from forecaster.series import CATALOGUE
 from forecaster.series.sources import collect
+from forecaster.stories import store
 
 SCHEMA = "workspace.forecaster"
 """Catalog and schema that hold the tables. Free Edition has a ``workspace`` catalog."""
+
+APPROVALS = f"{SCHEMA}.story_approvals"
+"""Written by the app, one row per decision. The load only creates it."""
 
 VOLUME = f"/Volumes/{SCHEMA.replace('.', '/')}/staging"
 
@@ -244,6 +248,7 @@ def load(cursor, tables: list[Table]) -> None:
     """
     cursor.execute(f"CREATE SCHEMA IF NOT EXISTS {SCHEMA}")
     cursor.execute(f"CREATE VOLUME IF NOT EXISTS {SCHEMA}.staging")
+    cursor.execute(store.CREATE.format(table=APPROVALS))
 
     existing = set()
     for table in tables:

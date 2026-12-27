@@ -7,8 +7,8 @@ Condensed map for agents. Code wins over this page; fix the page if they disagre
 - Real: loaders (FEMA, claims, SNAP, BLS, BEA, Medicaid, SNAP waivers), SNAP rule changes list, weekly Databricks load, explorer app with SNAP backtest results on its Track record page.
 - Synthetic only: impact estimate, scenario, backtest, demo.
 - Real but not good enough to use: monthly SNAP backtest. "No change" beats every model since 2020.
-- Absent: market connectors, live forecasts, forecast UI, news, saved approvals.
-- Draft only: stories (decision 0006). All four are unapproved, and no forecast reads stories.
+- Absent: market connectors, live forecasts, forecast UI, news, a forecast's own approval of the stories it uses.
+- Draft only: stories (decision 0006). AI drafts; approvals live in the `story_approvals` table, not in Git. No forecast reads stories.
 - Progress and next steps: `docs/projects/README.md`.
 
 ## Map (`src/forecaster/`)
@@ -20,7 +20,8 @@ Condensed map for agents. Code wins over this page; fix the page if they disagre
 | `events/policy.py` | `load(path=LIST, as_of=None)`, `PolicyChange`; reads `snap_policy.csv`, edited by hand |
 | `stories/story.py` | `Story`, `StoryEvent(known, starts, signal, binding, region, series, owner)`, `Channel`, `Correction`, `AssumedEvent`, `from_policy`, `from_fema`, `load_all()`; one TOML file per story in `stories/library/` |
 | `stories/phases.py` | `phases(story, as_of, region)`; `CONFIRM_DAYS`, `SETTLE_DAYS`, `FADE_DAYS` |
-| `stories/approvals.py` | `Approval`, `version(story, as_of)`, `is_approved(approvals, story, as_of, forecast=None)`; append-only, not stored yet |
+| `stories/approvals.py` | `Approval`, `version(story, as_of)`, `is_approved(approvals, story, as_of, forecast=None)`; append-only |
+| `stories/store.py` | `FileStore(path)`, `TableStore(connect, table)`: `read()`, `add(approvals)`; `warehouse.APPROVALS` is created by the load and written by the app |
 | `events/similarity.py` | `find_similar(target, candidates, limit)`; `SEVERITY_SCALE`, `OTHER_REGION_WEIGHT` |
 | `outcomes/weekly.py` | `validate`, `known_as_of(df, as_of, lag_days=0)`, `region_series`, `week_start` |
 | `outcomes/claims.py` | `fetch`, `parse`, `load`; `LAG_DAYS = 10`; weekly |
@@ -84,6 +85,9 @@ key and value columns, `seen_at`, `removed`. It is append-only and cannot be reb
 - New series go in `observations` only. Claims and SNAP also have their own tables because the
   app reads them.
 
+- `version` changes with every phase, including one caused by time passing. The story then shows as
+  changed and `is_approved` is false until someone reviews it again. Decide what a forecast should
+  do in between before connecting stories to one.
 - Story phases are never written in the TOML file. Do not tune the day limits to improve one
   story. `Story.corrections` is for charts only; no forecast or backtest may read it.
 - `Story.drafted` is when the story was chosen. A backtest over earlier dates has that hindsight.

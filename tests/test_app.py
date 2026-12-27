@@ -59,25 +59,66 @@ def test_the_chosen_state_survives_a_visit_to_a_page_without_it(app):
     assert app.title[0].value == "Pennsylvania"
 
 
-def test_stories_are_shown_as_unapproved_drafts():
-    def page():
-        import sys
-        from pathlib import Path
+def stories_page():
+    import os
+    import sys
+    from pathlib import Path
 
-        import pandas as pd
+    import pandas as pd
 
-        sys.path.insert(0, str(Path.cwd() / "app"))
-        import stories_view
+    sys.path.insert(0, str(Path.cwd() / "app"))
+    import stories_view
 
-        months = pd.date_range("2019-01-01", "2024-12-01", freq="MS")
-        snap = pd.DataFrame({"region": "PA", "month": months, "value": 100.0})
-        ledger = pd.DataFrame({"incident": ["2020030901", "1"]})
-        stories_view.show("PA", snap, ledger)
+    from forecaster.stories.store import FileStore
 
-    app = AppTest.from_function(page, default_timeout=30).run()
+    months = pd.date_range("2018-01-01", "2024-12-01", freq="MS")
+    snap = pd.DataFrame({"region": "PA", "month": months, "value": 100.0})
+    ledger = pd.DataFrame({"incident": ["2020030901", "1"]})
+    stories_view.show("PA", snap, ledger, FileStore(Path(os.environ["TEST_APPROVALS"])))
 
+
+@pytest.fixture
+def stories(tmp_path, monkeypatch) -> AppTest:
+    monkeypatch.setenv("TEST_APPROVALS", str(tmp_path / "approvals.csv"))
+    app = AppTest.from_function(stories_page, default_timeout=30).run()
     assert not app.exception
-    assert "Nobody has approved them" in app.warning[0].value
-    app.selectbox[0].set_value("COVID-19").run()
-    assert app.dataframe[0].value["Phase"].iloc[-1] == "Dormant"
-    assert app.caption[-1].value.startswith("1 FEMA declaration")
+    return app
+
+
+def reviews(app: AppTest) -> dict[str, str]:
+    return app.dataframe[0].value.set_index("Story")["Review"].to_dict()
+
+
+def test_a_story_shows_its_phases_and_declarations(stories):
+    stories.selectbox[0].set_value("COVID-19").run()
+
+    assert stories.dataframe[1].value["Phase"].iloc[-1] == "Dormant"
+    assert stories.caption[-1].value.startswith("1 FEMA declaration")
+
+
+def test_several_stories_can_be_approved_and_undone(stories):
+    assert set(reviews(stories).values()) == {"Waiting for review"}
+
+    stories.multiselect[0].set_value(["COVID-19", "2025 SNAP law"])
+    stories.text_input[0].set_value("Sam")
+    stories.button[0].click().run()
+
+    assert not stories.exception
+    assert stories.success[0].value.startswith("Approved")
+    assert reviews(stories)["COVID-19"].startswith("Approved by Sam, ")
+    assert reviews(stories)["2025 SNAP law"].startswith("Approved by Sam, ")
+    assert reviews(stories)["Government shutdowns"] == "Waiting for review"
+
+    stories.multiselect[0].set_value(["COVID-19"])
+    stories.button[1].click().run()
+
+    assert reviews(stories)["COVID-19"].startswith("Approval undone by Sam, ")
+    assert reviews(stories)["2025 SNAP law"].startswith("Approved by Sam, ")
+
+
+def test_an_approval_needs_a_name(stories):
+    stories.multiselect[0].set_value(["COVID-19"])
+    stories.button[0].click().run()
+
+    assert "type your name" in stories.warning[-1].value
+    assert reviews(stories)["COVID-19"] == "Waiting for review"

@@ -15,6 +15,7 @@ It downloads the three public sources and rebuilds these tables in `workspace.fo
 | `snap_households` | state and month |
 | `series` | data series: its unit, frequency, publication delay, category and terms |
 | `snap_policy_changes` | national SNAP rule changes, from the list in the code |
+| `story_approvals` | decision about a story: who, when, and yes or no. Written by the app and never rebuilt |
 | `observations` | series, region and period, for every series in `series` |
 
 `observations` is the shared table that forecasts will use. Claims and SNAP are in it as well as
@@ -76,8 +77,23 @@ To deploy on [Streamlit Community Cloud](https://share.streamlit.io):
 2. Under Advanced settings, Secrets, add `DATABRICKS_HOST`, `DATABRICKS_HTTP_PATH` and
    `DATABRICKS_TOKEN` as `NAME = "value"` lines.
 
-The app only reads, so give it its own token with read-only SQL access. It caches data for six
-hours. If it says the data could not be loaded, the app's log has the reason.
+The app reads every table and writes to one, `story_approvals`. The weekly load creates that table
+if it is missing, so run the load once before the first approval. Give the app its own token, for a
+user or service principal that can read the schema and change only that table:
+
+```sql
+GRANT USE CATALOG ON CATALOG workspace TO `app-principal`;
+GRANT USE SCHEMA, SELECT ON SCHEMA workspace.forecaster TO `app-principal`;
+GRANT MODIFY ON TABLE workspace.forecaster.story_approvals TO `app-principal`;
+```
+
+With a read-only token everything else still works, and approving says that it could not be saved.
+On local data, approvals go to `data/story_approvals.csv`, which Git ignores.
+
+The app has no sign-in. Anyone who can open it can approve, and a reviewer's name is only what they
+type. **Do not drop `story_approvals`: it cannot be rebuilt.**
+
+The app caches data for six hours. If it says the data could not be loaded, its log has the reason.
 
 ## Databricks Free Edition
 

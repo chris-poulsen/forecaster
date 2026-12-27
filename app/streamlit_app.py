@@ -5,6 +5,7 @@ reads the stored tables. Without them it reads the files saved by
 ``python -m forecaster.pull``.
 """
 
+import functools
 import logging
 import sys
 from collections.abc import Callable
@@ -26,6 +27,7 @@ import stories_view  # noqa: E402
 from forecaster import dashboard, warehouse  # noqa: E402
 from forecaster.outcomes import claims, snap  # noqa: E402
 from forecaster.states import STATES  # noqa: E402
+from forecaster.stories import store  # noqa: E402
 
 SECRETS = ("DATABRICKS_HOST", "DATABRICKS_HTTP_PATH", "DATABRICKS_TOKEN")
 # The length of each date range in months.
@@ -75,7 +77,7 @@ STYLE = """
 [data-testid="stPageLink"] a {min-height:2.75rem; padding:0.25rem 0.75rem}
 .st-key-claims_card, .st-key-events_card, .st-key-data_card, .st-key-errors_card,
 .st-key-paths_card, .st-key-years_card, .st-key-story_card, .st-key-phases_card,
-.st-key-channels_card, .st-key-uncertain_card, .st-key-story_events_card,
+.st-key-channels_card, .st-key-uncertain_card, .st-key-story_events_card, .st-key-review_card,
 [data-testid="stMetric"] {background:var(--card)}
 .stMainBlockContainer {padding-top:3rem}
 </style>
@@ -89,22 +91,33 @@ def databricks_settings() -> dict | None:
         return None
 
 
-def read_databricks(settings: dict) -> dict[str, pd.DataFrame]:
+def connect(settings: dict):
     from databricks import sql
 
+    return sql.connect(
+        server_hostname=warehouse.hostname(settings["DATABRICKS_HOST"]),
+        http_path=settings["DATABRICKS_HTTP_PATH"],
+        access_token=settings["DATABRICKS_TOKEN"],
+        _socket_timeout=warehouse.CONNECTION_SECONDS,
+        _retry_stop_after_attempts_duration=warehouse.CONNECTION_SECONDS,
+    )
+
+
+def approval_store() -> store.FileStore | store.TableStore:
+    settings = databricks_settings()
+    if settings:
+        return store.TableStore(functools.partial(connect, settings), warehouse.APPROVALS)
+    return store.FileStore(ROOT / "data" / "story_approvals.csv")
+
+
+def read_databricks(settings: dict) -> dict[str, pd.DataFrame]:
     columns = {
         "unemployment_claims": "region, week, value",
         "snap_households": "region, month, value",
         "fema_declarations": ", ".join(dashboard.DECLARATION_COLUMNS),
     }
     tables = {}
-    with sql.connect(
-        server_hostname=warehouse.hostname(settings["DATABRICKS_HOST"]),
-        http_path=settings["DATABRICKS_HTTP_PATH"],
-        access_token=settings["DATABRICKS_TOKEN"],
-        _socket_timeout=warehouse.CONNECTION_SECONDS,
-        _retry_stop_after_attempts_duration=warehouse.CONNECTION_SECONDS,
-    ) as connection:
+    with connect(settings) as connection:
         with connection.cursor() as cursor:
             for table, selected in columns.items():
                 cursor.execute(f"SELECT {selected} FROM {warehouse.SCHEMA}.{table}")
@@ -295,7 +308,7 @@ def stories_page(state: str) -> None:
     if loaded is None:
         return
     tables, ledger = loaded
-    stories_view.show(state, tables["snap_households"], ledger)
+    stories_view.show(state, tables["snap_households"], ledger, approval_store())
     source_note()
 
 
