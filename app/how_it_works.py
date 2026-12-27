@@ -249,7 +249,7 @@ def show() -> None:
         "state. Every method missed the fall that began in 2025, and rule changes are a likely "
         "reason.\n"
         "- **Stories.** Group news and events into stories, such as COVID-19, and test whether "
-        "they improve a forecast. The first is a draft on the Stories page, and no forecast uses it.\n"
+        "they improve a forecast. The first is a draft on the Stories page.\n"
         "- **Your own information.** Let an organization add its own history and plans.\n"
         "- **Questions before answers.** Have the AI ask what you expect when it has to assume "
         "something.\n"
