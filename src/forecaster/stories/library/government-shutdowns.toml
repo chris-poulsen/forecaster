@@ -1,0 +1,217 @@
+# Drafted by AI, mostly from official records. Not yet approved by a reviewer.
+# Phases are worked out from these events by the rules in stories/phases.py.
+
+title = "Government shutdowns"
+summary = """
+Congress let federal funding lapse in 2018, 2025 and twice in early 2026. SNAP is affected only when \
+the Department of Agriculture is unfunded, as in January 2019 and November 2025."""
+drafted = 2026-12-27
+uncertain = [
+    "The two lapses in 2026 did not affect the Department of Agriculture, but the phases treat every lapse alike.",
+    "Sources disagree on which agencies the lapse of 31 January 2026 covered, and on whether it ended on 2 or 3 February.",
+    "A shutdown can change when benefits are paid without changing who receives SNAP. February 2019 is left out of the SNAP data for that reason, and November 2025 may need the same check.",
+    "Current funding runs out on 19 March 2027. We did not confirm whether SNAP is funded beyond that date.",
+    "Some dates in the November 2025 dispute come from an advocacy group and Wikipedia, not official records.",
+]
+
+[[channels]]
+series = "snap_households"
+name = "Payments moved or held back"
+direction = "down"
+lag_months = [0, 1]
+reason = "Households may be counted in the wrong month, or not at all."
+
+[[channels]]
+series = "snap_households"
+name = "Federal workers miss pay"
+direction = "up"
+lag_months = [0, 2]
+reason = "Some workers and contractors without savings may apply."
+
+[[channels]]
+series = "snap_households"
+name = "New applications slow down"
+direction = "down"
+lag_months = [0, 3]
+reason = "Confusion over payments may delay or put off new applicants."
+
+[[events]]
+id = "lapse-2018"
+title = "Funding lapses for part of the government, including Agriculture"
+known = 2018-12-22
+starts = 2018-12-22
+category = "government funding"
+signal = "worse"
+binding = true
+reports = [
+    { publisher = "Government Accountability Office", url = "https://www.gao.gov/products/b-331094" },
+    { publisher = "Congressional Research Service", url = "https://www.everycrsreport.com/reports/R49105.html" },
+]
+
+[[events]]
+id = "early-payment-2019"
+title = "USDA says February 2019 SNAP benefits will be paid by 20 January"
+known = 2019-01-08
+starts = 2019-01-20
+category = "benefit rules"
+reports = [
+    { publisher = "USDA", url = "https://www.usda.gov/about-usda/news/press-releases/2019/01/08/usda-announces-plan-protect-snap-participants-access-snap-february" },
+    { publisher = "Government Accountability Office", url = "https://www.gao.gov/products/b-331094" },
+]
+
+[[events]]
+id = "reopened-2019"
+title = "Government reopens"
+known = 2019-01-25
+starts = 2019-01-25
+category = "government funding"
+signal = "over"
+binding = true
+reports = [
+    { publisher = "Government Accountability Office", url = "https://www.gao.gov/products/b-331094" },
+    { publisher = "Congressional Research Service", url = "https://www.everycrsreport.com/reports/R49105.html" },
+]
+
+[[events]]
+id = "lapse-2025"
+title = "Funding lapses for the whole government"
+known = 2025-10-01
+starts = 2025-10-01
+category = "government funding"
+signal = "worse"
+binding = true
+reports = [
+    { publisher = "Congressional Research Service", url = "https://www.everycrsreport.com/reports/R49105.html" },
+    { publisher = "Wikipedia", url = "https://en.wikipedia.org/wiki/2025_United_States_federal_government_shutdown" },
+]
+
+[[events]]
+id = "no-november-benefits"
+title = "USDA says it will not pay November SNAP benefits"
+known = 2025-10-27
+starts = 2025-10-27
+category = "benefit rules"
+signal = "worse"
+binding = true
+reports = [
+    { publisher = "Wikipedia", url = "https://en.wikipedia.org/wiki/2025_United_States_federal_government_shutdown" },
+]
+
+[[events]]
+id = "courts-order-payment"
+title = "Two courts say USDA can use reserve funds for November"
+known = 2025-10-31
+starts = 2025-10-31
+category = "benefit rules"
+signal = "better"
+reports = [
+    { publisher = "Food Research & Action Center", url = "https://frac.org/wp-content/uploads/timeline-of-usda-3.pdf" },
+]
+
+[[events]]
+id = "partial-payment"
+title = "USDA agrees to pay part of November benefits"
+known = 2025-11-03
+starts = 2025-11-03
+category = "benefit rules"
+signal = "better"
+binding = true
+reports = [
+    { publisher = "Wikipedia", url = "https://en.wikipedia.org/wiki/2025_United_States_federal_government_shutdown" },
+    { publisher = "Food Research & Action Center", url = "https://frac.org/wp-content/uploads/timeline-of-usda-3.pdf" },
+]
+
+[[events]]
+id = "full-payment-undone"
+title = "USDA tells states to undo full payments"
+known = 2025-11-08
+starts = 2025-11-08
+category = "benefit rules"
+signal = "worse"
+binding = true
+reports = [
+    { publisher = "Food Research & Action Center", url = "https://frac.org/wp-content/uploads/timeline-of-usda-3.pdf" },
+]
+
+[[events]]
+id = "reopened-2025"
+title = "Government reopens, with SNAP funded to September 2026"
+known = 2025-11-12
+starts = 2025-11-12
+category = "government funding"
+signal = "over"
+binding = true
+reports = [
+    { publisher = "USDA", url = "https://www.dphhs.mt.gov/assets/hcsd/SNAP/SNAP-11-13-25-FNS-Guidance.pdf" },
+    { publisher = "Congressional Research Service", url = "https://www.everycrsreport.com/reports/R49105.html" },
+]
+
+[[events]]
+id = "full-payment-2025"
+title = "USDA tells states to pay November benefits in full"
+known = 2025-11-13
+starts = 2025-11-13
+category = "benefit rules"
+reports = [
+    { publisher = "USDA", url = "https://www.dphhs.mt.gov/assets/hcsd/SNAP/SNAP-11-13-25-FNS-Guidance.pdf" },
+]
+
+[[events]]
+id = "lapse-january-2026"
+title = "Funding lapses for some agencies, not Agriculture"
+known = 2026-01-31
+starts = 2026-01-31
+category = "government funding"
+signal = "worse"
+binding = true
+reports = [
+    { publisher = "Wikipedia", url = "https://en.wikipedia.org/wiki/2026_United_States_federal_government_shutdowns" },
+    { publisher = "Congressional Research Service", url = "https://www.everycrsreport.com/reports/R49105.html" },
+]
+
+[[events]]
+id = "reopened-february-2026"
+title = "Funding restored"
+known = 2026-02-03
+starts = 2026-02-03
+category = "government funding"
+signal = "over"
+binding = true
+reports = [
+    { publisher = "Wikipedia", url = "https://en.wikipedia.org/wiki/2026_United_States_federal_government_shutdowns" },
+]
+
+[[events]]
+id = "lapse-homeland-2026"
+title = "Funding lapses for the Department of Homeland Security"
+known = 2026-02-14
+starts = 2026-02-14
+category = "government funding"
+signal = "worse"
+binding = true
+reports = [
+    { publisher = "Congressional Research Service", url = "https://www.everycrsreport.com/reports/R49105.html" },
+]
+
+[[events]]
+id = "reopened-april-2026"
+title = "Most of Homeland Security is funded again"
+known = 2026-04-30
+starts = 2026-04-30
+category = "government funding"
+signal = "over"
+binding = true
+reports = [
+    { publisher = "Congressional Research Service", url = "https://www.everycrsreport.com/reports/R49105.html" },
+]
+
+[[events]]
+id = "next-deadline"
+title = "Current government funding runs out"
+known = 2026-12-12
+starts = 2027-03-19
+category = "government funding"
+reports = [
+    { publisher = "Government Shutdown Tracker", url = "https://governmentshutdowntracker.com/status/" },
+    { publisher = "COSSA", url = "https://cossa.org/congress-averts-government-shutdown-funding-battle-pushed-to-march/" },
+]

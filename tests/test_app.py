@@ -59,7 +59,7 @@ def test_the_chosen_state_survives_a_visit_to_a_page_without_it(app):
     assert app.title[0].value == "Pennsylvania"
 
 
-def test_a_story_is_shown_as_an_unapproved_draft():
+def test_stories_are_shown_as_unapproved_drafts():
     def page():
         import sys
         from pathlib import Path
@@ -77,6 +77,7 @@ def test_a_story_is_shown_as_an_unapproved_draft():
     app = AppTest.from_function(page, default_timeout=30).run()
 
     assert not app.exception
-    assert "Nobody has approved it" in app.warning[0].value
+    assert "Nobody has approved them" in app.warning[0].value
+    app.selectbox[0].set_value("COVID-19").run()
     assert app.dataframe[0].value["Phase"].iloc[-1] == "Dormant"
     assert app.caption[-1].value.startswith("1 FEMA declaration")

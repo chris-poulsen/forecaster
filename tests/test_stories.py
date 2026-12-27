@@ -205,3 +205,12 @@ def test_a_change_of_phase_needs_a_new_approval_but_a_routine_event_does_not():
 
     assert is_approved([approval], story(first, event("2020-01-10", "none")), now)
     assert not is_approved([approval], story(first, event("2020-01-10", "over")), now)
+
+
+def test_a_lapse_in_funding_starts_and_ends_a_shutdown():
+    shutdowns = next(s for s in load_all() if s.id == "government-shutdowns")
+
+    during, after = phases(shutdowns, date(2025, 10, 5)), phases(shutdowns, date(2025, 11, 12))
+
+    assert during[-1].name == "escalating"
+    assert after[-1].name == "dormant"

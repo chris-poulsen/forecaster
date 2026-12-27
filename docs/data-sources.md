@@ -25,7 +25,7 @@ Do not add a Kalshi or Polymarket connector, or commit their data, until written
 | [Population](https://www.bea.gov/data/income-saving/personal-income-by-state) | To turn counts into rates | Yearly, by state since 1929 | Loader in `series/bea.py` |
 | [Medicaid and CHIP enrollment](https://data.medicaid.gov/dataset/6165f45b-ca93-5bb5-9d06-db29c692a360) | Possible driver | Monthly, by state since June 2017, about 3 months behind | Loader in `series/medicaid.py` |
 | [SNAP time limit waivers](https://www.fna.usda.gov/snap/waivers/timelimit/2025-2029) | Possible driver | Quarterly, by state since January 2019, with gaps | Loader in `series/waivers.py` |
-| National SNAP rule changes | Possible driver | 13 changes since 2020, kept by hand | List in `events/snap_policy.csv` |
+| National SNAP rule changes | Possible driver | 15 changes since 2020, kept by hand | List in `events/snap_policy.csv` |
 | [211 help requests](https://data.wprdc.org/dataset/211-requests) | Outcome | Western Pennsylvania, January 2020 to August 2025, no longer updated | To be assessed |
 
 ## News

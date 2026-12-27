@@ -59,7 +59,8 @@ class StoryEvent:
     signal: str = "none"
     binding: bool = False
     """A decision with legal force, by the federal government or by several states. One of these
-    is enough to change a phase. Advice, news and scientific findings are not binding."""
+    is enough to change a phase. Advice, news and scientific findings are not binding, and nor are
+    court orders that are temporary or cover only part of a policy."""
     region: str = NATIONAL
     series: str | None = None
     """The data series that measures this decision, such as an interest rate."""
@@ -162,8 +163,10 @@ class Story:
         return tuple(event for event in self.events if event.known <= as_of)
 
 
-def from_policy(change: policy.PolicyChange) -> StoryEvent:
-    """Turn a SNAP rule change into an event."""
+def from_policy(
+    change: policy.PolicyChange, signal: str = "none", binding: bool = False
+) -> StoryEvent:
+    """Turn a SNAP rule change into an event. What it says about a story depends on the story."""
     return StoryEvent(
         id=change.id,
         title=change.change,
@@ -171,6 +174,8 @@ def from_policy(change: policy.PolicyChange) -> StoryEvent:
         starts=change.starts,
         category=change.category,
         reports=(Report("Official source", change.source),),
+        signal=signal,
+        binding=binding,
     )
 
 
@@ -205,7 +210,9 @@ def load(path: Path) -> Story:
         StoryEvent(**{**event, "reports": tuple(Report(**report) for report in event["reports"])})
         for event in raw.pop("events")
     ]
-    events += [from_policy(changes[name]) for name in raw.pop("snap_rule_changes", [])]
+    events += [
+        from_policy(changes[item.pop("id")], **item) for item in raw.pop("snap_rule_changes", [])
+    ]
     channels = [
         Channel(**{**channel, "lag_months": tuple(channel["lag_months"])})
         for channel in raw.pop("channels")

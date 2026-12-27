@@ -1,0 +1,140 @@
+# Drafted by AI, mostly from official records. Not yet approved by a reviewer.
+# Phases are worked out from these events by the rules in stories/phases.py.
+
+title = "2025 SNAP law"
+summary = """
+The One Big Beautiful Bill Act tightened work and immigration rules for SNAP from July 2025 and moved \
+more of its cost to states. Courts and a later farm law have delayed parts of it."""
+drafted = 2026-12-27
+uncertain = [
+    "Here worse means tighter and better means looser, because the story is about limits on SNAP.",
+    "Phases follow decisions, not effects. The story reads as easing for much of 2026 while SNAP households kept falling, because rules already in force were still reaching people. For a law, the dates its rules start may matter more than its phases.",
+    "States put the rules in place at different speeds. Only national dates are included.",
+    "The rules began while the economy and the 2025 shutdown were also changing SNAP, so their effects are hard to separate.",
+    "The signing of the 2026 farm law comes from news reports. Its official text confirms a delay to the state share, but we could not open the section with the dates.",
+    "An appeal could still undo the September 2026 court ruling.",
+]
+snap_rule_changes = [
+    { id = "time-limit-age-64" },
+    { id = "noncitizen-limits" },
+    { id = "utility-allowance-limits" },
+    { id = "job-shortage-waivers-end", signal = "worse", binding = true },
+    { id = "job-shortage-waivers-restored", signal = "better", binding = true },
+    { id = "state-admin-share-rises", signal = "worse", binding = true },
+    { id = "state-benefit-share-begins" },
+    { id = "state-benefit-share-delayed" },
+]
+
+[[channels]]
+series = "snap_households"
+name = "Work rules reach more people"
+direction = "down"
+lag_months = [3, 12]
+reason = "Adults without enough work hours lose SNAP after three months, and older adults and parents of teenagers are now included."
+
+[[channels]]
+series = "snap_households"
+name = "Fewer noncitizens eligible"
+direction = "down"
+lag_months = [0, 12]
+reason = "People lose SNAP when their case is next reviewed, which can take up to a year."
+
+[[channels]]
+series = "snap_households"
+name = "States check more to avoid costs"
+direction = "down"
+lag_months = [3, 24]
+reason = "States that make fewer payment errors pay less, so they may ask for more proof. Some eligible people drop out."
+
+[[events]]
+id = "house-passes"
+title = "House passes the bill, with SNAP cuts"
+known = 2025-05-22
+starts = 2025-05-22
+category = "benefit rules"
+signal = "worse"
+reports = [
+    { publisher = "National Association of Counties", url = "https://www.naco.org/news/us-house-passes-reconciliation-bill-what-it-means-counties" },
+]
+
+[[events]]
+id = "law-signed"
+title = "Law signed, with several SNAP limits starting at once"
+known = 2025-07-04
+starts = 2025-07-04
+category = "benefit rules"
+signal = "worse"
+binding = true
+reports = [
+    { publisher = "USDA", url = "https://www.usda.gov/sites/default/files/guidance-documents/fns.snap-obbb-implementation.pdf" },
+]
+
+[[events]]
+id = "grace-period-ends"
+title = "States start being held to the new rules"
+known = 2025-10-31
+starts = 2025-11-01
+category = "benefit rules"
+signal = "worse"
+binding = true
+reports = [
+    { publisher = "National Agricultural Law Center", url = "https://nationalaglawcenter.org/federal-court-vacates-a-portion-of-a-snap-implementation-guidance/" },
+]
+
+[[events]]
+id = "waiver-order"
+title = "Court pauses the early end of time limit waivers"
+known = 2025-10-31
+starts = 2025-10-31
+category = "benefit rules"
+signal = "better"
+reports = [
+    { publisher = "Ballotpedia", url = "https://news.ballotpedia.org/2026/04/02/usda-guidance-in-response-to-litigation-reinstates-snap-benefits-for-some-abawds/" },
+]
+
+[[events]]
+id = "penalty-order"
+title = "Court temporarily blocks penalties on states over immigrant eligibility"
+known = 2025-12-15
+starts = 2025-12-15
+category = "benefit rules"
+signal = "better"
+reports = [
+    { publisher = "Oregon Department of Justice", url = "https://www.doj.state.or.us/media-home/news-media-releases/ag-rayfield-secures-court-order-protecting-snap-benefits/" },
+]
+
+[[events]]
+id = "guidance-struck-down"
+title = "Court strikes down parts of USDA's guidance"
+known = 2026-09-17
+starts = 2026-09-17
+category = "benefit rules"
+signal = "better"
+reports = [
+    { publisher = "National Agricultural Law Center", url = "https://nationalaglawcenter.org/federal-court-vacates-a-portion-of-a-snap-implementation-guidance/" },
+    { publisher = "Michigan Attorney General", url = "https://www.michigan.gov/ag/news/press-releases/2026/09/21/attorney-general-nessel-permanently-blocks-unlawful-snap-eligibility-guidance" },
+]
+
+[[events]]
+id = "farm-law"
+title = "Farm law delays the state share of benefits by two years"
+known = 2026-12-23
+starts = 2026-12-23
+category = "government funding"
+signal = "better"
+binding = true
+reports = [
+    { publisher = "Congress", url = "https://www.govinfo.gov/content/pkg/BILLS-119hr11270enr/html/BILLS-119hr11270enr.htm" },
+    { publisher = "Granite State Report", url = "https://granitestatereport.com/2026/12/25/farm-bill-signed-december-23-2026-snap-cost-share-fiscal-2030-new-hampshire-8-85-executive-order-state-payment-errors/" },
+]
+
+[[events]]
+id = "integrity-order"
+title = "Executive order seeks stricter SNAP payment checks"
+known = 2026-12-23
+starts = 2026-12-23
+category = "benefit rules"
+signal = "worse"
+reports = [
+    { publisher = "Granite State Report", url = "https://granitestatereport.com/2026/12/25/farm-bill-signed-december-23-2026-snap-cost-share-fiscal-2030-new-hampshire-8-85-executive-order-state-payment-errors/" },
+]
