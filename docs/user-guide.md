@@ -64,7 +64,7 @@ happen next. The state you pick stays selected as you move between pages.
 | Data | See every series the project loads, its source and how late it is published |
 | Forecasts | Pick a saved forecast by its ID, see its base case beside what happened, compare up to two saved scenarios and their ranges, and download the figures ([IDs explained](forecasts.md)) |
 | Scenarios | See what-ifs suggested by AI, such as a recession, with their size beside the base case. Change the start or strength, then plan for one or put it away with a reason |
-| Versions | List every saved forecast with its description, type, date and who ran it, search them, and open one for details |
+| Versions | List every saved forecast with its series, description, date and who ran it, filter by series, search them, and open one for details |
 | Track record | See how forecasts did on past months |
 | How it works | Read how a forecast is made, with diagrams |
 

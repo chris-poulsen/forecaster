@@ -5,11 +5,25 @@ import logging
 import pandas as pd
 import streamlit as st
 from forecasts_view import read_forecasts
+from how_it_works import UPDATED
 
 from forecaster.forecasts import base as base_case
 from forecaster.forecasts.record import Case, Forecast, forecast_id
+from forecaster.series import CATALOGUE
 
 METHODS = {base_case.METHOD: base_case.TITLE}
+SERIES_NAMES = {base_case.SERIES: "SNAP households"}
+"""Short names. Another series goes by its name in the catalogue."""
+
+
+def series_name(series: str) -> str:
+    if series in SERIES_NAMES:
+        return SERIES_NAMES[series]
+    return CATALOGUE[series].name if series in CATALOGUE else series
+
+
+def frequency(series: str) -> str:
+    return UPDATED[CATALOGUE[series].frequency] if series in CATALOGUE else ""
 
 
 @st.cache_data(ttl=600, show_spinner=False)
@@ -29,10 +43,11 @@ def versions(forecasts: list[Forecast], cases: list[Case]) -> pd.DataFrame:
     return pd.DataFrame(
         {
             "ID": f.id,
+            "Series": series_name(f.series),
+            "Frequency": frequency(f.series),
             "Status": f"Replaced by {forecast_id(replaced[f.number])}"
             if f.number in replaced
             else "Latest",
-            "Forecast type": f.forecast_type,
             "Description": f.description,
             "Made": f.as_of,
             "Run by": f.run_by,
@@ -63,10 +78,10 @@ def show(store) -> None:
 
     table = versions(forecasts, cases)
     with st.container(border=True, key="versions_card"):
-        types = sorted(table["Forecast type"].unique())
-        kind = st.selectbox("Forecast type", ["All types", *types])
-        if kind != "All types":
-            table = table[table["Forecast type"] == kind]
+        names = sorted(table["Series"].unique())
+        series = st.selectbox("Series", ["All series", *names])
+        if series != "All series":
+            table = table[table["Series"] == series]
         query = st.text_input("Search versions", placeholder="ID, description or name")
         if query.strip():
             text = table["ID"] + " " + table["Description"] + " " + table["Run by"]
@@ -77,12 +92,13 @@ def show(store) -> None:
             # Who, when and why come first, so they show without scrolling sideways.
             column_order=[
                 "ID",
+                "Series",
                 "Made",
                 "Run by",
                 "Description",
                 "Cases",
                 "Status",
-                "Forecast type",
+                "Frequency",
                 "Data to",
                 "Method",
             ],
@@ -99,7 +115,7 @@ def show(store) -> None:
         forecast = by_id[st.selectbox("Details of a version", list(by_id))]
         replaces = forecast_id(forecast.replaces) if forecast.replaces else "nothing"
         st.markdown(
-            f"**{forecast.id}** · {forecast.description}  \n"
+            f"**{forecast.id}** · {series_name(forecast.series)} · {forecast.description}  \n"
             f"Run by {forecast.run_by} on {forecast.created:%-d %b %Y at %H:%M} UTC. "
             f"Data read {forecast.data_read_at:%-d %b %Y at %H:%M} UTC. Replaces {replaces}. "
             f"Code version {forecast.code_version[:7]}."

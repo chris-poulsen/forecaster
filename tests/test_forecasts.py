@@ -321,6 +321,9 @@ def test_the_versions_page_lists_and_searches(tmp_path, monkeypatch):
     assert table["ID"].tolist() == ["F-0002", "F-0001"]
     assert table["Status"].tolist() == ["Latest", "Replaced by F-0002"]
     assert table["Cases"].tolist() == ["Base, U1", "Base"]
+    assert table["Series"].tolist() == ["SNAP households"] * 2
+    assert table["Frequency"].tolist() == ["Monthly"] * 2
+    assert app.selectbox[0].options == ["All series", "SNAP households"]
     app.text_input[0].set_value("sam").run()
     assert app.dataframe[0].value["ID"].tolist() == ["F-0001"]
 
