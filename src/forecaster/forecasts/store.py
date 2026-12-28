@@ -22,10 +22,11 @@ STORED_CASE_COLUMNS = (*CASE_COLUMNS, "label")
 STORED_VALUE_COLUMNS = ("case_ref", *VALUE_COLUMNS)
 
 CREATE = (
-    "CREATE TABLE IF NOT EXISTS {schema}.forecasts "
-    "(number BIGINT GENERATED ALWAYS AS IDENTITY, ref STRING, series STRING, as_of DATE, "
-    "data_to DATE, data_read_at TIMESTAMP, method STRING, code_version STRING, "
-    "made_by STRING, created TIMESTAMP, replaces BIGINT, owner STRING)",
+    "CREATE TABLE IF NOT EXISTS {schema}.forecast_versions "
+    "(number BIGINT GENERATED ALWAYS AS IDENTITY, ref STRING, series STRING, "
+    "forecast_type STRING, description STRING, as_of DATE, data_to DATE, "
+    "data_read_at TIMESTAMP, method STRING, code_version STRING, run_by STRING, "
+    "created TIMESTAMP, replaces BIGINT, owner STRING)",
     "CREATE TABLE IF NOT EXISTS {schema}.forecast_cases "
     "(ref STRING, forecast_ref STRING, kind STRING, rank INT, title STRING, "
     "description STRING, made_by STRING, created TIMESTAMP, label STRING)",
@@ -116,11 +117,12 @@ class FileStore:
 
     def forecasts(self) -> list[Forecast]:
         """Every saved forecast, oldest first."""
-        return sorted(map(as_forecast, self._rows("forecasts")), key=lambda f: f.number)
+        return sorted(map(as_forecast, self._rows("forecast_versions")), key=lambda f: f.number)
 
-    def cases(self, forecast_ref: str) -> list[Case]:
+    def cases(self, forecast_ref: str | None = None) -> list[Case]:
+        """The cases of one forecast, or of every forecast."""
         rows = self._rows("forecast_cases")
-        return [as_case(row) for row in rows if row["forecast_ref"] == forecast_ref]
+        return [as_case(row) for row in rows if forecast_ref in (None, row["forecast_ref"])]
 
     def values(self, case_ref: str) -> pd.DataFrame:
         rows = self._rows("forecast_values")
@@ -138,7 +140,7 @@ class FileStore:
         """Write the forecast's own row and return the number it was given."""
         number = max((f.number for f in self.forecasts()), default=0) + 1
         row = {**asdict(forecast), "number": number}
-        self._append("forecasts", ("number", *FORECAST_COLUMNS), [row])
+        self._append("forecast_versions", ("number", *FORECAST_COLUMNS), [row])
         return number
 
 
@@ -172,15 +174,16 @@ class TableStore:
         """Every saved forecast, oldest first."""
         columns = ("number", *FORECAST_COLUMNS)
         rows = self._query(
-            f"SELECT {', '.join(columns)} FROM {self.schema}.forecasts ORDER BY number"
+            f"SELECT {', '.join(columns)} FROM {self.schema}.forecast_versions ORDER BY number"
         )
         return [as_forecast(dict(zip(columns, row, strict=True))) for row in rows]
 
-    def cases(self, forecast_ref: str) -> list[Case]:
+    def cases(self, forecast_ref: str | None = None) -> list[Case]:
+        """The cases of one forecast, or of every forecast."""
+        wanted = "" if forecast_ref is None else " WHERE forecast_ref = :ref"
         rows = self._query(
-            f"SELECT {', '.join(CASE_COLUMNS)} FROM {self.schema}.forecast_cases "
-            "WHERE forecast_ref = :ref",
-            {"ref": forecast_ref},
+            f"SELECT {', '.join(CASE_COLUMNS)} FROM {self.schema}.forecast_cases{wanted}",
+            None if forecast_ref is None else {"ref": forecast_ref},
         )
         return [as_case(dict(zip(CASE_COLUMNS, row, strict=True))) for row in rows]
 
@@ -201,8 +204,9 @@ class TableStore:
 
     def add_forecast(self, forecast: Forecast) -> int:
         """Write the forecast's own row and return the number Databricks gave it."""
-        self._insert("forecasts", FORECAST_COLUMNS, [asdict(forecast)])
+        self._insert("forecast_versions", FORECAST_COLUMNS, [asdict(forecast)])
         ((number,),) = self._query(
-            f"SELECT number FROM {self.schema}.forecasts WHERE ref = :ref", {"ref": forecast.ref}
+            f"SELECT number FROM {self.schema}.forecast_versions WHERE ref = :ref",
+            {"ref": forecast.ref},
         )
         return int(number)

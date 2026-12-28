@@ -15,6 +15,7 @@ show whether a method works.
   scenarios belong to which base case.
 - Upside means higher than the base case and downside lower, by the total over all areas and
   months. It says nothing about good or bad.
+- Versions have their own table, with a type, a description and who ran each one.
 - Saved rows are only added. New figures or methods make a new number.
 - Values are stored by case, area and month, with room for a low and high estimate.
 - The weekly load saves a base case when the SNAP figures change it, starting with "nothing

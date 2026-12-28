@@ -34,6 +34,7 @@ def test_the_menu_lists_every_page(app):
         "Events",
         "Data",
         "Forecasts",
+        "Versions",
         "Track record",
         "How it works",
     ]

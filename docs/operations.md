@@ -17,7 +17,7 @@ It downloads the three public sources and rebuilds these tables in `workspace.fo
 | `snap_policy_changes` | national SNAP rule changes, from the list in the code |
 | `story_approvals` | decision about a story: who, when, and yes or no. Written by the app and never rebuilt |
 | `observations` | series, region and period, for every series in `series` |
-| `forecasts`, `forecast_cases`, `forecast_values` | saved forecasts. Added to, never rebuilt ([saved forecasts](forecasts.md)) |
+| `forecast_versions`, `forecast_cases`, `forecast_values` | saved forecasts. Added to, never rebuilt ([saved forecasts](forecasts.md)) |
 
 `observations` is the shared table that forecasts will use. Claims and SNAP are in it as well as
 in their own tables, which the app still reads. If a source fails, or a series arrives with far

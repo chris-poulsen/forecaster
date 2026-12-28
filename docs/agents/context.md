@@ -49,7 +49,7 @@ Condensed map for agents. Code wins over this page; fix the page if they disagre
 | `dashboard.py` | `total_series`, `change`, `event_ledger`, `events_by_period` |
 
 Outside the package: `app/streamlit_app.py` (menu in `MENU`; Overview and Events pages), `app/data_view.py` (Data page),
-`app/stories_view.py` (Stories page), `app/forecasts_view.py` (Forecasts page),
+`app/stories_view.py` (Stories page), `app/forecasts_view.py` (Forecasts page), `app/versions_view.py` (Versions page),
 `app/backtest_view.py` (Track record page), `app/how_it_works.py` (plain-language page; update it when the logic changes),
 `app/export_backtest.py` (writes `app/backtest/*.csv`), `.github/workflows/{tests,weekly-load}.yml`.
 

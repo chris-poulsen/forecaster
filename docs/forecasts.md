@@ -1,7 +1,7 @@
 # Saved forecasts
 
 Every forecast that is saved gets a serial ID, so that it can be named, found again and checked
-against what happened. The app lists them on its **Forecasts** page.
+against what happened. In the app, **Forecasts** shows one version and **Versions** lists them all.
 
 ## IDs
 
@@ -39,9 +39,14 @@ In `workspace.forecaster`, or as CSV files in `data/forecasts/` on local data.
 
 | Table | One row per | Columns |
 | --- | --- | --- |
-| `forecasts` | forecast | `number`, `ref`, `series`, `as_of`, `data_to`, `data_read_at`, `method`, `code_version`, `made_by`, `created`, `replaces`, `owner` |
+| `forecast_versions` | version | `number`, `ref`, `series`, `forecast_type`, `description`, `as_of`, `data_to`, `data_read_at`, `method`, `code_version`, `run_by`, `created`, `replaces`, `owner` |
 | `forecast_cases` | base case or scenario | `ref`, `forecast_ref`, `kind`, `rank`, `title`, `description`, `made_by`, `created`, `label` |
 | `forecast_values` | case, area and month | `case_ref`, `region`, `month`, `low`, `mid`, `high` |
+
+`description` says why the version was saved, such as new SNAP figures. `run_by` is the GitHub
+username of whoever started the load by hand, "Weekly load (automatic)" for the schedule, or the
+`--by` name of a local run. Whether a version is the latest or has been replaced, and which cases
+it has, are worked out when shown.
 
 `ref` is a hidden code that joins the tables. `mid` is the estimate. `low` and `high` are empty,
 because no method can give a tested range yet. **Do not drop these tables: they cannot be
@@ -51,8 +56,8 @@ The list of every ID and its description:
 
 ```sql
 SELECT CONCAT('F-', LPAD(f.number, 4, '0'), ' ', c.label) AS id, c.kind, c.title, c.description,
-       f.as_of, f.data_to
-FROM workspace.forecaster.forecasts f
+       f.description AS version_description, f.run_by, f.as_of, f.data_to
+FROM workspace.forecaster.forecast_versions f
 JOIN workspace.forecaster.forecast_cases c ON c.forecast_ref = f.ref
 ORDER BY f.number DESC, c.kind, c.rank
 ```
@@ -80,13 +85,15 @@ forecasts.save(
     store,
     values,
     series=...,
+    forecast_type=...,
     method=...,
-    title=...,
-    description=...,
+    description=...,  # why this version was saved
+    case_title=...,
+    case_description=...,
     data_to=...,
     data_read_at=...,
-    made_by=...,
-)  # new F- number with its base case
+    run_by=...,
+)  # a new F- number with its base case
 forecasts.add_scenario(store, 42, values, title=..., description=..., made_by=...)  # U or D
 forecasts.find(store, 42)
 ```

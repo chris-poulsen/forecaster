@@ -27,6 +27,10 @@ class Forecast:
     ref: str
     """A hidden code that cases point to. It exists before the number does."""
     series: str
+    forecast_type: str
+    """What is forecast and how often, in words."""
+    description: str
+    """A sentence on why this version was saved."""
     as_of: date
     """The day the forecast was made. Nothing published later is in it."""
     data_to: date
@@ -35,12 +39,17 @@ class Forecast:
     """When the data was read, to rebuild the forecast from the history tables."""
     method: str
     code_version: str
-    made_by: str
+    run_by: str
+    """The person who ran it, or the automatic job."""
     created: datetime
     replaces: int | None = None
     owner: str = "public"
     number: int | None = None
     """Given by the store when the forecast is saved. Numbers only go up, but may skip."""
+
+    def __post_init__(self) -> None:
+        if not self.description.strip() or not self.run_by.strip():
+            raise ValueError("a forecast needs a description and who ran it")
 
     @property
     def id(self) -> str:

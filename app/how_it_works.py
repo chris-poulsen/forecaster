@@ -223,7 +223,7 @@ def show() -> None:
     st.html(status(True))
     st.markdown(
         "Every forecast gets an ID, so you can say exactly which one you mean and check it later. "
-        "See them on the **Forecasts** page. Scoring them against what happens is not built yet."
+        "The **Versions** page lists who ran each one and why. Scoring them is not built yet."
     )
     st.html(saving())
     st.markdown(

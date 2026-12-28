@@ -70,12 +70,14 @@ def save(
     values: pd.DataFrame,
     *,
     series: str,
+    forecast_type: str,
     method: str,
-    title: str,
     description: str,
+    case_title: str,
+    case_description: str,
     data_to: date,
     data_read_at: datetime,
-    made_by: str,
+    run_by: str,
     replaces: int | None = None,
     owner: str = "public",
 ) -> Forecast:
@@ -85,17 +87,21 @@ def save(
     forecast = Forecast(
         ref=uuid.uuid4().hex,
         series=series,
+        forecast_type=forecast_type,
+        description=description,
         as_of=data_read_at.date(),
         data_to=data_to,
         data_read_at=data_read_at,
         method=method,
         code_version=code_version(),
-        made_by=made_by,
+        run_by=run_by,
         created=now,
         replaces=replaces,
         owner=owner,
     )
-    base = Case(uuid.uuid4().hex, forecast.ref, "base", 0, title, description, made_by, now)
+    base = Case(
+        uuid.uuid4().hex, forecast.ref, "base", 0, case_title, case_description, run_by, now
+    )
     store.add_values(base.ref, values)
     store.add_case(base)
     return replace(forecast, number=store.add_forecast(forecast))

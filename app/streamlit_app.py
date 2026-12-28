@@ -29,6 +29,7 @@ import data_view  # noqa: E402
 import forecasts_view  # noqa: E402
 import how_it_works  # noqa: E402
 import stories_view  # noqa: E402
+import versions_view  # noqa: E402
 
 from forecaster import dashboard, warehouse  # noqa: E402
 from forecaster.forecasts import store as forecast_store  # noqa: E402
@@ -85,7 +86,7 @@ STYLE = """
 .st-key-claims_card, .st-key-events_card, .st-key-data_card, .st-key-errors_card,
 .st-key-paths_card, .st-key-years_card, .st-key-story_card, .st-key-phases_card,
 .st-key-channels_card, .st-key-uncertain_card, .st-key-story_events_card, .st-key-review_card,
-.st-key-forecast_card, .st-key-ids_card,
+.st-key-forecast_card, .st-key-ids_card, .st-key-versions_card, .st-key-version_card,
 [data-testid="stMetric"] {background:var(--card)}
 .stMainBlockContainer {padding-top:3rem}
 </style>
@@ -335,6 +336,10 @@ def forecasts_page(state: str) -> None:
     source_note()
 
 
+def versions_page() -> None:
+    versions_view.show(forecasts())
+
+
 def load_or_explain() -> tuple[dict[str, pd.DataFrame], pd.DataFrame] | None:
     try:
         return load()
@@ -370,6 +375,7 @@ MENU = {
     ],
     ("Forecast", "What could happen next?"): [
         Page("Forecasts", "forecasts", forecasts_page),
+        Page("Versions", "versions", versions_page, by_state=False),
         Page("Track record", "track-record", backtest_view.show),
         Page("How it works", "how-it-works", how_it_works.show, by_state=False),
     ],

@@ -24,12 +24,15 @@ upsides are higher and downsides lower, with as many of each as needed. The desi
 page. On local data the first base case covers two years from October 2026. It was checked with
 made-up scenarios, which were not kept.
 
+**28 December 2026, versions.** Each version now has its own row with a description, type and who
+ran it, listed on a Versions page.
+
 ## Where it stands
 
 | Task | State |
 | --- | --- |
 | Tables, IDs and direction of scenarios | Built |
 | Base case saved by the weekly load | Built, not yet run against Databricks |
-| Forecasts page | Built |
+| Forecasts and Versions pages | Built |
 | Scores against real figures | Not started |
 | Scenarios | Next project |

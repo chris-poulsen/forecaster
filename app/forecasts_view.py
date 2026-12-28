@@ -7,13 +7,11 @@ import plotly.graph_objects as go
 import streamlit as st
 
 from forecaster import dashboard
-from forecaster.forecasts import base as base_case
-from forecaster.forecasts.record import Case, Forecast, forecast_id
+from forecaster.forecasts.record import Case, Forecast
 from forecaster.states import STATES
 
 BASE_COLOR, ACTUAL_COLOR, SCENARIO_COLOR = "#2a78d6", "#8a8f98", "#9aa0a9"
 KIND_NAMES = {"base": "Base case", "upside": "Upside (higher)", "downside": "Downside (lower)"}
-METHODS = {base_case.METHOD: base_case.TITLE}
 HISTORY_MONTHS = 36
 MOST_SCENARIOS = 2
 
@@ -90,20 +88,6 @@ def chart(actual: pd.Series, base: pd.Series, scenarios: dict[str, pd.Series]) -
 
 def described(forecast: Forecast) -> str:
     return f"{forecast.id}, made {forecast.as_of:%-d %b %Y}, data to {forecast.data_to:%B %Y}"
-
-
-def register(forecasts: list[Forecast]) -> pd.DataFrame:
-    """Return the list of every forecast ID, newest first."""
-    return pd.DataFrame(
-        {
-            "ID": forecast.id,
-            "Made": forecast.as_of,
-            "SNAP data to": f"{forecast.data_to:%B %Y}",
-            "Method": METHODS.get(forecast.method, forecast.method),
-            "Replaces": forecast_id(forecast.replaces) if forecast.replaces else "",
-        }
-        for forecast in reversed(forecasts)
-    )
 
 
 def show(state: str, households: pd.DataFrame, store) -> None:
@@ -196,10 +180,7 @@ def show(state: str, households: pd.DataFrame, store) -> None:
             mime="text/csv",
         )
 
-    st.subheader("All forecast IDs")
-    st.dataframe(
-        register(forecasts),
-        hide_index=True,
-        column_config={"Made": st.column_config.DateColumn(format="D MMM YYYY")},
+    st.caption(
+        f"{forecast.id}: {forecast.description} Run by {forecast.run_by}. Every saved forecast "
+        "is listed on the **Versions** page."
     )
-    st.caption("A saved forecast never changes. New figures make a new ID.")

@@ -222,7 +222,7 @@ def test_the_load_creates_the_forecast_tables():
 
     warehouse.load(Cursor(), [])
 
-    for name in ("forecasts", "forecast_cases", "forecast_values"):
+    for name in ("forecast_versions", "forecast_cases", "forecast_values"):
         assert any(f"workspace.forecaster.{name} " in s for s in Cursor.statements)
 
 
@@ -270,8 +270,71 @@ def test_the_page_lists_ids_and_keeps_scenarios_off_until_chosen(tmp_path, monke
     cases = [text.value for text in app.markdown]
     assert cases[0].startswith("**F-0002 Base** · Base case  \n**Nothing changes.**")
     assert cases[1].startswith("**F-0002 U1** · Upside (higher) · +10.0% against base")
-    register = app.dataframe[0].value
-    assert register["ID"].tolist() == ["F-0002", "F-0001"]
-    assert register["Replaces"].tolist() == ["F-0001", ""]
     app.multiselect[0].select("U1").run()
     assert not app.exception
+
+
+def versions_page():
+    import os
+    import sys
+    from pathlib import Path
+
+    sys.path.insert(0, str(Path.cwd() / "app"))
+    import versions_view
+
+    from forecaster.forecasts import FileStore
+
+    versions_view.show(FileStore(Path(os.environ["TEST_FORECASTS"])))
+
+
+def test_each_version_says_why_it_was_saved_and_who_ran_it(saved):
+    base.update(saved, households("2026-08-01"), READ, "Sam")
+    base.update(saved, households(), READ, "Alex")
+    base.update(saved, households(pa=101.0), READ, "Alex")
+
+    versions = saved.forecasts()
+
+    assert [v.run_by for v in versions] == ["Sam", "Alex", "Alex"]
+    assert [v.description for v in versions] == [
+        "First saved version, with SNAP figures to August 2026.",
+        "New SNAP figures to September 2026.",
+        "Revised SNAP figures to September 2026.",
+    ]
+    assert {v.forecast_type for v in versions} == {"SNAP households, monthly"}
+    assert len(saved.cases()) == 3
+
+
+def test_the_versions_page_lists_and_searches(tmp_path, monkeypatch):
+    import streamlit as st
+
+    saved = forecasts.FileStore(tmp_path)
+    base.update(saved, households("2026-08-01"), READ, "Sam")
+    base.update(saved, households(), READ, "Alex")
+    scenario(saved, 2, 1.1)
+    st.cache_data.clear()
+    monkeypatch.setenv("TEST_FORECASTS", str(tmp_path))
+
+    app = AppTest.from_function(versions_page, default_timeout=30).run()
+
+    assert not app.exception
+    table = app.dataframe[0].value
+    assert table["ID"].tolist() == ["F-0002", "F-0001"]
+    assert table["Status"].tolist() == ["Latest", "Replaced by F-0002"]
+    assert table["Cases"].tolist() == ["Base, U1", "Base"]
+    app.text_input[0].set_value("sam").run()
+    assert app.dataframe[0].value["ID"].tolist() == ["F-0001"]
+
+
+@pytest.mark.parametrize(
+    ("event", "actor", "expected"),
+    [
+        ("schedule", "someone", "Weekly load (automatic)"),
+        ("workflow_dispatch", "someone", "someone"),
+        ("", "", "Weekly load, run by hand"),
+    ],
+)
+def test_the_load_records_who_started_it(monkeypatch, event, actor, expected):
+    monkeypatch.setenv("GITHUB_EVENT_NAME", event)
+    monkeypatch.setenv("GITHUB_ACTOR", actor)
+
+    assert warehouse.run_by() == expected

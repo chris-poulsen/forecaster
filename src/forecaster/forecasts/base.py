@@ -6,7 +6,7 @@ though some did from 2000 to 2019 (see the Track record page). Only six months a
 tested, though two years are saved.
 """
 
-from datetime import datetime
+from datetime import date, datetime
 
 import numpy as np
 import pandas as pd
@@ -15,6 +15,7 @@ from forecaster.forecasts import book
 from forecaster.forecasts.record import Forecast
 
 SERIES = "snap_households"
+FORECAST_TYPE = "SNAP households, monthly"
 METHOD = "no-change-v1"
 MONTHS_AHEAD = 24
 STALE_AFTER = 6
@@ -45,8 +46,18 @@ def no_change(outcomes: pd.DataFrame, read_at: datetime) -> pd.DataFrame:
     return values.merge(pd.DataFrame({"month": months}), how="cross")
 
 
+def why(data_to: date, previous: Forecast | None) -> str:
+    """Say what led to a new version."""
+    month = f"{data_to:%B %Y}"
+    if previous is None:
+        return f"First saved version, with SNAP figures to {month}."
+    if data_to > previous.data_to:
+        return f"New SNAP figures to {month}."
+    return f"Revised SNAP figures to {month}."
+
+
 def update(
-    store: book.Store, outcomes: pd.DataFrame, read_at: datetime, made_by: str
+    store: book.Store, outcomes: pd.DataFrame, read_at: datetime, run_by: str
 ) -> Forecast | None:
     """Save a new base case if the figures changed it, and return it.
 
@@ -73,11 +84,13 @@ def update(
         store,
         values,
         series=SERIES,
+        forecast_type=FORECAST_TYPE,
         method=METHOD,
-        title=TITLE,
-        description=DESCRIPTION,
+        description=why(data_to, previous),
+        case_title=TITLE,
+        case_description=DESCRIPTION,
         data_to=data_to,
         data_read_at=read_at,
-        made_by=made_by,
+        run_by=run_by,
         replaces=previous.number if previous else None,
     )

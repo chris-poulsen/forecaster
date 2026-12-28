@@ -276,6 +276,13 @@ def load(cursor, tables: list[Table]) -> None:
         report(f"{SCHEMA}.{table.name}: {current_rows(cursor, table.name):,} rows")
 
 
+def run_by() -> str:
+    """Name who started the load: a person on GitHub, or the schedule."""
+    if os.environ.get("GITHUB_EVENT_NAME") == "schedule":
+        return "Weekly load (automatic)"
+    return os.environ.get("GITHUB_ACTOR", "").strip() or "Weekly load, run by hand"
+
+
 def save_base_case(connection) -> str | None:
     """Save a new forecast if the stored SNAP figures changed it, and return its ID."""
     with connection.cursor() as cursor:
@@ -284,7 +291,7 @@ def save_base_case(connection) -> str | None:
     households = pd.DataFrame(rows, columns=["region", "month", "value", "loaded_at"])
     read_at = forecast_store.as_time(households["loaded_at"].max().to_pydatetime())
     forecasts = forecast_store.TableStore(lambda: nullcontext(connection), SCHEMA)
-    saved = base.update(forecasts, households, read_at, "weekly load")
+    saved = base.update(forecasts, households, read_at, run_by())
     return saved.id if saved else None
 
 
