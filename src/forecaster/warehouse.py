@@ -9,12 +9,15 @@ revise figures without saying so, so every version seen is also kept in a ``_his
 
 import os
 import tempfile
+from contextlib import nullcontext
 from dataclasses import asdict, dataclass
 from pathlib import Path
 
 import pandas as pd
 
 from forecaster.events import fema, policy
+from forecaster.forecasts import base
+from forecaster.forecasts import store as forecast_store
 from forecaster.outcomes import claims, snap
 from forecaster.series import CATALOGUE
 from forecaster.series.sources import collect
@@ -249,6 +252,8 @@ def load(cursor, tables: list[Table]) -> None:
     cursor.execute(f"CREATE SCHEMA IF NOT EXISTS {SCHEMA}")
     cursor.execute(f"CREATE VOLUME IF NOT EXISTS {SCHEMA}.staging")
     cursor.execute(store.CREATE.format(table=APPROVALS))
+    for create in forecast_store.CREATE:
+        cursor.execute(create.format(schema=SCHEMA))
 
     existing = set()
     for table in tables:
@@ -269,6 +274,25 @@ def load(cursor, tables: list[Table]) -> None:
         if table.keys:
             record_versions(cursor, table)
         report(f"{SCHEMA}.{table.name}: {current_rows(cursor, table.name):,} rows")
+
+
+def run_by() -> str:
+    """Name who started the load: a person on GitHub, or the schedule."""
+    if os.environ.get("GITHUB_EVENT_NAME") == "schedule":
+        return "Weekly load (automatic)"
+    return os.environ.get("GITHUB_ACTOR", "").strip() or "Weekly load, run by hand"
+
+
+def save_base_case(connection) -> str | None:
+    """Save a new forecast if the stored SNAP figures changed it, and return its ID."""
+    with connection.cursor() as cursor:
+        cursor.execute(f"SELECT region, month, value, loaded_at FROM {SCHEMA}.snap_households")
+        rows = [list(row) for row in cursor.fetchall()]
+    households = pd.DataFrame(rows, columns=["region", "month", "value", "loaded_at"])
+    read_at = forecast_store.as_time(households["loaded_at"].max().to_pydatetime())
+    forecasts = forecast_store.TableStore(lambda: nullcontext(connection), SCHEMA)
+    saved = base.update(forecasts, households, read_at, run_by())
+    return saved.id if saved else None
 
 
 def hostname(value: str) -> str:
@@ -306,10 +330,18 @@ def main() -> None:
                 shrunken = load_observations(cursor, collected.observations, Path(folder))
                 if current_rows(cursor, "observations"):
                     report_series(cursor)
+            # Last, so that a forecast that fails to save does not stop the data loading.
+            try:
+                saved = save_base_case(connection)
+                report(f"Saved forecast {saved}" if saved else "No new forecast to save")
+                unsaved = []
+            except Exception as error:
+                unsaved = [f"forecast: {error}"]
     for name, reason in collected.skipped.items():
         report(f"Skipped {name}: {reason}")
     problems = [f"{name}: {reason}" for name, reason in collected.failed.items()]
     problems += [f"{series}: far fewer rows than before, so not replaced" for series in shrunken]
+    problems += unsaved
     if problems:
         raise SystemExit("Everything else was loaded, but:\n" + "\n".join(problems))
 

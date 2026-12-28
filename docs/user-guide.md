@@ -16,6 +16,7 @@ record of similar past events says what it would do.
 | Explore that data in the app | Works |
 | See how past SNAP forecasts did, in the app | Works, not accurate enough to use |
 | Run a forecast and backtest on made-up data | Works, as a demonstration only |
+| See saved SNAP forecasts and their IDs, in the app | Works, for a simple "nothing changes" base case |
 | Forecast a real upcoming event | Not built yet |
 | Get live probabilities from a prediction market | Not built yet |
 
@@ -61,13 +62,15 @@ happen next. The state you pick stays selected as you move between pages.
 | Stories | See every story's phases beside SNAP households, then read one: what caused each phase, how it could affect SNAP, and what the AI was unsure about. There are four, all drafted by AI. Under **Review** you can approve one or several, or undo an approval. No forecast uses them, because a first test found that they did not help |
 | Events | Filter and search the list of federal disaster declarations |
 | Data | See every series the project loads, its source and how late it is published |
+| Forecasts | Pick a saved forecast by its ID, see its base case beside what happened, compare up to two scenarios once there are any, and download the figures ([IDs explained](forecasts.md)) |
+| Versions | List every saved forecast with its description, type, date and who ran it, search them, and open one for details |
 | Track record | See how forecasts did on past months |
 | How it works | Read how a forecast is made, with diagrams |
 
 The app follows your device's light or dark setting.
 
 **Track record** covers SNAP household forecasts. For a state, or all states together, it has a table of errors by period, a chart of forecasts against what happened,
-and the error for each year. The last table shows whether stories helped, over all states. It does not predict future months.
+and the error for each year. The last table shows whether stories helped, over all states. It does not predict future months. Saved forecasts are on the **Forecasts** page.
 
 ## Reading the data
 
