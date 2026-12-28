@@ -1,0 +1,74 @@
+"""Saved forecasts and their IDs.
+
+Each saved forecast has a serial ID such as ``F-0042``. Under it is one base case, the likeliest
+path, and any number of scenarios. An upside is higher than the base case and a downside is
+lower, so ``F-0042 U1`` and ``F-0042 D2`` need no judgment about what is good or bad. A case is
+described in words, and holds a value for each area and month.
+
+Saved rows are never changed. New data or a new method makes a new forecast that names the one
+it replaces. ``store`` keeps them.
+"""
+
+from dataclasses import dataclass
+from datetime import date, datetime
+
+KINDS = ("base", "upside", "downside")
+LETTERS = {"upside": "U", "downside": "D"}
+VALUE_COLUMNS = ("region", "month", "low", "mid", "high")
+"""``mid`` is the estimate. ``low`` and ``high`` are empty until a method can give a range."""
+
+
+def forecast_id(number: int) -> str:
+    return f"F-{number:04d}"
+
+
+@dataclass(frozen=True)
+class Forecast:
+    ref: str
+    """A hidden code that cases point to. It exists before the number does."""
+    series: str
+    as_of: date
+    """The day the forecast was made. Nothing published later is in it."""
+    data_to: date
+    """The latest month of the series that was known."""
+    data_read_at: datetime
+    """When the data was read, to rebuild the forecast from the history tables."""
+    method: str
+    code_version: str
+    made_by: str
+    created: datetime
+    replaces: int | None = None
+    owner: str = "public"
+    number: int | None = None
+    """Given by the store when the forecast is saved. Numbers only go up, but may skip."""
+
+    @property
+    def id(self) -> str:
+        if self.number is None:
+            raise ValueError("this forecast has not been saved")
+        return forecast_id(self.number)
+
+
+@dataclass(frozen=True)
+class Case:
+    ref: str
+    forecast_ref: str
+    kind: str
+    rank: int
+    """0 for the base case. Upsides and downsides are each counted from 1."""
+    title: str
+    description: str
+    made_by: str
+    created: datetime
+
+    def __post_init__(self) -> None:
+        if self.kind not in KINDS:
+            raise ValueError(f"unknown kind of case {self.kind!r}")
+        if (self.kind == "base") != (self.rank == 0) or self.rank < 0:
+            raise ValueError("only the base case has rank 0")
+        if not self.title.strip() or not self.description.strip():
+            raise ValueError("a case needs a title and a description")
+
+    @property
+    def label(self) -> str:
+        return "Base" if self.kind == "base" else f"{LETTERS[self.kind]}{self.rank}"

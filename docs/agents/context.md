@@ -4,10 +4,10 @@ Condensed map for agents. Code wins over this page; fix the page if they disagre
 
 ## State
 
-- Real: loaders (FEMA, claims, SNAP, BLS, BEA, Medicaid, SNAP waivers), SNAP rule changes list, weekly Databricks load, explorer app with SNAP backtest results on its Track record page.
+- Real: loaders (FEMA, claims, SNAP, BLS, BEA, Medicaid, SNAP waivers), SNAP rule changes list, weekly Databricks load, explorer app with SNAP backtest results on its Track record page, saved forecasts with serial IDs and a "no change" base case on its Forecasts page.
 - Synthetic only: impact estimate, scenario, backtest, demo.
 - Real but not good enough to use: monthly SNAP backtest. "No change" beats every model since 2020.
-- Absent: market connectors, live forecasts, forecast UI, news, a forecast's own approval of the stories it uses.
+- Absent: market connectors, scenarios (their IDs and storage exist), forecast scores and ranges, news, a forecast's own approval of the stories it uses.
 - Draft only: stories (decision 0006). AI drafts; approvals live in the `story_approvals` table, not in Git. No forecast reads stories.
 - Progress and next steps: `docs/projects/README.md`.
 
@@ -22,6 +22,10 @@ Condensed map for agents. Code wins over this page; fix the page if they disagre
 | `stories/phases.py` | `phases(story, as_of, region)`; `CONFIRM_DAYS`, `SETTLE_DAYS`, `FADE_DAYS` |
 | `stories/approvals.py` | `Approval`, `version(story, as_of)`, `is_approved(approvals, story, as_of, forecast=None)`; append-only |
 | `stories/store.py` | `FileStore(path)`, `TableStore(connect, table)`: `read()`, `add(approvals)`; `warehouse.APPROVALS` is created by the load and written by the app |
+| `forecasts/record.py` | `Forecast`, `Case(kind, rank, label)`, `forecast_id`; see `docs/forecasts.md` |
+| `forecasts/book.py` | `save(store, values, ...)`, `add_scenario(store, number, values, title, description, made_by)`, `find`, `direction` |
+| `forecasts/store.py` | `FileStore(folder)`, `TableStore(connect, schema)`; append-only; the load creates the tables |
+| `forecasts/base.py` | `no_change(outcomes, read_at)`, `update(store, outcomes, read_at, made_by)`; `python -m forecaster.forecasts` |
 | `events/similarity.py` | `find_similar(target, candidates, limit)`; `SEVERITY_SCALE`, `OTHER_REGION_WEIGHT` |
 | `outcomes/weekly.py` | `validate`, `known_as_of(df, as_of, lag_days=0)`, `region_series`, `week_start` |
 | `outcomes/claims.py` | `fetch`, `parse`, `load`; `LAG_DAYS = 10`; weekly |
@@ -45,7 +49,7 @@ Condensed map for agents. Code wins over this page; fix the page if they disagre
 | `dashboard.py` | `total_series`, `change`, `event_ledger`, `events_by_period` |
 
 Outside the package: `app/streamlit_app.py` (menu in `MENU`; Overview and Events pages), `app/data_view.py` (Data page),
-`app/stories_view.py` (Stories page),
+`app/stories_view.py` (Stories page), `app/forecasts_view.py` (Forecasts page),
 `app/backtest_view.py` (Track record page), `app/how_it_works.py` (plain-language page; update it when the logic changes),
 `app/export_backtest.py` (writes `app/backtest/*.csv`), `.github/workflows/{tests,weekly-load}.yml`.
 
@@ -67,6 +71,7 @@ key and value columns, `seen_at`, `removed`. It is append-only and cannot be reb
 - No data published after `as_of`. Test by changing future values and expecting the same forecast.
 - Report baseline error beside model error.
 - Label synthetic results.
+- Saved forecasts are never changed or deleted. Upside or downside comes from the values.
 - Public repo: no credentials, personal records, private organization data or restricted data.
 - No Kalshi or Polymarket connector until `docs/data-sources.md` records written permission.
 - Tests make no network calls.

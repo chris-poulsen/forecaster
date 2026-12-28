@@ -6,6 +6,7 @@
 | --- | --- |
 | [User guide](user-guide.md) | Run the project and understand what its results mean |
 | [Architecture](architecture.md) | See how the parts fit together and what each one guarantees |
+| [Saved forecasts](forecasts.md) | Understand forecast IDs, scenarios and where they are stored |
 | [Operations](operations.md) | Keep the weekly data load and the app running |
 | [Data sources](data-sources.md) | Check what data we use or plan to use, and what its terms allow |
 | [Projects](projects/README.md) | Learn what has been done, why, how it went and what is next |

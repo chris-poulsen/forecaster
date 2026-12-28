@@ -154,6 +154,16 @@ def choosing() -> str:
     )
 
 
+def saving() -> str:
+    return flow(
+        [
+            step("New figures arrive", "The weekly load finds a change in the SNAP figures."),
+            step("Base case", "The likeliest path. Today, nothing changes.", "F-0042 Base"),
+            step("Keep it", "It gets the next number and is never changed.", result=True),
+        ]
+    )
+
+
 def data_table() -> pd.DataFrame:
     """Return every series in the database, with those used in a forecast first."""
     rows = []
@@ -187,8 +197,8 @@ def show() -> None:
         "program once called food stamps."
     )
     st.info(
-        "Today it only makes test forecasts of months that have already happened. It does not "
-        "predict future months yet, because no method has been accurate enough."
+        "For future months it only saves a very simple forecast: that nothing changes. No other "
+        "method has been accurate enough to replace it."
     )
 
     st.header("The big picture")
@@ -208,6 +218,19 @@ def show() -> None:
         "them."
     )
     st.html(correction())
+
+    st.header("How forecasts are saved")
+    st.html(status(True))
+    st.markdown(
+        "Every forecast gets an ID, so you can say exactly which one you mean and check it later. "
+        "See them on the **Forecasts** page. Scoring them against the real figures is not built yet."
+    )
+    st.html(saving())
+    st.markdown(
+        "A forecast can also hold **what-if scenarios**. An upside (U1, U2) has more households "
+        "than the base case and a downside (D1, D2) has fewer. Neither word says whether that is "
+        "good. No scenarios have been written yet."
+    )
 
     st.header("How we test it")
     st.html(status(True))
@@ -253,5 +276,8 @@ def show() -> None:
         "- **Your own information.** Let an organization add its own history and plans.\n"
         "- **Questions before answers.** Have the AI ask what you expect when it has to assume "
         "something.\n"
-        "- **Real forecasts.** Show a likely range for future months, with the reasons behind it."
+        "- **Scenarios.** Compare the base case with what-ifs, such as a recession.\n"
+        "- **Scores.** Measure each saved forecast against what happened.\n"
+        "- **Better forecasts.** Show a likely range for future months, with the reasons behind "
+        "it."
     )

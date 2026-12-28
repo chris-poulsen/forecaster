@@ -28,7 +28,15 @@ def test_the_menu_lists_every_page(app):
     visit(app, "how-it-works")
 
     links = [link.proto.label for link in app.sidebar.get("page_link")]
-    assert links == ["Overview", "Stories", "Events", "Data", "Track record", "How it works"]
+    assert links == [
+        "Overview",
+        "Stories",
+        "Events",
+        "Data",
+        "Forecasts",
+        "Track record",
+        "How it works",
+    ]
 
 
 def test_data_lists_every_series(app):

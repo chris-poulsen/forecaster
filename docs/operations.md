@@ -17,6 +17,7 @@ It downloads the three public sources and rebuilds these tables in `workspace.fo
 | `snap_policy_changes` | national SNAP rule changes, from the list in the code |
 | `story_approvals` | decision about a story: who, when, and yes or no. Written by the app and never rebuilt |
 | `observations` | series, region and period, for every series in `series` |
+| `forecasts`, `forecast_cases`, `forecast_values` | saved forecasts. Added to, never rebuilt ([saved forecasts](forecasts.md)) |
 
 `observations` is the shared table that forecasts will use. Claims and SNAP are in it as well as
 in their own tables, which the app still reads. If a source fails, or a series arrives with far
@@ -50,6 +51,10 @@ again is safe.
 
 It needs three repository secrets: `DATABRICKS_HOST`, `DATABRICKS_HTTP_PATH` and
 `DATABRICKS_TOKEN`.
+
+After loading, it saves a new forecast if the SNAP figures changed it. A forecast that fails to
+save does not stop the load, but the run ends as failed with the reason. To save the first one
+without waiting for Friday, run the workflow by hand.
 
 State unemployment and consumer prices also need a `BLS_API_KEY` secret. Without it the load skips BLS and
 says so in the log. To set it up, [register with BLS](https://data.bls.gov/registrationEngine/)
