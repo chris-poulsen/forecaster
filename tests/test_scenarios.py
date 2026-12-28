@@ -1,0 +1,221 @@
+"""All figures here are synthetic, apart from the scenario files."""
+
+import os
+from dataclasses import replace
+from datetime import UTC, date, datetime
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+import pytest
+from streamlit.testing.v1 import AppTest
+from test_forecasts import SQLite
+
+from forecaster import forecasts, scenarios
+from forecaster.forecasts import base
+from forecaster.forecasts.record import Answer
+from forecaster.scenarios.scenario import effect
+
+READ = datetime(2026, 12, 28, 12, tzinfo=UTC)
+DATA_TO = date(2026, 9, 1)
+LIBRARY = {scenario.id: scenario for scenario in scenarios.load_all()}
+RECESSION, PANDEMIC = LIBRARY["recession"], LIBRARY["pandemic"]
+SNAP_LAW = LIBRARY["snap-law-continues"]
+
+
+def households(last: str = "2026-09-01") -> pd.DataFrame:
+    """SNAP that grows 1% a month, and 2% for two years after each recession and COVID began."""
+    months = pd.date_range("1989-01-01", last, freq="MS")
+    fast = np.zeros(len(months), dtype=bool)
+    for case in RECESSION.cases + PANDEMIC.cases:
+        began = pd.Timestamp(case.began)
+        fast |= (months > began) & (months <= began + pd.DateOffset(months=24))
+    level = np.exp(np.cumsum(np.where(fast, 0.02, 0.01)))
+    return pd.concat(
+        pd.DataFrame({"region": region, "month": months, "value": size * level})
+        for region, size in (("PA", 100.0), ("OH", 50.0))
+    )
+
+
+@pytest.fixture(params=["files", "tables"])
+def store(request, tmp_path):
+    if request.param == "files":
+        return forecasts.FileStore(tmp_path)
+    database = SQLite(tmp_path / "forecasts.db")
+    return forecasts.TableStore(lambda: database, "main")
+
+
+def planned(store, scenario=PANDEMIC, **settings) -> forecasts.Case:
+    forecast = store.forecasts()[-1]
+    given = {"starts": date(2027, 3, 1), "strength": 1.0, "reviewer": "Sam"} | settings
+    return scenarios.plan(store, forecast, scenario, households(), **given)
+
+
+def test_every_suggestion_reads_and_uses_past_cases():
+    assert set(LIBRARY) == {"recession", "pandemic", "snap-law-continues"}
+    assert len(RECESSION.cases) == 3
+
+
+def test_only_the_change_after_the_trend_is_left():
+    curve = effect(PANDEMIC, households(), DATA_TO)
+
+    assert curve["mid"].iloc[[0, 12, 24]].tolist() == pytest.approx([0, 0.12, 0.24])
+    assert curve["low"].iloc[24] == pytest.approx(0.12)
+    assert curve["high"].iloc[24] == pytest.approx(0.36)
+
+
+def test_a_case_already_under_way_is_read_from_the_same_point_on():
+    # Fourteen months after the law. The past case grew steadily, so each month adds 1%.
+    curve = effect(SNAP_LAW, households(), DATA_TO)
+
+    assert curve["mid"].iloc[[0, 24]].tolist() == pytest.approx([0, 0.24])
+
+
+def test_later_figures_do_not_change_the_effect():
+    figures = households("2028-09-01")
+    changed = figures.copy()
+    changed.loc[changed["month"] > "2026-09-01", "value"] *= 3
+
+    for scenario in LIBRARY.values():
+        pd.testing.assert_frame_equal(
+            effect(scenario, figures, DATA_TO), effect(scenario, changed, DATA_TO)
+        )
+
+
+def test_the_effect_starts_once_and_never_repeats():
+    expected = base.no_change(households(), READ)
+
+    values = scenarios.apply(PANDEMIC, expected, households(), DATA_TO, date(2027, 3, 1))
+
+    ratio = (values["mid"] / expected["mid"])[values["region"] == "PA"].to_numpy()
+    # October 2026 to March 2027 are unchanged, and each month after adds 1%.
+    assert ratio[:6].tolist() == pytest.approx([1] * 6)
+    assert np.log(ratio[6:]).tolist() == pytest.approx([0.01 * n for n in range(1, 19)])
+
+
+def test_half_the_strength_is_half_the_effect():
+    expected = base.no_change(households(), READ)
+    start = date(2026, 10, 1)
+
+    whole = scenarios.apply(PANDEMIC, expected, households(), DATA_TO, start)
+    half = scenarios.apply(PANDEMIC, expected, households(), DATA_TO, start, 0.5)
+
+    assert np.log(half["mid"] / expected["mid"]).to_numpy() == pytest.approx(
+        np.log(whole["mid"] / expected["mid"]).to_numpy() / 2
+    )
+
+
+def test_planning_saves_a_labelled_case_and_the_answer(store):
+    base.update(store, households(), READ, "test")
+
+    case = planned(store, strength=0.5, comment="Worth preparing for")
+
+    assert (case.label, case.title) == ("U1", "Another pandemic starts")
+    assert "Starts in March 2027. At 50% of the size seen before." in case.description
+    (answer,) = store.answers()
+    assert (answer.answer, answer.starts, answer.strength, answer.forecast) == (
+        "plan",
+        date(2027, 3, 1),
+        0.5,
+        1,
+    )
+    assert not scenarios.is_waiting(PANDEMIC, store.answers())
+    with pytest.raises(ValueError, match="already saved"):
+        planned(store, strength=0.5)
+
+
+def test_a_scenario_put_away_returns_only_when_it_changes(store):
+    base.update(store, households(), READ, "test")
+    assert scenarios.is_waiting(RECESSION, store.answers())
+
+    scenarios.put_away(store, RECESSION, "not expected", "Sam", "The economy looks fine")
+
+    assert not scenarios.is_waiting(RECESSION, store.answers())
+    assert store.answers()[0].comment == "The economy looks fine"
+    assert scenarios.is_waiting(replace(RECESSION, signs="Job losses began"), store.answers())
+    assert len(store.cases()) == 1
+
+
+def test_planned_scenarios_carry_over_once_to_a_new_forecast(store):
+    base.update(store, households(), READ, "test")
+    planned(store)
+    planned(store, RECESSION, starts=date(2026, 10, 1))
+    scenarios.put_away(store, SNAP_LAW, "not expected", "Sam")
+    later = datetime(2027, 1, 28, 12, tzinfo=UTC)
+    new = base.update(store, households("2026-10-01"), later, "test")
+
+    figures = households("2026-10-01")
+    notes = scenarios.carry_over(store, new, scenarios.load_all(), figures)
+    again = scenarios.carry_over(store, new, scenarios.load_all(), figures)
+
+    # The recession was to start in October, which the figures now cover.
+    assert sorted(notes) == [
+        "A recession begins: not carried over, because its start has passed",
+        "Another pandemic starts: carried over as F-0002 U1",
+    ]
+    assert again == ["A recession begins: not carried over, because its start has passed"]
+    assert [case.label for case in store.cases(new.ref)] == ["Base", "U1"]
+
+
+@pytest.mark.parametrize("change", [{"answer": "maybe"}, {"reviewer": " "}, {"answer": "plan"}])
+def test_an_answer_must_be_complete(change):
+    given = {"scenario": "x", "version": "1", "answer": "not expected", "reviewer": "Sam"}
+    with pytest.raises(ValueError):
+        Answer(**{**given, "answered": READ, **change})
+
+
+def scenarios_page():
+    import os
+    import sys
+    from pathlib import Path
+
+    import pandas as pd
+
+    sys.path.insert(0, str(Path.cwd() / "app"))
+    import scenarios_view
+
+    from forecaster.forecasts import FileStore
+
+    folder = Path(os.environ["TEST_FORECASTS"])
+    snap = pd.read_csv(folder / "snap.csv", parse_dates=["month"])
+    scenarios_view.show("PA", snap, FileStore(folder))
+
+
+@pytest.fixture
+def page(tmp_path, monkeypatch) -> AppTest:
+    import streamlit as st
+
+    st.cache_data.clear()
+    monkeypatch.setenv("TEST_FORECASTS", str(tmp_path))
+    households().to_csv(tmp_path / "snap.csv", index=False)
+    base.update(forecasts.FileStore(tmp_path), households(), READ, "test")
+    app = AppTest.from_function(scenarios_page, default_timeout=30).run()
+    assert not app.exception
+    return app
+
+
+def press(app: AppTest, label: str) -> AppTest:
+    return next(button for button in app.button if button.label == label).click().run()
+
+
+def statuses(app: AppTest) -> dict[str, str]:
+    return app.dataframe[0].value.set_index("Scenario")["Status"].to_dict()
+
+
+def test_the_page_records_each_kind_of_answer(page):
+    assert set(statuses(page).values()) == {"Waiting for your answer"}
+    press(page, "Plan for it")
+    assert "Type your name" in page.warning[-1].value
+
+    page.text_input(key="scenario_reviewer").set_value("Sam")
+    press(page, "Plan for it")
+    assert not page.exception
+    assert page.success[0].value.startswith("Saved as F-0001 U1")
+
+    page.selectbox[0].set_value("recession").run()
+    press(page, "I don't expect this")
+    assert not page.exception
+    assert statuses(page)[SNAP_LAW.title].startswith("Planning for it, Sam")
+    assert statuses(page)["A recession begins"].startswith("Not expected, Sam")
+    saved = forecasts.FileStore(Path(os.environ["TEST_FORECASTS"]))
+    assert len(saved.answers()) == 2

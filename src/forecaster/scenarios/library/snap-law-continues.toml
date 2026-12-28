@@ -1,0 +1,17 @@
+title = "The fall since the 2025 SNAP law continues"
+series = "snap_households"
+summary = "Stricter work and eligibility rules keep removing households, instead of the fall stopping now. The size is what happened from the same point after the 1996 welfare law, which also limited who could get SNAP."
+drafted = 2026-12-28
+signs = "This is already happening. SNAP households fell about 13% in the year to September 2026, and they fell in every month of that year. Since the law was signed they are down 13%, against 16% at the same point after the 1996 law."
+remove_trend = false
+continues_from = 2025-07-01
+leaves_out = [
+    "There is one past case, so the range is an assumption: half to one and a half times its size.",
+    "The economy was strong in the late 1990s, and USDA researchers found it explained much of that fall. A weaker economy would mean a smaller one.",
+    "Court rulings and the December 2026 farm law could slow or change the new rules.",
+]
+cases = [{ name = "1996 welfare law", began = 1996-08-01 }]
+reports = [
+    { publisher = "USDA, 2025 law guidance", url = "https://www.usda.gov/sites/default/files/guidance-documents/fns.snap-obbb-implementation.pdf" },
+    { publisher = "USDA Economic Research Service, on the fall after 1996", url = "https://www.ers.usda.gov/webdocs/publications/43120/52474_efan02008a.pdf?v=6023.8" },
+]

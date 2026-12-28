@@ -7,8 +7,9 @@ Condensed map for agents. Code wins over this page; fix the page if they disagre
 - Real: loaders (FEMA, claims, SNAP, BLS, BEA, Medicaid, SNAP waivers), SNAP rule changes list, weekly Databricks load, explorer app with SNAP backtest results on its Track record page, saved forecasts with serial IDs and a "no change" base case on its Forecasts page.
 - Synthetic only: impact estimate, scenario, backtest, demo.
 - Real but not good enough to use: monthly SNAP backtest. "No change" beats every model since 2020.
-- Absent: market connectors, scenarios (their IDs and storage exist), forecast scores and ranges, news, a forecast's own approval of the stories it uses.
+- Absent: market connectors, scheduled scenario suggestions, forecast scores, base case ranges, news, a forecast's own approval of the stories it uses.
 - Stories (decision 0006): four, approved 27 December 2026. AI drafts; approvals live in the `story_approvals` table, not in Git. No live forecast reads stories. Tested in `backtest/stories.py`: phases made SNAP forecasts worse.
+- Scenarios (decision 0008): three AI-drafted what-ifs. Past SNAP figures set the size, never AI. Answers live in the `scenario_answers` table. Not related to the synthetic `impact/scenario.py`.
 - Progress and next steps: `docs/projects/README.md`.
 
 ## Map (`src/forecaster/`)
@@ -26,6 +27,8 @@ Condensed map for agents. Code wins over this page; fix the page if they disagre
 | `forecasts/book.py` | `save(store, values, ...)`, `add_scenario(store, number, values, title, description, made_by)`, `find`, `direction` |
 | `forecasts/store.py` | `FileStore(folder)`, `TableStore(connect, schema)`; append-only; the load creates the tables |
 | `forecasts/base.py` | `no_change(outcomes, read_at)`, `update(store, outcomes, read_at, made_by)`; `python -m forecaster.forecasts` |
+| `scenarios/scenario.py` | `Scenario`, `load_all()`, `effect(scenario, outcomes, data_to)`, `apply(scenario, base, outcomes, data_to, starts, strength)`; one TOML file per scenario in `scenarios/library/` |
+| `scenarios/answers.py` | `plan`, `put_away`, `is_waiting`, `carry_over(store, forecast, scenarios, outcomes)` (run by the load); answers go through `store.add_answer` |
 | `events/similarity.py` | `find_similar(target, candidates, limit)`; `SEVERITY_SCALE`, `OTHER_REGION_WEIGHT` |
 | `outcomes/weekly.py` | `validate`, `known_as_of(df, as_of, lag_days=0)`, `region_series`, `week_start` |
 | `outcomes/claims.py` | `fetch`, `parse`, `load`; `LAG_DAYS = 10`; weekly |

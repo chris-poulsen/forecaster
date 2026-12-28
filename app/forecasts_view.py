@@ -44,8 +44,25 @@ def against_base(values: pd.Series, base: pd.Series) -> str:
     return f"{values.sum() / base.sum() - 1:+.1%} against base"
 
 
-def chart(actual: pd.Series, base: pd.Series, scenarios: dict[str, pd.Series]) -> go.Figure:
-    """Draw what happened, the base case as the only solid colored forecast, and any what-ifs."""
+def band(values: pd.DataFrame, state: str) -> pd.DataFrame:
+    """Return a scenario's low and high estimates, or nothing if it was saved without them."""
+    if state != dashboard.ALL_STATES:
+        values = values[values["region"] == state]
+    if values[["low", "high"]].isna().any(axis=None):
+        return pd.DataFrame(columns=["low", "high"])
+    return values.groupby("month")[["low", "high"]].sum()
+
+
+def chart(
+    actual: pd.Series,
+    base: pd.Series,
+    scenarios: dict[str, pd.Series],
+    bands: dict[str, pd.DataFrame] | None = None,
+) -> go.Figure:
+    """Draw what happened, the base case as the only solid colored forecast, and any what-ifs.
+
+    ``bands`` holds the low and high estimates of the scenarios that have them.
+    """
     figure = go.Figure(
         go.Scatter(
             x=actual.index,
@@ -56,6 +73,16 @@ def chart(actual: pd.Series, base: pd.Series, scenarios: dict[str, pd.Series]) -
             hovertemplate="%{y:,.0f}",
         )
     )
+    for limits in (bands or {}).values():
+        figure.add_scatter(
+            x=[*limits.index, *limits.index[::-1]],
+            y=[*limits["high"], *limits["low"][::-1]],
+            fill="toself",
+            fillcolor="rgba(138,143,152,0.16)",
+            line={"width": 0},
+            hoverinfo="skip",
+            showlegend=False,
+        )
     figure.add_scatter(
         x=base.index,
         y=base,
@@ -140,10 +167,13 @@ def show(state: str, households: pd.DataFrame, store) -> None:
             )
         actual = dashboard.total_series(households, state, "month").iloc[-HISTORY_MONTHS:]
         shown = {f"What if {label}": lines[label] for label in chosen}
-        st.plotly_chart(chart(actual, base, shown), config={"displayModeBar": False})
+        refs = {case.label: case.ref for case in scenarios}
+        bands = {label: band(read_values(store, refs[label]), state) for label in chosen}
+        st.plotly_chart(chart(actual, base, shown, bands), config={"displayModeBar": False})
         st.caption(
             "The solid blue line is the base case, the likeliest path. Figures after "
             f"{forecast.data_to:%B %Y} were not known when this forecast was made."
+            + (" The shaded areas show each scenario's range." if chosen else "")
         )
 
     with st.container(border=True, key="ids_card"):
@@ -152,7 +182,7 @@ def show(state: str, households: pd.DataFrame, store) -> None:
         for case in cases:
             compared = ""
             if case.kind != "base":
-                compared = f" · {against_base(lines[case.label], base)}"
+                compared = f" · {against_base(lines[case.label], base)} on average"
             st.markdown(
                 f"**{forecast.id} {case.label}** · {KIND_NAMES[case.kind]}{compared}  \n"
                 f"**{case.title}.** {case.description}"
@@ -160,8 +190,9 @@ def show(state: str, households: pd.DataFrame, store) -> None:
         st.caption(
             "Upside means more households than the base case, and downside means fewer. Neither "
             "word says whether that is good."
-            + ("" if scenarios else " No scenarios have been saved yet.")
+            + ("" if scenarios else " None is saved yet. See the **Scenarios** page.")
         )
+        limits = {case.label: band(read_values(store, case.ref), state) for case in cases}
         st.download_button(
             "Download these figures",
             pd.concat(
@@ -172,6 +203,8 @@ def show(state: str, households: pd.DataFrame, store) -> None:
                         "state": state,
                         "month": values.index.date,
                         "households": values.to_numpy(),
+                        "low": limits[label]["low"].reindex(values.index).to_numpy(),
+                        "high": limits[label]["high"].reindex(values.index).to_numpy(),
                     }
                 )
                 for label, values in lines.items()

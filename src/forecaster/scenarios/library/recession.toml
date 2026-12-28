@@ -1,0 +1,21 @@
+title = "A recession begins"
+series = "snap_households"
+summary = "Jobs and spending fall across the country, and more households qualify for SNAP and apply. The size is the average of what followed three past recessions, after taking away the growth already under way."
+drafted = 2026-12-28
+signs = "Not the usual expectation. A December 2026 survey of former Federal Reserve officials expects a soft landing, but some of them described a recession if spending on AI falls sharply. The Federal Reserve raised interest rates in September and December 2026, which can slow hiring."
+starts_after = 6
+leaves_out = [
+    "SNAP rules also changed in the years after 2001 and 2007, and part of the rise came from that.",
+    "The 2025 SNAP law limits who qualifies, so a new recession could add fewer households than past ones.",
+    "The 2020 recession is left out, because it is the pandemic scenario.",
+]
+cases = [
+    { name = "1990 recession", began = 1990-07-01 },
+    { name = "2001 recession", began = 2001-03-01 },
+    { name = "2007 recession", began = 2007-12-01 },
+]
+reports = [
+    { publisher = "National Bureau of Economic Research, recession dates", url = "https://www.nber.org/research/business-cycle-dating/business-cycle-dating-committee-announcements" },
+    { publisher = "Duke University, survey of former Fed officials, December 2026", url = "https://econ.duke.edu/sites/econ.duke.edu/files/documents/12_07_26_Fed%20Survey%20Report.pdf" },
+    { publisher = "Federal Reserve, interest rate decisions", url = "https://www.federalreserve.gov/monetarypolicy/openmarket.htm" },
+]

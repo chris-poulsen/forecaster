@@ -19,6 +19,7 @@ Last updated 28 December 2026.
 | [7. Forecast SNAP](07-forecast-snap.md) | First backtest run; no model is good enough yet | Measure how many people each rule change reaches |
 | [8. Events and stories](08-events-and-stories.md) | In progress. Four stories approved, and a first test found they do not improve the forecast | Measure how many people each rule change reaches |
 | [9. Forecast IDs](09-forecast-ids.md) | Built | Run the weekly load to save the first one |
+| [10. Scenarios](10-scenarios.md) | First three built | Run the weekly load, then answer them |
 
 ```mermaid
 flowchart LR
@@ -31,6 +32,7 @@ flowchart LR
     F --> G[7. Forecast SNAP]:::current
     G --> H[8. Events and stories]:::current
     G --> I[9. Forecast IDs]:::current
+    I --> J[10. Scenarios]:::current
     classDef current stroke-width:3px
 ```
 

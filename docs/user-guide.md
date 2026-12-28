@@ -62,7 +62,8 @@ happen next. The state you pick stays selected as you move between pages.
 | Stories | See every story's phases beside SNAP households, then read one: what caused each phase, how it could affect SNAP, and what the AI was unsure about. There are four, all drafted by AI. Under **Review** you can approve one or several, or undo an approval. No forecast uses them, because a first test found that they did not help |
 | Events | Filter and search the list of federal disaster declarations |
 | Data | See every series the project loads, its source and how late it is published |
-| Forecasts | Pick a saved forecast by its ID, see its base case beside what happened, compare up to two scenarios once there are any, and download the figures ([IDs explained](forecasts.md)) |
+| Forecasts | Pick a saved forecast by its ID, see its base case beside what happened, compare up to two saved scenarios and their ranges, and download the figures ([IDs explained](forecasts.md)) |
+| Scenarios | See what-ifs suggested by AI, such as a recession, with their size beside the base case. Change the start or strength, then plan for one or put it away with a reason |
 | Versions | List every saved forecast with its description, type, date and who ran it, search them, and open one for details |
 | Track record | See how forecasts did on past months |
 | How it works | Read how a forecast is made, with diagrams |

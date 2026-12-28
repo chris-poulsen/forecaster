@@ -13,13 +13,14 @@ from pathlib import Path
 
 import pandas as pd
 
-from forecaster.forecasts.record import VALUE_COLUMNS, Case, Forecast
+from forecaster.forecasts.record import VALUE_COLUMNS, Answer, Case, Forecast
 
 FORECAST_COLUMNS = tuple(f.name for f in fields(Forecast) if f.name != "number")
 CASE_COLUMNS = tuple(f.name for f in fields(Case))
 # The label is stored too, so the tables can be read on their own.
 STORED_CASE_COLUMNS = (*CASE_COLUMNS, "label")
 STORED_VALUE_COLUMNS = ("case_ref", *VALUE_COLUMNS)
+ANSWER_COLUMNS = tuple(f.name for f in fields(Answer))
 
 CREATE = (
     "CREATE TABLE IF NOT EXISTS {schema}.forecast_versions "
@@ -32,6 +33,9 @@ CREATE = (
     "description STRING, made_by STRING, created TIMESTAMP, label STRING)",
     "CREATE TABLE IF NOT EXISTS {schema}.forecast_values "
     "(case_ref STRING, region STRING, month DATE, low DOUBLE, mid DOUBLE, high DOUBLE)",
+    "CREATE TABLE IF NOT EXISTS {schema}.scenario_answers "
+    "(scenario STRING, version STRING, answer STRING, reviewer STRING, answered TIMESTAMP, "
+    "comment STRING, starts DATE, strength DOUBLE, forecast BIGINT)",
 )
 
 ROWS_PER_INSERT = 40
@@ -66,6 +70,21 @@ def as_forecast(row: dict) -> Forecast:
 def as_case(row: dict) -> Case:
     given = {column: row[column] for column in CASE_COLUMNS}
     return Case(**{**given, "rank": int(row["rank"]), "created": as_time(row["created"])})
+
+
+def as_answer(row: dict) -> Answer:
+    def given(name: str, kind: Callable):
+        return None if row[name] in (None, "") else kind(row[name])
+
+    return Answer(
+        **{
+            **row,
+            "answered": as_time(row["answered"]),
+            "starts": given("starts", as_date),
+            "strength": given("strength", float),
+            "forecast": given("forecast", int),
+        }
+    )
 
 
 def as_values(rows: list) -> pd.DataFrame:
@@ -143,6 +162,13 @@ class FileStore:
         self._append("forecast_versions", ("number", *FORECAST_COLUMNS), [row])
         return number
 
+    def answers(self) -> list[Answer]:
+        """Every answer to a suggested scenario."""
+        return [as_answer(row) for row in self._rows("scenario_answers")]
+
+    def add_answer(self, answer: Answer) -> None:
+        self._append("scenario_answers", ANSWER_COLUMNS, [asdict(answer)])
+
 
 class TableStore:
     """``connect`` opens a Databricks connection. The weekly load creates the tables."""
@@ -210,3 +236,13 @@ class TableStore:
             {"ref": forecast.ref},
         )
         return int(number)
+
+    def answers(self) -> list[Answer]:
+        """Every answer to a suggested scenario."""
+        rows = self._query(
+            f"SELECT {', '.join(ANSWER_COLUMNS)} FROM {self.schema}.scenario_answers"
+        )
+        return [as_answer(dict(zip(ANSWER_COLUMNS, row, strict=True))) for row in rows]
+
+    def add_answer(self, answer: Answer) -> None:
+        self._insert("scenario_answers", ANSWER_COLUMNS, [asdict(answer)])
