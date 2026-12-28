@@ -45,6 +45,9 @@ In `workspace.forecaster`, or as CSV files in `data/forecasts/` on local data.
 | `forecast_values` | case, area and month | `case_ref`, `region`, `month`, `low`, `mid`, `high` |
 | `scenario_answers` | answer to a suggested scenario | `scenario`, `version`, `answer`, `reviewer`, `answered`, `comment`, `starts`, `strength`, `forecast` |
 
+The **Versions** page shows the series's name and how often it is measured, both worked out from
+`series`.
+
 `description` says why the version was saved, such as new SNAP figures. `run_by` is the GitHub
 username of whoever started the load by hand, "Weekly load (automatic)" for the schedule, or the
 `--by` name of a local run. Whether a version is the latest or has been replaced, and which cases
