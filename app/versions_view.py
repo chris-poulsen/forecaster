@@ -74,8 +74,20 @@ def show(store) -> None:
         st.dataframe(
             table,
             hide_index=True,
+            # Who, when and why come first, so they show without scrolling sideways.
+            column_order=[
+                "ID",
+                "Made",
+                "Run by",
+                "Description",
+                "Cases",
+                "Status",
+                "Forecast type",
+                "Data to",
+                "Method",
+            ],
             column_config={
-                "Description": st.column_config.TextColumn(width="large"),
+                "Description": st.column_config.TextColumn(width="medium"),
                 "Made": st.column_config.DateColumn(format="D MMM YYYY"),
             },
         )
