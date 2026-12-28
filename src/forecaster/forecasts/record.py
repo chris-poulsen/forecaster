@@ -18,6 +18,11 @@ VALUE_COLUMNS = ("region", "month", "low", "mid", "high")
 """``mid`` is the estimate. ``low`` and ``high`` are empty until a method can give a range."""
 
 
+ANSWERS = ("plan", "not expected", "possible, not planned")
+"""What a person can say about a suggested scenario. The last two are kept apart, because one is a
+view of the future and the other a choice about what to prepare for."""
+
+
 def forecast_id(number: int) -> str:
     return f"F-{number:04d}"
 
@@ -81,3 +86,28 @@ class Case:
     @property
     def label(self) -> str:
         return "Base" if self.kind == "base" else f"{LETTERS[self.kind]}{self.rank}"
+
+
+@dataclass(frozen=True)
+class Answer:
+    """What a person said about a suggested scenario."""
+
+    scenario: str
+    version: str
+    """The suggestion's version. An answer to an older one asks for a new review."""
+    answer: str
+    reviewer: str
+    answered: datetime
+    comment: str = ""
+    starts: date | None = None
+    strength: float | None = None
+    forecast: int | None = None
+    """The forecast it was first saved in, when it is planned for."""
+
+    def __post_init__(self) -> None:
+        if self.answer not in ANSWERS:
+            raise ValueError(f"unknown answer {self.answer!r}")
+        if not self.reviewer.strip():
+            raise ValueError("an answer needs a name")
+        if self.answer == "plan" and None in (self.starts, self.strength, self.forecast):
+            raise ValueError("a scenario to plan for needs a start, a strength and a forecast")

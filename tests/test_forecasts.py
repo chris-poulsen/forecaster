@@ -222,7 +222,7 @@ def test_the_load_creates_the_forecast_tables():
 
     warehouse.load(Cursor(), [])
 
-    for name in ("forecast_versions", "forecast_cases", "forecast_values"):
+    for name in ("forecast_versions", "forecast_cases", "forecast_values", "scenario_answers"):
         assert any(f"workspace.forecaster.{name} " in s for s in Cursor.statements)
 
 

@@ -10,6 +10,7 @@ from forecaster.forecasts import base
 from forecaster.forecasts.store import FileStore
 from forecaster.outcomes import snap
 from forecaster.pull import DATA
+from forecaster.scenarios import carry_over, load_all
 
 
 def main() -> None:
@@ -18,8 +19,11 @@ def main() -> None:
     run_by = parser.parse_args().by
     source = DATA / "snap.zip"
     read_at = datetime.fromtimestamp(source.stat().st_mtime, UTC)
-    saved = base.update(FileStore(DATA / "forecasts"), snap.load(source), read_at, run_by)
+    store, households = FileStore(DATA / "forecasts"), snap.load(source)
+    saved = base.update(store, households, read_at, run_by)
     print(f"Saved {saved.id}" if saved else "Nothing new, so no forecast was saved")
+    for note in carry_over(store, store.forecasts()[-1], load_all(), households):
+        print(note)
 
 
 if __name__ == "__main__":

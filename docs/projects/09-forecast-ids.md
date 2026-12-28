@@ -35,4 +35,4 @@ ran it, listed on a Versions page.
 | Base case saved by the weekly load | Built, not yet run against Databricks |
 | Forecasts and Versions pages | Built |
 | Scores against real figures | Not started |
-| Scenarios | Next project |
+| Scenarios | [Project 10](10-scenarios.md) |

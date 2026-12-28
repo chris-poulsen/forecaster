@@ -26,4 +26,4 @@ plan with.
 | [#9](https://github.com/chris-poulsen/forecaster/issues/9) Manifold connector | Not started |
 | [#10](https://github.com/chris-poulsen/forecaster/issues/10) SNAP as an outcome | Data loads. Monthly forecasting and publication delay remain. |
 | [#11](https://github.com/chris-poulsen/forecaster/issues/11) Scheduled forecast in Databricks | Data load is scheduled. No forecast job. |
-| [#12](https://github.com/chris-poulsen/forecaster/issues/12) Scenario app | Data explorer exists. No scenarios. |
+| [#12](https://github.com/chris-poulsen/forecaster/issues/12) Scenario app | Not started. SNAP what-ifs without market odds are in [project 10](10-scenarios.md). |

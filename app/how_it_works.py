@@ -96,6 +96,21 @@ def overview() -> str:
     )
 
 
+def what_ifs() -> str:
+    return flow(
+        [
+            step("1. Suggest", "AI suggests an event and says why it is worth a look."),
+            step("2. Measure", "Past SNAP figures set the size, not AI."),
+            step("3. Answer", "You plan for it or put it away, and can say why."),
+            step(
+                "4. Compare",
+                "What you plan for sits beside the base case, and moves to each new one.",
+                result=True,
+            ),
+        ]
+    )
+
+
 def baseline() -> str:
     return flow(
         [
@@ -229,7 +244,21 @@ def show() -> None:
     st.markdown(
         "A forecast can also hold **what-if scenarios**. An upside (U1, U2) has more households "
         "than the base case and a downside (D1, D2) has fewer. Neither word says whether that is "
-        "good. No scenarios have been written yet."
+        "good."
+    )
+
+    st.header("How scenarios are made")
+    st.html(status(True))
+    st.markdown("A scenario shows what one event could do. It is not a prediction.")
+    st.html(what_ifs())
+    st.markdown(
+        "For a recession, we measure how far SNAP moved from its earlier trend after the 1990, "
+        "2001 and 2007 recessions. The average is the estimate, and the smallest and largest are "
+        "the range. A new pandemic and a new SNAP law have only one past case each, so their "
+        "range is our assumption: half to one and a half times the size.\n\n"
+        "The effect is added once, from the month you choose, and never repeats by itself. If you "
+        "say you don't expect a scenario, your reason is kept and it is not planned for. So far, "
+        "AI suggestions are written during development and do not arrive on a schedule."
     )
 
     st.header("How we test it")
@@ -284,7 +313,8 @@ def show() -> None:
         "- **Your own information.** Let an organization add its own history and plans.\n"
         "- **Questions before answers.** Have the AI ask what you expect when it has to assume "
         "something.\n"
-        "- **Scenarios.** Compare the base case with what-ifs, such as a recession.\n"
+        "- **More scenarios.** Have AI suggest new ones as news arrives, and let you describe "
+        "your own in plain words.\n"
         "- **Scores.** Measure each saved forecast against what happened.\n"
         "- **Better forecasts.** Show a likely range for future months, with the reasons behind "
         "it."

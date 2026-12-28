@@ -15,6 +15,7 @@ from pathlib import Path
 
 import pandas as pd
 
+from forecaster import scenarios
 from forecaster.events import fema, policy
 from forecaster.forecasts import base
 from forecaster.forecasts import store as forecast_store
@@ -292,6 +293,10 @@ def save_base_case(connection) -> str | None:
     read_at = forecast_store.as_time(households["loaded_at"].max().to_pydatetime())
     forecasts = forecast_store.TableStore(lambda: nullcontext(connection), SCHEMA)
     saved = base.update(forecasts, households, read_at, run_by())
+    # Every time, so that a load that stopped halfway is finished by the next one.
+    latest = saved or forecasts.forecasts()[-1]
+    for note in scenarios.carry_over(forecasts, latest, scenarios.load_all(), households):
+        report(f"  {note}")
     return saved.id if saved else None
 
 

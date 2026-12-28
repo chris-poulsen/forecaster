@@ -17,7 +17,7 @@ It downloads the three public sources and rebuilds these tables in `workspace.fo
 | `snap_policy_changes` | national SNAP rule changes, from the list in the code |
 | `story_approvals` | decision about a story: who, when, and yes or no. Written by the app and never rebuilt |
 | `observations` | series, region and period, for every series in `series` |
-| `forecast_versions`, `forecast_cases`, `forecast_values` | saved forecasts. Added to, never rebuilt ([saved forecasts](forecasts.md)) |
+| `forecast_versions`, `forecast_cases`, `forecast_values`, `scenario_answers` | saved forecasts, and answers to suggested scenarios. Added to, never rebuilt ([saved forecasts](forecasts.md)) |
 
 `observations` is the shared table that forecasts will use. Claims and SNAP are in it as well as
 in their own tables, which the app still reads. If a source fails, or a series arrives with far
@@ -82,17 +82,21 @@ To deploy on [Streamlit Community Cloud](https://share.streamlit.io):
 2. Under Advanced settings, Secrets, add `DATABRICKS_HOST`, `DATABRICKS_HTTP_PATH` and
    `DATABRICKS_TOKEN` as `NAME = "value"` lines.
 
-The app reads every table and writes to one, `story_approvals`. The weekly load creates that table
-if it is missing, so run the load once before the first approval. Give the app its own token, for a
-user or service principal that can read the schema and change only that table:
+The app reads every table and writes to four: `story_approvals`, `scenario_answers`,
+`forecast_cases` and `forecast_values`. The weekly load creates any that are missing, so run the
+load once before the first approval or answer. Give the app its own token, for a user or service
+principal that can read the schema and change only those tables:
 
 ```sql
 GRANT USE CATALOG ON CATALOG workspace TO `app-principal`;
 GRANT USE SCHEMA, SELECT ON SCHEMA workspace.forecaster TO `app-principal`;
 GRANT MODIFY ON TABLE workspace.forecaster.story_approvals TO `app-principal`;
+GRANT MODIFY ON TABLE workspace.forecaster.scenario_answers TO `app-principal`;
+GRANT MODIFY ON TABLE workspace.forecaster.forecast_cases TO `app-principal`;
+GRANT MODIFY ON TABLE workspace.forecaster.forecast_values TO `app-principal`;
 ```
 
-The table's owner does not need these grants. The token also needs the right scope. Databricks makes
+The tables' owner does not need these grants. The token also needs the right scope. Databricks makes
 new tokens [read-only for SQL by default](https://docs.databricks.com/aws/en/dev-tools/auth/scope-modifiers),
 and those cannot write even to a table their user owns. When generating the token, choose **Other
 APIs**, add the `sql` scope and set it to **Full access**, not "Restricted query". After replacing
