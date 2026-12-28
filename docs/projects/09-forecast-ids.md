@@ -1,6 +1,8 @@
 # 9. Forecast IDs
 
 **Status:** Built. The first ID in Databricks comes with the first weekly load after merging
+([issue #51](https://github.com/chris-poulsen/forecaster/issues/51),
+[milestone](https://github.com/chris-poulsen/forecaster/milestone/4))
 
 ## What
 
