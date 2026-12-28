@@ -58,7 +58,7 @@ happen next. The state you pick stays selected as you move between pages.
 | Page | What you can do there |
 | --- | --- |
 | Overview | Chart SNAP households or unemployment claims, change the dates, smooth the line, and hover over the orange markers to see which disasters began then |
-| Stories | See every story's phases beside SNAP households, then read one: what caused each phase, how it could affect SNAP, and what the AI was unsure about. There are four, all drafted by AI. Under **Review** you can approve one or several, or undo an approval. No forecast uses them yet |
+| Stories | See every story's phases beside SNAP households, then read one: what caused each phase, how it could affect SNAP, and what the AI was unsure about. There are four, all drafted by AI. Under **Review** you can approve one or several, or undo an approval. No forecast uses them, because a first test found that they did not help |
 | Events | Filter and search the list of federal disaster declarations |
 | Data | See every series the project loads, its source and how late it is published |
 | Track record | See how forecasts did on past months |
@@ -67,7 +67,7 @@ happen next. The state you pick stays selected as you move between pages.
 The app follows your device's light or dark setting.
 
 **Track record** covers SNAP household forecasts. For a state, or all states together, it has a table of errors by period, a chart of forecasts against what happened,
-and the error for each year. It does not predict future months.
+and the error for each year. The last table shows whether stories helped, over all states. It does not predict future months.
 
 ## Reading the data
 

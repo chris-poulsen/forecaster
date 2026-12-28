@@ -46,6 +46,10 @@ errors by period and year, and past forecasts against what happened. The results
 logic in plain language, with diagrams, and marks what works today and what is planned. It is
 updated with every change to the logic.
 
+**27 December 2026, tested with stories
+([#39](https://github.com/chris-poulsen/forecaster/issues/39)).** The phases of four stories made
+the forecasts worse. The results are in [project 8](08-events-and-stories.md).
+
 ## Limits
 
 - Claims, income and SNAP are the latest revised figures, so live forecasts would do somewhat worse.

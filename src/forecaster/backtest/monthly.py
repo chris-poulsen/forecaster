@@ -8,10 +8,11 @@ published by then. Three forecasts are compared:
     model      the baseline, corrected by a regression on past growth and on the drivers
 
 The regression is refitted each January. It learns, over all states together, how far the
-baseline was off in earlier forecasts whose outcomes had been published by then.
+baseline was off in earlier forecasts whose outcomes had been published by then. A model can also
+use the phases of stories, and can correct "unchanged" instead of the baseline.
 """
 
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from datetime import date
 
@@ -20,6 +21,7 @@ import pandas as pd
 
 from forecaster.series.catalogue import CATALOGUE
 from forecaster.series.observations import known_as_of
+from forecaster.stories import Story, phase_inputs
 
 MONTHS_AHEAD = 6
 RECENT = {"week": 13, "month": 3, "quarter": 1}
@@ -29,6 +31,23 @@ MIN_TRAINING_MONTHS = 60
 """Months of past forecasts needed before the regression is first fitted."""
 
 KEYS = ["as_of", "region", "ahead"]
+
+
+@dataclass(frozen=True)
+class Model:
+    """What a regression corrects, and what it learns from."""
+
+    drivers: tuple[str, ...] = ()
+    stories: bool = False
+    corrects: str = "baseline"
+    """``baseline`` is corrected using past growth, drivers and stories. ``unchanged`` is
+    corrected by stories alone, so it stays the same until a story has been seen before."""
+
+    def __post_init__(self) -> None:
+        if self.corrects not in ("baseline", "unchanged"):
+            raise ValueError(f"cannot correct {self.corrects!r}")
+        if self.corrects == "unchanged" and (self.drivers or not self.stories):
+            raise ValueError("only stories can correct the unchanged forecast")
 
 
 def wide(observations: pd.DataFrame, series: str) -> pd.DataFrame:
@@ -89,11 +108,19 @@ def forecast_inputs(
     return pd.concat(parts).rename_axis("region").reset_index()
 
 
-def add_model(table: pd.DataFrame, columns: Sequence[str], lag_days: int) -> pd.Series:
+def add_model(
+    table: pd.DataFrame, model: Model, story_columns: Sequence[str], lag_days: int
+) -> pd.Series:
     """Return the corrected forecasts, fitting each year on outcomes published before it."""
+    start = table[model.corrects]
+    inputs = pd.DataFrame(index=table.index)
+    if model.corrects == "baseline":
+        inputs = table[["growth", "earlier_growth", *model.drivers]].assign(always=1.0)
+    if model.stories:
+        inputs = inputs.join(table[list(story_columns)])
     result = pd.Series(np.nan, index=table.index)
-    miss = np.log(table["actual"] / table["baseline"])
-    usable = np.isfinite(table[list(columns)]).all(axis=1) & np.isfinite(np.log(table["baseline"]))
+    miss = np.log(table["actual"] / start)
+    usable = np.isfinite(inputs).all(axis=1) & np.isfinite(np.log(start))
     published = table["month"] + pd.DateOffset(months=1) + pd.Timedelta(days=lag_days)
     for year in sorted(set(table["as_of"].dt.year)):
         train = usable & miss.notna() & (published <= pd.Timestamp(year, 1, 1))
@@ -102,10 +129,9 @@ def add_model(table: pd.DataFrame, columns: Sequence[str], lag_days: int) -> pd.
             past = train & (table["ahead"] == ahead)
             if not now.any() or table.loc[past, "as_of"].nunique() < MIN_TRAINING_MONTHS:
                 continue
-            x = np.column_stack([np.ones(past.sum()), table.loc[past, list(columns)]])
-            weights = np.linalg.lstsq(x, miss[past], rcond=None)[0]
-            inputs = np.column_stack([np.ones(now.sum()), table.loc[now, list(columns)]])
-            result[now] = table.loc[now, "baseline"] * np.exp(inputs @ weights)
+            # A story not seen before is a column of zeros, which gets a weight of zero.
+            weights = np.linalg.lstsq(inputs[past].to_numpy(), miss[past], rcond=None)[0]
+            result[now] = start[now] * np.exp(inputs[now].to_numpy() @ weights)
     return result
 
 
@@ -130,34 +156,64 @@ class MonthlyBacktest:
         return misses.abs().mean()
 
 
-def run_monthly_backtest(
-    observations: pd.DataFrame,
-    target: str,
-    models: dict[str, Sequence[str]],
-    first: date,
-    test_from: date,
-) -> MonthlyBacktest:
-    """Forecast ``target`` on the first of every month, with one model per set of drivers.
-
-    Forecasts from ``first`` are used for fitting, and those from ``test_from`` are scored.
-    All methods are scored on the same rows, so that their errors can be compared.
-    """
-    drivers = sorted({driver for chosen in models.values() for driver in chosen})
+def prepare(
+    observations: pd.DataFrame, target: str, drivers: Sequence[str], first: date
+) -> pd.DataFrame:
+    """Return the inputs and outcomes of a forecast on the first of every month from ``first``."""
     observations = observations[observations["series"].isin([target, *drivers])]
     actual = observations[observations["series"] == target].rename(
         columns={"period": "month", "value": "actual"}
     )[["region", "month", "actual"]]
     dates = pd.date_range(first, actual["month"].max(), freq="MS")
-    table = pd.concat(
+    return pd.concat(
         [forecast_inputs(observations, target, drivers, day.date()) for day in dates],
         ignore_index=True,
     ).merge(actual, how="left", on=["region", "month"])
 
-    for name, chosen in models.items():
-        columns = ["growth", "earlier_growth", *chosen]
-        table[name] = add_model(table, columns, CATALOGUE[target].lag_days)
+
+def score(
+    table: pd.DataFrame,
+    target: str,
+    models: Mapping[str, Model],
+    test_from: date,
+    phases: pd.DataFrame | None = None,
+) -> MonthlyBacktest:
+    """Fit and score each model on a table from ``prepare``.
+
+    ``phases`` has a row per forecast date and a column per story and phase, from
+    ``phase_inputs``.
+    """
+    story_columns = [] if phases is None else list(phases.columns)
+    if any(model.stories for model in models.values()) and not story_columns:
+        raise ValueError("a model uses stories, but none were given")
+    if phases is not None:
+        table = table.merge(phases, how="left", left_on="as_of", right_index=True)
+    fitted = {
+        name: add_model(table, model, story_columns, CATALOGUE[target].lag_days)
+        for name, model in models.items()
+    }
+    table = table.assign(**fitted)
     methods = ("unchanged", "baseline", *models)
     scored = table[table["as_of"] >= pd.Timestamp(test_from)].dropna(subset=["actual", *methods])
     if scored.empty:
         raise ValueError("no forecast could be scored")
     return MonthlyBacktest(scored[[*KEYS, "month", "actual", *methods]], methods)
+
+
+def run_monthly_backtest(
+    observations: pd.DataFrame,
+    target: str,
+    models: Mapping[str, Model],
+    first: date,
+    test_from: date,
+    stories: Sequence[Story] = (),
+) -> MonthlyBacktest:
+    """Forecast ``target`` on the first of every month with each model.
+
+    Forecasts from ``first`` are used for fitting, and those from ``test_from`` are scored.
+    All methods are scored on the same rows, so that their errors can be compared.
+    """
+    drivers = sorted({driver for model in models.values() for driver in model.drivers})
+    table = prepare(observations, target, drivers, first)
+    phases = phase_inputs(stories, sorted(set(table["as_of"]))) if stories else None
+    return score(table, target, models, test_from, phases)

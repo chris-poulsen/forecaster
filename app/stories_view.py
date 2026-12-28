@@ -265,7 +265,10 @@ def show(
     found = {title: found[title] for title in stories}
     st.title("Stories")
     st.caption("Related events over time, and the phases they move through")
-    st.warning("AI wrote these stories, mostly from official records. No forecast uses them yet.")
+    st.warning(
+        "AI wrote these stories, mostly from official records. No forecast uses them, because a "
+        "first test found that they did not help."
+    )
 
     with st.container(border=True, key="story_card"):
         st.subheader(f"SNAP households in {STATES.get(state, 'all states')}, and every story")
