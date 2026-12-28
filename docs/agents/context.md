@@ -8,7 +8,7 @@ Condensed map for agents. Code wins over this page; fix the page if they disagre
 - Synthetic only: impact estimate, scenario, backtest, demo.
 - Real but not good enough to use: monthly SNAP backtest. "No change" beats every model since 2020.
 - Absent: market connectors, scenarios (their IDs and storage exist), forecast scores and ranges, news, a forecast's own approval of the stories it uses.
-- Draft only: stories (decision 0006). AI drafts; approvals live in the `story_approvals` table, not in Git. No forecast reads stories.
+- Stories (decision 0006): four, approved 27 December 2026. AI drafts; approvals live in the `story_approvals` table, not in Git. No live forecast reads stories. Tested in `backtest/stories.py`: phases made SNAP forecasts worse.
 - Progress and next steps: `docs/projects/README.md`.
 
 ## Map (`src/forecaster/`)
@@ -36,8 +36,10 @@ Condensed map for agents. Code wins over this page; fix the page if they disagre
 | `impact/estimate.py` | `estimate_impact(target, past_events, outcomes, as_of, weeks=6, similar=8, lag_days=0)`, `observed_lift`; `MIN_SIMILAR = 3` |
 | `impact/scenario.py` | `Scenario(quote, impact, weeks)` |
 | `backtest/` | `run_backtest(events, outcomes, test_from, weeks=6, lag_days=0)`, `brier_score` |
-| `backtest/monthly.py` | `run_monthly_backtest(observations, target, models, first, test_from)`, `MonthlyBacktest.errors(start, end)`, `monthly_baseline` |
+| `backtest/monthly.py` | `Model(drivers, stories, corrects)`, `prepare`, `score`, `run_monthly_backtest(observations, target, models, first, test_from, stories=())`, `MonthlyBacktest.errors(start, end)`, `monthly_baseline` |
 | `backtest/snap.py` | `python -m forecaster.backtest.snap`; needs the files from `pull` |
+| `backtest/stories.py` | `python -m forecaster.backtest.stories`; with and without stories, and against stories at wrong dates; about 3 minutes |
+| `stories/inputs.py` | `phase_inputs(stories, days)`: 1 or 0 for each story being active or easing |
 | `series/catalogue.py` | `CATALOGUE`, `Series(id, name, unit, frequency, lag_days, category, source, terms_url, area)`, `CATEGORIES` |
 | `series/observations.py` | `validate`, `from_outcomes(series, df, period)`, `for_state(df, series, state)` (falls back to the census region), `known_as_of(df, as_of)` (delay from the catalogue) |
 | `series/sources.py` | `SOURCES`, `collect(folder)`: one failing source does not stop the others |
@@ -95,6 +97,8 @@ key and value columns, `seen_at`, `removed`. It is append-only and cannot be reb
   do in between before connecting stories to one.
 - Story phases are never written in the TOML file. Do not tune the day limits to improve one
   story. `Story.corrections` is for charts only; no forecast or backtest may read it.
+- The four stories have been tested on SNAP to September 2026. Another encoding tried on the same months
+  needs confirming on new ones. The gain since July 2025 rests on one month, January 2019.
 - `Story.drafted` is when the story was chosen. A backtest over earlier dates has that hindsight.
 - `snap_policy.csv` keeps what was known at each date, so a changed plan has two rows. The state
   share of benefits starts in October 2029, not 2027 (`state-benefit-share-delayed`), and the 2025

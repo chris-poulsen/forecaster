@@ -14,7 +14,7 @@ from forecaster.backtest.snap import MODELS, PERIODS
 from forecaster.series import CATALOGUE
 
 TARGET = "snap_households"
-DRIVERS = sorted({driver for drivers in MODELS.values() for driver in drivers})
+DRIVERS = sorted({driver for model in MODELS.values() for driver in model.drivers})
 FIRST_YEAR = PERIODS["All"][0].year
 
 UPDATED = {"week": "Weekly", "month": "Monthly", "quarter": "Every 3 months", "year": "Yearly"}
@@ -247,6 +247,14 @@ def show() -> None:
         "ones. Real forecasts would probably do a little worse."
     )
 
+    st.markdown(
+        "**We tested stories this way too.** We gave the forecast the phases of four stories, such "
+        "as COVID-19, using only what was public on each date. They made it worse. COVID-19 "
+        "brought one sudden rise in SNAP, and the forecast wrongly expected another each time "
+        "the story was active. For now, stories help to explain the past and are not used to "
+        "forecast."
+    )
+
     st.header("How new information earns its place")
     st.html(status(False))
     st.markdown(
@@ -271,8 +279,8 @@ def show() -> None:
         "- **Rule changes.** Work out how many people each new SNAP rule could affect in each "
         "state. Every method missed the fall that began in 2025, and rule changes are a likely "
         "reason.\n"
-        "- **Stories.** Group news and events into stories, such as COVID-19, and test whether "
-        "they improve a forecast. The first is a draft on the Stories page.\n"
+        "- **Better use of stories.** A first test did not improve the forecast. Next, use the "
+        "dates that rules start and how many people they reach, not only a story's phase.\n"
         "- **Your own information.** Let an organization add its own history and plans.\n"
         "- **Questions before answers.** Have the AI ask what you expect when it has to assume "
         "something.\n"

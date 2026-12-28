@@ -9,17 +9,17 @@ from datetime import date
 
 import pandas as pd
 
-from forecaster.backtest.monthly import run_monthly_backtest
+from forecaster.backtest.monthly import Model, run_monthly_backtest
 from forecaster.outcomes import claims, snap
 from forecaster.pull import DATA
 from forecaster.series import bea
 from forecaster.series.observations import from_outcomes
 
 MODELS = {
-    "past growth": [],
-    "with claims": ["initial_claims"],
-    "with income": ["personal_income"],
-    "with both": ["initial_claims", "personal_income"],
+    "past growth": Model(),
+    "with claims": Model(("initial_claims",)),
+    "with income": Model(("personal_income",)),
+    "with both": Model(("initial_claims", "personal_income")),
 }
 
 PERIODS = {

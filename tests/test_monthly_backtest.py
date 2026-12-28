@@ -6,7 +6,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from forecaster.backtest.monthly import monthly_baseline, run_monthly_backtest, wide
+from forecaster.backtest.monthly import Model, monthly_baseline, run_monthly_backtest, wide
 
 FIRST = date(2003, 1, 1)
 TEST_FROM = date(2012, 1, 1)
@@ -35,7 +35,7 @@ def observations() -> pd.DataFrame:
 
 
 def run(observations):
-    models = {"history": [], "claims": ["initial_claims"]}
+    models = {"history": Model(), "claims": Model(("initial_claims",))}
     return run_monthly_backtest(observations, "snap_households", models, FIRST, TEST_FROM)
 
 

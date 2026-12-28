@@ -154,3 +154,12 @@ def test_a_failed_save_says_why_without_details(stories, monkeypatch, reason, sh
     (error,) = stories.error
     assert shown in error.value
     assert "secret detail" not in error.value
+
+
+def test_track_record_compares_forecasts_with_and_without_stories(app):
+    visit(app, "track-record")
+
+    assert not app.exception
+    table = app.dataframe[-1].value
+    assert "All since 2021" in table.index
+    assert {"Past growth", "Past growth, with stories"} <= set(table.columns)

@@ -35,6 +35,14 @@ ACTUAL_COLOR = "#8a8f98"
 COLORS = {"unchanged": UNCHANGED_COLOR, "baseline": BASELINE_COLOR}
 GRID = "rgba(128,128,128,0.18)"
 
+# Column in stories.csv, and its name on screen.
+STORY_COLUMNS = {
+    "unchanged": "No change",
+    "no change and stories": "No change, with stories",
+    "past growth": "Past growth",
+    "past growth and stories": "Past growth, with stories",
+}
+
 
 @st.cache_data
 def load(modified: float) -> tuple[pd.DataFrame, pd.DataFrame]:
@@ -64,6 +72,29 @@ def verdict(overall: pd.Series) -> str:
         f"{overall[best]:.1%}, against {overall['unchanged']:.1%} for assuming that nothing "
         "changes."
     )
+
+
+def stories_card() -> None:
+    """Show the test of forecasts with and without stories, over every state together."""
+    errors = pd.read_csv(DATA / "stories.csv", index_col="span")
+    since = errors.loc["2021 on"]
+    with st.container(border=True, key="stories_card"):
+        st.subheader("Did stories help?")
+        st.markdown(
+            "**Not so far.** For forecasts made since 2021, adding the four stories raised the "
+            f"error of the past growth model from {since['past growth']:.1%} to "
+            f"{since['past growth and stories']:.1%}. Assuming that nothing changes was off by "
+            f"{since['unchanged']:.1%}."
+        )
+        table = errors[list(STORY_COLUMNS)].rename(columns=STORY_COLUMNS)
+        table = table.rename(index={"2021 on": "All since 2021"})
+        table.index.name = "Forecasts made"
+        st.dataframe(table.style.format("{:.1%}"))
+        st.caption(
+            "Average error over all states. A story such as COVID-19 brought one sudden rise, and "
+            "the model wrongly expected it to repeat. The stories were chosen in December 2026, "
+            "knowing how they turned out."
+        )
 
 
 def layout(figure: go.Figure, **axes) -> go.Figure:
@@ -188,6 +219,8 @@ def show(state: str) -> None:
             years_chart(pivot(errors, "year"), methods), config={"displayModeBar": False}
         )
         st.caption("By the year the forecast was made. The latest year is not complete.")
+
+    stories_card()
 
     st.caption(
         f"Tested on SNAP data up to {paths['month'].max():%B %Y}. Claims, income and SNAP are the "

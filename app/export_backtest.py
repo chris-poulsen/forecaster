@@ -1,7 +1,7 @@
 """Run the SNAP backtest and save the summaries that the app draws.
 
 Run ``python -m forecaster.pull`` first, then ``python app/export_backtest.py``. It takes about
-a minute and rewrites the two files in ``app/backtest/``.
+five minutes and rewrites the three files in ``app/backtest/``.
 """
 
 import sys
@@ -13,6 +13,7 @@ import pandas as pd
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
+from forecaster.backtest import stories  # noqa: E402
 from forecaster.backtest.monthly import MonthlyBacktest, run_monthly_backtest  # noqa: E402
 from forecaster.backtest.snap import MODELS, PERIODS, observations  # noqa: E402
 
@@ -53,8 +54,9 @@ def paths_table(result: MonthlyBacktest) -> pd.DataFrame:
 
 
 def main() -> None:
+    series = observations()
     result = run_monthly_backtest(
-        observations(),
+        series,
         "snap_households",
         MODELS,
         first=date(1991, 1, 1),
@@ -65,7 +67,10 @@ def main() -> None:
     paths_table(result).to_csv(
         OUT / "paths.csv", index=False, float_format="%.0f", date_format="%Y-%m-%d"
     )
-    print(f"Saved {OUT.relative_to(ROOT)}/errors.csv and paths.csv")
+    stories.run(series).errors().rename_axis("span").to_csv(
+        OUT / "stories.csv", float_format="%.5f"
+    )
+    print(f"Saved errors.csv, paths.csv and stories.csv in {OUT.relative_to(ROOT)}")
 
 
 if __name__ == "__main__":
