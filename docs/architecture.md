@@ -91,6 +91,7 @@ sequenceDiagram
 | `method`, `season` | Test simple forecasting methods on any series, pick one and give a range |
 | `own_data` | Reads and forecasts an uploaded spreadsheet without storing it |
 | `own_events` | Measures a person's own plans from past ones and adds the coming ones to the forecast |
+| `assess` | Asks Claude to look over uploaded figures, read plans and suggest public series, and checks its answer |
 | `causes` | Tests whether a public series improves the forecast of uploaded figures, and uses at most one |
 | `markets` | Defines what a market connector must do. Only an in-memory one exists. |
 | `targets` | The list of forecast series and how each is worded, combined and drawn |

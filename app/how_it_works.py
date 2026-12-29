@@ -294,6 +294,14 @@ def show() -> None:
         "tests find nothing, because one organization's history is often too short to prove a link."
     )
 
+    st.markdown(
+        "**Ask Claude.** If you choose to, the page sends your figures, plans and a flyer to "
+        "Claude, an AI made by Anthropic. It points out odd figures, lists the plans it finds for "
+        "you to confirm, and suggests public data with its reasons. It has not seen any test when "
+        "it chooses, so it cannot explain away a lucky match. The test decides what is used, and "
+        "Claude never makes the forecast. Nothing is sent unless you press the button."
+    )
+
     st.header("More detailed methods we tested")
     st.html(status(True))
     st.markdown(
@@ -393,9 +401,7 @@ def show() -> None:
         "reason.\n"
         "- **Better use of stories.** A first test did not improve the forecast. Next, use the "
         "dates that rules start and how many people they reach, not only a story's phase.\n"
-        "- **More help with your own numbers.** Read plans from flyers and documents, and suggest "
-        "which public data to test.\n"
-        "- **Questions before answers.** Have the AI ask what you expect when it has to assume "
+                "- **Questions before answers.** Have the AI ask what you expect when it has to assume "
         "something.\n"
         "- **More scenarios.** Have AI suggest new ones as news arrives, and let you describe "
         "your own in plain words.\n"

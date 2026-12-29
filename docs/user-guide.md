@@ -144,6 +144,14 @@ A guess you type for a coming plan is used instead of what past dates show. A pl
 at the same time of year cannot be told apart from the season. Effects after a plan ends are not
 measured.
 
+### Ask Claude
+
+If the app has it switched on, **Assess with Claude** sends your figures, plans, state and an
+optional flyer to Anthropic. Claude points out odd figures, lists the dated plans it found in the
+flyer for you to confirm, and suggests up to three public series with its reasons. It never makes
+the forecast, and nothing is sent unless you press the button. Do not send a document that names
+people you serve.
+
 ### Public data
 
 Choose your state and up to five public series, such as unemployment claims. Each is tested on your

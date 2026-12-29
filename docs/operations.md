@@ -85,6 +85,11 @@ To deploy on [Streamlit Community Cloud](https://share.streamlit.io):
 2. Under Advanced settings, Secrets, add `DATABRICKS_HOST`, `DATABRICKS_HTTP_PATH` and
    `DATABRICKS_TOKEN` as `NAME = "value"` lines.
 
+3. To let visitors ask Claude about their own numbers, also add `ANTHROPIC_API_KEY`. Create it in the
+   [Claude Console](https://platform.claude.com/), where API credits are bought separately from a
+   Claude subscription. Turn automatic top-up off, so that the credits are the most it can cost.
+   Without the key that part of the page is hidden.
+
 The app reads every table and writes to four: `story_approvals`, `scenario_answers`,
 `forecast_cases` and `forecast_values`. The weekly load creates any that are missing, so run the
 load once before the first approval or answer. Give the app its own token, for a user or service
