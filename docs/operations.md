@@ -5,7 +5,8 @@
 The [Weekly load](../.github/workflows/weekly-load.yml) workflow runs on Fridays at 14:17 UTC.
 You can also start it by hand from the Actions tab.
 
-It downloads the three public sources and rebuilds these tables in `workspace.forecaster`:
+It downloads the public sources (FEMA, unemployment claims, SNAP households and waivers, BLS, BEA
+and Medicaid) and writes these tables in `workspace.forecaster`:
 
 | Table | One row per |
 | --- | --- |
@@ -52,7 +53,7 @@ again is safe.
 It needs three repository secrets: `DATABRICKS_HOST`, `DATABRICKS_HTTP_PATH` and
 `DATABRICKS_TOKEN`.
 
-After loading, it saves a new forecast if the SNAP figures changed it. A forecast that fails to
+After loading, it saves a new forecast for each forecast series whose figures changed it. A forecast that fails to
 save does not stop the load, but the run ends as failed with the reason. To save the first one
 without waiting for Friday, run the workflow by hand.
 

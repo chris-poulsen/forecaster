@@ -7,7 +7,7 @@ It answers two questions separately:
 1. **How likely is the event?** Taken from a prediction market.
 2. **What would it do?** Estimated from what followed similar events in the past.
 
-> **Status:** early. FEMA disasters, state unemployment claims and SNAP households can be loaded, but the demo and backtest still run on synthetic data, so nothing yet shows that the method works on real events.
+> **Status:** early. The app shows public data and saves forecasts of SNAP households and the unemployment rate by state, using simple methods tested on past months. Estimating what an event would do still runs on synthetic data only, so nothing yet shows that it works on real events.
 
 ## Try it
 
@@ -34,9 +34,13 @@ streamlit run app/streamlit_app.py   # explore the data
 | `outcomes` | Defines the weekly demand table and hides anything not yet published on a given date. |
 | `series` | Holds every data series in one shared format, whatever its source or frequency. |
 | `impact` | Compares demand after similar events with a seasonal baseline, giving a likely range. |
-| `backtest` | Replays past events in order and compares the forecasts with the baseline. |
+| `backtest` | Replays past events and months in order and compares the forecasts with simple ones. |
+| `method` | Tests simple forecasting methods on a series' past and picks one, with a range. |
+| `forecasts` | Saves each forecast under an ID. |
+| `scenarios` | Suggests what-ifs, sized by past figures. |
+| `stories` | Groups related events into stories with phases. |
 
-The backtest forecasts each event using only data published before the week it began. The method is worth using only if it beats the seasonal baseline on events it has not seen.
+The event backtest forecasts each event using only data published before the week it began. The method is worth using only if it beats the seasonal baseline on events it has not seen.
 
 ## Documentation
 
