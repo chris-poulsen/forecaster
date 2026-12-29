@@ -30,10 +30,11 @@ import how_it_works  # noqa: E402
 import library_view  # noqa: E402
 import series_look  # noqa: E402
 import stories_view  # noqa: E402
+import suggestions_view  # noqa: E402
 import upload_view  # noqa: E402
 import workspace_view  # noqa: E402
 
-from forecaster import dashboard, warehouse  # noqa: E402
+from forecaster import dashboard, suggestions, warehouse  # noqa: E402
 from forecaster.events import policy, rules  # noqa: E402
 from forecaster.forecasts import store as forecast_store  # noqa: E402
 from forecaster.outcomes import claims, snap  # noqa: E402
@@ -119,7 +120,7 @@ STYLE = """
 .st-key-phases_card,
 .st-key-channels_card, .st-key-uncertain_card, .st-key-story_events_card, .st-key-review_card,
 [class*="st-key-compare_card_"], .st-key-versions_card, .st-key-version_card,
-.st-key-suggestions_card, [class*="st-key-card_own_"],
+.st-key-suggestions_card, [class*="st-key-card_own_"], [class*="st-key-source_card_"],
 [data-testid="stMetric"] {background:var(--card)}
 .stMainBlockContainer {padding-top:3rem}
 </style>
@@ -150,6 +151,26 @@ def approval_store() -> store.FileStore | store.TableStore:
     if settings:
         return store.TableStore(functools.partial(connect, settings), warehouse.APPROVALS)
     return store.FileStore(ROOT / "data" / "story_approvals.csv")
+
+
+def source_store() -> suggestions.FileStore | suggestions.TableStore:
+    settings = databricks_settings()
+    if settings:
+        return suggestions.TableStore(
+            functools.partial(connect, settings), warehouse.SOURCE_APPROVALS
+        )
+    return suggestions.FileStore(ROOT / "data" / "source_approvals.csv")
+
+
+@st.cache_data(ttl=600, show_spinner=False)
+def hidden_series() -> frozenset[str]:
+    """Return the suggested series to leave out of lists: all, if approvals cannot be read."""
+    try:
+        found = suggestions.approved(suggestions.load_all(), source_store().read())
+    except Exception:
+        logging.exception("Could not read the source approvals")
+        found = []
+    return suggestions.hidden(s.id for s in found)
 
 
 def forecasts() -> forecast_store.FileStore | forecast_store.TableStore:
@@ -220,6 +241,8 @@ def local_observations() -> pd.DataFrame:
         "medicaid.csv": medicaid.load,
         "waivers": waivers.load,
     }
+    for suggestion in suggestions.load_all():
+        readers[f"suggested/{suggestion.id}.csv"] = functools.partial(suggestions.parse, suggestion)
     frames = [
         read(data / name).assign(loaded_at=pd.Timestamp((data / name).stat().st_mtime, unit="s"))
         for name, read in readers.items()
@@ -532,16 +555,24 @@ def forecast_page(state: str) -> None:
 
 
 def library_page() -> None:
-    library_view.show(read_observations, LINKS["compare"])
+    library_view.show(read_observations, LINKS["compare"], hidden_series())
+
+
+def suggestions_page() -> None:
+    suggestions_view.show(source_store(), hidden_series.clear)
 
 
 def own_numbers_page() -> None:
-    upload_view.show(read_observations)
+    upload_view.show(read_observations, hidden_series())
 
 
 def compare_page(state: str) -> None:
     compare_view.show(state, read_observations, forecasts(), RANGES, DEFAULT_RANGE)
     source_note()
+
+
+def how_it_works_page() -> None:
+    how_it_works.show(hidden_series())
 
 
 def load_or_explain() -> tuple[dict[str, pd.DataFrame], pd.DataFrame] | None:
@@ -579,12 +610,13 @@ MENU = {
         Page("Events", "events", events_page),
         Page("Series library", "library", library_page, by_state=False),
         Page("Compare", "compare", compare_page),
+        Page("Data suggestions", "suggestions", suggestions_page, by_state=False),
     ],
     ("Forecast", "What could happen next?"): [
         Page("Forecasts", "forecasts", forecasts_page),
         Page("Forecast", "forecast", forecast_page, in_menu=False),
         Page("Your own numbers", "own-numbers", own_numbers_page, by_state=False),
-        Page("How it works", "how-it-works", how_it_works.show, by_state=False),
+        Page("How it works", "how-it-works", how_it_works_page, by_state=False),
     ],
 }
 

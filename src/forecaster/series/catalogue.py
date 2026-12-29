@@ -1,9 +1,13 @@
 """Describes every series the project loads.
 
-To add one, describe it here and return its values from a source in ``sources``.
+To add one, describe it here and return its values from a source in ``sources``. A series that was
+suggested and waits for approval is described in its file in ``forecaster/suggestions/library``
+instead, and joins the catalogue from there.
 """
 
+import tomllib
 from dataclasses import dataclass
+from pathlib import Path
 
 CATEGORIES = {
     "labor market",
@@ -229,3 +233,23 @@ CATALOGUE = {
         ),
     )
 }
+
+SUGGESTIONS = Path(__file__).resolve().parents[1] / "suggestions" / "library"
+
+
+def _suggested() -> dict[str, Series]:
+    """Return the series described by suggestions, approved or not.
+
+    Being here only says what a series is. ``forecaster.suggestions`` decides whether it loads.
+    """
+    found = {}
+    for path in sorted(SUGGESTIONS.glob("*.toml")):
+        series = Series(**tomllib.loads(path.read_text(encoding="utf-8"))["series"])
+        if series.id in CATALOGUE or series.id in found:
+            raise ValueError(f"{path.name}: {series.id} is already a series")
+        found[series.id] = series
+    return found
+
+
+SUGGESTED = _suggested()
+CATALOGUE |= SUGGESTED

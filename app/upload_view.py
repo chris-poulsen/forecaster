@@ -250,9 +250,9 @@ def show_causes(version: Version) -> None:
         st.markdown(f"- **{CATALOGUE[cause.series].title}:** {cause.describe()}")
 
 
-def choose_causes(plan: Plan, read: Callable) -> None:
+def choose_causes(plan: Plan, read: Callable, hidden: frozenset[str]) -> None:
     """Pick public series to test against these figures, and forecast again."""
-    last = plan.versions[-1]
+    last, offered = plan.versions[-1], causes.offered(hidden)
     st.subheader("Public data")
     st.markdown(
         "Pick public figures that could drive yours. Each is tested on your past, using only what "
@@ -270,8 +270,8 @@ def choose_causes(plan: Plan, read: Callable) -> None:
         )
         series = right.multiselect(
             "Public figures",
-            causes.offered(),
-            default=[cause.series for cause in last.causes],
+            offered,
+            default=[c.series for c in last.causes if c.series in offered],
             format_func=lambda name: CATALOGUE[name].title,
             max_selections=own_data.MOST_CAUSES,
             placeholder=f"Up to {own_data.MOST_CAUSES}",
@@ -423,8 +423,11 @@ def show_plan(plan: Plan) -> None:
     )
 
 
-def show(read: Callable) -> None:
-    """Draw the page. ``read`` returns public series by name, in the shared format."""
+def show(read: Callable, hidden: frozenset[str] = frozenset()) -> None:
+    """Draw the page. ``read`` returns public series by name, in the shared format.
+
+    ``hidden`` holds the series nobody has approved yet.
+    """
     st.title("Your own numbers")
     st.caption("Forecast something you count, such as meals served each week")
     st.info(
@@ -435,7 +438,7 @@ def show(read: Callable) -> None:
     if plan:
         show_plan(plan)
         edit_plans(plan, read)
-        choose_causes(plan, read)
+        choose_causes(plan, read, hidden)
         if st.session_state.get(EXAMPLE):
             return
         st.subheader("Add newer figures")

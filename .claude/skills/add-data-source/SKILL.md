@@ -4,6 +4,9 @@ description: Add a new event, outcome or prediction-market data source to this r
 
 # Add a data source
 
+If nobody asked for this particular source, use `suggest-data-source` instead, so that a person
+approves it before it loads.
+
 1. **Check the terms first.** Read the provider's current terms of use for automated access, machine learning and redistribution. If they prohibit our use or are unclear, stop and report the exact wording. Do not write the connector.
 2. **Record the source** in `docs/data-sources.md` with a link to the terms, coverage, how often it updates and how late it publishes.
 3. **Look at real data** before writing the parser. Note missing weeks, revised values, changed definitions and duplicate rows.

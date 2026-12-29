@@ -6,9 +6,11 @@ from pathlib import Path
 
 import pandas as pd
 
+from forecaster import suggestions
 from forecaster.outcomes import claims, snap
 from forecaster.series import bea, bls, medicaid, waivers
 from forecaster.series.observations import COLUMNS, from_outcomes
+from forecaster.suggestions.suggestion import fetch as fetch_suggested
 
 
 def read_claims(folder: Path) -> pd.DataFrame:
@@ -44,6 +46,15 @@ SOURCES: dict[str, Callable[[Path], pd.DataFrame]] = {
     "SNAP waivers": read_waivers,
 }
 """Each returns observations. Claims and SNAP read files that were downloaded earlier."""
+
+
+def approved_sources(found: list) -> dict[str, Callable[[Path], pd.DataFrame]]:
+    """Return a reader for each approved suggestion. Pass only approved ones."""
+
+    def reader(suggestion) -> Callable[[Path], pd.DataFrame]:
+        return lambda folder: suggestions.parse(suggestion, fetch_suggested(suggestion, folder))
+
+    return {suggestion.series.name: reader(suggestion) for suggestion in found}
 
 
 @dataclass

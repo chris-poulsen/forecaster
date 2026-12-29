@@ -75,6 +75,26 @@ weekly into `federal_rules`. Its documents are federal government works, and no 
   that way, so the hand-kept rule list and the stories are still needed.
 - Many rules cover school meals or paperwork, and would not move SNAP.
 
+## Suggested sources
+
+An agent can suggest a source, and nothing is downloaded from it until a person approves it on the
+app's **Data suggestions** page ([decision 13](decisions/0013-a-person-approves-suggested-sources.md)).
+Each suggestion is one file in `src/forecaster/suggestions/library/`, which records the four checks.
+Its status is kept in the app, not here.
+
+| Suggestion | From | Notes on the file |
+| --- | --- | --- |
+| People still claiming unemployment benefits | ETA 539, column `c8` | Weekly since 1984. Dated by `c2`, the week it reflects, which is a week before the report's `rptdate` |
+| People who used up unemployment benefits | ETA 5159, column `c56` | Monthly since 1971. State programs only |
+| First unemployment benefit payments | ETA 5159, column `c51` | Monthly since 1971. State programs only |
+
+All three are U.S. Department of Labor files under the terms given for unemployment claims above,
+last checked on 24 December 2026. Columns are defined in the
+[data maps](https://oui.doleta.gov/dmstree/handbooks/402/402_4/4024c6/4024c6.pdf). Zeros and empty
+figures are left out, because both appear where a report is missing. ETA 5159 is monthly, and its
+newest month on 29 December 2026 was November. The 60 day delay is a cautious allowance, not a
+published schedule.
+
 ## FEMA disaster declarations
 
 [Terms](https://www.fema.gov/about/openfema/terms-conditions): no key needed. Anything built on the data must say "This product uses the Federal Emergency Management Agency's OpenFEMA API, but is not endorsed by FEMA", and cite the endpoint and the date retrieved. FEMA does not vouch for analyses made from it.

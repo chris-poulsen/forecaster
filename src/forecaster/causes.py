@@ -6,7 +6,7 @@ The size of that link is learned from earlier dates and tried on later ones. A s
 if it makes those later forecasts clearly more accurate, in both halves of the test.
 """
 
-from collections.abc import Mapping, Sequence
+from collections.abc import Collection, Mapping, Sequence
 from dataclasses import dataclass, replace
 
 import numpy as np
@@ -54,12 +54,15 @@ class Cause:
         }[self.verdict]
 
 
-def offered() -> list[str]:
-    """Return the series that can be tested: those with a season's worth of moves to learn from."""
+def offered(hidden: Collection[str] = ()) -> list[str]:
+    """Return the series that can be tested: those published often enough to show a recent turn.
+
+    ``hidden`` holds suggested series that nobody has approved, which have no figures yet.
+    """
     return [
         about.id
         for about in CATALOGUE.values()
-        if about.frequency in YEAR and about.category != "benefit rules"
+        if about.frequency in YEAR and about.category != "benefit rules" and about.id not in hidden
     ]
 
 

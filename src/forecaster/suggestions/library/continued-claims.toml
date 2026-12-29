@@ -1,0 +1,27 @@
+drafted = 2026-12-29
+forecast = "unemployment_rate"
+why = "Counts people still claiming each week. New claims, already loaded, count only those who start."
+helps = "When people stay on benefits longer, unemployment tends to stay high. It arrives weeks before the monthly unemployment rate."
+license = "Public domain, as U.S. government material. Do not suggest that the Department of Labor endorses this project."
+license_checked = 2026-12-24
+personal = "Weekly totals by state. There is no row about a person."
+limits = [
+  "Not everyone out of work claims, and benefits end after a set number of weeks.",
+  "States revise recent weeks, and the file holds only the latest figures.",
+]
+
+[series]
+id = "continued_claims"
+name = "People still claiming unemployment benefits"
+unit = "weeks claimed"
+frequency = "week"
+lag_days = 18
+category = "labor market"
+source = "U.S. Department of Labor, ETA 539"
+terms_url = "https://www.dol.gov/general/aboutdol/copyright"
+
+[file]
+url = "https://oui.doleta.gov/unemploy/csv/ar539.csv"
+region = "st"
+date = "c2"
+value = "c8"

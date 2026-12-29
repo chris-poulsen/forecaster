@@ -16,3 +16,4 @@ One short file per choice that would be costly to reverse or that someone will l
 | [0010](0010-one-method-for-any-series.md) | One method for any series | Proposed |
 | [0011](0011-uploads-are-not-stored.md) | Uploads are not stored | Accepted |
 | [0012](0012-forecast-series-of-any-frequency.md) | Forecast series can be weekly or quarterly | Proposed |
+| [0013](0013-a-person-approves-suggested-sources.md) | A person approves each suggested source before it loads | Proposed |

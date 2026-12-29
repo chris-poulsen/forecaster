@@ -2,6 +2,7 @@ import pandas as pd
 import pytest
 
 from forecaster.series import CATALOGUE, library
+from forecaster.series.catalogue import SUGGESTED
 from forecaster.targets import TARGETS
 
 
@@ -27,7 +28,7 @@ def test_search_matches_every_word_in_any_order():
 
 
 def test_search_keeps_to_the_chosen_topics():
-    found = library.search("unemployment", ["labor market"])
+    found = library.search("unemployment", ["labor market"], frozenset(SUGGESTED))
 
     assert {s.id for s in found} == {"initial_claims", "unemployment_rate", "employment"}
     assert library.search("unemployment", ["prices"]) == []

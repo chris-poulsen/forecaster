@@ -1,0 +1,27 @@
+drafted = 2026-12-29
+forecast = "snap_households"
+why = "Counts people whose unemployment benefits ran out. That is when a household may first need food assistance."
+helps = "A rise could come before more households apply for SNAP. This is an idea that has not been tested."
+license = "Public domain, as U.S. government material. Do not suggest that the Department of Labor endorses this project."
+license_checked = 2026-12-24
+personal = "Monthly totals by state. There is no row about a person."
+limits = [
+  "Only counts people who had state unemployment benefits.",
+  "How long benefits last differs between states and has changed over time.",
+]
+
+[series]
+id = "benefit_exhaustions"
+name = "People who used up unemployment benefits"
+unit = "final payments"
+frequency = "month"
+lag_days = 60
+category = "labor market"
+source = "U.S. Department of Labor, ETA 5159"
+terms_url = "https://www.dol.gov/general/aboutdol/copyright"
+
+[file]
+url = "https://oui.doleta.gov/unemploy/csv/ar5159.csv"
+region = "st"
+date = "rptdate"
+value = "c56"

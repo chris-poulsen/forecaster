@@ -67,5 +67,5 @@ file's header is now checked before anything is replaced.
 | List your plans, measured from past ones | Built, tried only on made-up figures |
 | Test public series against your numbers | Built, tried on made-up figures and state SNAP figures |
 | Read plans from flyers and documents | Not started |
-| AI suggests causes to test | Not started |
+| AI suggests causes to test | Public sources to add are [suggested for approval](13-suggested-sources.md). Testing them is not started |
 | News events | Not started |
