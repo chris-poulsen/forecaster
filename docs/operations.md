@@ -71,6 +71,7 @@ key has to be renewed every year.
 | "Everything else was loaded, but" | The sources or series listed after it failed, and their earlier rows were kept. |
 | "BLS refused the request" | Read the reason. The key may have expired, or the day's 500 requests are used up. |
 | Cannot connect | Check the three secrets. The token expires and has to be replaced. |
+| "the file has ..., but the table has ..." | A loader or the series catalogue gained a column. Add it to that table's columns in `warehouse.py`. Nothing was replaced. |
 | "no longer links to the history file" | USDA changed its SNAP data page. Update `outcomes/snap.py`. |
 | The workflow stopped running | GitHub turns off scheduled workflows in a public repository after 60 days without activity. Turn it back on from the Actions tab. |
 

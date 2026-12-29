@@ -1,3 +1,4 @@
+import dataclasses
 import sqlite3
 from pathlib import Path
 
@@ -5,6 +6,7 @@ import pandas as pd
 import pytest
 
 from forecaster import warehouse
+from forecaster.series import CATALOGUE
 
 
 class FakeCursor:
@@ -61,15 +63,21 @@ class Warehouse:
         return {(region, week): value for region, week, value in rows}
 
 
-def table(name: str, rows: int) -> warehouse.Table:
-    return warehouse.Table(name, Path(f"/tmp/{name}.csv"), "id STRING", rows)
+@pytest.fixture
+def table(tmp_path):
+    def make(name: str, rows: int, header: str = "id") -> warehouse.Table:
+        file = tmp_path / f"{name}.csv"
+        file.write_text(f"{header}\n")
+        return warehouse.Table(name, file, "id STRING", rows)
+
+    return make
 
 
 def replaced(cursor: FakeCursor) -> list[str]:
     return [s for s in cursor.statements if s.startswith("CREATE OR REPLACE TABLE")]
 
 
-def test_first_load_uploads_and_creates_each_table():
+def test_first_load_uploads_and_creates_each_table(table):
     cursor = FakeCursor()
 
     warehouse.load(cursor, [table("a", 5), table("b", 5)])
@@ -79,13 +87,31 @@ def test_first_load_uploads_and_creates_each_table():
 
 
 @pytest.mark.parametrize("rows", [0, 89])
-def test_a_shrunken_source_replaces_nothing(rows):
+def test_a_shrunken_source_replaces_nothing(table, rows):
     cursor = FakeCursor(existing_rows=100)
 
     with pytest.raises(ValueError, match="nothing replaced"):
         warehouse.load(cursor, [table("a", 100), table("b", rows)])
 
     assert not replaced(cursor)
+
+
+def test_a_file_that_does_not_match_its_table_replaces_nothing(table):
+    cursor = FakeCursor()
+
+    with pytest.raises(ValueError, match="b: the file has"):
+        warehouse.load(cursor, [table("a", 1), table("b", 1, header="id,notice")])
+
+    assert not replaced(cursor)
+
+
+def test_the_catalogue_table_has_every_field_of_a_series(tmp_path):
+    described = warehouse.catalogue_table(tmp_path)
+
+    warehouse.check_header(described)
+    assert described.rows == len(CATALOGUE)
+    assert "lag_days INT" in described.columns
+    assert "notice STRING" in described.columns
 
 
 @pytest.mark.parametrize(
@@ -120,10 +146,13 @@ def test_history_keeps_only_changes():
     assert len(store.history()) == 2
 
 
-def test_the_last_load_is_recorded_before_it_is_replaced():
+def test_the_last_load_is_recorded_before_it_is_replaced(tmp_path):
     cursor = FakeCursor(existing_rows=1)
+    file = tmp_path / "claims.csv"
+    file.write_text("region,week,value\n")
+    columns = "region STRING, week DATE, value DOUBLE"
 
-    warehouse.load(cursor, [CLAIMS])
+    warehouse.load(cursor, [dataclasses.replace(CLAIMS, file=file, columns=columns)])
 
     steps = [s.split(" AS ")[0].split(" WITH ")[0] for s in cursor.statements]
     replace = steps.index("CREATE OR REPLACE TABLE workspace.forecaster.claims")
