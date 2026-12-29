@@ -7,7 +7,7 @@ It answers two questions separately:
 1. **How likely is the event?** Taken from a prediction market.
 2. **What would it do?** Estimated from what followed similar events in the past.
 
-> **Status:** early. The app shows public data and saves forecasts of SNAP households and the unemployment rate by state, using simple methods tested on past months. Estimating what an event would do still runs on synthetic data only, so nothing yet shows that it works on real events.
+> **Status:** early. The app shows public data and saves forecasts of SNAP households, the unemployment rate, unemployment claims and personal income by state, using simple methods tested on past months. Estimating what an event would do still runs on synthetic data only, so nothing yet shows that it works on real events.
 
 ## Try it
 

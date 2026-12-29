@@ -5,8 +5,8 @@ Condensed map for agents. Code wins over this page; fix the page if they disagre
 ## State
 
 - Real: loaders (FEMA, claims, SNAP, BLS, BEA, Medicaid, SNAP waivers), SNAP rule changes list, weekly Databricks load, explorer app with SNAP and unemployment backtest results in each forecast's Track record, saved forecasts with serial IDs, whose base case and range come from `method.py` (decision 0010).
-- Forecast series: SNAP households and the unemployment rate, listed in `targets.py` (decision 0009). Both use the one method in `method.py`. Each has its own scenarios. Stories cover SNAP only.
-- Suggested sources (decision 0012): three AI-drafted, in `suggestions/library/`. Nothing downloads until a person approves it; decisions live in `source_approvals`. No forecast uses them.
+- Forecast series: SNAP households, the unemployment rate, initial claims (weekly) and personal income (quarterly), listed in `targets.py` (decisions 0009 and 0012). All use the one method in `method.py`. SNAP and the unemployment rate have scenarios and a track record. Stories cover SNAP only.
+- Suggested sources (decision 0013): three AI-drafted, in `suggestions/library/`. Nothing downloads until a person approves it; decisions live in `source_approvals`. No forecast uses them.
 - Synthetic only: impact estimate, scenario, backtest, demo.
 - Real but not good enough to use: monthly SNAP backtest. "No change" beats every model since 2020.
 - Absent: market connectors, scheduled scenario suggestions, forecast scores, drivers in the base case, news, a forecast's own approval of the stories it uses.
@@ -18,15 +18,17 @@ Condensed map for agents. Code wins over this page; fix the page if they disagre
 
 | Path | Key symbols |
 | --- | --- |
-| `targets.py` | `Target`, `TARGETS`, `history(observations, target)`, `actual(outcomes, target, state)`, `combine(values, target, state, weights)`; rates are weighted by labor force and need a `weight` column |
+| `targets.py` | `Target` (`frequency`, `ahead`, `period(day)`, `format`), `TARGETS`, `history(observations, target)`, `actual(outcomes, target, state)`, `combine(values, target, state, weights)`; rates are weighted by labor force and need a `weight` column |
 | `method.py` | `prepare(table, frequency)`, `run(history, frequency, steps)` -> `Result(method, values, misses, tested)`, `METHODS`: tests simple methods on any series, picks one, gives an 80% range |
 | `own_data.py` | `read_table`, `columns`, `check` -> `Figures`, `forecast` -> `Version`, `to_file`, `from_file`: figures a person uploads; raises `Problem` with text to show. Never store, cache or log them (decision 0011) |
+| `own_events.py` | `Event`, `share`, `effects`, `forecast` -> `Outcome`: a person's own plans, measured from past ones of the same kind. `own_data` calls it and saves the result |
 | `season.py` | `factors(history, frequency)`, `carry_forward(history, ahead, frequency)`: usual swing, median of 5 years; `CYCLE`, `STEP` by frequency |
 | `backtest/any_series.py` | tries `method.run` on every local series |
 | `suggestions/` | `Suggestion`, `load_all()`, `parse`, `approved(suggestions, decisions)`, `hidden(ids)`, `FileStore`, `TableStore`; one TOML file per suggestion in `library/`, which also describes its series |
 | `types.py` | `Event(id, category, region, start, severity 0..1)`, `MarketQuote(..., as_of tz-aware)`, `Impact(low, mean, high, similar_event_ids)` |
 | `events/fema.py` | `fetch(path)`, `parse(df, as_of=None)`, `load(path, as_of=None)`, `severity(areas)` |
 | `events/policy.py` | `load(path=LIST, as_of=None)`, `PolicyChange`; reads `snap_policy.csv`, edited by hand |
+| `events/rules.py` | `fetch(path)`, `load(path, as_of=None)`, `Rule(id, published, starts, kind, title)`; Federal Register, nutrition rules only; `starts` is not proof that it took effect |
 | `stories/story.py` | `Story`, `StoryEvent(known, starts, signal, binding, region, series, owner)`, `Channel`, `Correction`, `AssumedEvent`, `from_policy`, `from_fema`, `load_all()`; one TOML file per story in `stories/library/` |
 | `stories/phases.py` | `phases(story, as_of, region)`; `CONFIRM_DAYS`, `SETTLE_DAYS`, `FADE_DAYS` |
 | `stories/approvals.py` | `Approval`, `version(story, as_of)`, `is_approved(approvals, story, as_of, forecast=None)`; append-only |
@@ -60,7 +62,7 @@ Condensed map for agents. Code wins over this page; fix the page if they disagre
 | `series/medicaid.py` | `fetch(path)`, `parse(table)`, `load(path)`; monthly since June 2017 |
 | `series/waivers.py` | `fetch(folder)`, `parse(text)`, `load(folder)`; `REPORTS` lists file names by fiscal quarter |
 | `warehouse.py` | `prepare`, `load`, `record_versions`, `load_observations`, `SCHEMA = "workspace.forecaster"`, `SMALLEST_SHARE = 0.9` |
-| `dashboard.py` | `total_series`, `change`, `event_ledger`, `events_by_period` |
+| `dashboard.py` | `total_series`, `change`, `event_ledger` (disasters only), `all_events` (those, story events, SNAP rule changes and federal rules, for the Events page), `events_by_period` |
 
 Outside the package: `app/streamlit_app.py` (menu in `MENU`; Overview and Events pages), `app/library_view.py` (Series library page), `app/compare_view.py` (Compare page),
 `app/stories_view.py` (Stories page), `app/workspace_view.py` (Forecasts list, and one page per forecast at `/forecast?series=<id>`, which draws one of `app/forecasts_view.py`, `app/scenarios_view.py`, `app/backtest_view.py` or `app/versions_view.py`),
@@ -93,6 +95,8 @@ key and value columns, `seen_at`, `removed`. It is append-only and cannot be reb
 ## Traps
 
 - `transfer_receipts` includes SNAP benefits, so it cannot be used to explain SNAP.
+- In forecast tables and `targets`, `month` is the first day of the period, which may be a week or a
+  quarter. Scenarios and `backtest/monthly.py` work only for monthly series.
 - Two functions are named `known_as_of`: `outcomes` takes `lag_days`, `series` reads the
   catalogue.
 - `medicaid_enrollment` is people each month, and `medicaid_benefits` is spending each quarter.

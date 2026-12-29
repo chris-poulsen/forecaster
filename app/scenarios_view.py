@@ -191,6 +191,9 @@ def scenario_card(
 
 def show(state: str, target, outcomes: pd.DataFrame, store, forecast: Forecast) -> None:
     """List the suggestions for one series, sized against its latest forecast."""
+    if not any(scenario.series == target.series for scenario in scenarios.load_all()):
+        st.info(f"No scenario has been suggested for {target.noun} yet.")
+        return
     try:
         answers = store.answers()
         cases = read_cases(store, forecast.ref)
@@ -238,8 +241,6 @@ def show(state: str, target, outcomes: pd.DataFrame, store, forecast: Forecast) 
             }
         )
     if not library:
-        if not suggested:
-            st.info("No scenario has been suggested for this series yet.")
         return
 
     with st.container(border=True, key="suggestions_card"):

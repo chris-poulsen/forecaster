@@ -1,4 +1,4 @@
-# 12. A person approves each suggested source before it loads
+# 13. A person approves each suggested source before it loads
 
 **Status:** Proposed, December 2026
 

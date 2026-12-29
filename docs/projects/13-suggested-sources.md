@@ -13,7 +13,7 @@ who runs the tool should still decide what goes into it.
 
 **29 December 2026, first three suggestions**
 ([#75](https://github.com/chris-poulsen/forecaster/issues/75)). A new Data suggestions page lists
-each with its four checks ([decision 12](../decisions/0012-a-person-approves-suggested-sources.md)).
+each with its four checks ([decision 13](../decisions/0013-a-person-approves-suggested-sources.md)).
 All three come from Department of Labor files: people still claiming benefits, people who used them
 up, and first payments. The reader was tried on the real files.
 

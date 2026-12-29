@@ -70,14 +70,14 @@ ORDER BY f.number DESC, c.kind, c.rank
 ## The base case
 
 The weekly load saves a new one for each forecast series when its stored figures change what it
-would say: a new month, or a revision to a figure it uses. Running it again adds nothing. Numbers
+would say: a new period, or a revision to a figure it uses. Running it again adds nothing. Numbers
 are shared, so F-0001 may be SNAP and F-0002 unemployment.
 
 [`method.py`](../src/forecaster/method.py) makes it, with the same steps for every series:
 
 1. Forecast from up to 240 past dates with each method, seeing only the figures up to then.
 2. Use the simplest method whose average miss is within 5% of the best.
-3. Give a range from that method's past misses: the middle 80% at each month ahead.
+3. Give a range from that method's past misses: the middle 80% at each step ahead.
 4. Test the choice itself. At each past date, choose from the misses known by then.
 
 | Method | What it does |
@@ -92,7 +92,33 @@ before. A method that needs years of figures is tested only if a year of past da
 left to test it: `same-season-v1` needs about five years and `last-year-v1` about two and a quarter.
 With fewer than 12 past dates the answer is "no change" without a range.
 
-**How the choice did.** One year ahead, except unemployment, averaged over past dates and areas:
+### A person's own plans
+
+For uploaded figures only (`src/forecaster/own_events.py`):
+
+1. **Measure.** A past plan's size is how far its periods stood from the average of up to four
+   undisturbed weeks (two months, one quarter) on each side. A period partly covered counts in part.
+2. **Test.** With three or more, a kind counts only if each one was, on average, closer to the mean
+   of those before it than to zero. With one or two it counts as weak evidence.
+3. **Forecast.** Plans that count are taken out of the past, the usual method runs on what is left,
+   and coming plans are put back. The range adds the doubt about a plan's size to the usual miss.
+
+The reported miss is therefore apart from plans. On **synthetic** weekly histories (20 per row, three
+years, a campaign of about two and a half weeks), with the miss during the coming campaign as a share
+of the starting level:
+
+| True effect | Past plans | Counted | Miss with plans | Without |
+| --- | --- | --- | --- | --- |
+| None | 4 | 15% of the time | 9.8% | 10.0% |
+| None | 1 | Always | 9.5% | 7.7% |
+| +10% | 4 | Always | 9.6% | 12.3% |
+| +25% | 4 | Always | 8.7% | 21.7% |
+| -30% | 4 | Always | 8.4% | 31.5% |
+
+A single past plan with no real effect made the forecast slightly worse, which is why it is marked
+as weak. No real plans have been tried.
+
+**How the choice did.** One year ahead, except the unemployment rate, averaged over past dates and areas:
 
 | Series | Used now | Miss | No change | Inside the range |
 | --- | --- | --- | --- | --- |
@@ -110,8 +136,16 @@ pandemic freeze on removals and its end. Over two years SNAP's range held 71% an
 figures saved with the app's track record. Prices have not been tried, because they need a BLS key.
 All figures are the latest revisions, so real forecasts would do somewhat worse.
 
-A base case covers the 24 months after the latest month known, and a state with nothing in the six
-months before that is left out. A rate for all states is the 50 states and DC, weighted by labor
+A base case starts after the latest period known. It covers 24 months of monthly figures (SNAP and
+the unemployment rate), 52 weeks of weekly ones (unemployment claims) and 4 quarters of quarterly
+ones (personal income). Quarterly figures stop at a year because `last-year-v1` would repeat the same
+level in a second one. A state with nothing in the six months before the latest figure is left out.
+The `month` column of `forecast_values` holds the first day of the week, month or quarter.
+
+The claims forecast starts from a single week, and weekly claims are noisy. Run on the figures to
+14 December 2026, its 52 weeks added up to 14% less than the 52 before them.
+
+A rate for all states is the 50 states and DC, weighted by labor
 force. The range for all states adds up the states' ranges, which on past dates held 73% (SNAP) and
 77% (unemployment) of outcomes over two years.
 

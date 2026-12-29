@@ -6,7 +6,7 @@ Run with ``python -m forecaster.pull``. Files are saved in ``data/``, which Git 
 from pathlib import Path
 
 from forecaster import suggestions
-from forecaster.events import fema
+from forecaster.events import fema, rules
 from forecaster.outcomes import claims, snap
 from forecaster.series import bea, bls, medicaid, waivers
 from forecaster.suggestions.suggestion import fetch
@@ -17,6 +17,9 @@ DATA = Path("data")
 def main() -> None:
     events = fema.load(fema.fetch(DATA / "fema_declarations.csv"))
     print(f"FEMA: {len(events):,} events, {events[0].start} to {events[-1].start}")
+
+    found = rules.load(rules.fetch(DATA / "federal_rules.json"))
+    print(f"Federal nutrition rules: {len(found):,}, {found[0].published} to {found[-1].published}")
 
     outcomes = claims.load(claims.fetch(DATA / "eta539.csv"))
     weeks = outcomes["week"]
@@ -42,8 +45,8 @@ def main() -> None:
     enrolled = medicaid.load(medicaid.fetch(DATA / "medicaid.csv"))
     print(f"Medicaid: {len(enrolled):,} state months to {enrolled['period'].max():%Y-%m}")
 
-    rules = waivers.load(waivers.fetch(DATA / "waivers"))
-    print(f"SNAP waivers: {len(rules):,} state quarters to {rules['period'].max():%Y-%m}")
+    waived = waivers.load(waivers.fetch(DATA / "waivers"))
+    print(f"SNAP waivers: {len(waived):,} state quarters to {waived['period'].max():%Y-%m}")
 
     decided = suggestions.FileStore(DATA / "source_approvals.csv").read()
     for suggestion in suggestions.approved(suggestions.load_all(), decided):

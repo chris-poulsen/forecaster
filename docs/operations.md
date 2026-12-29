@@ -16,6 +16,7 @@ and Medicaid) and writes these tables in `workspace.forecaster`:
 | `snap_households` | state and month |
 | `series` | data series: its unit, frequency, publication delay, category and terms |
 | `snap_policy_changes` | national SNAP rule changes, from the list in the code |
+| `federal_rules` | federal nutrition rule or proposal, from the Federal Register |
 | `story_approvals` | decision about a story: who, when, and yes or no. Written by the app and never rebuilt |
 | `source_approvals` | decision about a suggested data source. Written by the app and never rebuilt |
 | `observations` | series, region and period, for every series in `series` |

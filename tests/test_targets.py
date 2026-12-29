@@ -13,7 +13,7 @@ from test_scenarios import households
 from forecaster import forecasts, scenarios, targets
 from forecaster.forecasts import base
 from forecaster.scenarios.scenario import effect
-from forecaster.targets import SNAP, TARGETS, UNEMPLOYMENT
+from forecaster.targets import CLAIMS, INCOME, SNAP, TARGETS, UNEMPLOYMENT
 
 READ = datetime(2026, 12, 28, 12, tzinfo=UTC)
 LIBRARY = {scenario.id: scenario for scenario in scenarios.load_all()}
@@ -90,7 +90,58 @@ def test_later_figures_do_not_change_a_rate_scenario():
 
 
 def test_every_scenario_belongs_to_a_forecast_series():
-    assert {scenario.series for scenario in LIBRARY.values()} == set(TARGETS)
+    assert {scenario.series for scenario in LIBRARY.values()} == set(TARGETS) - {
+        CLAIMS.series,
+        INCOME.series,
+    }
+
+
+def steady(target, last: str) -> pd.DataFrame:
+    """Two states that grow 1% each period and swing through the year."""
+    step = {"week": "W-MON", "quarter": "QS"}[target.frequency]
+    periods = pd.date_range(end=last, periods=12 * target.per_year, freq=step)
+    values = 100 * 1.01 ** np.arange(len(periods))
+    values *= 1 + 0.1 * np.sin(2 * np.pi * np.arange(len(periods)) / target.per_year)
+    parts = [pd.DataFrame({"region": region, "month": periods}) for region in ("PA", "OH")]
+    return pd.concat(part.assign(value=values) for part in parts)
+
+
+@pytest.mark.parametrize(
+    ("target", "last", "first_ahead", "named"),
+    [
+        (CLAIMS, "2026-12-14", "2026-12-21", "the week of 14 December 2026"),
+        (INCOME, "2026-07-01", "2026-10-01", "July to September 2026"),
+    ],
+)
+def test_weekly_and_quarterly_series_are_saved(tmp_path, target, last, first_ahead, named):
+    store = forecasts.FileStore(tmp_path)
+
+    saved = base.update(store, steady(target, last), READ, "test", target)
+
+    values = store.values(store.cases(saved.ref)[0].ref)
+    assert values["month"].min() == pd.Timestamp(first_ahead)
+    assert values["month"].nunique() == target.ahead
+    assert saved.data_to == date.fromisoformat(last)
+    assert saved.description == f"First saved version, with {target.figures} to {named}."
+    assert base.update(store, steady(target, last), READ, "test", target) is None
+
+
+@pytest.mark.parametrize(
+    ("target", "last", "unfinished"),
+    [(CLAIMS, "2026-12-14", "2026-12-28"), (INCOME, "2026-07-01", "2026-10-01")],
+)
+def test_a_period_still_under_way_does_not_change_the_forecast(target, last, unfinished):
+    figures = steady(target, last)
+    later = figures.groupby("region").tail(1).assign(month=pd.Timestamp(unfinished), value=1e9)
+
+    with_later = base.forecast(pd.concat([figures, later]), READ, target)
+
+    pd.testing.assert_frame_equal(with_later.values, base.forecast(figures, READ, target).values)
+
+
+def test_money_is_written_in_words():
+    assert INCOME.format(26_123_456_789) == "$26.1 trillion"
+    assert INCOME.format(812_345_000) == "$812 billion"
 
 
 def workspace():
@@ -160,13 +211,15 @@ def test_every_forecast_is_listed_with_what_waits_for_an_answer(folder):
     assert [title.value for title in app.subheader] == [
         ":material/shopping_basket: SNAP households",
         ":material/work: Unemployment rate",
+        ":material/assignment: Unemployment claims",
+        ":material/payments: Personal income",
     ]
     texts = [text.value for text in app.markdown]
     assert any("**F-0001**" in text and "3 scenarios waiting" in text for text in texts)
     assert any("**F-0002**" in text and "2 scenarios waiting" in text for text in texts)
 
 
-@pytest.mark.parametrize("query", ["unemp", "f-0002"])
+@pytest.mark.parametrize("query", ["rate", "f-0002"])
 def test_a_forecast_is_found_by_name_or_id(folder, query):
     app = visit()
     app.text_input[0].set_value(query).run()
@@ -196,7 +249,7 @@ def test_a_forecast_not_saved_yet_still_has_a_card_and_a_page(folder):
     for file in folder.glob("forecast_*.csv"):
         file.unlink()
 
-    assert [text.value for text in visit().markdown].count("Not saved yet") == 2
+    assert [text.value for text in visit().markdown].count("Not saved yet") == 4
     app = visit("one", series="snap_households")
     assert "No forecast of the households" in app.info[0].value
     assert "Average error" in [title.value for title in show(app, "Track record").subheader]

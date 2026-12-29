@@ -30,12 +30,12 @@ Do not add a Kalshi or Polymarket connector, or commit their data, until written
 
 ## News
 
-Checked on 26 December 2026. None is loaded yet. See [project 8](projects/08-events-and-stories.md).
+Checked on 26 December 2026. Only the Federal Register is loaded weekly. See [project 8](projects/08-events-and-stories.md).
 
 | Source | Status | What we found |
 | --- | --- | --- |
-| [GDELT](https://gdeltproject.org/about) | Planned first | Free for any use, including redistribution, with a citation and a link to the project. Events since 1979. Headlines only since late September 2019, and no excerpts. |
-| [Federal Register](https://www.federalregister.gov/reader-aids/developer-resources/rest-api) | Planned | Documents since 1994, no key. Do not use its logos or seals. |
+| [GDELT](https://gdeltproject.org/about) | Tried on [one week](projects/08-events-and-stories.md), not loaded | Free for any use, including redistribution, with a citation and a link to the project. Events since 1979. Headlines only since late September 2019, and no excerpts. |
+| [Federal Register](https://www.federalregister.gov/reader-aids/developer-resources/rest-api) | Loaded, [details below](#federal-nutrition-rules) | No key. Do not use its logos or seals. |
 | [Geopolitical Risk Index](https://www.matteoiacoviello.com/gpr.htm) | Planned, to check war phases | CC BY. Monthly since 1985, with 44 countries. Recent figures are revised. |
 | [UCDP](https://ucdp.uu.se/apidocs/) | License to confirm | Conflict events, updated monthly. Free, but needs a token on request. |
 | [NewsAPI.ai](https://newsapi.ai/plans) | Fallback, terms not read | Groups articles into events. Archive since 2014 from $90 a month. |
@@ -52,10 +52,33 @@ Accept weekly totals only, never records about individual people. Keep the data 
 
 Run `python -m forecaster.pull` to download the loaded sources into `data/`, which Git ignores.
 
+## Unemployment claims in December 2026
+
+Cyberattacks on state unemployment systems, [reported from 9 December
+2026](https://www.pbs.org/newshour/nation/cyberattacks-hit-unemployment-claims-and-government-payroll-systems-in-multiple-states),
+stopped new claims in some states. In the file downloaded on 27 December, Maryland shows 2,194 for
+four weeks in a row, and Kansas and Maine repeat a week and have nothing later. Do not read a fall in claims that month as
+fewer people losing work, and expect a jump when systems reopen.
+
+## Federal nutrition rules
+
+Rules and proposed rules from the Food and Nutrition Service, from the
+[Federal Register API](https://www.federalregister.gov/developers/documentation/api/v1). Loaded
+weekly into `federal_rules`. Its documents are federal government works, and no key is needed.
+
+- **Coverage:** 1998 on, 354 documents by December 2026 and 68 since 2019. Corrections, comment
+  period extensions and other housekeeping are left out.
+- **Dates:** `published` is when the public could know. `starts` is the date first given. It is not
+  proof that a rule took effect. The work rule published in December 2019 was due on 1 April
+  2020, but a court struck it down, which appears only as a separate entry in June 2021.
+- **What it misses:** laws, agency memos, waivers and court orders. Most recent SNAP changes came
+  that way, so the hand-kept rule list and the stories are still needed.
+- Many rules cover school meals or paperwork, and would not move SNAP.
+
 ## Suggested sources
 
 An agent can suggest a source, and nothing is downloaded from it until a person approves it on the
-app's **Data suggestions** page ([decision 12](decisions/0012-a-person-approves-suggested-sources.md)).
+app's **Data suggestions** page ([decision 13](decisions/0013-a-person-approves-suggested-sources.md)).
 Each suggestion is one file in `src/forecaster/suggestions/library/`, which records the four checks.
 Its status is kept in the app, not here.
 
@@ -162,7 +185,7 @@ Same terms as SNAP households. Checked on 25 December 2026.
 
 ## National SNAP rule changes
 
-Kept by hand in `src/forecaster/events/snap_policy.csv` and loaded into `snap_policy_changes`. Each entry has the date it was announced, the date it started, and a link to the USDA or Federal Register document, except the 2020 suspension, which links to a copy of the USDA memo.
+Kept by hand in `src/forecaster/events/snap_policy.csv` and loaded into `snap_policy_changes`. Each entry has the date it was announced, the date it started, and a link to the USDA or Federal Register document, except the 2020 suspension, which links to a copy of the USDA memo. `replaces` names an earlier change that was moved or cancelled before it began.
 
 - Forecasts may use a change only from its announcement. Where that date is not confirmed, the start date is used, which is later.
 - Proposed rules are left out until they are final.
