@@ -37,6 +37,7 @@ def test_the_menu_lists_every_page(app):
         "Series library",
         "Compare",
         "Forecasts",
+        "Your own numbers",
         "How it works",
     ]
 

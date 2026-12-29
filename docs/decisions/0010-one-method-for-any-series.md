@@ -17,8 +17,8 @@ range.
 - The range comes from the chosen method's past misses, the middle 80% at each step ahead.
 - The choice is tested too: at each past date it uses only the misses known by then. That result,
   "no change" and how often the range held are saved in the forecast's description.
-- With fewer than 12 past dates to test, it uses "no change" and gives no range. Testing starts
-  after four years of figures.
+- With fewer than 12 past dates to test, it uses "no change" and gives no range. A shorter history
+  is tested with fewer methods, leaving out those that need years of figures.
 - Models with drivers, such as claims, are not in it yet. They have to win the same test first.
 
 ## Consequences

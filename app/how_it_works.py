@@ -130,6 +130,17 @@ def picking() -> str:
     )
 
 
+def bringing() -> str:
+    return flow(
+        [
+            step("1. Upload", "A spreadsheet of totals, such as meals served each week."),
+            step("2. Check", "We show gaps and repeats. Records about people are refused."),
+            step("3. Forecast", "The same four steps, using only your past figures."),
+            step("4. Save", "You download a file. We keep nothing.", result=True),
+        ]
+    )
+
+
 def baseline() -> str:
     return flow(
         [
@@ -251,6 +262,16 @@ def show() -> None:
         "short a history gets no range."
     )
 
+    st.header("Your own numbers")
+    st.html(status(True))
+    st.markdown("An organization can forecast something it counts, without an account.")
+    st.html(bringing())
+    st.markdown(
+        "With a shorter history, fewer methods can be tested. Following last year's pattern takes "
+        "a little over two years of figures. Open the saved file next time to add newer figures "
+        "and see how the earlier forecast did."
+    )
+
     st.header("More detailed methods we tested")
     st.html(status(True))
     st.markdown(
@@ -349,7 +370,8 @@ def show() -> None:
         "reason.\n"
         "- **Better use of stories.** A first test did not improve the forecast. Next, use the "
         "dates that rules start and how many people they reach, not only a story's phase.\n"
-        "- **Your own information.** Let an organization add its own history and plans.\n"
+        "- **Your own plans.** Let an organization add its plans, such as a campaign, and public "
+        "data that may matter to its numbers.\n"
         "- **Questions before answers.** Have the AI ask what you expect when it has to assume "
         "something.\n"
         "- **More scenarios.** Have AI suggest new ones as news arrives, and let you describe "

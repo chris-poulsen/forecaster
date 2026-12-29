@@ -25,6 +25,7 @@ TIE = 0.05
 """A method must cut the error of a simpler one by more than this share to be used instead."""
 FEWEST_TESTS = 12
 """Past dates needed before anything but "no change" is trusted, or a range is given."""
+SAME_SEASON, LAST_YEAR = "same-season-v1", "last-year-v1"
 MOST_TESTS = 240
 """Past dates tested. Longer histories are tested at wider steps."""
 RANGE = (0.1, 0.9)
@@ -77,13 +78,13 @@ METHODS = (
         recent_average,
     ),
     Method(
-        "same-season-v1",
+        SAME_SEASON,
         "Nothing changes but the season",
         "It stays at the latest figure, apart from the usual swing with the time of year.",
         same_season,
     ),
     Method(
-        "last-year-v1",
+        LAST_YEAR,
         "Like last year",
         "It repeats the last year, scaled by how recent figures compare with a year before.",
         last_year,
@@ -114,9 +115,9 @@ class Result:
             return f"{said[0]} There are too few figures to test other methods or give a range."
         off = self.misses[self.method.id]
         said.append(
-            f"It was the simplest of {len(METHODS)} methods that did about as well as the best, in "
-            f"tests on {self.tests} past dates since {self.since:%Y}. On average it was off by "
-            f"{off:.1%} of the usual level."
+            f"It was the simplest of {len(self.misses)} methods that did about as well as the "
+            f"best, in tests on {self.tests} past dates since {self.since:%Y}. On average it "
+            f"was off by {off:.1%} of the usual level."
         )
         still = METHODS[0].id
         if self.method.id != still:
@@ -126,6 +127,8 @@ class Result:
                 "The range is meant to hold 8 in 10 outcomes. In those tests it held "
                 f"{self.tested['covered'].mean():.0%}."
             )
+        if LAST_YEAR not in self.misses:
+            said.append("There is too little history to see a pattern through the year.")
         return " ".join(said)
 
 
@@ -139,6 +142,24 @@ def prepare(table: pd.DataFrame, frequency: str) -> pd.DataFrame:
     return wide.asfreq(season.STEP[frequency]).ffill().astype(float)
 
 
+def _start(figures: int, frequency: str) -> tuple[int, list[int]]:
+    """Return the first row to forecast from, and the methods that can be tested from there.
+
+    A method that needs years of figures is tested only if enough past dates are left to test it.
+    """
+    cycle, recent = season.CYCLE[frequency], RECENT[frequency]
+    every = range(len(METHODS))
+    without_season = [n for n in every if METHODS[n].id != SAME_SEASON]
+    enough = max(FEWEST_TESTS, cycle)
+    for first, methods in (
+        (cycle * (season.FEWEST_YEARS + 1), list(every)),
+        (cycle + recent, without_season),
+    ):
+        if figures - 1 - first >= enough:
+            return first, methods
+    return recent, [n for n in without_season if METHODS[n].id != LAST_YEAR]
+
+
 def _replay(history: pd.DataFrame, frequency: str, steps: int) -> tuple[np.ndarray, np.ndarray]:
     """Forecast from past dates. Return their row numbers, and every miss.
 
@@ -147,24 +168,24 @@ def _replay(history: pd.DataFrame, frequency: str, steps: int) -> tuple[np.ndarr
     """
     cycle = season.CYCLE[frequency]
     values = history.to_numpy()
-    # From here every method has the figures it needs, so that all face the same tests.
-    first = cycle * (season.FEWEST_YEARS + 1)
+    # From here each of these methods has the figures it needs, so that all face the same tests.
+    first, methods = _start(len(values), frequency)
     origins = np.arange(first, len(values) - 1)
     origins = origins[:: -(-len(origins) // MOST_TESTS) or 1]
     misses = np.full((len(METHODS), len(origins), steps, values.shape[1]), np.nan)
     for row, origin in enumerate(origins):
         known = history.iloc[: origin + 1]
         ahead = pd.date_range(known.index[-1], periods=steps + 1, freq=season.STEP[frequency])[1:]
-        level = np.nanmean(np.abs(values[origin + 1 - cycle : origin + 1]), axis=0)
+        level = np.nanmean(np.abs(values[max(origin + 1 - cycle, 0) : origin + 1]), axis=0)
         level = np.where(level > 0, level, np.nan)
         actual = values[origin + 1 : origin + 1 + steps]
-        for number, method in enumerate(METHODS):
+        for number in methods:
             with np.errstate(divide="ignore", invalid="ignore"):
-                predicted = method.predict(known, ahead, frequency)[: len(actual)]
+                predicted = METHODS[number].predict(known, ahead, frequency)[: len(actual)]
             predicted = np.where(np.isfinite(predicted), predicted, np.nan)
             misses[number, row, : len(actual)] = (actual - predicted) / level
     # A figure that some method could not forecast is left out for all of them.
-    misses[:, np.isnan(misses).any(axis=0)] = np.nan
+    misses[:, np.isnan(misses[methods]).any(axis=0)] = np.nan
     return origins, misses
 
 
@@ -173,7 +194,7 @@ def _choose(misses: np.ndarray) -> int:
     if not np.isfinite(misses).any():
         return 0
     errors = np.nanmean(np.abs(misses), axis=(1, 2, 3))
-    return int(np.flatnonzero(errors * (1 - TIE) <= errors.min())[0])
+    return int(np.flatnonzero(errors * (1 - TIE) <= np.nanmin(errors))[0])
 
 
 def _spread(misses: np.ndarray) -> np.ndarray:
