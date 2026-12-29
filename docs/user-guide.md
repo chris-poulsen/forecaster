@@ -16,7 +16,7 @@ record of similar past events says what it would do.
 | Explore that data in the app | Works |
 | See how past SNAP and unemployment forecasts did, in the app | Works, not accurate enough to plan with |
 | Run a forecast and backtest on made-up data | Works, as a demonstration only |
-| See saved SNAP and unemployment forecasts and their IDs, in the app | Works, for base cases from simple methods, with a range |
+| See saved forecasts of SNAP, the unemployment rate, unemployment claims and personal income, and their IDs, in the app | Works, for base cases from simple methods, with a range |
 | Forecast your own numbers from a spreadsheet, in the app | Works, from past figures and your plans |
 | Forecast a real upcoming event | Not built yet |
 | Get live probabilities from a prediction market | Not built yet |

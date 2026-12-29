@@ -20,7 +20,7 @@ Last updated 29 December 2026.
 | [8. Events and stories](08-events-and-stories.md) | In progress. Four stories approved, and a first test found they do not improve the forecast. The ledger now lists every kind of event | Check the news trial's labels, then decide on a weekly feed |
 | [9. Forecast IDs](09-forecast-ids.md) | Built. F-0001 saved 28 December | Score forecasts against real figures |
 | [10. Scenarios](10-scenarios.md) | Five suggestions built | Suggest them on a schedule |
-| [11. More than one forecast series](11-more-series.md) | Built: unemployment added and saved on Databricks | A third series |
+| [11. More than one forecast series](11-more-series.md) | Built: unemployment rate saved on Databricks, claims and personal income added | Run the weekly load to save the new two |
 | [12. Many series and your own data](12-many-series.md) | In progress: library, compare, a page per forecast, one method, uploads and plans built | Read plans from flyers |
 
 ```mermaid
