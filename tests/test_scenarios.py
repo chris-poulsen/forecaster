@@ -181,10 +181,12 @@ def scenarios_page():
     import scenarios_view
 
     from forecaster.forecasts import FileStore
+    from forecaster.targets import SNAP
 
     folder = Path(os.environ["TEST_FORECASTS"])
     snap = pd.read_csv(folder / "snap.csv", parse_dates=["month"])
-    scenarios_view.show("PA", {"snap_households": snap}, FileStore(folder))
+    store = FileStore(folder)
+    scenarios_view.show("PA", SNAP, snap, store, store.forecasts()[-1])
 
 
 @pytest.fixture

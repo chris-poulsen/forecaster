@@ -24,15 +24,13 @@ import fresh  # noqa: E402
 # This has to run before the imports below.
 fresh.forget_changed_code([ROOT / "app", ROOT / "src"])
 
-import backtest_view  # noqa: E402
 import compare_view  # noqa: E402
 import forecasts_view  # noqa: E402
 import how_it_works  # noqa: E402
 import library_view  # noqa: E402
-import scenarios_view  # noqa: E402
-import series_picker  # noqa: E402
+import series_look  # noqa: E402
 import stories_view  # noqa: E402
-import versions_view  # noqa: E402
+import workspace_view  # noqa: E402
 
 from forecaster import dashboard, warehouse  # noqa: E402
 from forecaster.forecasts import store as forecast_store  # noqa: E402
@@ -109,7 +107,7 @@ STYLE = """
 .st-key-claims_card, .st-key-events_card, .st-key-data_card, .st-key-story_card,
 .st-key-phases_card,
 .st-key-channels_card, .st-key-uncertain_card, .st-key-story_events_card, .st-key-review_card,
-.st-key-together_card, [class*="st-key-compare_card_"], .st-key-versions_card, .st-key-version_card,
+[class*="st-key-compare_card_"], .st-key-versions_card, .st-key-version_card,
 .st-key-suggestions_card,
 [data-testid="stMetric"] {background:var(--card)}
 .stMainBlockContainer {padding-top:3rem}
@@ -451,19 +449,15 @@ def forecasts_page(state: str) -> None:
     loaded = load_or_explain()
     if loaded is None:
         return
-    forecasts_view.show(state, loaded[0], forecasts())
+    workspace_view.show_list(state, loaded[0], forecasts(), LINKS["forecast"])
     source_note()
 
 
-def versions_page() -> None:
-    versions_view.show(forecasts())
-
-
-def scenarios_page(state: str) -> None:
+def forecast_page(state: str) -> None:
     loaded = load_or_explain()
     if loaded is None:
         return
-    scenarios_view.show(state, loaded[0], forecasts())
+    workspace_view.show_one(state, loaded[0], forecasts(), LINKS["forecasts"])
     source_note()
 
 
@@ -499,6 +493,8 @@ class Page:
     path: str
     show: Callable
     by_state: bool = True
+    in_menu: bool = True
+    """False for a page reached only from another one."""
 
 
 # The menu. Add a page here only once it works, so that no entry leads to an empty page.
@@ -512,9 +508,7 @@ MENU = {
     ],
     ("Forecast", "What could happen next?"): [
         Page("Forecasts", "forecasts", forecasts_page),
-        Page("Scenarios", "scenarios", scenarios_page),
-        Page("Versions", "versions", versions_page, by_state=False),
-        Page("Track record", "track-record", backtest_view.show),
+        Page("Forecast", "forecast", forecast_page, in_menu=False),
         Page("How it works", "how-it-works", how_it_works.show, by_state=False),
     ],
 }
@@ -534,12 +528,11 @@ def state_picker() -> str:
 
 def main() -> None:
     st.set_page_config(page_title="Forecaster", layout="wide")
-    st.markdown(STYLE + series_picker.STYLE, unsafe_allow_html=True)
+    st.markdown(STYLE + series_look.STYLE, unsafe_allow_html=True)
     # Streamlit forgets a widget that is not drawn, so keep these choices on every page.
     for choice, first in (
         ("state", dashboard.ALL_STATES),
         ("range", DEFAULT_RANGE),
-        (series_picker.KEY, list(TARGETS)),
     ):
         st.session_state[choice] = st.session_state.get(choice, first)
 
@@ -559,7 +552,8 @@ def main() -> None:
         for (heading, question), group in MENU.items():
             st.markdown(f"**{heading}**  \n:small[{question}]")
             for page in group:
-                st.page_link(links[page])
+                if page.in_menu:
+                    st.page_link(links[page])
         if any(page.by_state and links[page] == current for page in pages):
             state_picker()
     current.run()

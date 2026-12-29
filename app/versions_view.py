@@ -1,30 +1,14 @@
-"""The Versions page: every saved forecast, who ran it and why."""
+"""The Versions part of a forecast's page: every saved version, who ran it and why."""
 
 import logging
 
 import pandas as pd
-import series_picker
 import streamlit as st
-from forecasts_view import read_forecasts
-from how_it_works import UPDATED
 
 from forecaster.forecasts.record import Case, Forecast, forecast_id
-from forecaster.series import CATALOGUE
 from forecaster.targets import TARGETS
 
 METHODS = {target.method: target.base_title for target in TARGETS.values()}
-SERIES_NAMES = {target.series: target.name for target in TARGETS.values()}
-"""Short names. Another series goes by its name in the catalogue."""
-
-
-def series_name(series: str) -> str:
-    if series in SERIES_NAMES:
-        return SERIES_NAMES[series]
-    return CATALOGUE[series].name if series in CATALOGUE else series
-
-
-def frequency(series: str) -> str:
-    return UPDATED[CATALOGUE[series].frequency] if series in CATALOGUE else ""
 
 
 @st.cache_data(ttl=600, show_spinner=False)
@@ -44,8 +28,6 @@ def versions(forecasts: list[Forecast], cases: list[Case]) -> pd.DataFrame:
     return pd.DataFrame(
         {
             "ID": f.id,
-            "Series": series_name(f.series),
-            "Frequency": frequency(f.series),
             "Status": f"Replaced by {forecast_id(replaced[f.number])}"
             if f.number in replaced
             else "Latest",
@@ -60,28 +42,16 @@ def versions(forecasts: list[Forecast], cases: list[Case]) -> pd.DataFrame:
     )
 
 
-def show(store) -> None:
-    st.title("Versions")
-    st.caption("Every saved forecast. A version never changes, and new figures make a new one.")
+def show(store, forecasts: list[Forecast]) -> None:
+    """List the versions of one series."""
     try:
-        forecasts = read_forecasts(store)
-        cases = read_all_cases(store) if forecasts else []
+        cases = read_all_cases(store)
     except Exception:
         logging.exception("Could not load forecast versions")
-        st.error(
-            "The versions could not be loaded. The weekly data load creates their table, so it "
-            "may not exist yet."
-        )
+        st.error("The versions could not be loaded. Please try again in a few minutes.")
         return
-    if not forecasts:
-        st.info("No forecast has been saved yet. The weekly data load saves one.")
-        return
-
-    picked = series_picker.pick()
-    if not picked:
-        return
+    st.caption("A version never changes, and new figures make a new one.")
     table = versions(forecasts, cases)
-    table = table[table["Series"].isin([target.name for target in picked])]
     with st.container(border=True, key="versions_card"):
         query = st.text_input("Search versions", placeholder="ID, description or name")
         if query.strip():
@@ -93,13 +63,11 @@ def show(store) -> None:
             # Who, when and why come first, so they show without scrolling sideways.
             column_order=[
                 "ID",
-                "Series",
                 "Made",
                 "Run by",
                 "Description",
                 "Cases",
                 "Status",
-                "Frequency",
                 "Data to",
                 "Method",
             ],
@@ -116,7 +84,7 @@ def show(store) -> None:
         forecast = by_id[st.selectbox("Details of a version", list(by_id))]
         replaces = forecast_id(forecast.replaces) if forecast.replaces else "nothing"
         st.markdown(
-            f"**{forecast.id}** · {series_name(forecast.series)} · {forecast.description}  \n"
+            f"**{forecast.id}** · {forecast.description}  \n"
             f"Run by {forecast.run_by} on {forecast.created:%-d %b %Y at %H:%M} UTC. "
             f"Data read {forecast.data_read_at:%-d %b %Y at %H:%M} UTC. Replaces {replaces}. "
             f"Code version {forecast.code_version[:7]}."

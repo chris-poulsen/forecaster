@@ -226,7 +226,7 @@ def test_the_load_creates_the_forecast_tables():
         assert any(f"workspace.forecaster.{name} " in s for s in Cursor.statements)
 
 
-def forecasts_page():
+def forecast_page():
     import os
     import sys
     from pathlib import Path
@@ -235,28 +235,29 @@ def forecasts_page():
 
     sys.path.insert(0, str(Path.cwd() / "app"))
     import forecasts_view
+    import versions_view
 
     from forecaster.forecasts import FileStore
+    from forecaster.targets import SNAP
 
     months = pd.date_range("2025-01-01", "2026-09-01", freq="MS")
     snap = pd.DataFrame({"region": "PA", "month": months, "value": 100.0})
-    forecasts_view.show(
-        "PA", {"snap_households": snap}, FileStore(Path(os.environ["TEST_FORECASTS"]))
-    )
+    store = FileStore(Path(os.environ["TEST_FORECASTS"]))
+    if os.environ["TEST_PART"] == "versions":
+        versions_view.show(store, store.forecasts())
+    else:
+        forecasts_view.show("PA", SNAP, snap, store, store.forecasts())
 
 
-def page(folder: Path, monkeypatch) -> AppTest:
+def page(folder: Path, monkeypatch, part: str = "forecast") -> AppTest:
     import streamlit as st
 
     st.cache_data.clear()
     monkeypatch.setenv("TEST_FORECASTS", str(folder))
-    app = AppTest.from_function(forecasts_page, default_timeout=30).run()
+    monkeypatch.setenv("TEST_PART", part)
+    app = AppTest.from_function(forecast_page, default_timeout=30).run()
     assert not app.exception
     return app
-
-
-def test_the_page_says_when_nothing_is_saved(tmp_path, monkeypatch):
-    assert "No forecast of the households" in page(tmp_path, monkeypatch).info[0].value
 
 
 def test_the_page_lists_ids_and_keeps_scenarios_off_until_chosen(tmp_path, monkeypatch):
@@ -267,7 +268,6 @@ def test_the_page_lists_ids_and_keeps_scenarios_off_until_chosen(tmp_path, monke
 
     app = page(tmp_path, monkeypatch)
 
-    assert app.subheader[0].value == ":material/shopping_basket: SNAP households"
     assert app.multiselect[0].value == []
     cases = [text.value for text in app.markdown if text.value.startswith("**F-")]
     assert cases.pop(0) == "**F-0002 Base: Nothing changes**"
@@ -275,19 +275,6 @@ def test_the_page_lists_ids_and_keeps_scenarios_off_until_chosen(tmp_path, monke
     assert cases[1].startswith("**F-0002 U1** · Upside (higher) · +10.0% against base")
     app.multiselect[0].select("U1").run()
     assert not app.exception
-
-
-def versions_page():
-    import os
-    import sys
-    from pathlib import Path
-
-    sys.path.insert(0, str(Path.cwd() / "app"))
-    import versions_view
-
-    from forecaster.forecasts import FileStore
-
-    versions_view.show(FileStore(Path(os.environ["TEST_FORECASTS"])))
 
 
 def test_each_version_says_why_it_was_saved_and_who_ran_it(saved):
@@ -307,25 +294,18 @@ def test_each_version_says_why_it_was_saved_and_who_ran_it(saved):
     assert len(saved.cases()) == 3
 
 
-def test_the_versions_page_lists_and_searches(tmp_path, monkeypatch):
-    import streamlit as st
-
+def test_versions_are_listed_and_searched(tmp_path, monkeypatch):
     saved = forecasts.FileStore(tmp_path)
     base.update(saved, households("2026-08-01"), READ, "Sam")
     base.update(saved, households(), READ, "Alex")
     scenario(saved, 2, 1.1)
-    st.cache_data.clear()
-    monkeypatch.setenv("TEST_FORECASTS", str(tmp_path))
 
-    app = AppTest.from_function(versions_page, default_timeout=30).run()
+    app = page(tmp_path, monkeypatch, "versions")
 
-    assert not app.exception
     table = app.dataframe[0].value
     assert table["ID"].tolist() == ["F-0002", "F-0001"]
     assert table["Status"].tolist() == ["Latest", "Replaced by F-0002"]
     assert table["Cases"].tolist() == ["Base, U1", "Base"]
-    assert table["Series"].tolist() == ["SNAP households"] * 2
-    assert table["Frequency"].tolist() == ["Monthly"] * 2
     app.text_input[0].set_value("sam").run()
     assert app.dataframe[0].value["ID"].tolist() == ["F-0001"]
 

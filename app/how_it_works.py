@@ -241,7 +241,8 @@ def show() -> None:
     st.html(status(True))
     st.markdown(
         "Every forecast gets an ID, so you can say exactly which one you mean and check it later. "
-        "The **Versions** page lists who ran each one and why. Scoring them is not built yet."
+        "Open a forecast and choose **Versions** to see who ran "
+        "each one and why. Scoring them is not built yet."
     )
     st.html(saving())
     st.markdown(
@@ -276,8 +277,8 @@ def show() -> None:
         "Every method also has to beat a very simple rival: assuming that nothing changes. For "
         "SNAP, averaged over every state and year tested, none has. For unemployment, adding "
         "the usual swing of the year to that rival cuts its error from about 15% to 10%, and "
-        "nothing else tried does better. **Track record** in the menu shows the scores for each "
-        "state.\n\n"
+        "nothing else tried does better. **Track record**, on each forecast's page, shows the "
+        "scores for each state.\n\n"
         "One caution: agencies correct their figures later, and the tests use the corrected "
         "ones. Real forecasts would probably do a little worse."
     )

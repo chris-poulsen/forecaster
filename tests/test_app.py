@@ -37,9 +37,6 @@ def test_the_menu_lists_every_page(app):
         "Series library",
         "Compare",
         "Forecasts",
-        "Scenarios",
-        "Versions",
-        "Track record",
         "How it works",
     ]
 
@@ -136,15 +133,14 @@ def test_how_it_works_lists_what_the_forecast_uses(app):
     assert used["Rent prices"] == "Not yet"
 
 
-def test_the_chosen_state_survives_a_visit_to_a_page_without_it(app):
-    visit(app, "track-record")
-    assert app.title[0].value == "All states"
+def test_the_chosen_state_survives_a_visit_to_a_page_without_it(app, figures):
+    visit(app, "compare")
     app.sidebar.selectbox[0].set_value("PA").run()
     visit(app, "how-it-works")
     assert not app.sidebar.selectbox
-    visit(app, "track-record")
+    visit(app, "compare")
 
-    assert app.title[0].value == "Pennsylvania"
+    assert app.sidebar.selectbox[0].value == "PA"
 
 
 def stories_page():
@@ -235,8 +231,20 @@ def test_a_failed_save_says_why_without_details(stories, monkeypatch, reason, sh
     assert "secret detail" not in error.value
 
 
-def test_track_record_compares_forecasts_with_and_without_stories(app):
-    visit(app, "track-record")
+def track_record():
+    import sys
+    from pathlib import Path
+
+    sys.path.insert(0, str(Path.cwd() / "app"))
+    import backtest_view
+
+    from forecaster.targets import SNAP
+
+    backtest_view.show("US", SNAP)
+
+
+def test_track_record_compares_forecasts_with_and_without_stories():
+    app = AppTest.from_function(track_record, default_timeout=30).run()
 
     assert not app.exception
     table = next(d.value for d in app.dataframe if "All since 2021" in d.value.index)

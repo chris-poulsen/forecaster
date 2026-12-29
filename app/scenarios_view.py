@@ -1,10 +1,10 @@
-"""The Scenarios page: what-ifs suggested by AI, and a person's answer to each."""
+"""The Scenarios part of a forecast's page: what-ifs suggested by AI, and a person's answers."""
 
 import logging
 from datetime import UTC, date, datetime
 
 import pandas as pd
-import series_picker
+import series_look
 import streamlit as st
 from forecasts_view import (
     KIND_NAMES,
@@ -13,7 +13,6 @@ from forecasts_view import (
     chart,
     line,
     read_cases,
-    read_forecasts,
     read_values,
 )
 from versions_view import read_all_cases
@@ -21,7 +20,7 @@ from versions_view import read_all_cases
 from forecaster import forecasts, scenarios
 from forecaster.forecasts.record import Answer, Forecast
 from forecaster.scenarios import Scenario
-from forecaster.targets import ALL_STATES, TARGETS, actual, place
+from forecaster.targets import ALL_STATES, TARGETS, actual
 
 HISTORY_MONTHS = 24
 STRENGTHS = {0.5: "Half as large", 1.0: "As large as before", 1.5: "Half as large again"}
@@ -74,7 +73,7 @@ def record(store, forecast: Forecast, scenario: Scenario, households, answer: st
                     reviewer=reviewer,
                     comment=comment,
                 )
-            done = f"Saved as {forecast.id} {case.label}. Compare it on the Forecasts page."
+            done = f"Saved as {forecast.id} {case.label}. Choose Forecast above to compare it."
         else:
             scenarios.put_away(store, scenario, answer, reviewer, comment)
             done = f"Recorded: {SAID[answer].lower()}."
@@ -86,7 +85,7 @@ def record(store, forecast: Forecast, scenario: Scenario, households, answer: st
         form["scenario_result"] = (
             "error",
             "This could not be saved completely. The app's log gives the reason. Check the "
-            "Forecasts page before trying again.",
+            "Versions list before trying again.",
         )
         return
     finally:
@@ -140,8 +139,7 @@ def answer_form(store, forecast: Forecast, scenario: Scenario, households: pd.Da
 def scenario_card(
     target, state: str, scenario: Scenario, forecast: Forecast, base, outcomes, store
 ) -> None:
-    with series_picker.card(target, "scenario"):
-        st.caption(series_picker.label(target.series))
+    with series_look.card(target, "scenario"):
         st.subheader(f"What if: {scenario.title[0].lower()}{scenario.title[1:]}")
         st.markdown(scenario.summary)
         left, right = st.columns(2)
@@ -191,15 +189,12 @@ def scenario_card(
         answer_form(store, forecast, scenario, outcomes)
 
 
-def show(state: str, histories: dict[str, pd.DataFrame], store) -> None:
-    st.title("Scenarios")
-    st.caption(f"What-ifs beside the base case, for {place(state).replace('All', 'all')}")
-    picked = series_picker.pick()
-    if not picked:
-        return
+def show(state: str, target, outcomes: pd.DataFrame, store, forecast: Forecast) -> None:
+    """List the suggestions for one series, sized against its latest forecast."""
     try:
-        saved = read_forecasts(store)
-        answers = store.answers() if saved else []
+        answers = store.answers()
+        cases = read_cases(store, forecast.ref)
+        base = read_values(store, cases[0].ref)
     except Exception:
         logging.exception("Could not load scenarios")
         st.error(
@@ -207,55 +202,44 @@ def show(state: str, histories: dict[str, pd.DataFrame], store) -> None:
             "may not exist yet."
         )
         return
+    if line(base, target, state, outcomes, forecast.data_to).empty:
+        st.info(f"The latest forecast of the {target.noun} has no figures for this state.")
+        return
     st.warning(
         "None of these is a prediction. AI suggested them, and past figures set their size. "
-        "The base case, on the Forecasts page, is the one we forecast. It assumes nothing changes "
-        "beyond the usual time of year."
+        "The base case is the one we forecast. It assumes nothing changes beyond the usual time "
+        "of year."
     )
 
+    labels: dict[str, str] = {}
+    for case in cases[1:]:
+        labels[case.title] = ", ".join(filter(None, [labels.get(case.title), case.label]))
+    # What is already under way comes first, then what has the most past cases behind it.
+    suggested = sorted(
+        (scenario for scenario in scenarios.load_all() if scenario.series == target.series),
+        key=lambda scenario: (scenario.continues_from is None, -len(scenario.cases)),
+    )
     rows, library = [], {}
-    for target in picked:
-        outcomes = histories.get(target.series)
-        versions = [forecast for forecast in saved if forecast.series == target.series]
-        if not versions or outcomes is None:
-            st.info(
-                f"Scenarios for the {target.noun} need a saved base case. The weekly data load "
-                "saves the first one."
-            )
+    for scenario in suggested:
+        try:
+            values = scenarios.apply(scenario, base, outcomes, forecast.data_to)
+            direction = forecasts.direction(values, base)
+        except (KeyError, ValueError):
+            logging.exception("Could not size %s", scenario.id)
+            st.info(f"The figures are too short to size: {scenario.title}.")
             continue
-        forecast = versions[-1]
-        cases = read_cases(store, forecast.ref)
-        base = read_values(store, cases[0].ref)
-        if line(base, target, state, outcomes, forecast.data_to).empty:
-            st.info(f"The latest forecast of the {target.noun} has no figures for this state.")
-            continue
-        labels: dict[str, str] = {}
-        for case in cases[1:]:
-            labels[case.title] = ", ".join(filter(None, [labels.get(case.title), case.label]))
-        # What is already under way comes first, then what has the most past cases behind it.
-        suggested = sorted(
-            (scenario for scenario in scenarios.load_all() if scenario.series == target.series),
-            key=lambda scenario: (scenario.continues_from is None, -len(scenario.cases)),
+        library[scenario.id] = scenario
+        rows.append(
+            {
+                "Scenario": scenario.title,
+                "Direction": KIND_NAMES[direction],
+                "Status": status(scenario, answers, forecast.number, labels),
+                "Saved as": labels.get(scenario.title, ""),
+            }
         )
-        for scenario in suggested:
-            try:
-                values = scenarios.apply(scenario, base, outcomes, forecast.data_to)
-                direction = forecasts.direction(values, base)
-            except (KeyError, ValueError):
-                logging.exception("Could not size %s", scenario.id)
-                st.info(f"The figures are too short to size: {scenario.title}.")
-                continue
-            library[scenario.id] = (target, scenario, forecast, base, outcomes)
-            rows.append(
-                {
-                    "Series": target.name,
-                    "Scenario": scenario.title,
-                    "Direction": KIND_NAMES[direction],
-                    "Status": status(scenario, answers, forecast.number, labels),
-                    "Saved as": labels.get(scenario.title, ""),
-                }
-            )
     if not library:
+        if not suggested:
+            st.info("No scenario has been suggested for this series yet.")
         return
 
     with st.container(border=True, key="suggestions_card"):
@@ -269,7 +253,7 @@ def show(state: str, histories: dict[str, pd.DataFrame], store) -> None:
     chosen = st.selectbox(
         "Scenario to look at",
         list(library),
-        format_func=lambda key: f"{library[key][0].name}: {library[key][1].title}",
+        format_func=lambda key: library[key].title,
+        key=f"scenario_of_{target.series}",
     )
-    target, scenario, forecast, base, outcomes = library[chosen]
-    scenario_card(target, state, scenario, forecast, base, outcomes, store)
+    scenario_card(target, state, library[chosen], forecast, base, outcomes, store)
