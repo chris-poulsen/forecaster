@@ -11,16 +11,16 @@ Last updated 29 December 2026.
 | Project | Status | Next step |
 | --- | --- | --- |
 | [1. Foundation](01-foundation.md) | Done | None |
-| [2. Public data pipeline](02-public-data.md) | Built | Confirm the first scheduled load from `main` |
-| [3. Data explorer app](03-explorer-app.md) | First version built | Deploy it |
+| [2. Public data pipeline](02-public-data.md) | Built. Loads from `main` run by hand | Confirm the first scheduled load |
+| [3. Data explorer app](03-explorer-app.md) | Built and deployed | None recorded |
 | [4. Test the idea on real events](04-test-on-real-events.md) | In progress: data loaded, test not run | [#5](https://github.com/chris-poulsen/forecaster/issues/5) |
 | [5. Markets and scenario app](05-markets-and-scenarios.md) | Not started, apart from groundwork | Depends on project 4 |
 | [6. Broaden the data](06-broaden-the-data.md) | In progress | Add related programs and older state rules |
 | [7. Forecast SNAP](07-forecast-snap.md) | First backtest run; no model is good enough yet | Measure how many people each rule change reaches |
 | [8. Events and stories](08-events-and-stories.md) | In progress. Four stories approved, and a first test found they do not improve the forecast. The ledger now lists every kind of event | Try one week of news |
-| [9. Forecast IDs](09-forecast-ids.md) | Built | Run the weekly load to save the first one |
-| [10. Scenarios](10-scenarios.md) | First three built | Run the weekly load, then answer them |
-| [11. More than one forecast series](11-more-series.md) | Built: unemployment added | Run the weekly load |
+| [9. Forecast IDs](09-forecast-ids.md) | Built. F-0001 saved 28 December | Score forecasts against real figures |
+| [10. Scenarios](10-scenarios.md) | Five suggestions built | Suggest them on a schedule |
+| [11. More than one forecast series](11-more-series.md) | Built: unemployment added and saved on Databricks | A third series |
 | [12. Many series and your own data](12-many-series.md) | In progress: library, compare and a page per forecast and one method and uploads built | Read plans into dated events |
 
 ```mermaid
