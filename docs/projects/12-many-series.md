@@ -40,6 +40,12 @@ A page forecasts an uploaded spreadsheet of totals with the same method, and sto
 figures, which few organizations have, so shorter histories are now tested with fewer methods. It has
 been tried only on made-up figures.
 
+**29 December 2026, your own plans ([#69](https://github.com/chris-poulsen/forecaster/issues/69)).**
+A person lists past and coming plans, and the page measures each kind from its past dates
+([how](../forecasts.md#a-persons-own-plans)). The first test of whether a kind counts compared whole
+forecasts, and their usual miss hid real effects: it dropped a made-up campaign that added 20% each
+time. The test now looks only at the plans' own sizes.
+
 The first weekly load after the library change failed: the series catalogue had gained two fields
 that its stored table lacked ([#64](https://github.com/chris-poulsen/forecaster/issues/64)). Each
 file's header is now checked before anything is replaced.
@@ -52,6 +58,7 @@ file's header is now checked before anything is replaced.
 | One page per forecast, replacing the series buttons | Built |
 | One method that suits any series | Running on Databricks |
 | Upload your numbers, without accounts | Built, tried only on made-up figures |
-| Upload your plans, read into dated events | Not started |
+| List your plans, measured from past ones | Built, tried only on made-up figures |
+| Read plans from flyers and documents | Not started |
 | AI suggests causes to test | Not started |
 | News events | Not started |

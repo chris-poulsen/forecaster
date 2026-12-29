@@ -16,8 +16,10 @@ from forecasts_view import ACTUAL_COLOR, layout, shade
 from forecaster import own_data
 from forecaster.method import METHODS
 from forecaster.own_data import AVERAGE, TOTAL, Plan, Problem, Version
+from forecaster.own_events import GUESS
 
 PLAN, TABLE, TURN, EXAMPLE = "own_plan", "own_table", "own_turn", "own_example"
+EDITS = "own_edits"
 """``TABLE`` holds the made-up example only. An uploaded one stays in the file box."""
 COLOR = "#0f8f8f"
 KINDS = {
@@ -41,10 +43,16 @@ def next_turn() -> None:
     st.session_state.pop(TABLE, None)
 
 
+def refresh_plans() -> None:
+    """Show the saved plans again, dropping edits that were not used."""
+    st.session_state[EDITS] = st.session_state.get(EDITS, 0) + 1
+
+
 def start_over() -> None:
     for key in (PLAN, EXAMPLE):
         st.session_state.pop(key, None)
     next_turn()
+    refresh_plans()
 
 
 def use_example() -> None:
@@ -76,6 +84,15 @@ def chart(version: Version, latest: pd.Series) -> go.Figure:
             hoverinfo="skip",
             showlegend=False,
         )
+    if version.without is not None:
+        figure.add_scatter(
+            x=version.without.index,
+            y=version.without,
+            name="Without your plans",
+            mode="lines",
+            line={"color": COLOR, "width": 2, "dash": "dot"},
+            hovertemplate="%{y:,.4~g}",
+        )
     figure.add_scatter(
         x=values.index,
         y=values["mid"],
@@ -96,6 +113,7 @@ def read_upload(uploaded) -> pd.DataFrame:
     if uploaded.name.lower().endswith(".json"):
         plan = own_data.from_file(content)
         next_turn()
+        refresh_plans()
         st.session_state[PLAN] = plan
         st.session_state.pop(EXAMPLE, None)
         st.rerun()
@@ -165,13 +183,101 @@ def choose(table: pd.DataFrame, plan: Plan | None) -> None:
         )
         if st.button("Make the forecast", type="primary"):
             with st.spinner("Testing methods on your past figures"):
-                version = own_data.forecast(figures, choices[ahead], today())
+                events = earlier.events if earlier else ()
+                if st.session_state.get(EXAMPLE):
+                    events = own_data.example_events(today())
+                version = own_data.forecast(figures, choices[ahead], today(), events)
             versions = (*plan.versions, version) if plan else (version,)
             st.session_state[PLAN] = Plan(
                 own_data.clean_name(name), versions[-own_data.MOST_VERSIONS :]
             )
             next_turn()
+            refresh_plans()
             st.rerun()
+
+
+def show_effects(version: Version) -> None:
+    """Say what each kind of plan is expected to do, and how that is known."""
+    if not version.effects:
+        return
+    st.markdown("**Your plans**")
+    for effect in version.effects:
+        what = f"{effect.kind}{' (coming)' if effect.basis == GUESS else ''}"
+        st.markdown(f"- **{what}:** {effect.describe()}")
+    if version.without is not None and version.kind == TOTAL:
+        extra = float(f"{version.values['mid'].sum() - version.without.sum():.2g}")
+        st.markdown(f"Together, the coming plans change the total by about **{extra:+,.0f}**.")
+
+
+def use_plans(plan: Plan, table: pd.DataFrame) -> None:
+    """Forecast again with these plans, or say what is wrong with them."""
+    try:
+        events = own_data.read_events(table)
+        with st.spinner("Measuring your past plans"):
+            st.session_state[PLAN] = own_data.replan(plan, events, today())
+    except Problem as reason:
+        st.warning(str(reason))
+        return
+    refresh_plans()
+    st.rerun()
+
+
+def edit_plans(plan: Plan) -> None:
+    """Add, change or remove past and coming plans, and forecast again with them."""
+    st.subheader("Your plans")
+    st.markdown(
+        "Add things you did or will do that change your numbers, such as a campaign or a closure. "
+        "**Past dates matter most**, because they show how much each kind changes your numbers. "
+        "Give the same name to plans that work alike."
+    )
+    names = own_data.EVENT_COLUMNS
+    listed = own_data.events_table(plan.versions[-1].events)
+    turn = st.session_state.get(EDITS, 0)
+    with st.form(f"own_add_{turn}"):
+        kind = st.text_input(names[0], max_chars=60, placeholder="Flyer campaign")
+        left, middle, right = st.columns(3)
+        # The default limits are ten years either side, which a long history can pass.
+        limits = {"min_value": date(1900, 1, 1), "max_value": date(2100, 12, 31)}
+        first = left.date_input(names[1], value=None, **limits)
+        last = middle.date_input(
+            names[2], value=None, help="Leave it empty for a single day.", **limits
+        )
+        guess = right.number_input(
+            names[3],
+            min_value=-100,
+            max_value=500,
+            value=None,
+            placeholder="Optional",
+            help="For a coming plan. 20 means 20% more while it runs. Leave it empty to use what "
+            "past dates show.",
+        )
+        added = st.form_submit_button("Add this plan")
+    if added and not (kind.strip() and first):
+        st.warning("Each plan needs a name and a first day.")
+    elif added:
+        row = pd.DataFrame([[kind or None, first, last, guess]], columns=list(names))
+        use_plans(plan, row if listed.empty else pd.concat([listed.astype(object), row]))
+    if listed.empty:
+        return
+    st.caption(
+        "Your list. Double-click a cell to change it. To remove a row, tick it on the left and "
+        "press Delete."
+    )
+    edited = st.data_editor(
+        listed,
+        num_rows="dynamic",
+        hide_index=True,
+        width="stretch",
+        key=f"own_events_{turn}",
+        column_config={
+            names[0]: st.column_config.TextColumn(max_chars=60),
+            names[1]: st.column_config.DateColumn(format="D MMM YYYY"),
+            names[2]: st.column_config.DateColumn(format="D MMM YYYY"),
+            names[3]: st.column_config.NumberColumn(min_value=-100, max_value=500),
+        },
+    )
+    if st.button("Use my changes"):
+        use_plans(plan, edited)
 
 
 def show_plan(plan: Plan) -> None:
@@ -188,7 +294,7 @@ def show_plan(plan: Plan) -> None:
                 f"Version {n + 1}, made {plan.versions[n].made:%-d %b %Y}, figures to "
                 f"{plan.versions[n].figures.index[-1]:%-d %b %Y}"
             ),
-            key=f"own_version_{len(versions)}",
+            key=f"own_version_{len(versions)}_{st.session_state.get(EDITS, 0)}",
         )
     version, latest = plan.versions[chosen], plan.versions[-1].figures
     values = version.values
@@ -198,6 +304,7 @@ def show_plan(plan: Plan) -> None:
         st.plotly_chart(chart(version, latest), config={"displayModeBar": False})
         st.caption(
             "The solid colored line is the forecast."
+            + (" The dotted line leaves out your plans." if version.without is not None else "")
             + (" The shaded area is meant to hold 8 in 10 outcomes." if ranged else "")
         )
         if version.kind == TOTAL:
@@ -206,6 +313,7 @@ def show_plan(plan: Plan) -> None:
                 f"Over the {len(values)} {version.frequency}s, that adds up to about "
                 f"**{together:,.0f}**."
             )
+        show_effects(version)
         st.markdown(version.description)
         since = latest[latest.index.isin(values.index)].dropna()
         if len(since):
@@ -216,8 +324,8 @@ def show_plan(plan: Plan) -> None:
                 f"forecast was off by {miss:.0%} on average."
             )
         st.caption(
-            "It uses only your past figures. It does not know about your plans, public data or "
-            "coming events yet."
+            "It uses only your past figures and the plans you list. It does not know about public "
+            "data or public events yet."
         )
     slug = re.sub(r"\W+", "-", plan.name).strip("-").lower() or "forecast"
     with st.container(horizontal=True):
@@ -238,8 +346,8 @@ def show_plan(plan: Plan) -> None:
         )
         st.button("Start over", on_click=start_over)
     st.caption(
-        "Save it before you leave, because nothing is kept here. The saved file holds your numbers "
-        "and every version. Open it on this page next time, then add newer figures."
+        "Save it before you leave, because nothing is kept here. The saved file holds your "
+        "numbers, plans and every version. Open it on this page next time, then add newer figures."
     )
 
 
@@ -253,6 +361,7 @@ def show() -> None:
     plan = st.session_state.get(PLAN)
     if plan:
         show_plan(plan)
+        edit_plans(plan)
         if st.session_state.get(EXAMPLE):
             return
         st.subheader("Add newer figures")

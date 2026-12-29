@@ -16,7 +16,7 @@ from pathlib import Path
 import pandas as pd
 
 from forecaster import scenarios
-from forecaster.events import fema, policy
+from forecaster.events import fema, policy, rules
 from forecaster.forecasts import base
 from forecaster.forecasts import store as forecast_store
 from forecaster.outcomes import claims, snap
@@ -95,7 +95,8 @@ def prepare(folder: Path) -> list[Table]:
         Table(
             "snap_policy_changes",
             rules,
-            "id STRING, announced DATE, starts DATE, category STRING, change STRING, source STRING",
+            "id STRING, announced DATE, starts DATE, category STRING, change STRING, "
+            "source STRING, replaces STRING",
             len(changes),
         ),
         catalogue_table(folder),
@@ -130,6 +131,15 @@ def prepare(folder: Path) -> list[Table]:
             values=("value",),
         ),
     ]
+
+
+def federal_rules(folder: Path) -> Table:
+    """Download the federal nutrition rules and return the table to load."""
+    path = folder / "federal_rules.csv"
+    found = rules.load(rules.fetch(folder / "federal_rules.json"))
+    pd.DataFrame([asdict(rule) for rule in found]).to_csv(path, index=False)
+    columns = "id STRING, published DATE, starts DATE, kind STRING, title STRING"
+    return Table("federal_rules", path, columns, len(found))
 
 
 def current_rows(cursor, name: str) -> int:
@@ -359,6 +369,11 @@ def main() -> None:
                 tables = prepare(Path(folder))
                 report("Downloaded. Loading the tables")
                 load(cursor, tables)
+                other = []
+                try:
+                    load(cursor, [federal_rules(Path(folder))])
+                except Exception as error:
+                    other.append(f"federal rules: {error}")
                 collected = collect(Path(folder))
                 shrunken = load_observations(cursor, collected.observations, Path(folder))
                 if current_rows(cursor, "observations"):
@@ -376,7 +391,7 @@ def main() -> None:
         report(f"Skipped {name}: {reason}")
     problems = [f"{name}: {reason}" for name, reason in collected.failed.items()]
     problems += [f"{series}: far fewer rows than before, so not replaced" for series in shrunken]
-    problems += unsaved
+    problems += other + unsaved
     if problems:
         raise SystemExit("Everything else was loaded, but:\n" + "\n".join(problems))
 

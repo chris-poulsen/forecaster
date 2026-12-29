@@ -92,6 +92,32 @@ before. A method that needs years of figures is tested only if a year of past da
 left to test it: `same-season-v1` needs about five years and `last-year-v1` about two and a quarter.
 With fewer than 12 past dates the answer is "no change" without a range.
 
+### A person's own plans
+
+For uploaded figures only (`src/forecaster/own_events.py`):
+
+1. **Measure.** A past plan's size is how far its periods stood from the average of up to four
+   undisturbed weeks (two months, one quarter) on each side. A period partly covered counts in part.
+2. **Test.** With three or more, a kind counts only if each one was, on average, closer to the mean
+   of those before it than to zero. With one or two it counts as weak evidence.
+3. **Forecast.** Plans that count are taken out of the past, the usual method runs on what is left,
+   and coming plans are put back. The range adds the doubt about a plan's size to the usual miss.
+
+The reported miss is therefore apart from plans. On **synthetic** weekly histories (20 per row, three
+years, a campaign of about two and a half weeks), with the miss during the coming campaign as a share
+of the starting level:
+
+| True effect | Past plans | Counted | Miss with plans | Without |
+| --- | --- | --- | --- | --- |
+| None | 4 | 15% of the time | 9.8% | 10.0% |
+| None | 1 | Always | 9.5% | 7.7% |
+| +10% | 4 | Always | 9.6% | 12.3% |
+| +25% | 4 | Always | 8.7% | 21.7% |
+| -30% | 4 | Always | 8.4% | 31.5% |
+
+A single past plan with no real effect made the forecast slightly worse, which is why it is marked
+as weak. No real plans have been tried.
+
 **How the choice did.** One year ahead, except the unemployment rate, averaged over past dates and areas:
 
 | Series | Used now | Miss | No change | Inside the range |
