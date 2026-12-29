@@ -52,7 +52,7 @@ username of whoever started the load by hand, "Weekly load (automatic)" for the 
 it has, are worked out when shown.
 
 `ref` is a hidden code that joins the tables. `mid` is the estimate. For a base case `low` and
-`high` come from past misses, and are empty in versions saved before 30 December 2026 or with too few
+`high` come from past misses, and are empty in versions saved before 29 December 2026 or with too few
 figures. For a scenario they are the range of past
 cases, or an assumption when there is only one. **Do not drop these tables: they cannot be
 rebuilt** as they were.

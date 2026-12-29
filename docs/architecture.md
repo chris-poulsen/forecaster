@@ -7,7 +7,8 @@ flowchart LR
     subgraph Sources
         FEMA[FEMA declarations]
         DOL[Unemployment claims]
-        USDA[SNAP households]
+        USDA[SNAP households and waivers]
+        OTHER[BLS, BEA and Medicaid]
     end
     subgraph GitHub
         CODE[Code and docs]
@@ -21,19 +22,28 @@ flowchart LR
     FEMA --> LOAD
     DOL --> LOAD
     USDA --> LOAD
+    OTHER --> LOAD
     CODE --> LOAD
     LOAD -->|rebuilds tables| TABLES
     LOAD -->|adds forecasts| TABLES
     TABLES --> APP
-    APP -->|story approvals only| TABLES
+    APP -->|approvals, answers, scenarios| TABLES
 ```
 
-GitHub holds code only, never data. The app can also run from files downloaded with
+Loaded data is not committed to GitHub. The exceptions are the saved test results in
+`app/backtest/` and the hand-kept list of SNAP rule changes. The app can also run from files downloaded with
 `python -m forecaster.pull`, without Databricks.
 
-## The forecasting pipeline
+## The forecasts in the app
 
-A forecast keeps two questions apart, then combines them: how likely is the event, and what
+SNAP households and the unemployment rate are forecast from their own past figures. The weekly
+load tests simple methods, picks one and saves the result with a range
+([how](forecasts.md#the-base-case)). The Your own numbers page uses the same method on an upload
+and stores nothing. Events and market probabilities play no part in these forecasts.
+
+## The event pipeline
+
+An event forecast keeps two questions apart, then combines them: how likely is the event, and what
 would it do?
 
 ```mermaid
@@ -77,6 +87,9 @@ sequenceDiagram
 | `events` | Turns FEMA declarations into events and finds similar ones |
 | `outcomes` | Loads claims and SNAP households, checks the weekly format and hides unpublished weeks |
 | `series` | One shared format and catalogue for every data series, and the loaders for new ones |
+| `method`, `season` | Test simple forecasting methods on any series, pick one and give a range |
+| `own_data` | Reads and forecasts an uploaded spreadsheet without storing it |
+| `own_events` | Measures a person's own plans from past ones and adds the coming ones to the forecast |
 | `markets` | Defines what a market connector must do. Only an in-memory one exists. |
 | `targets` | The list of forecast series and how each is worded, combined and drawn |
 | `forecasts` | Saves forecasts under [serial IDs](forecasts.md), with a base case and scenarios |

@@ -31,7 +31,7 @@ All on 24 December 2026.
 
 ## Where it stands
 
-All four tables have been loaded from test runs on feature branches. No scheduled run from `main`
-had happened when this page was written. The load now keeps every version of a figure it sees
+Runs started by hand from `main` succeed, the latest checked on 29 December 2026. No scheduled
+run had happened by then. The load now keeps every version of a figure it sees
 ([decision 4](../decisions/0004-keep-every-version-seen.md)); versions from before the first
 recorded load are lost.

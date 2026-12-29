@@ -54,9 +54,9 @@ file's header is now checked before anything is replaced.
 
 | Step | State |
 | --- | --- |
-| Library and compare | Built, not yet seen on Databricks |
-| One page per forecast, replacing the series buttons | Built, not yet seen on Databricks |
-| One method that suits any series | Built, not yet run on Databricks |
+| Library and compare | Built |
+| One page per forecast, replacing the series buttons | Built |
+| One method that suits any series | Running on Databricks |
 | Upload your numbers, without accounts | Built, tried only on made-up figures |
 | List your plans, measured from past ones | Built, tried only on made-up figures |
 | Read plans from flyers and documents | Not started |

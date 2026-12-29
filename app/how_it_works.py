@@ -306,9 +306,8 @@ def show() -> None:
     )
     st.html(saving())
     st.markdown(
-        "A forecast can also hold **what-if scenarios**. An upside (U1, U2) has more households "
-        "than the base case and a downside (D1, D2) has fewer. Neither word says whether that is "
-        "good."
+        "A forecast can also hold **what-if scenarios**. An upside (U1, U2) is higher than the "
+        "base case and a downside (D1, D2) is lower. Neither word says whether that is good."
     )
 
     st.header("How scenarios are made")

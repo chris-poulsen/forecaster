@@ -12,9 +12,9 @@ record of similar past events says what it would do.
 
 | You can | State |
 | --- | --- |
-| Download FEMA disasters, weekly unemployment claims and monthly SNAP households | Works |
+| Download the public data, such as FEMA disasters, unemployment and SNAP households | Works |
 | Explore that data in the app | Works |
-| See how past SNAP forecasts did, in the app | Works, not accurate enough to use |
+| See how past SNAP and unemployment forecasts did, in the app | Works, not accurate enough to plan with |
 | Run a forecast and backtest on made-up data | Works, as a demonstration only |
 | See saved SNAP and unemployment forecasts and their IDs, in the app | Works, for base cases from simple methods, with a range |
 | Forecast your own numbers from a spreadsheet, in the app | Works, from past figures and your plans |
