@@ -497,6 +497,10 @@ def library_page() -> None:
     library_view.show(read_observations, LINKS["compare"])
 
 
+def own_numbers_page() -> None:
+    upload_view.show(read_observations)
+
+
 def compare_page(state: str) -> None:
     compare_view.show(state, read_observations, forecasts(), RANGES, DEFAULT_RANGE)
     source_note()
@@ -541,7 +545,7 @@ MENU = {
     ("Forecast", "What could happen next?"): [
         Page("Forecasts", "forecasts", forecasts_page),
         Page("Forecast", "forecast", forecast_page, in_menu=False),
-        Page("Your own numbers", "own-numbers", upload_view.show, by_state=False),
+        Page("Your own numbers", "own-numbers", own_numbers_page, by_state=False),
         Page("How it works", "how-it-works", how_it_works.show, by_state=False),
     ],
 }

@@ -21,7 +21,7 @@ Last updated 29 December 2026.
 | [9. Forecast IDs](09-forecast-ids.md) | Built. F-0001 saved 28 December | Score forecasts against real figures |
 | [10. Scenarios](10-scenarios.md) | Five suggestions built | Suggest them on a schedule |
 | [11. More than one forecast series](11-more-series.md) | Built: unemployment added and saved on Databricks | A third series |
-| [12. Many series and your own data](12-many-series.md) | In progress: library, compare, a page per forecast, one method, uploads and plans built | Read plans from flyers |
+| [12. Many series and your own data](12-many-series.md) | In progress: library, compare, a page per forecast, one method, uploads, plans and tests of public data built | Read plans from flyers |
 
 ```mermaid
 flowchart LR

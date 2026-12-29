@@ -15,8 +15,10 @@ from datetime import date, timedelta
 import numpy as np
 import pandas as pd
 
-from forecaster import own_events, season
+from forecaster import causes, own_events, season
+from forecaster.causes import Cause
 from forecaster.own_events import Effect, Event
+from forecaster.states import STATES
 
 MOST_BYTES = 5_000_000
 MOST_UNPACKED = 100_000_000
@@ -24,6 +26,8 @@ MOST_ROWS = 50_000
 MOST_COLUMNS = 50
 MOST_VERSIONS = 200
 MOST_EVENTS = 100
+MOST_CAUSES = 5
+"""Public series tested at once. With more, one is likely to look useful by luck."""
 FEWEST = 8
 """Periods needed to forecast at all."""
 MOSTLY = 0.9
@@ -284,6 +288,9 @@ class Version:
     effects: tuple[Effect, ...] = ()
     without: pd.Series | None = None
     """The estimate without the coming plans, if any of them count."""
+    state: str | None = None
+    """Where the figures are from, if public series were tested."""
+    causes: tuple[Cause, ...] = ()
 
 
 @dataclass(frozen=True)
@@ -294,8 +301,16 @@ class Plan:
     versions: tuple[Version, ...] = field(default_factory=tuple)
 
 
-def forecast(figures: Figures, steps: int, today: date, events: tuple[Event, ...] = ()) -> Version:
-    found = own_events.forecast(figures.history.ffill(), figures.frequency, steps, events)
+def forecast(
+    figures: Figures,
+    steps: int,
+    today: date,
+    events: tuple[Event, ...] = (),
+    state: str | None = None,
+    public: dict[str, pd.Series] | None = None,
+) -> Version:
+    """Forecast checked figures. ``public`` holds public series for ``state`` to test."""
+    found = own_events.forecast(figures.history.ffill(), figures.frequency, steps, events, public)
     changed = not np.allclose(found.values["mid"], found.without)
     description = found.result.describe()
     if any(effect.past and effect.counts for effect in found.effects):
@@ -313,17 +328,25 @@ def forecast(figures: Figures, steps: int, today: date, events: tuple[Event, ...
         tuple(events),
         found.effects,
         found.without if changed else None,
+        state if public else None,
+        found.causes,
     )
 
 
-def replan(plan: Plan, events: tuple[Event, ...], today: date) -> Plan:
-    """Forecast the latest figures again with these plans.
+def replan(
+    plan: Plan,
+    events: tuple[Event, ...],
+    today: date,
+    state: str | None = None,
+    public: dict[str, pd.Series] | None = None,
+) -> Plan:
+    """Forecast the latest figures again with these plans and public series.
 
     It replaces a version made today, so that trying out plans does not fill the list.
     """
     last = plan.versions[-1]
     figures = Figures(last.figures, last.frequency, last.kind)
-    version = forecast(figures, len(last.values), today, events)
+    version = forecast(figures, len(last.values), today, events, state, public)
     kept = plan.versions[:-1] if last.made == today else plan.versions
     return Plan(plan.name, (*kept, version)[-MOST_VERSIONS:])
 
@@ -399,6 +422,11 @@ def to_file(plan: Plan) -> str:
                 [e.kind, e.basis, e.past, _plain(e.size), _plain(e.low), _plain(e.high)]
                 for e in version.effects
             ],
+            "state": version.state,
+            "causes": [
+                [c.series, c.verdict, _plain(c.before), _plain(c.after), c.tests, _plain(c.effect)]
+                for c in version.causes
+            ],
             "without": None
             if version.without is None
             else [[f"{p:%Y-%m-%d}", _plain(v)] for p, v in version.without.items()],
@@ -454,6 +482,11 @@ def from_file(content: bytes) -> Plan:
             events, effects = item.get("plans", []), item.get("effects", [])
             if len(events) > MOST_EVENTS or len(effects) > 2 * MOST_EVENTS:
                 raise ValueError("plans")
+            state, tested = item.get("state"), item.get("causes", [])
+            if (state is not None and state not in STATES) or len(tested) > MOST_CAUSES:
+                raise ValueError("causes")
+            if tested and state is None:
+                raise ValueError("state")
             versions.append(
                 Version(
                     date.fromisoformat(item["made"]),
@@ -474,6 +507,8 @@ def from_file(content: bytes) -> Plan:
                     ),
                     tuple(_saved_effect(*effect) for effect in effects),
                     without,
+                    state,
+                    tuple(_saved_cause(*cause) for cause in tested),
                 )
             )
         return Plan(clean_name(str(saved["name"])), tuple(versions))
@@ -488,6 +523,15 @@ def _saved_effect(kind, basis, past, *sizes) -> Effect:
     return Effect(_event_kind(str(kind)) or "Plan", basis, int(past), size, low, high)
 
 
+def _saved_cause(series, verdict, before, after, tests, effect) -> Cause:
+    before, after, effect = float(before), float(after), float(effect)
+    if series not in causes.offered() or verdict not in causes.VERDICTS:
+        raise ValueError("cause")
+    if not np.isfinite([before, after, effect]).all():
+        raise ValueError("cause")
+    return Cause(series, verdict, before, after, int(tests), effect)
+
+
 def clean_name(name: str) -> str:
     """Return a short name with nothing that could be read as formatting or a link."""
     return re.sub(r"[^\w\s,.'&+-]", "", name).strip()[:80] or "My numbers"
@@ -496,7 +540,7 @@ def clean_name(name: str) -> str:
 def example(today: date) -> pd.DataFrame:
     """Return made-up weekly meal sign-ups, for trying the page without a file."""
     monday = pd.Timestamp(today) - pd.Timedelta(days=today.weekday())
-    weeks = pd.date_range(end=monday - pd.Timedelta(weeks=1), periods=170, freq="7D")
+    weeks = pd.date_range(end=monday - pd.Timedelta(weeks=1), periods=260, freq="7D")
     chance = np.random.default_rng(12)
     season_ = 1 + 0.18 * np.cos(2 * np.pi * (weeks.day_of_year.to_numpy() - 340) / 365)
     level = 400 * np.exp(np.cumsum(chance.normal(0.001, 0.015, len(weeks))))

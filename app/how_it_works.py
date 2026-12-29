@@ -135,7 +135,7 @@ def bringing() -> str:
         [
             step("1. Upload", "A spreadsheet of totals, such as meals served each week."),
             step("2. Check", "We show gaps and repeats. Records about people are refused."),
-            step("3. Forecast", "The same four steps, using your past figures and plans."),
+            step("3. Forecast", "The same four steps, plus your plans and public data that helps."),
             step("4. Save", "You download a file. We keep nothing.", result=True),
         ]
     )
@@ -278,6 +278,13 @@ def show() -> None:
         "ones. With fewer, it is marked as weak evidence. For something new, you can enter your "
         "own guess, and it is labelled as one."
     )
+    st.markdown(
+        "**Public data.** Pick public figures that could drive yours, such as unemployment claims. "
+        "We go back to each past date, look only at what had been published by then, and ask "
+        "whether it would have made your forecast more accurate. At most one is used, and only if "
+        "the gain was clear and steady. This takes about three and a half years of history. Most "
+        "tests find nothing, because one organization's history is often too short to prove a link."
+    )
 
     st.header("More detailed methods we tested")
     st.html(status(True))
@@ -377,7 +384,7 @@ def show() -> None:
         "- **Better use of stories.** A first test did not improve the forecast. Next, use the "
         "dates that rules start and how many people they reach, not only a story's phase.\n"
         "- **More help with your own numbers.** Read plans from flyers and documents, and suggest "
-        "public data that may matter.\n"
+        "which public data to test.\n"
         "- **Questions before answers.** Have the AI ask what you expect when it has to assume "
         "something.\n"
         "- **More scenarios.** Have AI suggest new ones as news arrives, and let you describe "

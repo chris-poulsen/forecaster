@@ -6,14 +6,15 @@ only if the earlier ones would have predicted the later ones better than expecti
 with no past can use the person's own guess, which is labelled as one.
 """
 
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from datetime import date
 
 import numpy as np
 import pandas as pd
 
-from forecaster import method, season
+from forecaster import causes, method, season
+from forecaster.causes import Cause
 
 NEAR = {"week": 4, "month": 2, "quarter": 1}
 """Undisturbed periods on each side of a plan that give the level without it."""
@@ -192,15 +193,30 @@ class Outcome:
     """The estimate without the coming plans."""
     effects: tuple[Effect, ...]
     """One per kind of plan, and one per guess."""
+    causes: tuple[Cause, ...] = ()
+    """One per public series tested."""
 
 
-def forecast(history: pd.Series, frequency: str, steps: int, events: Sequence[Event]) -> Outcome:
-    """Forecast figures that have no gaps, counting the plans whose size is known or guessed."""
+def forecast(
+    history: pd.Series,
+    frequency: str,
+    steps: int,
+    events: Sequence[Event],
+    public: Mapping[str, pd.Series] | None = None,
+) -> Outcome:
+    """Forecast figures that have no gaps, counting the plans whose size is known or guessed.
+
+    ``public`` holds public series to test. The one that helps most moves the forecast.
+    """
     found = effects(history, events, frequency) if events else {}
     counted = {key: effect.size for key, effect in found.items() if effect.counts}
     cleaned = _without(history, events, counted, frequency) if counted else history
     result = method.run(cleaned.to_frame(), frequency, steps)
     base = result.values.set_index("period")[["low", "mid", "high"]]
+    tested = ()
+    if public:
+        moved = causes.adjust(cleaned, frequency, result.method, base, public)
+        base, tested = moved.values, moved.causes
 
     ahead = base.index
     factor, down, up = np.ones(steps), np.zeros(steps), np.zeros(steps)
@@ -225,7 +241,7 @@ def forecast(history: pd.Series, frequency: str, steps: int, events: Sequence[Ev
     high = mid + np.hypot((base["high"] - base["mid"]) * factor, base["mid"] * np.sqrt(up))
     values = pd.DataFrame({"low": low.clip(lower=0), "mid": mid, "high": high})
     said = [e for e in found.values() if not (e.basis == UNKNOWN and _all_guessed(e, guessed))]
-    return Outcome(result, values, base["mid"].rename("without"), (*said, *guessed))
+    return Outcome(result, values, base["mid"].rename("without"), (*said, *guessed), tested)
 
 
 def _all_guessed(effect: Effect, guessed: list[Effect]) -> bool:

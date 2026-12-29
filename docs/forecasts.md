@@ -118,6 +118,35 @@ of the starting level:
 A single past plan with no real effect made the forecast slightly worse, which is why it is marked
 as weak. No real plans have been tried.
 
+### Public series against a person's own figures
+
+For uploaded figures only, with series the person picks (`src/forecaster/causes.py`):
+
+1. **Read the public series** as it had been published by each past date: how much its yearly growth
+   had changed over the last quarter. No forecast of the public series is needed.
+2. **Test.** Link that change to how far the usual method then missed, using at least two years of
+   earlier dates, and correct the later forecasts with it. This takes about 3½ years of history.
+3. **Use at most one.** A series must cut the average miss by more than 5% overall, and cut it in
+   both halves of the test. The best one moves the forecast. The range keeps its width.
+
+Four series were offered to **synthetic** histories (20 per row). In the lower rows, one of them
+really moved the figures three months later:
+
+| History | Real link | Used a series that did not matter | Used the right one | Miss, without and with |
+| --- | --- | --- | --- | --- |
+| 4 years, monthly | None | 0% | | 3.2%, 3.2% |
+| 6 years, monthly | None | 0% | | 3.9%, 3.9% |
+| 5 years, weekly | None | 10% | | 5.1%, 5.2% |
+| 4 years, monthly | Strong | 0% | 45% | 11.5%, 10.6% |
+| 6 years, monthly | Strong | 0% | 30% | 10.6%, 10.3% |
+| 5 years, weekly | Strong | 0% | 25% | 13.4%, 12.7% |
+
+So the test rarely uses a series that does not matter, but it misses most real links, and weaker
+links nearly always. Asking for one year of earlier dates instead of two let more series through
+that did not matter: up to 40% of the time with four years of months. On 14 states' real SNAP
+figures, treated as if uploaded, a looser version of the test used none of claims, personal income
+or Medicaid benefits at either of two dates.
+
 **How the choice did.** One year ahead, except unemployment, averaged over past dates and areas:
 
 | Series | Used now | Miss | No change | Inside the range |
