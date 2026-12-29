@@ -87,10 +87,6 @@ def prepare(folder: Path) -> list[Table]:
     monthly = snap.load(snap.fetch(folder / "snap.zip"))
     monthly.to_csv(households, index=False, date_format="%Y-%m-%d")
 
-    catalogue = folder / "series.csv"
-    described = pd.DataFrame([asdict(series) for series in CATALOGUE.values()])
-    described.to_csv(catalogue, index=False)
-
     rules = folder / "snap_policy_changes.csv"
     changes = pd.DataFrame([asdict(change) for change in policy.load()])
     changes.to_csv(rules, index=False)
@@ -102,13 +98,7 @@ def prepare(folder: Path) -> list[Table]:
             "id STRING, announced DATE, starts DATE, category STRING, change STRING, source STRING",
             len(changes),
         ),
-        Table(
-            "series",
-            catalogue,
-            "id STRING, name STRING, unit STRING, frequency STRING, lag_days INT, "
-            "category STRING, source STRING, terms_url STRING, area STRING",
-            len(described),
-        ),
+        catalogue_table(folder),
         Table(
             "fema_declarations",
             declarations,
@@ -182,6 +172,25 @@ def record_versions(cursor, table: Table, schema: str = SCHEMA) -> None:
         f"FROM latest l LEFT JOIN {current} c ON {same_row} "
         f"WHERE c.{table.keys[0]} IS NULL"
     )
+
+
+def catalogue_table(folder: Path) -> Table:
+    """Write the series catalogue to a file, with a column for each of its fields."""
+    file = folder / "series.csv"
+    described = pd.DataFrame([asdict(series) for series in CATALOGUE.values()])
+    described.to_csv(file, index=False)
+    columns = ", ".join(
+        f"{name} {'INT' if name == 'lag_days' else 'STRING'}" for name in described.columns
+    )
+    return Table("series", file, columns, len(described))
+
+
+def check_header(table: Table) -> None:
+    """Refuse a file whose columns differ from the table's, which Databricks cannot read."""
+    header = list(pd.read_csv(table.file, nrows=0).columns)
+    expected = [column.split()[0].strip("`") for column in table.columns.split(", ")]
+    if header != expected:
+        raise ValueError(f"{table.name}: the file has {header}, but the table has {expected}")
 
 
 def upload(cursor, table: Table) -> str:
@@ -259,6 +268,7 @@ def load(cursor, tables: list[Table]) -> None:
 
     existing = set()
     for table in tables:
+        check_header(table)
         before = current_rows(cursor, table.name)
         if before:
             existing.add(table.name)
