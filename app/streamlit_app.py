@@ -34,10 +34,12 @@ import upload_view  # noqa: E402
 import workspace_view  # noqa: E402
 
 from forecaster import dashboard, warehouse  # noqa: E402
+from forecaster.events import policy  # noqa: E402
 from forecaster.forecasts import store as forecast_store  # noqa: E402
 from forecaster.outcomes import claims, snap  # noqa: E402
 from forecaster.series import bea, bls, medicaid, sources, waivers  # noqa: E402
 from forecaster.states import STATES  # noqa: E402
+from forecaster.stories import load_all as load_stories  # noqa: E402
 from forecaster.stories import store  # noqa: E402
 from forecaster.targets import SNAP, TARGETS, UNEMPLOYMENT, Target, actual, history  # noqa: E402
 
@@ -395,14 +397,24 @@ def overview(state: str) -> None:
     source_note()
 
 
+@st.cache_data(ttl=6 * 3600, show_spinner=False)
+def every_event(declarations: pd.DataFrame) -> pd.DataFrame:
+    return dashboard.all_events(declarations, load_stories(), policy.load())
+
+
 def events_page(state: str) -> None:
     loaded = load_or_explain()
     if loaded is None:
         return
-    chosen = page_heading(state, "Federal disaster declarations, newest first")
+    chosen = page_heading(state, "Disasters, rule changes and other dated events, newest first")
     months = RANGES[chosen]
     start = None if months is None else pd.Timestamp.now() - pd.DateOffset(months=months)
-    events = events_since(loaded[1], state, start)
+    events = every_event(loaded[1])
+    if state != dashboard.ALL_STATES:
+        # A national event affects every state.
+        events = events[events["state"].isin([state, dashboard.ALL_STATES])]
+    if start is not None:
+        events = events[events["began"] >= start]
 
     with st.container(border=True, key="events_card"):
         st.subheader("Events ledger")
@@ -413,24 +425,43 @@ def events_page(state: str) -> None:
             selection_mode="multi",
             format_func=lambda kind: f"{kind} {types[kind]:,}",
         )
-        query = st.text_input("Search events", placeholder="Name, type or state").strip().lower()
+        left, right = st.columns(2)
+        query = left.text_input("Search events", placeholder="Such as flood or work time limit")
+        query = query.strip().lower()
+        member_of = sorted({name for names in events["story"] if names for name in names})
+        story = right.selectbox(
+            "Story", member_of, index=None, placeholder="Any, or none", key="event_story"
+        )
         if picked:
             events = events[events["type"].isin(picked)]
+        if story:
+            events = events[[story in names for names in events["story"]]]
         if query:
             text = events["title"] + " " + events["type"] + " " + events["state"]
             events = events[text.str.lower().str.contains(query, regex=False)]
-        st.caption(f"{len(events):,} events. A blank county count means statewide.")
+        ahead = int((events["began"] > pd.Timestamp.now()).sum())
+        st.caption(
+            f"{len(events):,} events"
+            + (f", {ahead} of them still to come" if ahead else "")
+            + ". US means the whole country. A blank story means the event stands alone."
+        )
         st.dataframe(
             events,
             hide_index=True,
-            column_order=["began", "state", "title", "type", "counties", "declared"],
+            column_order=["began", "state", "title", "type", "story", "known", "source", "link"],
             column_config={
-                "began": st.column_config.DateColumn("Began", format="D MMM YYYY"),
+                "began": st.column_config.DateColumn(
+                    "Date", format="D MMM YYYY", help="When it happened or takes effect"
+                ),
                 "state": "State",
                 "title": st.column_config.TextColumn("Event", width="large"),
                 "type": "Type",
-                "counties": "Counties",
-                "declared": st.column_config.DateColumn("Declared", format="D MMM YYYY"),
+                "story": st.column_config.ListColumn("Story"),
+                "known": st.column_config.DateColumn(
+                    "Public from", format="D MMM YYYY", help="When people could first know of it"
+                ),
+                "source": "Source",
+                "link": st.column_config.LinkColumn("Link", display_text="Open"),
             },
         )
 

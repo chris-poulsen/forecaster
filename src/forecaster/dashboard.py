@@ -1,12 +1,18 @@
 """Shape the stored tables into what the app shows. No Streamlit code belongs here."""
 
+from collections.abc import Iterable
+
 import pandas as pd
 
-from forecaster.events import fema
+from forecaster.events import fema, policy
+from forecaster.stories import Story, StoryEvent
+from forecaster.stories.story import from_policy
 
 ALL_STATES = "US"
 EXTRA_COLUMNS = ["declarationTitle"]
 DECLARATION_COLUMNS = fema.COLUMNS + EXTRA_COLUMNS
+DISASTERS = "disasters and weather"
+FEMA_PAGE = "https://www.fema.gov/disaster/declarations"
 
 
 def total_series(table: pd.DataFrame, state: str, period: str) -> pd.Series:
@@ -67,6 +73,62 @@ def event_ledger(declarations: pd.DataFrame) -> pd.DataFrame:
     )
     ledger["counties"] = ledger["counties"].astype("Int64")
     return ledger.sort_values("began", ascending=False, ignore_index=True)
+
+
+def all_events(
+    declarations: pd.DataFrame, stories: Iterable[Story], changes: Iterable[policy.PolicyChange]
+) -> pd.DataFrame:
+    """Return every event the project holds, newest first, with the stories each belongs to.
+
+    ``declarations`` comes from ``event_ledger``. An event in several stories, or in a story and
+    the list of SNAP rule changes, is one row. One that was replaced before it began says so.
+    """
+    stories, changes = list(stories), list(changes)
+    replaced = {change.replaces: change.announced for change in changes if change.replaces}
+    titles = {story.id: story.title for story in stories}
+    single: dict[str, StoryEvent] = {change.id: from_policy(change) for change in changes}
+    member_of: dict[str, list[str]] = {}
+    for story in stories:
+        for event in story.events:
+            # Only rule changes share their ids between stories.
+            key = event.id if event.id in single else f"{story.id}/{event.id}"
+            single.setdefault(key, event)
+            member_of.setdefault(key, []).append(titles[story.id])
+    dated = pd.DataFrame(
+        [
+            {
+                "began": pd.Timestamp(event.starts),
+                "known": pd.Timestamp(event.known),
+                "state": event.region,
+                "title": event.title
+                + (f" (replaced {replaced[key]:%-d %B %Y})" if key in replaced else ""),
+                "type": event.category.capitalize(),
+                "source": event.reports[0].publisher,
+                "link": event.reports[0].url,
+                "story": member_of.get(key, []),
+            }
+            for key, event in single.items()
+        ],
+        columns=["began", "known", "state", "title", "type", "source", "link", "story"],
+    )
+    incidents: dict[str, list[str]] = {}
+    for story in stories:
+        for incident in story.fema_incidents:
+            incidents.setdefault(incident, []).append(story.title)
+    disasters = declarations.assign(
+        known=declarations["declared"],
+        type=DISASTERS.capitalize(),
+        source="FEMA",
+        link=FEMA_PAGE,
+        story=[incidents.get(incident, []) for incident in declarations["incident"]],
+        title=[
+            title if kind.lower() in title.lower() else f"{title} ({kind.lower()})"
+            for title, kind in zip(declarations["title"], declarations["type"], strict=True)
+        ],
+    ).drop(columns=["declared", "incident"])
+    both = [part for part in (dated, disasters) if len(part)]
+    ledger = pd.concat(both, ignore_index=True) if both else dated
+    return ledger.sort_values("began", ascending=False, kind="stable", ignore_index=True)
 
 
 def events_by_period(

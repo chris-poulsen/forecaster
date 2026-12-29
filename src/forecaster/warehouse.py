@@ -95,7 +95,8 @@ def prepare(folder: Path) -> list[Table]:
         Table(
             "snap_policy_changes",
             rules,
-            "id STRING, announced DATE, starts DATE, category STRING, change STRING, source STRING",
+            "id STRING, announced DATE, starts DATE, category STRING, change STRING, "
+            "source STRING, replaces STRING",
             len(changes),
         ),
         catalogue_table(folder),

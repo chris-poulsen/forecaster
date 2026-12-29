@@ -22,6 +22,8 @@ class PolicyChange:
     category: str
     change: str
     source: str
+    replaces: str = ""
+    """The id of an earlier change that this one cancelled or moved before it started."""
 
     def __post_init__(self) -> None:
         if self.category not in CATEGORIES:
@@ -47,5 +49,7 @@ def load(path: Path = LIST, as_of: date | None = None) -> list[PolicyChange]:
         ]
     if len({change.id for change in changes}) != len(changes):
         raise ValueError(f"{path.name} has a repeated id")
+    if not {change.replaces for change in changes if change.replaces} <= {c.id for c in changes}:
+        raise ValueError(f"{path.name} replaces an id that is not listed")
     known = [change for change in changes if as_of is None or change.announced <= as_of]
     return sorted(known, key=lambda change: (change.starts, change.id))
