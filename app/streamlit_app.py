@@ -30,6 +30,7 @@ import how_it_works  # noqa: E402
 import library_view  # noqa: E402
 import series_look  # noqa: E402
 import stories_view  # noqa: E402
+import upload_view  # noqa: E402
 import workspace_view  # noqa: E402
 
 from forecaster import dashboard, warehouse  # noqa: E402
@@ -108,7 +109,7 @@ STYLE = """
 .st-key-phases_card,
 .st-key-channels_card, .st-key-uncertain_card, .st-key-story_events_card, .st-key-review_card,
 [class*="st-key-compare_card_"], .st-key-versions_card, .st-key-version_card,
-.st-key-suggestions_card,
+.st-key-suggestions_card, [class*="st-key-card_own_"],
 [data-testid="stMetric"] {background:var(--card)}
 .stMainBlockContainer {padding-top:3rem}
 </style>
@@ -509,6 +510,7 @@ MENU = {
     ("Forecast", "What could happen next?"): [
         Page("Forecasts", "forecasts", forecasts_page),
         Page("Forecast", "forecast", forecast_page, in_menu=False),
+        Page("Your own numbers", "own-numbers", upload_view.show, by_state=False),
         Page("How it works", "how-it-works", how_it_works.show, by_state=False),
     ],
 }

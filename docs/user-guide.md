@@ -17,6 +17,7 @@ record of similar past events says what it would do.
 | See how past SNAP forecasts did, in the app | Works, not accurate enough to use |
 | Run a forecast and backtest on made-up data | Works, as a demonstration only |
 | See saved SNAP and unemployment forecasts and their IDs, in the app | Works, for base cases from simple methods, with a range |
+| Forecast your own numbers from a spreadsheet, in the app | Works, from past figures only |
 | Forecast a real upcoming event | Not built yet |
 | Get live probabilities from a prediction market | Not built yet |
 
@@ -64,6 +65,7 @@ happen next. The state you pick stays selected as you move between pages.
 | Series library | Search every series the project loads by name, topic or source, see its last three years and how late it is published, and tick up to six to compare |
 | Compare | See the chosen series for a state or all states together, each on its own scale or all as % change from the first date they share. Saved base cases appear for series that have one |
 | Forecasts | See every forecast with its latest figure, find one by name or ID, and open its page |
+| Your own numbers | Upload totals you count, such as meals served, and get a forecast. Nothing is stored ([how](#using-your-own-data)) |
 | How it works | Read how a forecast is made, with diagrams |
 
 The app follows your device's light or dark setting.
@@ -104,8 +106,25 @@ A scenario reports a probability, an expected change in demand and a range.
 
 ## Using your own data
 
-The weekly format is a table with `region`, `week` (a Monday) and `value` (a positive total).
-There is no upload feature yet; you load it in Python and call the package.
+Open **Your own numbers** in the app and upload a CSV or Excel file with one column of dates and one
+of numbers, by day, week, month or quarter. Upload totals only, never records about people.
+
+1. Check what was found. The page lists gaps, repeats and rows it left out. Daily figures become
+   weekly.
+2. Choose how far ahead to forecast. The range and test results come from your own history.
+3. **Save this forecast** before you leave. Nothing is stored in the app, so this file is the only
+   copy.
+4. Next time, open the saved file and upload your history with the newer figures. That adds a
+   version, and earlier versions show how they did.
+
+| History | What you get |
+| --- | --- |
+| Under 8 periods | No forecast |
+| Up to about a year | A level forecast, with a range once 12 past dates can be tested |
+| Two years or more (about 2¼ for weekly) | Also tests a forecast that follows last year's pattern |
+| Five years or more | Also tests the usual swing through the year |
+
+It uses only your past figures. Your plans, public data and events come later.
 
 This repository is public. Never commit an organization's data, records about people or anything
 that identifies the organization without its written permission.

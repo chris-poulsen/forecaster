@@ -34,6 +34,16 @@ the methods chosen by hand before. Tried on seven loaded series, the pick beat "
 on three, was about equal on three and did worse on Medicaid enrollment
 ([results](../forecasts.md#the-base-case)). Ranges held 7 to 9 in 10 outcomes, and fewer in 2020.
 
+**29 December 2026, your own numbers ([#66](https://github.com/chris-poulsen/forecaster/issues/66)).**
+A page forecasts an uploaded spreadsheet of totals with the same method, and stores nothing
+([decision 11](../decisions/0011-uploads-are-not-stored.md)). The method first needed five years of
+figures, which few organizations have, so shorter histories are now tested with fewer methods. It has
+been tried only on made-up figures.
+
+The first weekly load after the library change failed: the series catalogue had gained two fields
+that its stored table lacked ([#64](https://github.com/chris-poulsen/forecaster/issues/64)). Each
+file's header is now checked before anything is replaced.
+
 ## Where it stands
 
 | Step | State |
@@ -41,7 +51,7 @@ on three, was about equal on three and did worse on Medicaid enrollment
 | Library and compare | Built, not yet seen on Databricks |
 | One page per forecast, replacing the series buttons | Built, not yet seen on Databricks |
 | One method that suits any series | Built, not yet run on Databricks |
-| Upload your numbers, without accounts | Not started |
+| Upload your numbers, without accounts | Built, tried only on made-up figures |
 | Upload your plans, read into dated events | Not started |
 | AI suggests causes to test | Not started |
 | News events | Not started |

@@ -16,3 +16,7 @@ textColor = "#e6e9ee"
 
 [client]
 toolbarMode = "minimal"
+
+[server]
+# Megabytes. Uploads are small tables, held in memory.
+maxUploadSize = 5

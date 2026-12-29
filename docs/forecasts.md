@@ -88,8 +88,9 @@ are shared, so F-0001 may be SNAP and F-0002 unemployment.
 | `last-year-v1` | Repeats the last year, scaled by how recent figures compare with a year before them |
 
 It needs weekly, monthly or quarterly figures. A miss is a share of the area's average over the year
-before. Testing starts after four years of figures, and with fewer than 12 past dates the answer is
-"no change" without a range.
+before. A method that needs years of figures is tested only if a year of past dates (at least 12) is
+left to test it: `same-season-v1` needs about five years and `last-year-v1` about two and a quarter.
+With fewer than 12 past dates the answer is "no change" without a range.
 
 **How the choice did.** One year ahead, except unemployment, averaged over past dates and areas:
 

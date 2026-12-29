@@ -74,7 +74,7 @@ def scaled(store_, number: int, factor: float) -> pd.DataFrame:
     forecast = forecasts.find(store_, number)
     (case,) = [c for c in store_.cases(forecast.ref) if c.kind == "base"]
     values = store_.values(case.ref)
-    return values.assign(mid=values["mid"] * factor)
+    return values.assign(mid=values["mid"] * factor, low=None, high=None)
 
 
 def scenario(store_, number: int, factor: float) -> forecasts.Case:
@@ -101,7 +101,8 @@ def test_the_base_case_repeats_the_latest_figure_for_two_years(saved):
     assert values["month"].min() == pd.Timestamp("2026-10-01")
     assert values["month"].max() == pd.Timestamp("2028-09-01")
     assert set(values.loc[values["region"] == "PA", "mid"]) == {100.0}
-    assert values[["low", "high"]].isna().all(axis=None)
+    # Figures that never moved leave no misses, so the range has no width.
+    assert (values["low"] == values["mid"]).all() and (values["high"] == values["mid"]).all()
 
 
 def test_a_new_number_only_when_the_figures_change_the_forecast(saved):

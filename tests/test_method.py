@@ -76,13 +76,30 @@ def test_later_figures_change_no_earlier_forecast_choice_or_range():
     assert chosen[0] == chosen[1]
 
 
-@pytest.mark.parametrize("months", [1, 5, 40])
+@pytest.mark.parametrize("months", [1, 5, 14])
 def test_a_short_history_gets_no_change_and_no_range(months):
     result = method.run(figures(wander(months, 0.03)), "month", 6)
 
     assert result.method.id == "no-change-v1"
     assert result.values[["low", "high"]].isna().all(axis=None)
     assert "too few figures" in result.describe()
+
+
+def test_two_years_of_weeks_are_tested_against_the_year_before():
+    level = 100 + noise(170, 4)
+    result = method.run(figures(level * swing(170, 52), "week"), "week", 13)
+
+    assert result.method.id == "last-year-v1"
+    assert "same-season-v1" not in result.misses
+    assert result.values["low"].notna().all()
+
+
+def test_a_year_of_figures_says_that_no_season_can_be_seen():
+    result = method.run(figures(100 + noise(24, 4)), "month", 3)
+
+    assert set(result.misses) == {"no-change-v1", "recent-average-v1"}
+    assert result.values["low"].notna().all()
+    assert "too little history" in result.describe()
 
 
 def test_zeros_and_an_empty_area_do_not_break_it():
