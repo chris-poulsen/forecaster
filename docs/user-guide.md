@@ -16,7 +16,7 @@ record of similar past events says what it would do.
 | Explore that data in the app | Works |
 | See how past SNAP forecasts did, in the app | Works, not accurate enough to use |
 | Run a forecast and backtest on made-up data | Works, as a demonstration only |
-| See saved SNAP forecasts and their IDs, in the app | Works, for a simple "nothing changes" base case |
+| See saved SNAP and unemployment forecasts and their IDs, in the app | Works, for simple "nothing changes" base cases |
 | Forecast a real upcoming event | Not built yet |
 | Get live probabilities from a prediction market | Not built yet |
 
@@ -58,11 +58,11 @@ happen next. The state you pick stays selected as you move between pages.
 
 | Page | What you can do there |
 | --- | --- |
-| Overview | Chart SNAP households or unemployment claims, change the dates, smooth the line, and hover over the orange markers to see which disasters began then |
+| Overview | Chart SNAP households, the unemployment rate or unemployment claims, change the dates, smooth the line, and hover over the orange markers to see which disasters began then |
 | Stories | See every story's phases beside SNAP households, then read one: what caused each phase, how it could affect SNAP, and what the AI was unsure about. There are four, all drafted by AI. Under **Review** you can approve one or several, or undo an approval. No forecast uses them, because a first test found that they did not help |
 | Events | Filter and search the list of federal disaster declarations |
 | Data | See every series the project loads, its source and how late it is published |
-| Forecasts | Pick a saved forecast by its ID, see its base case beside what happened, compare up to two saved scenarios and their ranges, and download the figures ([IDs explained](forecasts.md)) |
+| Forecasts | Choose which series to see. Each has its own card and scale: pick a version by its ID, see its base case beside what happened, compare up to two saved scenarios and their ranges, and download the figures ([IDs explained](forecasts.md)). **Together, as % change** puts the series on one chart |
 | Scenarios | See what-ifs suggested by AI, such as a recession, with their size beside the base case. Change the start or strength, then plan for one or put it away with a reason |
 | Versions | List every saved forecast with its series, description, date and who ran it, filter by series, search them, and open one for details |
 | Track record | See how forecasts did on past months |
@@ -70,8 +70,8 @@ happen next. The state you pick stays selected as you move between pages.
 
 The app follows your device's light or dark setting.
 
-**Track record** covers SNAP household forecasts. For a state, or all states together, it has a table of errors by period, a chart of forecasts against what happened,
-and the error for each year. The last table shows whether stories helped, over all states. It does not predict future months. Saved forecasts are on the **Forecasts** page.
+**Track record** covers each forecast series in its own tab. For a state, or all states together, it has a table of errors by period, a chart of forecasts against what happened,
+and the error for each year. For SNAP, the last table shows whether stories helped, over all states. It does not predict future months. Saved forecasts are on the **Forecasts** page.
 
 ## Reading the data
 

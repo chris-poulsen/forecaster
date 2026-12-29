@@ -12,8 +12,8 @@ import streamlit as st
 from forecaster.backtest.monthly import MONTHS_AHEAD, RECENT
 from forecaster.backtest.snap import MODELS, PERIODS
 from forecaster.series import CATALOGUE
+from forecaster.targets import TARGETS
 
-TARGET = "snap_households"
 DRIVERS = sorted({driver for model in MODELS.values() for driver in model.drivers})
 FIRST_YEAR = PERIODS["All"][0].year
 
@@ -100,7 +100,7 @@ def what_ifs() -> str:
     return flow(
         [
             step("1. Suggest", "AI suggests an event and says why it is worth a look."),
-            step("2. Measure", "Past SNAP figures set the size, not AI."),
+            step("2. Measure", "Past figures set the size, not AI."),
             step("3. Answer", "You plan for it or put it away, and can say why."),
             step(
                 "4. Compare",
@@ -172,7 +172,7 @@ def choosing() -> str:
 def saving() -> str:
     return flow(
         [
-            step("New figures arrive", "The weekly load finds a change in the SNAP figures."),
+            step("New figures arrive", "The weekly load finds a change in a series."),
             step("Base case", "The likeliest path. Today, nothing changes.", "F-0042 Base"),
             step("Keep it", "It gets the next number and is never changed.", result=True),
         ]
@@ -183,7 +183,7 @@ def data_table() -> pd.DataFrame:
     """Return every series in the database, with those used in a forecast first."""
     rows = []
     for series in CATALOGUE.values():
-        if series.id == TARGET:
+        if series.id in TARGETS:
             use = "Forecast target"
         else:
             use = "Being tested" if series.id in DRIVERS else "Not yet"
@@ -208,12 +208,14 @@ def show() -> None:
     st.title("How it works")
     st.markdown(
         "Forecaster estimates where a number is heading by learning from how it moved before. "
-        "It is starting with one number: how many households receive SNAP, the food assistance "
-        "program once called food stamps."
+        "It forecasts two numbers by state: how many households receive SNAP, the food "
+        "assistance program once called food stamps, and the unemployment rate. Each is built "
+        "the same way, so more can be added."
     )
     st.info(
-        "For future months it only saves a very simple forecast: that nothing changes. No other "
-        "method has been accurate enough to replace it."
+        "For future months it only saves very simple forecasts: that nothing changes. For "
+        "unemployment, which rises and falls with the time of year, that usual swing is added "
+        "back. No other method has been accurate enough to replace these."
     )
 
     st.header("The big picture")
@@ -228,7 +230,8 @@ def show() -> None:
     st.html(baseline())
     st.markdown(
         "**Then, correct it.** The simple estimate tends to miss in similar ways, so we look at "
-        "its past misses and adjust. The app compares several versions of this step, which use "
+        "its past misses and adjust. The example is for SNAP. The app compares several versions "
+        "of this step, which use "
         "different information: recent growth, unemployment claims, personal income, or all of "
         "them."
     )
@@ -252,10 +255,11 @@ def show() -> None:
     st.markdown("A scenario shows what one event could do. It is not a prediction.")
     st.html(what_ifs())
     st.markdown(
-        "For a recession, we measure how far SNAP moved from its earlier trend after the 1990, "
-        "2001 and 2007 recessions. The average is the estimate, and the smallest and largest are "
-        "the range. A new pandemic and a new SNAP law have only one past case each, so their "
-        "range is our assumption: half to one and a half times the size.\n\n"
+        "For a recession, we measure what followed the 1990, 2001 and 2007 recessions: how far "
+        "SNAP moved from its earlier trend, or how far unemployment rose once the usual swings "
+        "of the year are taken out. The average is the estimate, and the smallest and largest "
+        "are the range. A new pandemic and a new SNAP law have only one past case each, so "
+        "their range is our assumption: half to one and a half times the size.\n\n"
         "The effect is added once, from the month you choose, and never repeats by itself. If you "
         "say you don't expect a scenario, your reason is kept and it is not planned for. So far, "
         "AI suggestions are written during development and do not arrive on a schedule."
@@ -269,9 +273,11 @@ def show() -> None:
     )
     st.html(testing())
     st.markdown(
-        "Every method also has to beat a very simple rival: assuming that nothing changes. So "
-        "far, averaged over every state and year tested, none has. **Track record** in the menu "
-        "shows the scores for each state.\n\n"
+        "Every method also has to beat a very simple rival: assuming that nothing changes. For "
+        "SNAP, averaged over every state and year tested, none has. For unemployment, adding "
+        "the usual swing of the year to that rival cuts its error from about 15% to 10%, and "
+        "nothing else tried does better. **Track record** in the menu shows the scores for each "
+        "state.\n\n"
         "One caution: agencies correct their figures later, and the tests use the corrected "
         "ones. Real forecasts would probably do a little worse."
     )

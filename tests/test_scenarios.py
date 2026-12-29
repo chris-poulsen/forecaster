@@ -52,7 +52,13 @@ def planned(store, scenario=PANDEMIC, **settings) -> forecasts.Case:
 
 
 def test_every_suggestion_reads_and_uses_past_cases():
-    assert set(LIBRARY) == {"recession", "pandemic", "snap-law-continues"}
+    assert set(LIBRARY) == {
+        "recession",
+        "pandemic",
+        "snap-law-continues",
+        "unemployment-recession",
+        "unemployment-pandemic",
+    }
     assert len(RECESSION.cases) == 3
 
 
@@ -76,7 +82,7 @@ def test_later_figures_do_not_change_the_effect():
     changed = figures.copy()
     changed.loc[changed["month"] > "2026-09-01", "value"] *= 3
 
-    for scenario in LIBRARY.values():
+    for scenario in (RECESSION, PANDEMIC, SNAP_LAW):
         pd.testing.assert_frame_equal(
             effect(scenario, figures, DATA_TO), effect(scenario, changed, DATA_TO)
         )
@@ -178,7 +184,7 @@ def scenarios_page():
 
     folder = Path(os.environ["TEST_FORECASTS"])
     snap = pd.read_csv(folder / "snap.csv", parse_dates=["month"])
-    scenarios_view.show("PA", snap, FileStore(folder))
+    scenarios_view.show("PA", {"snap_households": snap}, FileStore(folder))
 
 
 @pytest.fixture

@@ -19,7 +19,7 @@ Do not add a Kalshi or Polymarket connector, or commit their data, until written
 | [FEMA disaster declarations](https://www.fema.gov/about/openfema/disaster-declarations-summaries) | Past events | Since 1953, by county since 1964 | Loader in `events/fema.py` |
 | [Unemployment claims](https://catalog.data.gov/dataset/unemployment-insurance-weekly-claims-extended-benefits-trigger-data-eta-539) | Outcome | Weekly, by state since 1984 | Loader in `outcomes/claims.py` |
 | [SNAP households](https://www.fna.usda.gov/pd/supplemental-nutrition-assistance-program-snap) | Outcome to forecast | Monthly, by state since October 1988, about 3 months behind | Loader in `outcomes/snap.py` |
-| [State unemployment and employment](https://www.bls.gov/lau/) | Possible driver | Monthly, by state and Puerto Rico; requested from 1976 | Loader in `series/bls.py` |
+| [State unemployment and employment](https://www.bls.gov/lau/) | Forecast target (rate) | Monthly, by state and Puerto Rico; requested from 1976 | Loader in `series/bls.py` |
 | [Consumer prices](https://www.bls.gov/cpi/) | Possible driver | Monthly, by census region; food at home, rent and energy, requested from 1976 | Loader in `series/bls.py` |
 | [Personal income and benefits](https://www.bea.gov/data/income-saving/personal-income-by-state) | Possible driver | Quarterly, by state since 1948, about 3 months behind | Loader in `series/bea.py` |
 | [Population](https://www.bea.gov/data/income-saving/personal-income-by-state) | To turn counts into rates | Yearly, by state since 1929 | Loader in `series/bea.py` |
@@ -95,6 +95,7 @@ Run `python -m forecaster.pull` to download the loaded sources into `data/`, whi
 - **Delay.** 45 days after the month ends. The [2027 schedule](https://www.bls.gov/schedule/news_release/laus.htm) is usually 17 to 26 days, but January's figures come out on 15 March.
 - **Revisions.** Recent months are preliminary and earlier ones can be revised. Versions seen by the load are kept in `observations_history`.
 - **Gaps.** Months marked "-" are left out.
+- **Saved test results** in `app/backtest/unemployment_rate/` use figures retrieved 29 December 2026.
 
 ## Consumer prices (BLS CPI)
 

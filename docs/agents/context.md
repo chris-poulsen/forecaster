@@ -5,17 +5,20 @@ Condensed map for agents. Code wins over this page; fix the page if they disagre
 ## State
 
 - Real: loaders (FEMA, claims, SNAP, BLS, BEA, Medicaid, SNAP waivers), SNAP rule changes list, weekly Databricks load, explorer app with SNAP backtest results on its Track record page, saved forecasts with serial IDs and a "no change" base case on its Forecasts page.
+- Forecast series: SNAP households and the unemployment rate, listed in `targets.py` (decision 0009). Each has its own base method and scenarios. Stories cover SNAP only.
 - Synthetic only: impact estimate, scenario, backtest, demo.
 - Real but not good enough to use: monthly SNAP backtest. "No change" beats every model since 2020.
 - Absent: market connectors, scheduled scenario suggestions, forecast scores, base case ranges, news, a forecast's own approval of the stories it uses.
 - Stories (decision 0006): four, approved 27 December 2026. AI drafts; approvals live in the `story_approvals` table, not in Git. No live forecast reads stories. Tested in `backtest/stories.py`: phases made SNAP forecasts worse.
-- Scenarios (decision 0008): three AI-drafted what-ifs. Past SNAP figures set the size, never AI. Answers live in the `scenario_answers` table. Not related to the synthetic `impact/scenario.py`.
+- Scenarios (decision 0008): five AI-drafted what-ifs (three SNAP, two unemployment). Past figures set the size, never AI. Answers live in the `scenario_answers` table. Not related to the synthetic `impact/scenario.py`.
 - Progress and next steps: `docs/projects/README.md`.
 
 ## Map (`src/forecaster/`)
 
 | Path | Key symbols |
 | --- | --- |
+| `targets.py` | `Target`, `TARGETS`, `history(observations, target)`, `actual(outcomes, target, state)`, `combine(values, target, state, weights)`; rates are weighted by labor force and need a `weight` column |
+| `season.py` | `factors(history)`, `carry_forward(history, months)`: monthly swing, median of 5 years |
 | `types.py` | `Event(id, category, region, start, severity 0..1)`, `MarketQuote(..., as_of tz-aware)`, `Impact(low, mean, high, similar_event_ids)` |
 | `events/fema.py` | `fetch(path)`, `parse(df, as_of=None)`, `load(path, as_of=None)`, `severity(areas)` |
 | `events/policy.py` | `load(path=LIST, as_of=None)`, `PolicyChange`; reads `snap_policy.csv`, edited by hand |
@@ -26,7 +29,7 @@ Condensed map for agents. Code wins over this page; fix the page if they disagre
 | `forecasts/record.py` | `Forecast`, `Case(kind, rank, label)`, `forecast_id`; see `docs/forecasts.md` |
 | `forecasts/book.py` | `save(store, values, ...)`, `add_scenario(store, number, values, title, description, made_by)`, `find`, `direction` |
 | `forecasts/store.py` | `FileStore(folder)`, `TableStore(connect, schema)`; append-only; the load creates the tables |
-| `forecasts/base.py` | `no_change(outcomes, read_at)`, `update(store, outcomes, read_at, made_by)`; `python -m forecaster.forecasts` |
+| `forecasts/base.py` | `no_change(outcomes, read_at, seasonal)`, `update(store, outcomes, read_at, made_by, target=SNAP)`; `python -m forecaster.forecasts` |
 | `scenarios/scenario.py` | `Scenario`, `load_all()`, `effect(scenario, outcomes, data_to)`, `apply(scenario, base, outcomes, data_to, starts, strength)`; one TOML file per scenario in `scenarios/library/` |
 | `scenarios/answers.py` | `plan`, `put_away`, `is_waiting`, `carry_over(store, forecast, scenarios, outcomes)` (run by the load); answers go through `store.add_answer` |
 | `events/similarity.py` | `find_similar(target, candidates, limit)`; `SEVERITY_SCALE`, `OTHER_REGION_WEIGHT` |
@@ -55,7 +58,7 @@ Condensed map for agents. Code wins over this page; fix the page if they disagre
 
 Outside the package: `app/streamlit_app.py` (menu in `MENU`; Overview and Events pages), `app/data_view.py` (Data page),
 `app/stories_view.py` (Stories page), `app/forecasts_view.py` (Forecasts page), `app/versions_view.py` (Versions page),
-`app/backtest_view.py` (Track record page), `app/how_it_works.py` (plain-language page; update it when the logic changes),
+`app/backtest_view.py` (Track record page), `app/series_picker.py` (series choice, colors and icons), `app/how_it_works.py` (plain-language page; update it when the logic changes),
 `app/export_backtest.py` (writes `app/backtest/*.csv`), `.github/workflows/{tests,weekly-load}.yml`.
 
 ## Data shapes
@@ -124,7 +127,8 @@ key and value columns, `seen_at`, `removed`. It is append-only and cannot be reb
 - Light and dark colors live in `.streamlit/config.toml` and again in the `STYLE` CSS of the
   app (card color matches `secondaryBackgroundColor`). Change both, and check both modes.
 - The Track record page draws saved files. After a change to the SNAP backtest or its data, run
-  `python -m forecaster.pull` and `python app/export_backtest.py`, and commit `app/backtest/`.
+  `python -m forecaster.pull` (with `BLS_API_KEY` for unemployment) and `python app/export_backtest.py`, and commit `app/backtest/`.
+- For all states use `targets.actual`, never a sum, because a series may be a rate.
 - `dashboard.total_series` trims recent periods when states are missing.
 - The hosted app updates its files without restarting. `app/fresh.py` drops the project's modules
   when a file changes, and has to be called before they are imported.

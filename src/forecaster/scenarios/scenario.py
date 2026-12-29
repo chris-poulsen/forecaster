@@ -1,8 +1,8 @@
 """What a scenario is, and how past data turns it into numbers.
 
 Each suggestion is one TOML file in ``library``. It names similar past cases, and the size of the
-effect is measured from the SNAP figures after each one began. AI writes the words and picks the
-cases. It never types the size.
+effect is measured from the series' own figures after each one began. AI writes the words and
+picks the cases. It never types the size.
 
 The effect is a curve counted in months from the scenario's start, and is applied once. It is the
 same percentage in every state, because one state's past figures are too uneven to use alone.
@@ -18,8 +18,10 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
+from forecaster import season
 from forecaster.series.catalogue import CATALOGUE
 from forecaster.stories.story import Report
+from forecaster.targets import NATIONAL, TARGETS
 
 LIBRARY = Path(__file__).with_name("library")
 CURVE_MONTHS = 24
@@ -94,12 +96,26 @@ def load_all(folder: Path = LIBRARY) -> list[Scenario]:
 def national(outcomes: pd.DataFrame) -> pd.Series:
     """Return the monthly total of the areas with a figure in every month that any area has.
 
-    A month missing everywhere, such as February 2019, is filled from the months beside it.
+    Figures with a ``weight`` column are rates, and are averaged over the states by weight. A
+    month missing everywhere, such as February 2019, is filled from the months beside it.
     """
-    table = outcomes.assign(month=pd.to_datetime(outcomes["month"])).pivot(
-        index="month", columns="region", values="value"
-    )
-    return table.dropna(axis="columns").sum(axis=1).asfreq("MS").interpolate()
+    outcomes = outcomes.assign(month=pd.to_datetime(outcomes["month"]))
+    rate = "weight" in outcomes
+    if rate:
+        outcomes = outcomes[outcomes["region"].isin(NATIONAL)]
+    table = outcomes.pivot(index="month", columns="region", values="value").dropna(axis="columns")
+    if not rate:
+        total = table.sum(axis=1)
+    else:
+        share = outcomes.pivot(index="month", columns="region", values="weight")[table.columns]
+        total = (table * share).sum(axis=1) / share.sum(axis=1)
+    return total.asfreq("MS").interpolate()
+
+
+def without_season(total: pd.Series, began: pd.Timestamp) -> pd.Series:
+    """Take out the usual swing of each calendar month, measured only before ``began``."""
+    swing = season.factors(total[total.index < began])
+    return total / swing.reindex(total.index.month).to_numpy()
 
 
 def case_effect(total: pd.Series, began: pd.Timestamp, remove_trend: bool) -> np.ndarray:
@@ -126,16 +142,13 @@ def effect(scenario: Scenario, outcomes: pd.DataFrame, data_to: date) -> pd.Data
         skip = (data_to.year - since.year) * 12 + data_to.month - since.month
         if skip < 0:
             raise ValueError(f"{scenario.id} has not begun in these figures")
-    changes = np.array(
-        [
-            case_effect(
-                total,
-                pd.Timestamp(case.began) + pd.DateOffset(months=skip),
-                scenario.remove_trend,
-            )
-            for case in scenario.cases
-        ]
-    )
+    target = TARGETS.get(scenario.series)
+    changes = []
+    for case in scenario.cases:
+        began = pd.Timestamp(case.began) + pd.DateOffset(months=skip)
+        steady = without_season(total, began) if target and target.seasonal else total
+        changes.append(case_effect(steady, began, scenario.remove_trend))
+    changes = np.array(changes)
     if len(changes) == 1:
         ends = np.array([changes[0] * share for share in (*ONE_CASE_RANGE, 1)])
     else:

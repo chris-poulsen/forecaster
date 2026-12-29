@@ -19,9 +19,11 @@ from datetime import date
 import numpy as np
 import pandas as pd
 
+from forecaster import season
 from forecaster.series.catalogue import CATALOGUE
 from forecaster.series.observations import known_as_of
 from forecaster.stories import Story, phase_inputs
+from forecaster.targets import TARGETS
 
 MONTHS_AHEAD = 6
 RECENT = {"week": 13, "month": 3, "quarter": 1}
@@ -31,6 +33,8 @@ MIN_TRAINING_MONTHS = 60
 """Months of past forecasts needed before the regression is first fitted."""
 
 KEYS = ["as_of", "region", "ahead"]
+SAME_SEASON = "same season"
+"""The latest value with each month's usual swing added back, for series that have one."""
 
 
 @dataclass(frozen=True)
@@ -95,6 +99,12 @@ def forecast_inputs(
         frequency = CATALOGUE[driver].frequency
         inputs[driver] = yearly_growth(wide(known, driver), frequency) if arrived else np.nan
     baseline = monthly_baseline(history, months)
+    seasonal = target in TARGETS and TARGETS[target].seasonal
+    if seasonal:
+        try:
+            carried = season.carry_forward(history, months)
+        except ValueError:
+            carried = pd.DataFrame(np.nan, index=months, columns=history.columns)
     parts = [
         inputs.assign(
             as_of=pd.Timestamp(as_of),
@@ -102,6 +112,7 @@ def forecast_inputs(
             ahead=ahead,
             unchanged=history.iloc[-1],
             baseline=baseline.loc[month],
+            **({SAME_SEASON: carried.loc[month]} if seasonal else {}),
         )
         for ahead, month in enumerate(months)
     ]
@@ -193,7 +204,8 @@ def score(
         for name, model in models.items()
     }
     table = table.assign(**fitted)
-    methods = ("unchanged", "baseline", *models)
+    simple = ("unchanged", "baseline", *([SAME_SEASON] if SAME_SEASON in table else []))
+    methods = (*simple, *models)
     scored = table[table["as_of"] >= pd.Timestamp(test_from)].dropna(subset=["actual", *methods])
     if scored.empty:
         raise ValueError("no forecast could be scored")

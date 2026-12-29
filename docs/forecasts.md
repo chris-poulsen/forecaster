@@ -70,16 +70,23 @@ ORDER BY f.number DESC, c.kind, c.rank
 
 ## The base case
 
-The weekly load saves a new one when the stored SNAP figures change what it would say: a new
-month, or a revision to a state's latest figure. Running it again adds nothing.
+The weekly load saves a new one for each forecast series when its stored figures change what it
+would say: a new month, or a revision to a figure it uses. Running it again adds nothing. Numbers
+are shared, so F-0001 may be SNAP and F-0002 unemployment.
 
-The only method, `no-change-v1`, holds each state at its latest published figure for the 24 months
-after the latest month known. A state with nothing in the six months before that is left out.
-Since 2020, and over all years since 2000, no tested model has beaten it, though some did from
-2000 to 2019. Only six months ahead have been tested.
+Each series names its method in [`targets.py`](../src/forecaster/targets.py).
+
+| Method | Series | What it does |
+| --- | --- | --- |
+| `no-change-v1` | SNAP households | Holds each state at its latest published figure. Since 2020, and over all years since 2000, no tested model has beaten it, though some did from 2000 to 2019 |
+| `same-season-v1` | Unemployment rate | Holds each state's latest rate, adding back the usual swing of each month, taken from the middle of the last five years. From 1995 to 2026 it was off by 10.3%, against 14.9% for plain no change and 13.1% for the best model |
+
+Both cover the 24 months after the latest month known, and a state with nothing in the six months
+before that is left out. Only six months ahead have been tested. A rate for all states is the 50
+states and DC, weighted by labor force.
 
 `as_of` is the day the figures were loaded, so nothing published later can be in the forecast.
-To rebuild one, read `snap_households_history` up to its `data_read_at`
+To rebuild one, read `snap_households_history` (or `observations_history`) up to its `data_read_at`
 ([query](operations.md#weekly-data-load)).
 
 ## Scenarios
@@ -99,16 +106,21 @@ Answers are only ever added, and the latest counts. A suggestion waits for revie
 file changes. A planned one is not carried over if it changed or its start has passed. Putting one
 away does not remove a case already saved.
 
-**Size.** For each past case, take national SNAP households 0 to 24 months after it began, as a
-change from that month, less the trend of the year before. The middle is the average of the cases.
+**Size.** For each past case, take the national figure of the series 0 to 24 months after it began,
+as a change from that month. For SNAP, the trend of the year before is taken off. For
+unemployment, the usual time-of-year swing is taken out first, measured only from earlier years. The middle is the average of the cases.
 The range is the smallest and largest, or 0.5 to 1.5 times the middle for a single case. The result
 multiplies the base case once, from the start month, by the same percentage in every state.
 
-| Scenario | Past cases | Effect after 24 months |
+| SNAP scenario | Past cases | Effect after 24 months |
 | --- | --- | --- |
 | A recession begins | 1990, 2001, 2007 | +19% (7% to 31%) |
 | Another pandemic starts | COVID-19 | +25% |
 | The fall since the 2025 SNAP law continues | 1996 welfare law, read from the same number of months in, trend kept | -14% |
+
+Unemployment has two: a recession (1990, 2001, 2007), about 47% above the base case after 24
+months, and a pandemic (COVID-19), which peaks at over four times the base case and is 46% above it
+after 24 months. These are shares of today's rate, not points.
 
 These are what followed past events, not proof of what the events caused, and are not tested as
 forecasts. After 2001 and 2007 SNAP rules also loosened, and the economy explains only part of the

@@ -1,0 +1,16 @@
+title = "Another pandemic starts"
+series = "unemployment_rate"
+summary = "A new disease closes businesses and many people lose work at once. The size is what followed the start of COVID-19, with the usual swings through the year taken out."
+drafted = 2026-12-29
+signs = "There is no sign of one in the stories we follow. It is offered because it would be large, not because it is likely."
+starts_after = 6
+remove_trend = false
+leaves_out = [
+    "COVID-19 is the only case, so the range is an assumption: half to one and a half times its size.",
+    "COVID-19 closures were unusually sudden and wide. A milder disease would cost far fewer jobs.",
+    "The effect is a share of today's rate, so a low starting rate gives a smaller rise in points.",
+]
+cases = [{ name = "COVID-19", began = 2020-02-01 }]
+reports = [
+    { publisher = "BLS, Local Area Unemployment Statistics", url = "https://www.bls.gov/lau/" },
+]

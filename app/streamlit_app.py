@@ -1,4 +1,4 @@
-"""Explore SNAP households, unemployment claims and FEMA disasters.
+"""Explore SNAP households, unemployment and FEMA disasters.
 
 Run locally with ``streamlit run app/streamlit_app.py``. With Databricks secrets the app
 reads the stored tables. Without them it reads the files saved by
@@ -29,14 +29,17 @@ import data_view  # noqa: E402
 import forecasts_view  # noqa: E402
 import how_it_works  # noqa: E402
 import scenarios_view  # noqa: E402
+import series_picker  # noqa: E402
 import stories_view  # noqa: E402
 import versions_view  # noqa: E402
 
 from forecaster import dashboard, warehouse  # noqa: E402
 from forecaster.forecasts import store as forecast_store  # noqa: E402
 from forecaster.outcomes import claims, snap  # noqa: E402
+from forecaster.series import bls  # noqa: E402
 from forecaster.states import STATES  # noqa: E402
 from forecaster.stories import store  # noqa: E402
+from forecaster.targets import SNAP, TARGETS, UNEMPLOYMENT, Target, actual, history  # noqa: E402
 
 SECRETS = ("DATABRICKS_HOST", "DATABRICKS_HTTP_PATH", "DATABRICKS_TOKEN")
 # The length of each date range in months.
@@ -53,6 +56,9 @@ class Measure:
     step: pd.DateOffset
     window: int
     note: str
+    color: str = "#257de0"
+    target: Target | None = None
+    """Set for a forecast series, which knows how to add up its states."""
 
 
 MEASURES = {
@@ -65,6 +71,20 @@ MEASURES = {
         3,
         "Source: U.S. Department of Agriculture. Recent months are preliminary. February 2019 "
         "is left out because a government shutdown distorted it.",
+        SNAP.color,
+        SNAP,
+    ),
+    "Unemployment rate": Measure(
+        UNEMPLOYMENT.series,
+        "month",
+        "Unemployment rate each month",
+        "percent",
+        pd.DateOffset(months=1),
+        3,
+        UNEMPLOYMENT.source_note
+        + " All states combines the 50 states and DC by their labor force.",
+        UNEMPLOYMENT.color,
+        UNEMPLOYMENT,
     ),
     "Unemployment claims": Measure(
         "unemployment_claims",
@@ -74,9 +94,10 @@ MEASURES = {
         pd.DateOffset(weeks=1),
         4,
         "Source: U.S. Department of Labor.",
+        "#0f8f8f",
     ),
 }
-BLUE, ORANGE = "#257de0", "#d9581a"
+ORANGE = "#d9581a"
 # Streamlit has no setting for filled cards or taller menu links, so these are styled here.
 # The media query follows the same OS setting as the themes in .streamlit/config.toml.
 STYLE = """
@@ -84,11 +105,11 @@ STYLE = """
 :root {--card:#ffffff}
 @media (prefers-color-scheme: dark) {:root {--card:#191e27}}
 [data-testid="stPageLink"] a {min-height:2.75rem; padding:0.25rem 0.75rem}
-.st-key-claims_card, .st-key-events_card, .st-key-data_card, .st-key-errors_card,
-.st-key-paths_card, .st-key-years_card, .st-key-story_card, .st-key-phases_card,
+.st-key-claims_card, .st-key-events_card, .st-key-data_card, .st-key-story_card,
+.st-key-phases_card,
 .st-key-channels_card, .st-key-uncertain_card, .st-key-story_events_card, .st-key-review_card,
-.st-key-forecast_card, .st-key-ids_card, .st-key-versions_card, .st-key-version_card,
-.st-key-suggestions_card, .st-key-scenario_card,
+.st-key-together_card, .st-key-versions_card, .st-key-version_card,
+.st-key-suggestions_card,
 [data-testid="stMetric"] {background:var(--card)}
 .stMainBlockContainer {padding-top:3rem}
 </style>
@@ -145,6 +166,34 @@ def read_databricks(settings: dict) -> dict[str, pd.DataFrame]:
     return tables
 
 
+def rate_history(observations: pd.DataFrame) -> dict[str, pd.DataFrame]:
+    """Return the history of each rate that has figures. SNAP has a table of its own."""
+    found = {}
+    for target in TARGETS.values():
+        if target.is_rate:
+            table = history(observations, target)
+            if not table.empty:
+                found[target.series] = table
+    return found
+
+
+def read_rates(settings: dict) -> dict[str, pd.DataFrame]:
+    """Read the rates from the shared table. Without it, the rest of the app still works."""
+    wanted = [s for t in TARGETS.values() if t.is_rate for s in (t.series, t.weight)]
+    listed = ", ".join(f"'{series}'" for series in wanted)
+    try:
+        with connect(settings) as connection, connection.cursor() as cursor:
+            cursor.execute(
+                f"SELECT series, region, period, value FROM {warehouse.SCHEMA}.observations "
+                f"WHERE series IN ({listed})"
+            )
+            rows = [list(row) for row in cursor.fetchall()]
+    except Exception:
+        logging.exception("Could not load the rates")
+        return {}
+    return rate_history(pd.DataFrame(rows, columns=["series", "region", "period", "value"]))
+
+
 @st.cache_data(ttl=6 * 3600, show_spinner="Loading data. The first visit can take a minute.")
 def load() -> tuple[dict[str, pd.DataFrame], pd.DataFrame]:
     """Return the outcome tables by name, and the events ledger."""
@@ -153,14 +202,18 @@ def load() -> tuple[dict[str, pd.DataFrame], pd.DataFrame]:
         tables = read_databricks(settings)
         declarations = tables.pop("fema_declarations")
         for measure in MEASURES.values():
-            frame = tables[measure.table]
-            frame[measure.period] = pd.to_datetime(frame[measure.period])
+            if measure.table in tables:
+                frame = tables[measure.table]
+                frame[measure.period] = pd.to_datetime(frame[measure.period])
+        tables |= read_rates(settings)
     else:
         data = ROOT / "data"
         tables = {
             "unemployment_claims": claims.load(data / "eta539.csv"),
             "snap_households": snap.load(data / "snap.zip"),
         }
+        if (data / "bls.json").exists():
+            tables |= rate_history(bls.load(data / "bls.json"))
         declarations = pd.read_csv(
             data / "fema_declarations.csv", dtype=str, usecols=dashboard.DECLARATION_COLUMNS
         )
@@ -168,16 +221,17 @@ def load() -> tuple[dict[str, pd.DataFrame], pd.DataFrame]:
 
 
 def chart(series: pd.Series, events: pd.DataFrame, measure: Measure, name: str) -> go.Figure:
+    rate = measure.target is not None and measure.target.is_rate
     figure = go.Figure(
         go.Scatter(
             x=series.index,
             y=series,
             name=name,
             mode="lines",
-            line={"color": BLUE, "width": 2},
+            line={"color": measure.color, "width": 2},
             fill="tozeroy",
-            fillcolor="rgba(37,125,224,0.08)",
-            hovertemplate="%{y:,.0f}<extra>" + name + "</extra>",
+            fillcolor=forecasts_view.shade(measure.color, 0.08),
+            hovertemplate=("%{y:.1f}%" if rate else "%{y:,.0f}") + "<extra>" + name + "</extra>",
         )
     )
     marks = dashboard.events_by_period(events, series.index, measure.period)
@@ -200,7 +254,11 @@ def chart(series: pd.Series, events: pd.DataFrame, measure: Measure, name: str) 
         plot_bgcolor="rgba(0,0,0,0)",
         paper_bgcolor="rgba(0,0,0,0)",
         legend={"orientation": "h", "y": 1.12, "x": 1, "xanchor": "right"},
-        yaxis={"rangemode": "tozero", "gridcolor": "rgba(128,128,128,0.18)", "tickformat": "~s"},
+        yaxis={
+            "rangemode": "tozero",
+            "gridcolor": "rgba(128,128,128,0.18)",
+            **({"ticksuffix": "%"} if rate else {"tickformat": "~s"}),
+        },
         xaxis={"showgrid": False, "hoverformat": hover},
     )
     return figure
@@ -208,6 +266,16 @@ def chart(series: pd.Series, events: pd.DataFrame, measure: Measure, name: str) 
 
 def percent(value: float | None) -> str:
     return "No comparison" if value is None else f"{value:+.1%}"
+
+
+def moved(series: pd.Series, back: pd.DateOffset, target: Target | None) -> str:
+    """Say how the latest value changed: in points for a rate, in percent for a count."""
+    if target is None or not target.is_rate:
+        return percent(dashboard.change(series, back))
+    earlier = series.index[-1] - back
+    if earlier not in series.index:
+        return "No comparison"
+    return f"{series.iloc[-1] - series[earlier]:+.1f} points"
 
 
 def page_heading(state: str, caption: str) -> str:
@@ -237,11 +305,17 @@ def overview(state: str) -> None:
         state, "Food need and unemployment alongside federal disaster declarations"
     )
 
-    name = st.segmented_control(
-        "Measure", list(MEASURES), default=next(iter(MEASURES)), label_visibility="collapsed"
-    ) or next(iter(MEASURES))
+    offered = [name for name, measure in MEASURES.items() if measure.table in tables]
+    name = (
+        st.segmented_control("Measure", offered, default=offered[0], label_visibility="collapsed")
+        or offered[0]
+    )
     measure = MEASURES[name]
-    series = dashboard.total_series(tables[measure.table], state, measure.period)
+    target = measure.target
+    if target:
+        series = actual(tables[measure.table], target, state)
+    else:
+        series = dashboard.total_series(tables[measure.table], state, measure.period)
     if series.empty:
         st.info(f"No {measure.unit} data for this state.")
         return
@@ -254,13 +328,14 @@ def overview(state: str) -> None:
     label = f"Week of {latest:%-d %b %Y}" if weekly else f"{latest:%B %Y}"
     year = pd.DateOffset(weeks=52) if weekly else pd.DateOffset(years=1)
     tiles = st.columns(4)
-    tiles[0].metric(label, f"{series.iloc[-1]:,.0f}", border=True)
+    latest_text = target.format(series.iloc[-1]) if target else f"{series.iloc[-1]:,.0f}"
+    tiles[0].metric(label, latest_text, border=True)
     tiles[1].metric(
         f"Against the {measure.period} before",
-        percent(dashboard.change(series, measure.step)),
+        moved(series, measure.step, target),
         border=True,
     )
-    tiles[2].metric("Against a year earlier", percent(dashboard.change(series, year)), border=True)
+    tiles[2].metric("Against a year earlier", moved(series, year, target), border=True)
     tiles[3].metric("Events in this range", f"{len(events):,}", border=True)
 
     with st.container(border=True, key="claims_card"):
@@ -334,7 +409,7 @@ def forecasts_page(state: str) -> None:
     loaded = load_or_explain()
     if loaded is None:
         return
-    forecasts_view.show(state, loaded[0]["snap_households"], forecasts())
+    forecasts_view.show(state, loaded[0], forecasts())
     source_note()
 
 
@@ -346,7 +421,7 @@ def scenarios_page(state: str) -> None:
     loaded = load_or_explain()
     if loaded is None:
         return
-    scenarios_view.show(state, loaded[0]["snap_households"], forecasts())
+    scenarios_view.show(state, loaded[0], forecasts())
     source_note()
 
 
@@ -404,9 +479,13 @@ def state_picker() -> str:
 
 def main() -> None:
     st.set_page_config(page_title="Forecaster", layout="wide")
-    st.markdown(STYLE, unsafe_allow_html=True)
+    st.markdown(STYLE + series_picker.STYLE, unsafe_allow_html=True)
     # Streamlit forgets a widget that is not drawn, so keep these choices on every page.
-    for choice, first in (("state", dashboard.ALL_STATES), ("range", DEFAULT_RANGE)):
+    for choice, first in (
+        ("state", dashboard.ALL_STATES),
+        ("range", DEFAULT_RANGE),
+        (series_picker.KEY, list(TARGETS)),
+    ):
         st.session_state[choice] = st.session_state.get(choice, first)
 
     def body(page: Page) -> Callable:

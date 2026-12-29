@@ -1,0 +1,22 @@
+title = "A recession begins"
+series = "unemployment_rate"
+summary = "Jobs and spending fall across the country and unemployment climbs. The size is the average of what followed three past recessions, with the usual swings through the year taken out."
+drafted = 2026-12-29
+signs = "Not the usual expectation. A December 2026 survey of former Federal Reserve officials expects a soft landing, but some of them described a recession if spending on AI falls sharply. The Federal Reserve raised interest rates in September and December 2026, which can slow hiring."
+starts_after = 6
+remove_trend = false
+leaves_out = [
+    "No two recessions start from the same unemployment rate or have the same cause.",
+    "The effect is a share of today's rate, so a low starting rate gives a smaller rise in points.",
+    "The 2020 recession is left out, because it is the pandemic scenario.",
+]
+cases = [
+    { name = "1990 recession", began = 1990-07-01 },
+    { name = "2001 recession", began = 2001-03-01 },
+    { name = "2007 recession", began = 2007-12-01 },
+]
+reports = [
+    { publisher = "National Bureau of Economic Research, recession dates", url = "https://www.nber.org/research/business-cycle-dating/business-cycle-dating-committee-announcements" },
+    { publisher = "Duke University, survey of former Fed officials, December 2026", url = "https://econ.duke.edu/sites/econ.duke.edu/files/documents/12_07_26_Fed%20Survey%20Report.pdf" },
+    { publisher = "Federal Reserve, interest rate decisions", url = "https://www.federalreserve.gov/monetarypolicy/openmarket.htm" },
+]

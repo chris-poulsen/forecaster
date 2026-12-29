@@ -39,6 +39,6 @@ def show() -> None:
         )
         st.caption(
             "Published after is a cautious allowance, counted from the end of the week, month, "
-            "quarter or year. Overview charts SNAP households and unemployment claims. The other "
-            "series are stored but not charted yet."
+            "quarter or year. Overview charts SNAP households, the unemployment rate and "
+            "unemployment claims. The other series are stored but not charted yet."
         )

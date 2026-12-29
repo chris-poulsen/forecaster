@@ -6,7 +6,7 @@ What has been done, why, what happened and where each effort stands. For individ
 
 ## Status
 
-Last updated 28 December 2026.
+Last updated 29 December 2026.
 
 | Project | Status | Next step |
 | --- | --- | --- |
@@ -20,6 +20,7 @@ Last updated 28 December 2026.
 | [8. Events and stories](08-events-and-stories.md) | In progress. Four stories approved, and a first test found they do not improve the forecast | Measure how many people each rule change reaches |
 | [9. Forecast IDs](09-forecast-ids.md) | Built | Run the weekly load to save the first one |
 | [10. Scenarios](10-scenarios.md) | First three built | Run the weekly load, then answer them |
+| [11. More than one forecast series](11-more-series.md) | Built: unemployment added | Run the weekly load |
 
 ```mermaid
 flowchart LR
@@ -33,6 +34,7 @@ flowchart LR
     G --> H[8. Events and stories]:::current
     G --> I[9. Forecast IDs]:::current
     I --> J[10. Scenarios]:::current
+    J --> K[11. More series]:::current
     classDef current stroke-width:3px
 ```
 
