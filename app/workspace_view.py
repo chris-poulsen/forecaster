@@ -16,6 +16,7 @@ import versions_view
 
 from forecaster import scenarios
 from forecaster.forecasts.record import Forecast
+from forecaster.method import METHODS
 from forecaster.targets import TARGETS, Target, actual, place
 
 OPEN = "open_forecast"
@@ -24,6 +25,7 @@ PARAMETER = "series"
 FORECAST, SCENARIOS, RECORD, VERSIONS = "Forecast", "Scenarios", "Track record", "Versions"
 COLUMNS = 3
 SPARK_MONTHS = 36
+METHOD_TITLES = {method.id: method.title for method in METHODS}
 
 
 def search(query: str, saved: list[Forecast]) -> list[Target]:
@@ -74,7 +76,7 @@ def tile(target: Target, state: str, outcomes, versions: list[Forecast], answers
             )
         if versions:
             forecast = versions[-1]
-            lines = [f"**{forecast.id}** · {target.base_title}"]
+            lines = [f"**{forecast.id}** · {METHOD_TITLES.get(forecast.method, forecast.method)}"]
             count = waiting(target, answers) if answers is not None else 0
             if count:
                 lines.append(f"{count} scenario{'s' * (count > 1)} waiting for your answer")

@@ -89,7 +89,7 @@ def test_later_figures_do_not_change_the_effect():
 
 
 def test_the_effect_starts_once_and_never_repeats():
-    expected = base.no_change(households(), READ)
+    expected = base.forecast(households(), READ).values.rename(columns={"period": "month"})
 
     values = scenarios.apply(PANDEMIC, expected, households(), DATA_TO, date(2027, 3, 1))
 
@@ -100,7 +100,7 @@ def test_the_effect_starts_once_and_never_repeats():
 
 
 def test_half_the_strength_is_half_the_effect():
-    expected = base.no_change(households(), READ)
+    expected = base.forecast(households(), READ).values.rename(columns={"period": "month"})
     start = date(2026, 10, 1)
 
     whole = scenarios.apply(PANDEMIC, expected, households(), DATA_TO, start)
