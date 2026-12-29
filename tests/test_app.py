@@ -2,7 +2,9 @@
 
 from pathlib import Path
 
+import pandas as pd
 import pytest
+import streamlit as st
 from streamlit.testing.v1 import AppTest
 from streamlit.util import calc_hash
 
@@ -32,7 +34,8 @@ def test_the_menu_lists_every_page(app):
         "Overview",
         "Stories",
         "Events",
-        "Data",
+        "Series library",
+        "Compare",
         "Forecasts",
         "Scenarios",
         "Versions",
@@ -41,11 +44,86 @@ def test_the_menu_lists_every_page(app):
     ]
 
 
-def test_data_lists_every_series(app):
-    visit(app, "data")
+def few_observations() -> pd.DataFrame:
+    """Two years of monthly figures for one count and one index."""
+    months = pd.date_range("2025-01-01", periods=24, freq="MS")
+    parts = [("medicaid_enrollment", ["PA", "OH"]), ("food_prices", ["northeast", "midwest"])]
+    return pd.concat(
+        pd.DataFrame({"series": series, "region": region, "period": months, "value": range(1, 25)})
+        for series, regions in parts
+        for region in regions
+    )
 
-    assert app.title[0].value == "Data"
-    assert len(app.dataframe[0].value) == len(CATALOGUE)
+
+@pytest.fixture
+def figures(monkeypatch):
+    """Serve the app a few series in place of the downloaded files."""
+    table = few_observations().assign(loaded_at=pd.Timestamp("2026-12-28"))
+
+    def read(path, *_, **__):
+        return table
+
+    st.cache_data.clear()
+    monkeypatch.setattr("forecaster.series.medicaid.load", read)
+    exists = Path.exists
+    monkeypatch.setattr(
+        Path,
+        "exists",
+        lambda path: path.name == "medicaid.csv" if path.parent.name == "data" else exists(path),
+    )
+    stat = Path.stat
+    monkeypatch.setattr(
+        Path,
+        "stat",
+        lambda path, **options: stat(APP if path.name == "medicaid.csv" else path, **options),
+    )
+    yield
+    st.cache_data.clear()
+
+
+def test_the_library_lists_every_series(app, figures):
+    visit(app, "library")
+
+    assert app.title[0].value == "Series library"
+    table = app.dataframe[0].value
+    assert len(table) == len(CATALOGUE)
+    assert table.loc["medicaid_enrollment", "Latest"] == pd.Timestamp("2026-12-01")
+
+
+def test_the_library_can_be_searched(app, figures):
+    visit(app, "library")
+    app.text_input[0].set_value("food price").run()
+
+    assert list(app.dataframe[0].value.index) == ["food_prices"]
+
+    app.text_input[0].set_value("nothing like this").run()
+    assert not app.exception
+    assert app.info[0].value.startswith("No series match")
+
+
+def test_chosen_series_are_compared_and_stay_chosen(app, figures):
+    app.session_state["compared"] = ["medicaid_enrollment", "food_prices", "rent_prices"]
+    visit(app, "compare")
+
+    assert app.multiselect[0].value == ["medicaid_enrollment", "food_prices", "rent_prices"]
+    assert "no figures to show" in app.info[0].value
+    assert "BLS.gov cannot vouch" in app.caption[-2].value
+    assert "retrieved" in app.caption[-2].value
+
+    app.multiselect[0].unselect("rent_prices").run()
+    app.segmented_control(key="compare_view").set_value("Together, as % change").run()
+    assert not app.exception
+    assert app.subheader[0].value.startswith("Change since")
+
+    visit(app, "library")
+    ticked = app.dataframe[0].value["Compare"]
+    assert set(ticked[ticked].index) == {"medicaid_enrollment", "food_prices"}
+
+
+def test_compare_asks_for_a_series_when_none_is_chosen(app):
+    visit(app, "compare")
+
+    assert app.info[0].value == "Choose at least one series."
 
 
 def test_how_it_works_lists_what_the_forecast_uses(app):

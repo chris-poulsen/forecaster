@@ -23,6 +23,7 @@ All on 24 December 2026.
 **26 December 2026, menu ([#42](https://github.com/chris-poulsen/forecaster/issues/42)).** The app
 now has five pages in two groups, Analyze and Forecast, to make room for stories. The events list
 moved from Overview to its own page, and a Data page lists every series.
+That page became the Series library in [project 12](12-many-series.md).
 
 ## Where it stands
 

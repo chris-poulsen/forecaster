@@ -46,7 +46,8 @@ Condensed map for agents. Code wins over this page; fix the page if they disagre
 | `backtest/snap.py` | `python -m forecaster.backtest.snap`; needs the files from `pull` |
 | `backtest/stories.py` | `python -m forecaster.backtest.stories`; with and without stories, and against stories at wrong dates; about 3 minutes |
 | `stories/inputs.py` | `phase_inputs(stories, days)`: 1 or 0 for each story being active or easing |
-| `series/catalogue.py` | `CATALOGUE`, `Series(id, name, unit, frequency, lag_days, category, source, terms_url, area)`, `CATEGORIES` |
+| `series/catalogue.py` | `CATALOGUE`, `Series(id, name, unit, frequency, lag_days, category, source, terms_url, area, combine, notice)`, `CATEGORIES` |
+| `series/library.py` | `search(query, topics)`, `values(observations, series, state)` (one state or national), `since_start(lines)`, `choose`, `slots`; names no series, so a catalogue entry is enough for the library and Compare pages |
 | `series/observations.py` | `validate`, `from_outcomes(series, df, period)`, `for_state(df, series, state)` (falls back to the census region), `known_as_of(df, as_of)` (delay from the catalogue) |
 | `series/sources.py` | `SOURCES`, `collect(folder)`: one failing source does not stop the others |
 | `series/bls.py` | `fetch` (needs `BLS_API_KEY`), `parse`, `load`; not seasonally adjusted |
@@ -56,7 +57,7 @@ Condensed map for agents. Code wins over this page; fix the page if they disagre
 | `warehouse.py` | `prepare`, `load`, `record_versions`, `load_observations`, `SCHEMA = "workspace.forecaster"`, `SMALLEST_SHARE = 0.9` |
 | `dashboard.py` | `total_series`, `change`, `event_ledger`, `events_by_period` |
 
-Outside the package: `app/streamlit_app.py` (menu in `MENU`; Overview and Events pages), `app/data_view.py` (Data page),
+Outside the package: `app/streamlit_app.py` (menu in `MENU`; Overview and Events pages), `app/library_view.py` (Series library page), `app/compare_view.py` (Compare page),
 `app/stories_view.py` (Stories page), `app/forecasts_view.py` (Forecasts page), `app/versions_view.py` (Versions page),
 `app/backtest_view.py` (Track record page), `app/series_picker.py` (series choice, colors and icons), `app/how_it_works.py` (plain-language page; update it when the logic changes),
 `app/export_backtest.py` (writes `app/backtest/*.csv`), `.github/workflows/{tests,weekly-load}.yml`.
@@ -95,6 +96,10 @@ key and value columns, `seen_at`, `removed`. It is append-only and cannot be reb
   to `waivers.REPORTS`.
 - `snap_time_limit_waiver` had little effect while the limit was suspended, April 2020 to June
   2023.
+- `Series.combine` says how areas make a national figure. A rate needs `weight` and an entry in
+  `targets.TARGETS`. `Series.notice` holds words the publisher requires; Compare shows them.
+- The list of compared series is `st.session_state["compared"]`. The library table takes a new key
+  after every tick, so that a tick never lands on another row.
 - New series go in `observations` only. Claims and SNAP also have their own tables because the
   app reads them.
 

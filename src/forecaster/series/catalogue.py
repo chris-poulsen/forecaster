@@ -36,6 +36,16 @@ class Series:
     terms_url: str
     area: str = "state"
     """``state``, or ``census region`` when the source publishes nothing smaller."""
+    combine: str = "add"
+    """How areas make one national figure: ``add`` a count, ``average`` a score or an index, or
+    ``weight`` a rate, which then needs an entry in ``forecaster.targets`` that says by what."""
+    notice: str = ""
+    """Words the publisher asks for wherever its figures are shown."""
+
+    @property
+    def title(self) -> str:
+        """The name without its fine print, for labels with little room."""
+        return self.name.split(",")[0]
 
     def __post_init__(self) -> None:
         if self.frequency not in ("week", "month", "quarter", "year"):
@@ -44,6 +54,8 @@ class Series:
             raise ValueError(f"{self.id}: unknown area {self.area!r}")
         if self.category not in CATEGORIES:
             raise ValueError(f"{self.id}: unknown category {self.category!r}")
+        if self.combine not in ("add", "average", "weight"):
+            raise ValueError(f"{self.id}: unknown way to combine areas {self.combine!r}")
         if self.lag_days < 0:
             raise ValueError(f"{self.id}: lag_days cannot be negative")
 
@@ -56,6 +68,14 @@ BEA = "U.S. Bureau of Economic Analysis, regional accounts"
 BEA_TERMS = "https://apps.bea.gov/API/_pdf/bea_api_tos.pdf"
 USDA_TERMS = "https://www.usda.gov/policies-and-links"
 BLS_TERMS = "https://www.bls.gov/developers/termsOfService.htm"
+BLS_NOTICE = (
+    "BLS.gov cannot vouch for the data or analyses derived from these data after the data have "
+    "been retrieved from BLS.gov."
+)
+BEA_NOTICE = (
+    "This product uses the Bureau of Economic Analysis (BEA) Data API but is not endorsed or "
+    "certified by BEA."
+)
 
 CATALOGUE = {
     series.id: series
@@ -89,6 +109,8 @@ CATALOGUE = {
             "labor market",
             BLS,
             BLS_TERMS,
+            combine="weight",
+            notice=BLS_NOTICE,
         ),
         Series(
             "employment",
@@ -99,6 +121,7 @@ CATALOGUE = {
             "labor market",
             BLS,
             BLS_TERMS,
+            notice=BLS_NOTICE,
         ),
         Series(
             "food_prices",
@@ -110,6 +133,8 @@ CATALOGUE = {
             BLS_PRICES,
             BLS_TERMS,
             "census region",
+            "average",
+            BLS_NOTICE,
         ),
         Series(
             "rent_prices",
@@ -121,6 +146,8 @@ CATALOGUE = {
             BLS_PRICES,
             BLS_TERMS,
             "census region",
+            "average",
+            BLS_NOTICE,
         ),
         Series(
             "energy_prices",
@@ -132,6 +159,8 @@ CATALOGUE = {
             BLS_PRICES,
             BLS_TERMS,
             "census region",
+            "average",
+            BLS_NOTICE,
         ),
         Series(
             "personal_income",
@@ -142,6 +171,7 @@ CATALOGUE = {
             "income and wages",
             BEA,
             BEA_TERMS,
+            notice=BEA_NOTICE,
         ),
         Series(
             "transfer_receipts",
@@ -152,6 +182,7 @@ CATALOGUE = {
             "benefit administration",
             BEA,
             BEA_TERMS,
+            notice=BEA_NOTICE,
         ),
         Series(
             "medicaid_benefits",
@@ -162,6 +193,7 @@ CATALOGUE = {
             "benefit administration",
             BEA,
             BEA_TERMS,
+            notice=BEA_NOTICE,
         ),
         Series(
             "medicaid_enrollment",
@@ -182,6 +214,7 @@ CATALOGUE = {
             "population and migration",
             BEA,
             BEA_TERMS,
+            notice=BEA_NOTICE,
         ),
         Series(
             "snap_time_limit_waiver",
@@ -192,6 +225,7 @@ CATALOGUE = {
             "benefit rules",
             "U.S. Department of Agriculture, ABAWD Waiver Status",
             USDA_TERMS,
+            combine="average",
         ),
     )
 }
