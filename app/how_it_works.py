@@ -364,8 +364,9 @@ def show() -> None:
     )
     st.dataframe(data_table(), hide_index=True, height="content")
     st.caption(
-        "The database also holds federal disaster declarations and a list of national SNAP rule "
-        "changes. Neither is used in SNAP forecasts yet."
+        "The database also holds federal disaster declarations, federal nutrition rules and a list "
+        "of national SNAP rule changes. You can see them on the **Events** page. None is used in "
+        "SNAP forecasts yet."
     )
 
     st.header("What comes next")
