@@ -1,6 +1,6 @@
 # 9. Forecast IDs
 
-**Status:** Built. The first ID in Databricks comes with the first weekly load after merging
+**Status:** Built. F-0001 was saved in Databricks on 28 December 2026
 ([issue #51](https://github.com/chris-poulsen/forecaster/issues/51),
 [milestone](https://github.com/chris-poulsen/forecaster/milestone/4))
 
@@ -32,7 +32,7 @@ ran it, listed on a Versions page.
 | Task | State |
 | --- | --- |
 | Tables, IDs and direction of scenarios | Built |
-| Base case saved by the weekly load | Built, not yet run against Databricks |
+| Base case saved by the weekly load | Running on Databricks |
 | Forecasts and Versions pages | Built |
 | Scores against real figures | Not started |
 | Scenarios | [Project 10](10-scenarios.md) |
