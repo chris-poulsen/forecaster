@@ -17,7 +17,7 @@ Last updated 29 December 2026.
 | [5. Markets and scenario app](05-markets-and-scenarios.md) | Not started, apart from groundwork | Depends on project 4 |
 | [6. Broaden the data](06-broaden-the-data.md) | In progress | Add related programs and older state rules |
 | [7. Forecast SNAP](07-forecast-snap.md) | First backtest run; no model is good enough yet | Measure how many people each rule change reaches |
-| [8. Events and stories](08-events-and-stories.md) | In progress. Four stories approved, and a first test found they do not improve the forecast. The ledger now lists every kind of event | Try one week of news |
+| [8. Events and stories](08-events-and-stories.md) | In progress. Four stories approved, and a first test found they do not improve the forecast. The ledger now lists every kind of event | Check the news trial's labels, then decide on a weekly feed |
 | [9. Forecast IDs](09-forecast-ids.md) | Built. F-0001 saved 28 December | Score forecasts against real figures |
 | [10. Scenarios](10-scenarios.md) | Five suggestions built | Suggest them on a schedule |
 | [11. More than one forecast series](11-more-series.md) | Built: unemployment added and saved on Databricks | A third series |

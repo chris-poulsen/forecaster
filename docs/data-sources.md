@@ -30,11 +30,11 @@ Do not add a Kalshi or Polymarket connector, or commit their data, until written
 
 ## News
 
-Checked on 26 December 2026. Only the Federal Register is loaded. See [project 8](projects/08-events-and-stories.md).
+Checked on 26 December 2026. Only the Federal Register is loaded weekly. See [project 8](projects/08-events-and-stories.md).
 
 | Source | Status | What we found |
 | --- | --- | --- |
-| [GDELT](https://gdeltproject.org/about) | Planned first | Free for any use, including redistribution, with a citation and a link to the project. Events since 1979. Headlines only since late September 2019, and no excerpts. |
+| [GDELT](https://gdeltproject.org/about) | Tried on [one week](projects/08-events-and-stories.md), not loaded | Free for any use, including redistribution, with a citation and a link to the project. Events since 1979. Headlines only since late September 2019, and no excerpts. |
 | [Federal Register](https://www.federalregister.gov/reader-aids/developer-resources/rest-api) | Loaded, [details below](#federal-nutrition-rules) | No key. Do not use its logos or seals. |
 | [Geopolitical Risk Index](https://www.matteoiacoviello.com/gpr.htm) | Planned, to check war phases | CC BY. Monthly since 1985, with 44 countries. Recent figures are revised. |
 | [UCDP](https://ucdp.uu.se/apidocs/) | License to confirm | Conflict events, updated monthly. Free, but needs a token on request. |
@@ -51,6 +51,14 @@ Store a headline, publisher and link. Do not copy article text.
 Accept weekly totals only, never records about individual people. Keep the data out of this public repository, along with anything that identifies the organization without its written permission.
 
 Run `python -m forecaster.pull` to download the loaded sources into `data/`, which Git ignores.
+
+## Unemployment claims in December 2026
+
+Cyberattacks on state unemployment systems, [reported from 9 December
+2026](https://www.pbs.org/newshour/nation/cyberattacks-hit-unemployment-claims-and-government-payroll-systems-in-multiple-states),
+stopped new claims in some states. In the file downloaded on 24 December, Maryland shows 2,194 for
+four weeks in a row, and Kansas and Maine repeat a week and have nothing later. Do not read a fall in claims that month as
+fewer people losing work, and expect a jump when systems reopen.
 
 ## Federal nutrition rules
 

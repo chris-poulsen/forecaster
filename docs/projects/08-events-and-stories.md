@@ -138,12 +138,41 @@ rules and proposals since 1998, loaded weekly. What we learned:
 - **Few would move SNAP.** Many are about school meals or record keeping. Finding the ones that
   matter, and how many people they reach, is still a person's or an AI's job.
 
+**29 December 2026, one week of news
+([#40](https://github.com/chris-poulsen/forecaster/issues/40)).** We filtered GDELT headlines from
+21 to 27 December 2026.
+
+| Step | Count |
+| --- | --- |
+| Articles in the week's files | 518,867 |
+| Mention a place in the US | 201,062 |
+| Headline matches words about benefits, jobs or prices | 3,819 |
+| After removing sports and similar false matches | 3,219 |
+| Groups of similar headlines | 727 |
+
+In a random sample of 100 groups, AI marked 35 as events that matter here. They covered 15 separate
+events. **No person has checked these labels yet**, so the 8 in 10 target is untested.
+
+- **News found events that official sources missed.** The biggest was a wave of cyberattacks on
+  state unemployment systems. Others were Virginia and Georgia delaying Medicaid work rules.
+- **It explains a fault in our own data.** Claims for some states repeat or are missing in December
+  2026 ([data sources](../data-sources.md#unemployment-claims-in-december-2026)).
+- **It found both ledger events dated that week:** the farm law and the executive order on SNAP.
+- **Matching words is not enough to group headlines.** One law was split across 17 of the 100
+  groups. AI has to do the grouping.
+- **It is cheap to filter.** The week's 2.2 GB took under a minute. We estimate that AI grouping and
+  labels would cost about $1 a week or less at December 2026 prices. We have not measured it.
+
+Limits: a holiday week is not typical, the word list decides what can be found, and only headlines
+were read. The files came from GDELT's own storage, and nothing was added to the app.
+
 ## Where it stands
 
 Stories explain the past on the Stories page, and no forecast uses them. The better lead is the date
 each rule starts and how many people it reaches in each state, which is the next step in
-[project 7](07-forecast-snap.md). A one-week trial of news comes next.
-A daily news feed should wait until events of some kind improve a forecast.
+[project 7](07-forecast-snap.md). The news trial shows that a weekly feed could
+fill gaps in the ledger. That is a reason to explain the past better, not evidence that it would
+improve a forecast.
 
 | Task | State |
 | --- | --- |
@@ -154,6 +183,6 @@ A daily news feed should wait until events of some kind improve a forecast.
 | [#39](https://github.com/chris-poulsen/forecaster/issues/39) Test on the SNAP forecast | Done. Phases made it worse |
 | [#70](https://github.com/chris-poulsen/forecaster/issues/70) Every kind of event in the ledger | Done |
 | [#71](https://github.com/chris-poulsen/forecaster/issues/71) Rules from the Federal Register | Done |
-| [#40](https://github.com/chris-poulsen/forecaster/issues/40) Try GDELT on one week of news | Not started |
+| [#40](https://github.com/chris-poulsen/forecaster/issues/40) Try GDELT on one week of news | Run. A person still has to check 100 labels |
 
 Stories in the app, daily updates and uploaded events come later, and depend on those results.
