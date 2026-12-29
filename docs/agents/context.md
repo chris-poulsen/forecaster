@@ -5,7 +5,7 @@ Condensed map for agents. Code wins over this page; fix the page if they disagre
 ## State
 
 - Real: loaders (FEMA, claims, SNAP, BLS, BEA, Medicaid, SNAP waivers), SNAP rule changes list, weekly Databricks load, explorer app with SNAP and unemployment backtest results in each forecast's Track record, saved forecasts with serial IDs, whose base case and range come from `method.py` (decision 0010).
-- Forecast series: SNAP households and the unemployment rate, listed in `targets.py` (decision 0009). Both use the one method in `method.py`. Each has its own scenarios. Stories cover SNAP only.
+- Forecast series: SNAP households, the unemployment rate, initial claims (weekly) and personal income (quarterly), listed in `targets.py` (decisions 0009 and 0012). All use the one method in `method.py`. SNAP and the unemployment rate have scenarios and a track record. Stories cover SNAP only.
 - Synthetic only: impact estimate, scenario, backtest, demo.
 - Real but not good enough to use: monthly SNAP backtest. "No change" beats every model since 2020.
 - Absent: market connectors, scheduled scenario suggestions, forecast scores, drivers in the base case, news, a forecast's own approval of the stories it uses.
@@ -17,7 +17,7 @@ Condensed map for agents. Code wins over this page; fix the page if they disagre
 
 | Path | Key symbols |
 | --- | --- |
-| `targets.py` | `Target`, `TARGETS`, `history(observations, target)`, `actual(outcomes, target, state)`, `combine(values, target, state, weights)`; rates are weighted by labor force and need a `weight` column |
+| `targets.py` | `Target` (`frequency`, `ahead`, `period(day)`, `format`), `TARGETS`, `history(observations, target)`, `actual(outcomes, target, state)`, `combine(values, target, state, weights)`; rates are weighted by labor force and need a `weight` column |
 | `method.py` | `prepare(table, frequency)`, `run(history, frequency, steps)` -> `Result(method, values, misses, tested)`, `METHODS`: tests simple methods on any series, picks one, gives an 80% range |
 | `own_data.py` | `read_table`, `columns`, `check` -> `Figures`, `forecast` -> `Version`, `to_file`, `from_file`: figures a person uploads; raises `Problem` with text to show. Never store, cache or log them (decision 0011) |
 | `season.py` | `factors(history, frequency)`, `carry_forward(history, ahead, frequency)`: usual swing, median of 5 years; `CYCLE`, `STEP` by frequency |
@@ -91,6 +91,8 @@ key and value columns, `seen_at`, `removed`. It is append-only and cannot be reb
 ## Traps
 
 - `transfer_receipts` includes SNAP benefits, so it cannot be used to explain SNAP.
+- In forecast tables and `targets`, `month` is the first day of the period, which may be a week or a
+  quarter. Scenarios and `backtest/monthly.py` work only for monthly series.
 - Two functions are named `known_as_of`: `outcomes` takes `lag_days`, `series` reads the
   catalogue.
 - `medicaid_enrollment` is people each month, and `medicaid_benefits` is spending each quarter.

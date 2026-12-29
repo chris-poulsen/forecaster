@@ -23,8 +23,8 @@ OPEN = "open_forecast"
 """The series whose page was opened last."""
 PARAMETER = "series"
 FORECAST, SCENARIOS, RECORD, VERSIONS = "Forecast", "Scenarios", "Track record", "Versions"
-COLUMNS = 3
-SPARK_MONTHS = 36
+COLUMNS = 2
+SPARK_YEARS = 3
 METHOD_TITLES = {method.id: method.title for method in METHODS}
 
 
@@ -60,19 +60,20 @@ def tile(target: Target, state: str, outcomes, versions: list[Forecast], answers
             st.caption("No figures for this state.")
         else:
             latest = series.index[-1]
-            earlier = series.get(latest - pd.DateOffset(years=1))
+            earlier = series.get(latest - target.year)
             change = None
             if earlier:
                 moved = series.iloc[-1] - earlier
                 change = f"{moved:+.1f} points" if target.is_rate else f"{moved / earlier:+.1%}"
                 change += " in a year"
+            when = target.period(latest)
             st.metric(
-                f"{latest:%B %Y}",
+                when[0].upper() + when[1:],
                 target.format(series.iloc[-1]),
                 change,
                 # Neither direction is good or bad in itself.
                 delta_color="off",
-                chart_data=series.iloc[-SPARK_MONTHS:].tolist(),
+                chart_data=series.iloc[-SPARK_YEARS * target.per_year :].tolist(),
             )
         if versions:
             forecast = versions[-1]

@@ -39,7 +39,15 @@ from forecaster.outcomes import claims, snap  # noqa: E402
 from forecaster.series import bea, bls, medicaid, sources, waivers  # noqa: E402
 from forecaster.states import STATES  # noqa: E402
 from forecaster.stories import store  # noqa: E402
-from forecaster.targets import SNAP, TARGETS, UNEMPLOYMENT, Target, actual, history  # noqa: E402
+from forecaster.targets import (  # noqa: E402
+    CLAIMS,
+    SNAP,
+    TARGETS,
+    UNEMPLOYMENT,
+    Target,
+    actual,
+    history,
+)
 
 SECRETS = ("DATABRICKS_HOST", "DATABRICKS_HTTP_PATH", "DATABRICKS_TOKEN")
 # The length of each date range in months.
@@ -166,15 +174,20 @@ def read_databricks(settings: dict) -> dict[str, pd.DataFrame]:
     return tables
 
 
-def rate_history(observations: pd.DataFrame) -> dict[str, pd.DataFrame]:
-    """Return the history of each rate that has figures. SNAP has a table of its own."""
+def forecast_histories(observations: pd.DataFrame) -> dict[str, pd.DataFrame]:
+    """Return the history of each forecast series in the shared table. SNAP has its own."""
     found = {}
     for target in TARGETS.values():
-        if target.is_rate:
+        if target is not SNAP:
             table = history(observations, target)
             if not table.empty:
                 found[target.series] = table
     return found
+
+
+def claims_history(weekly: pd.DataFrame) -> pd.DataFrame:
+    """Return the claims table in the shape of a forecast series."""
+    return weekly.rename(columns={"week": "month"})
 
 
 def query_observations(
@@ -225,13 +238,14 @@ def read_observations(series: tuple[str, ...], since: pd.Timestamp | None = None
     return table if since is None else table[table["period"] >= since]
 
 
-def read_rates(settings: dict) -> dict[str, pd.DataFrame]:
-    """Read the rates from the shared table. Without it, the rest of the app still works."""
-    wanted = tuple(s for t in TARGETS.values() if t.is_rate for s in (t.series, t.weight))
+def read_shared(settings: dict) -> dict[str, pd.DataFrame]:
+    """Read the forecast series in the shared table. Without it, the rest of the app still works."""
+    shared = [t for t in TARGETS.values() if t not in (SNAP, CLAIMS)]
+    wanted = tuple(s for t in shared for s in (t.series, t.weight) if s)
     try:
-        return rate_history(query_observations(settings, wanted))
+        return forecast_histories(query_observations(settings, wanted))
     except Exception:
-        logging.exception("Could not load the rates")
+        logging.exception("Could not load the shared series")
         return {}
 
 
@@ -246,7 +260,7 @@ def load() -> tuple[dict[str, pd.DataFrame], pd.DataFrame]:
             if measure.table in tables:
                 frame = tables[measure.table]
                 frame[measure.period] = pd.to_datetime(frame[measure.period])
-        tables |= read_rates(settings)
+        tables |= read_shared(settings)
     else:
         data = ROOT / "data"
         tables = {
@@ -254,10 +268,13 @@ def load() -> tuple[dict[str, pd.DataFrame], pd.DataFrame]:
             "snap_households": snap.load(data / "snap.zip"),
         }
         if (data / "bls.json").exists():
-            tables |= rate_history(bls.load(data / "bls.json"))
+            tables |= forecast_histories(bls.load(data / "bls.json"))
+        if (data / "SQINC.zip").exists():
+            tables |= forecast_histories(bea.load(data))
         declarations = pd.read_csv(
             data / "fema_declarations.csv", dtype=str, usecols=dashboard.DECLARATION_COLUMNS
         )
+    tables[CLAIMS.series] = claims_history(tables["unemployment_claims"])
     return tables, dashboard.event_ledger(declarations)
 
 

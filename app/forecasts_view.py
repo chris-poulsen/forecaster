@@ -9,11 +9,14 @@ import series_look
 import streamlit as st
 
 from forecaster.forecasts.record import Case, Forecast
-from forecaster.targets import ALL_STATES, Target, actual, combine, weights
+from forecaster.scenarios import load_all
+from forecaster.series import CATALOGUE
+from forecaster.targets import ALL_STATES, TARGETS, Target, actual, combine, weights
 
 ACTUAL_COLOR = "#8a8f98"
 KIND_NAMES = {"base": "Base case", "upside": "Upside (higher)", "downside": "Downside (lower)"}
-HISTORY_MONTHS = 36
+HISTORY_YEARS = 3
+HOVER_DATES = {"week": "Week of %-d %b %Y", "month": "%b %Y", "quarter": "Q%q %Y"}
 MOST_SCENARIOS = 2
 
 
@@ -100,6 +103,11 @@ def chart(
     the scenarios that have them.
     """
     number = "%{y:.1f}%" if target.is_rate else "%{y:,.0f}"
+    if target.dollars:
+        number = "%{y:$.4s}"
+        happened, base = happened * target.dollars, base * target.dollars
+        scenarios = {name: values * target.dollars for name, values in scenarios.items()}
+        bands = {name: limits * target.dollars for name, limits in (bands or {}).items()}
     figure = go.Figure(
         go.Scatter(
             x=happened.index,
@@ -115,6 +123,7 @@ def chart(
             x=[*limits.index, *limits.index[::-1]],
             y=[*limits["high"], *limits["low"][::-1]],
             fill="toself",
+            mode="lines",
             fillcolor=shade(target.color),
             line={"width": 0},
             hoverinfo="skip",
@@ -138,7 +147,12 @@ def chart(
             hovertemplate=number,
         )
     scale = {"ticksuffix": "%"} if target.is_rate else {"tickformat": "~s"}
-    return layout(figure, rangemode="tozero", **scale)
+    if target.dollars:
+        scale = {"tickformat": "$~s"}
+    # Income is far from zero, so starting there would hide where it is heading.
+    layout(figure, rangemode="normal" if target.dollars else "tozero", **scale)
+    figure.update_xaxes(hoverformat=HOVER_DATES[target.frequency])
+    return figure
 
 
 def shading(bands: dict[str, pd.DataFrame], chosen: list[str], state: str) -> str:
@@ -154,11 +168,16 @@ def shading(bands: dict[str, pd.DataFrame], chosen: list[str], state: str) -> st
 
 
 def described(forecast: Forecast) -> str:
-    return f"{forecast.id}, made {forecast.as_of:%-d %b %Y}, data to {forecast.data_to:%B %Y}"
+    data_to = TARGETS[forecast.series].period(forecast.data_to)
+    return f"{forecast.id}, made {forecast.as_of:%-d %b %Y}, data to {data_to}"
 
 
 def history_of(target: Target, state: str, outcomes: pd.DataFrame) -> pd.Series:
-    return actual(outcomes, target, state).iloc[-HISTORY_MONTHS:]
+    return actual(outcomes, target, state).iloc[-HISTORY_YEARS * target.per_year :]
+
+
+def has_suggestions(target: Target) -> bool:
+    return any(scenario.series == target.series for scenario in load_all())
 
 
 def show(state: str, target: Target, outcomes: pd.DataFrame, store, saved: list[Forecast]) -> None:
@@ -208,7 +227,7 @@ def show(state: str, target: Target, outcomes: pd.DataFrame, store, saved: list[
         st.plotly_chart(figure, config={"displayModeBar": False}, key=f"chart_{target.series}")
         st.caption(
             "The solid colored line is the base case, the likeliest path. Figures after "
-            f"{forecast.data_to:%B %Y} were not known when this forecast was made."
+            f"{target.period(forecast.data_to)} were not known when this forecast was made."
             + shading(bands, chosen, state)
         )
 
@@ -221,7 +240,7 @@ def show(state: str, target: Target, outcomes: pd.DataFrame, store, saved: list[
                 f"**{forecast.id} {case.label}** · {KIND_NAMES[case.kind]}{compared}  \n"
                 f"**{case.title}.** {case.description}"
             )
-        if not scenarios:
+        if not scenarios and has_suggestions(target):
             st.caption("No scenario is saved yet. Choose **Scenarios** above to see suggestions.")
         limits = {
             label: band(values, target, state, outcomes, forecast.data_to)
@@ -236,8 +255,9 @@ def show(state: str, target: Target, outcomes: pd.DataFrame, store, saved: list[
                         "series": target.series,
                         "kind": "base case" if label == "Base" else "what if",
                         "state": state,
-                        "month": values.index.date,
+                        target.frequency: values.index.date,
                         "value": values.to_numpy(),
+                        "unit": CATALOGUE[target.series].unit,
                         "low": limits[label]["low"].reindex(values.index).to_numpy(),
                         "high": limits[label]["high"].reindex(values.index).to_numpy(),
                     }

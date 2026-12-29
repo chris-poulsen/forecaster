@@ -222,7 +222,7 @@ def show(state: str, read: Reader, store, ranges: dict[str, int | None], default
         draw_separately(state, happened, ahead, styles)
     if ahead:
         st.caption(
-            "Thick lines are saved base cases. They assume that nothing changes, and are not yet "
+            "Thick lines are saved base cases. They come from simple methods, and are not yet "
             "accurate enough to plan with. Open one from the **Forecasts** page for the details."
         )
     st.caption(sources(list(happened), observations))

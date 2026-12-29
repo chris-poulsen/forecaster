@@ -130,7 +130,8 @@ def test_how_it_works_lists_what_the_forecast_uses(app):
     assert app.title[0].value == "How it works"
     used = app.dataframe[0].value.set_index("Data")["Used in forecasts?"]
     assert used["Households receiving SNAP"] == "Forecast target"
-    assert used["Initial unemployment claims"] == "Being tested"
+    assert used["Initial unemployment claims"] == "Forecast target"
+    assert used["Personal income"] == "Forecast target"
     assert used["Rent prices"] == "Not yet"
 
 
