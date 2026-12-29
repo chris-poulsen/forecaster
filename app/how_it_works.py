@@ -90,8 +90,8 @@ def overview() -> str:
         [
             step("1. Collect", "Every week, download public figures from government agencies."),
             step("2. Store", "Keep them in one database, with every version we have seen."),
-            step("3. Forecast", "Use past patterns to estimate the months ahead."),
-            step("4. Test", "Check the method on past months, where the answer is known."),
+            step("3. Forecast", "Use past patterns to estimate what comes next."),
+            step("4. Test", "Check the method on the past, where the answer is known."),
             step("5. Show", "Share the results in this app, including the misses."),
         ]
     )
@@ -238,14 +238,15 @@ def show() -> None:
     st.title("How it works")
     st.markdown(
         "Forecaster estimates where a number is heading by learning from how it moved before. "
-        "It forecasts two numbers by state: how many households receive SNAP, the food "
-        "assistance program once called food stamps, and the unemployment rate. Each is built "
-        "the same way, so more can be added."
+        "It forecasts four numbers by state: how many households receive SNAP, the food "
+        "assistance program once called food stamps; the unemployment rate; new unemployment "
+        "claims, which are applications for unemployment pay; and personal income. Each is "
+        "built the same way, so more can be added."
     )
     st.info(
-        "Forecasts of future months are still very simple. SNAP is expected to stay where it is. "
-        "Unemployment is too, apart from its usual rise and fall with the time of year. Nothing "
-        "else we tested was clearly more accurate."
+        "Forecasts are still very simple. SNAP is expected to stay where it is. The unemployment "
+        "rate and claims are too, apart from their usual rise and fall with the time of year. "
+        "Personal income is expected to keep growing as it did over the last year."
     )
 
     st.header("The big picture")
@@ -258,8 +259,15 @@ def show() -> None:
     st.markdown(
         "\n".join(f"- **{method.title}.** {method.explained}" for method in METHODS)
         + "\n\nThe range is meant to hold 8 in 10 outcomes. In tests two years ahead it held about "
-        "7 in 10 for SNAP and unemployment, and fewer in a shock such as 2020. A series with too "
-        "short a history gets no range."
+        "7 in 10 for SNAP and the unemployment rate, and fewer in a shock such as 2020. A series "
+        "with too short a history gets no range."
+    )
+
+    st.markdown(
+        "**How far ahead** depends on how often figures arrive: two years for monthly figures, "
+        "one year for claims, which are weekly, and one year for personal income, which comes "
+        "every 3 months. Claims jump around from week to week, and their forecast starts from "
+        "the latest week alone, so one unusual week can move the whole year."
     )
 
     st.header("Your own numbers")
@@ -290,7 +298,7 @@ def show() -> None:
     st.html(status(True))
     st.markdown(
         "We also test methods that use other information, on past months only. They have not been "
-        "accurate enough to use for future months.\n\n"
+        "accurate enough to use for SNAP or the unemployment rate.\n\n"
         "**First, make a simple estimate.** Take the same month last year and adjust it for how "
         "things have changed since. The numbers here are made up."
     )
@@ -343,8 +351,9 @@ def show() -> None:
         "Every method also has to beat a very simple rival: assuming that nothing changes. For "
         "SNAP, averaged over every state and year tested, none has. For unemployment, adding "
         "the usual swing of the year to that rival cuts its error from about 15% to 10%, and "
-        "nothing else tried does better. **Track record**, on each forecast's page, shows the "
-        "scores for each state.\n\n"
+        "nothing else tried does better. For claims and personal income, the method picked also "
+        "did better than assuming no change. **Track record**, on the SNAP and unemployment rate "
+        "pages, shows the scores for each state.\n\n"
         "One caution: agencies correct their figures later, and the tests use the corrected "
         "ones. Real forecasts would probably do a little worse."
     )
@@ -371,8 +380,9 @@ def show() -> None:
     )
     st.dataframe(data_table(), hide_index=True, height="content")
     st.caption(
-        "The database also holds federal disaster declarations and a list of national SNAP rule "
-        "changes. Neither is used in SNAP forecasts yet."
+        "The database also holds federal disaster declarations, federal nutrition rules and a list "
+        "of national SNAP rule changes. You can see them on the **Events** page. None is used in "
+        "SNAP forecasts yet."
     )
 
     st.header("What comes next")

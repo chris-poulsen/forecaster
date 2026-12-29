@@ -1,16 +1,26 @@
 """The series that are forecast, and everything that differs between them.
 
 Code that saves, adds up, words or draws a forecast reads it from here, so that another series is
-one more entry in ``TARGETS``. Each needs monthly figures by state. Scenarios for it are files in
-``scenarios/library`` that name it, and they are optional.
+one more entry in ``TARGETS``. Each needs weekly, monthly or quarterly figures by state, as its
+entry in the series catalogue says. Scenarios for it are files in ``scenarios/library`` that name
+it. They are optional, and only monthly series can have them.
+
+In the tables of figures and forecasts, the column ``month`` holds the first day of each period,
+whatever its length.
 """
 
 from dataclasses import dataclass
+from datetime import date
 
 import pandas as pd
 
+from forecaster.season import CYCLE
+from forecaster.series.catalogue import CATALOGUE
 from forecaster.states import CENSUS_REGIONS, STATES
 
+AHEAD = {"week": 52, "month": 24, "quarter": 4}
+"""Periods a base case covers. Quarterly figures stop at a year, because "Like last year" would
+repeat the same level in a second one."""
 ALL_STATES = "US"
 NATIONAL = frozenset(state for states in CENSUS_REGIONS.values() for state in states)
 """The 50 states and DC, which a national rate covers."""
@@ -38,13 +48,50 @@ class Target:
     which each state's share of a combined rate is worked out."""
     seasonal: bool = False
     """Whether the figures swing with the time of year enough to hide what an event did."""
+    dollars: int = 0
+    """Dollars that one unit of the figures stands for. 0 when they are not money."""
 
     @property
     def is_rate(self) -> bool:
         return self.weight is not None
 
+    @property
+    def frequency(self) -> str:
+        """``week``, ``month`` or ``quarter``."""
+        return CATALOGUE[self.series].frequency
+
+    @property
+    def ahead(self) -> int:
+        return AHEAD[self.frequency]
+
+    @property
+    def per_year(self) -> int:
+        return CYCLE[self.frequency]
+
+    @property
+    def year(self) -> pd.DateOffset:
+        """The step back to the same time a year earlier."""
+        return pd.DateOffset(weeks=52) if self.frequency == "week" else pd.DateOffset(years=1)
+
+    def period(self, day: date) -> str:
+        """Name the period that starts on ``day``, in the middle of a sentence."""
+        if self.frequency == "week":
+            return f"the week of {day:%-d %B %Y}"
+        if self.frequency == "quarter":
+            last = pd.Timestamp(day) + pd.DateOffset(months=2)
+            return f"{day:%B} to {last:%B %Y}"
+        return f"{day:%B %Y}"
+
     def format(self, value: float) -> str:
-        return f"{value:.1f}%" if self.is_rate else f"{value:,.0f}"
+        if self.is_rate:
+            return f"{value:.1f}%"
+        if not self.dollars:
+            return f"{value:,.0f}"
+        amount = value * self.dollars
+        for size, name in ((1e12, "trillion"), (1e9, "billion"), (1e6, "million")):
+            if abs(amount) >= size:
+                return f"${amount / size:,.3g} {name}"
+        return f"${amount:,.0f}"
 
     def approximately(self, value: float) -> str:
         """Round so that a what-if does not look exact."""
@@ -81,7 +128,39 @@ UNEMPLOYMENT = Target(
     seasonal=True,
 )
 
-TARGETS = {target.series: target for target in (SNAP, UNEMPLOYMENT)}
+CLAIMS = Target(
+    series="initial_claims",
+    name="Unemployment claims",
+    noun="new unemployment claims",
+    figures="unemployment claims figures",
+    forecast_type="Initial unemployment claims, weekly, not seasonally adjusted",
+    assumes="It assumes no new recession, pandemic or large layoffs.",
+    source_note="Source: U.S. Department of Labor.",
+    color="#d9581a",
+    icon=":material/assignment:",
+    seasonal=True,
+)
+
+INCOME = Target(
+    series="personal_income",
+    name="Personal income",
+    noun="personal income",
+    figures="personal income figures",
+    forecast_type="Personal income, quarterly, seasonally adjusted at a yearly rate",
+    assumes=(
+        "Figures are yearly rates and are not adjusted for inflation. It assumes no new "
+        "recession, pandemic or one-time government payments."
+    ),
+    source_note=(
+        "Source: U.S. Bureau of Economic Analysis. This product uses the Bureau of Economic "
+        "Analysis (BEA) Data API but is not endorsed or certified by BEA."
+    ),
+    color="#00a386",
+    icon=":material/payments:",
+    dollars=1000,
+)
+
+TARGETS = {target.series: target for target in (SNAP, UNEMPLOYMENT, CLAIMS, INCOME)}
 """In the order they are shown everywhere."""
 
 

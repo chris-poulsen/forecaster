@@ -4,7 +4,7 @@ from collections.abc import Iterable
 
 import pandas as pd
 
-from forecaster.events import fema, policy
+from forecaster.events import fema, policy, rules
 from forecaster.stories import Story, StoryEvent
 from forecaster.stories.story import from_policy
 
@@ -12,6 +12,12 @@ ALL_STATES = "US"
 EXTRA_COLUMNS = ["declarationTitle"]
 DECLARATION_COLUMNS = fema.COLUMNS + EXTRA_COLUMNS
 DISASTERS = "disasters and weather"
+RULE_KINDS = {
+    "final": "New rule",
+    "proposed": "Proposed rule",
+    "withdrawn": "Rule withdrawn",
+    "delayed": "Rule delayed",
+}
 FEMA_PAGE = "https://www.fema.gov/disaster/declarations"
 
 
@@ -76,12 +82,16 @@ def event_ledger(declarations: pd.DataFrame) -> pd.DataFrame:
 
 
 def all_events(
-    declarations: pd.DataFrame, stories: Iterable[Story], changes: Iterable[policy.PolicyChange]
+    declarations: pd.DataFrame,
+    stories: Iterable[Story],
+    changes: Iterable[policy.PolicyChange],
+    federal: Iterable[rules.Rule] = (),
 ) -> pd.DataFrame:
     """Return every event the project holds, newest first, with the stories each belongs to.
 
     ``declarations`` comes from ``event_ledger``. An event in several stories, or in a story and
     the list of SNAP rule changes, is one row. One that was replaced before it began says so.
+    A federal rule that another event links to is left out, because that event describes it.
     """
     stories, changes = list(stories), list(changes)
     replaced = {change.replaces: change.announced for change in changes if change.replaces}
@@ -111,6 +121,23 @@ def all_events(
         ],
         columns=["began", "known", "state", "title", "type", "source", "link", "story"],
     )
+    links = {report.url.rstrip("/") for event in single.values() for report in event.reports}
+    published = pd.DataFrame(
+        [
+            {
+                "began": pd.Timestamp(rule.starts),
+                "known": pd.Timestamp(rule.published),
+                "state": ALL_STATES,
+                "title": f"{RULE_KINDS[rule.kind]}: {rule.title}",
+                "type": "Benefit rules",
+                "source": "Federal Register",
+                "link": rule.link,
+                "story": [],
+            }
+            for rule in federal
+            if not any(rule.id in link for link in links)
+        ]
+    )
     incidents: dict[str, list[str]] = {}
     for story in stories:
         for incident in story.fema_incidents:
@@ -126,7 +153,7 @@ def all_events(
             for title, kind in zip(declarations["title"], declarations["type"], strict=True)
         ],
     ).drop(columns=["declared", "incident"])
-    both = [part for part in (dated, disasters) if len(part)]
+    both = [part for part in (dated, published, disasters) if len(part)]
     ledger = pd.concat(both, ignore_index=True) if both else dated
     return ledger.sort_values("began", ascending=False, kind="stable", ignore_index=True)
 

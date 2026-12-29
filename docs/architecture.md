@@ -36,7 +36,7 @@ Loaded data is not committed to GitHub. The exceptions are the saved test result
 
 ## The forecasts in the app
 
-SNAP households and the unemployment rate are forecast from their own past figures. The weekly
+SNAP households, the unemployment rate, unemployment claims and personal income are forecast from their own past figures. The weekly
 load tests simple methods, picks one and saves the result with a range
 ([how](forecasts.md#the-base-case)). The Your own numbers page uses the same method on an upload,
 tests public series against it ([how](forecasts.md#public-series-against-a-persons-own-figures)) and

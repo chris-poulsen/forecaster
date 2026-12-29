@@ -182,7 +182,10 @@ def show(state: str, target: Target) -> None:
     region = EVERY_STATE if state == ALL_STATES else state
     files = [folder(target) / "errors.csv", folder(target) / "paths.csv"]
     if not all(file.exists() for file in files):
-        st.info(f"The {target.noun} forecasts have not been tested on past data yet.")
+        st.info(
+            f"There is no state by state track record for {target.noun} yet. The method was "
+            "still tested on past figures. **Forecast** says how it did."
+        )
         return
     errors, paths = load(folder(target), max(file.stat().st_mtime for file in files))
     errors = errors[errors["region"] == region]

@@ -12,6 +12,8 @@ import pandas as pd
 
 from forecaster.forecasts.record import VALUE_COLUMNS, Case, Forecast, forecast_id
 from forecaster.forecasts.store import FileStore, TableStore
+from forecaster.series.catalogue import CATALOGUE
+from forecaster.series.observations import STARTS
 
 Store = FileStore | TableStore
 
@@ -32,7 +34,11 @@ def code_version() -> str:
         return "unknown"
 
 
-def check_values(values: pd.DataFrame) -> pd.DataFrame:
+def frequency_of(series: str) -> str:
+    return CATALOGUE[series].frequency if series in CATALOGUE else "month"
+
+
+def check_values(values: pd.DataFrame, frequency: str = "month") -> pd.DataFrame:
     """Return the values with every column, or raise ValueError if they cannot be saved."""
     missing = {"region", "month", "mid"} - set(values.columns)
     if missing:
@@ -45,8 +51,8 @@ def check_values(values: pd.DataFrame) -> pd.DataFrame:
         raise ValueError("every estimate must be a number that is not negative")
     if (table["low"] > table["mid"]).any() or (table["high"] < table["mid"]).any():
         raise ValueError("a range must contain its estimate")
-    if not table["month"].dt.is_month_start.all():
-        raise ValueError("each month is named by its first day")
+    if not STARTS[frequency](pd.DatetimeIndex(table["month"])).all():
+        raise ValueError(f"each {frequency} is named by its first day")
     return table.sort_values(["region", "month"], ignore_index=True)
 
 
@@ -82,7 +88,7 @@ def save(
     owner: str = "public",
 ) -> Forecast:
     """Save a new forecast with its base case, and return it with its number."""
-    values = check_values(values)
+    values = check_values(values, frequency_of(series))
     now = datetime.now(UTC)
     forecast = Forecast(
         ref=uuid.uuid4().hex,
@@ -131,7 +137,7 @@ def add_scenario(
     forecast = find(store, number)
     cases = store.cases(forecast.ref)
     base = next(case for case in cases if case.kind == "base")
-    values = check_values(values)
+    values = check_values(values, frequency_of(forecast.series))
     kind = direction(values, store.values(base.ref))
     rank = 1 + max((case.rank for case in cases if case.kind == kind), default=0)
     now = datetime.now(UTC)

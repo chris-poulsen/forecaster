@@ -16,7 +16,7 @@ record of similar past events says what it would do.
 | Explore that data in the app | Works |
 | See how past SNAP and unemployment forecasts did, in the app | Works, not accurate enough to plan with |
 | Run a forecast and backtest on made-up data | Works, as a demonstration only |
-| See saved SNAP and unemployment forecasts and their IDs, in the app | Works, for base cases from simple methods, with a range |
+| See saved forecasts of SNAP, the unemployment rate, unemployment claims and personal income, and their IDs, in the app | Works, for base cases from simple methods, with a range |
 | Forecast your own numbers from a spreadsheet, in the app | Works, from past figures and your plans |
 | Forecast a real upcoming event | Not built yet |
 | Get live probabilities from a prediction market | Not built yet |
@@ -61,7 +61,7 @@ happen next. The state you pick stays selected as you move between pages.
 | --- | --- |
 | Overview | Chart SNAP households, the unemployment rate or unemployment claims, change the dates, smooth the line, and hover over the orange markers to see which disasters began then |
 | Stories | See every story's phases beside SNAP households, then read one: what caused each phase, how it could affect SNAP, and what the AI was unsure about. There are four, all drafted by AI. Under **Review** you can approve one or several, or undo an approval. No forecast uses them, because a first test found that they did not help |
-| Events | Filter and search every event the project holds: disasters, SNAP rule changes and the events behind each story. Dates still to come are at the top |
+| Events | Filter and search every event the project holds: disasters, federal nutrition rules, SNAP rule changes and the events behind each story. Dates still to come are at the top |
 | Series library | Search every series the project loads by name, topic or source, see its last three years and how late it is published, and tick up to six to compare |
 | Compare | See the chosen series for a state or all states together, each on its own scale or all as % change from the first date they share. Saved base cases appear for series that have one |
 | Forecasts | See every forecast with its latest figure, find one by name or ID, and open its page |

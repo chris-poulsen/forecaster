@@ -12,32 +12,33 @@ import pandas as pd
 from forecaster import method
 from forecaster.forecasts import book
 from forecaster.forecasts.record import Forecast
+from forecaster.series.observations import LENGTHS
 from forecaster.targets import SNAP, Target
 
-MONTHS_AHEAD = 24
 STALE_AFTER = 6
 """A state with no figure in this many months before the latest one is left out."""
 
 
-def forecast(outcomes: pd.DataFrame, read_at: datetime) -> method.Result:
-    """Forecast each state over the months after the latest one known.
+def forecast(outcomes: pd.DataFrame, read_at: datetime, target: Target = SNAP) -> method.Result:
+    """Forecast each state over the periods after the latest one known.
 
-    A month that had not ended when the data was read is ignored.
+    A period that had not ended when the data was read is ignored.
     """
     today = pd.Timestamp(read_at.date())
     month = pd.to_datetime(outcomes["month"])
-    known = outcomes.assign(period=month)[month + pd.DateOffset(months=1) <= today]
+    ended = month + LENGTHS[target.frequency] <= today
+    known = outcomes.assign(period=month)[ended]
     if known.empty:
         raise ValueError("there are no figures to forecast from")
     latest = known.groupby("region")["period"].max()
     current = latest.index[latest > latest.max() - pd.DateOffset(months=STALE_AFTER)]
-    history = method.prepare(known[known["region"].isin(current)], "month")
-    return method.run(history, "month", MONTHS_AHEAD)
+    history = method.prepare(known[known["region"].isin(current)], target.frequency)
+    return method.run(history, target.frequency, target.ahead)
 
 
 def why(data_to: date, previous: Forecast | None, target: Target, chosen: method.Method) -> str:
     """Say what led to a new version."""
-    month = f"{data_to:%B %Y}"
+    month = target.period(data_to)
     if previous is None:
         return f"First saved version, with {target.figures} to {month}."
     switched = ""
@@ -62,9 +63,9 @@ def update(
     Returns None when the latest saved forecast already says the same, so running this again
     adds nothing.
     """
-    result = forecast(outcomes, read_at)
-    values = book.check_values(result.values.rename(columns={"period": "month"}))
-    data_to = (values["month"].min() - pd.DateOffset(months=1)).date()
+    result = forecast(outcomes, read_at, target)
+    values = book.check_values(result.values.rename(columns={"period": "month"}), target.frequency)
+    data_to = (values["month"].min() - LENGTHS[target.frequency]).date()
     saved = [f for f in store.forecasts() if f.series == target.series]
     previous = saved[-1] if saved else None
     reason = why(data_to, previous, target, result.method)
