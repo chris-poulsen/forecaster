@@ -61,7 +61,8 @@ happen next. The state you pick stays selected as you move between pages.
 | Overview | Chart SNAP households, the unemployment rate or unemployment claims, change the dates, smooth the line, and hover over the orange markers to see which disasters began then |
 | Stories | See every story's phases beside SNAP households, then read one: what caused each phase, how it could affect SNAP, and what the AI was unsure about. There are four, all drafted by AI. Under **Review** you can approve one or several, or undo an approval. No forecast uses them, because a first test found that they did not help |
 | Events | Filter and search the list of federal disaster declarations |
-| Data | See every series the project loads, its source and how late it is published |
+| Series library | Search every series the project loads by name, topic or source, see its last three years and how late it is published, and tick up to six to compare |
+| Compare | See the chosen series for a state or all states together, each on its own scale or all as % change from the first date they share. Saved base cases appear for series that have one |
 | Forecasts | Choose which series to see. Each has its own card and scale: pick a version by its ID, see its base case beside what happened, compare up to two saved scenarios and their ranges, and download the figures ([IDs explained](forecasts.md)). **Together, as % change** puts the series on one chart |
 | Scenarios | See what-ifs suggested by AI, such as a recession, with their size beside the base case. Change the start or strength, then plan for one or put it away with a reason |
 | Versions | List every saved forecast with its series, description, date and who ran it, filter by series, search them, and open one for details |

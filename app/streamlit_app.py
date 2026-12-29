@@ -25,9 +25,10 @@ import fresh  # noqa: E402
 fresh.forget_changed_code([ROOT / "app", ROOT / "src"])
 
 import backtest_view  # noqa: E402
-import data_view  # noqa: E402
+import compare_view  # noqa: E402
 import forecasts_view  # noqa: E402
 import how_it_works  # noqa: E402
+import library_view  # noqa: E402
 import scenarios_view  # noqa: E402
 import series_picker  # noqa: E402
 import stories_view  # noqa: E402
@@ -36,7 +37,7 @@ import versions_view  # noqa: E402
 from forecaster import dashboard, warehouse  # noqa: E402
 from forecaster.forecasts import store as forecast_store  # noqa: E402
 from forecaster.outcomes import claims, snap  # noqa: E402
-from forecaster.series import bls  # noqa: E402
+from forecaster.series import bea, bls, medicaid, sources, waivers  # noqa: E402
 from forecaster.states import STATES  # noqa: E402
 from forecaster.stories import store  # noqa: E402
 from forecaster.targets import SNAP, TARGETS, UNEMPLOYMENT, Target, actual, history  # noqa: E402
@@ -108,7 +109,7 @@ STYLE = """
 .st-key-claims_card, .st-key-events_card, .st-key-data_card, .st-key-story_card,
 .st-key-phases_card,
 .st-key-channels_card, .st-key-uncertain_card, .st-key-story_events_card, .st-key-review_card,
-.st-key-together_card, .st-key-versions_card, .st-key-version_card,
+.st-key-together_card, [class*="st-key-compare_card_"], .st-key-versions_card, .st-key-version_card,
 .st-key-suggestions_card,
 [data-testid="stMetric"] {background:var(--card)}
 .stMainBlockContainer {padding-top:3rem}
@@ -177,21 +178,62 @@ def rate_history(observations: pd.DataFrame) -> dict[str, pd.DataFrame]:
     return found
 
 
+def query_observations(
+    settings: dict, series: tuple[str, ...], since: pd.Timestamp | None = None
+) -> pd.DataFrame:
+    """Read some series from the shared table. ``series`` are ids from the catalogue."""
+    listed = ", ".join(f"'{name}'" for name in series)
+    recent = f" AND period >= DATE '{since:%Y-%m-%d}'" if since is not None else ""
+    with connect(settings) as connection, connection.cursor() as cursor:
+        cursor.execute(
+            "SELECT series, region, period, value, loaded_at "
+            f"FROM {warehouse.SCHEMA}.observations WHERE series IN ({listed}){recent}"
+        )
+        rows = [list(row) for row in cursor.fetchall()]
+    table = pd.DataFrame(rows, columns=["series", "region", "period", "value", "loaded_at"])
+    return table.assign(period=pd.to_datetime(table["period"]))
+
+
+@st.cache_data(ttl=6 * 3600, show_spinner=False)
+def local_observations() -> pd.DataFrame:
+    """Read every series whose file has been downloaded. The rest are left out."""
+    data = ROOT / "data"
+    readers = {
+        "eta539.csv": lambda path: sources.read_claims(path.parent),
+        "snap.zip": lambda path: sources.read_snap(path.parent),
+        "bls.json": bls.load,
+        "SQINC.zip": lambda path: bea.load(path.parent),
+        "medicaid.csv": medicaid.load,
+        "waivers": waivers.load,
+    }
+    frames = [
+        read(data / name).assign(loaded_at=pd.Timestamp((data / name).stat().st_mtime, unit="s"))
+        for name, read in readers.items()
+        if (data / name).exists()
+    ]
+    columns = ["series", "region", "period", "value", "loaded_at"]
+    return pd.concat(frames, ignore_index=True) if frames else pd.DataFrame(columns=columns)
+
+
+@st.cache_data(ttl=6 * 3600, max_entries=20, show_spinner="Loading figures")
+def read_observations(series: tuple[str, ...], since: pd.Timestamp | None = None) -> pd.DataFrame:
+    """Return some series in the shared format, from Databricks or from local files."""
+    settings = databricks_settings()
+    if settings:
+        return query_observations(settings, series, since)
+    table = local_observations()
+    table = table[table["series"].isin(series)]
+    return table if since is None else table[table["period"] >= since]
+
+
 def read_rates(settings: dict) -> dict[str, pd.DataFrame]:
     """Read the rates from the shared table. Without it, the rest of the app still works."""
-    wanted = [s for t in TARGETS.values() if t.is_rate for s in (t.series, t.weight)]
-    listed = ", ".join(f"'{series}'" for series in wanted)
+    wanted = tuple(s for t in TARGETS.values() if t.is_rate for s in (t.series, t.weight))
     try:
-        with connect(settings) as connection, connection.cursor() as cursor:
-            cursor.execute(
-                f"SELECT series, region, period, value FROM {warehouse.SCHEMA}.observations "
-                f"WHERE series IN ({listed})"
-            )
-            rows = [list(row) for row in cursor.fetchall()]
+        return rate_history(query_observations(settings, wanted))
     except Exception:
         logging.exception("Could not load the rates")
         return {}
-    return rate_history(pd.DataFrame(rows, columns=["series", "region", "period", "value"]))
 
 
 @st.cache_data(ttl=6 * 3600, show_spinner="Loading data. The first visit can take a minute.")
@@ -425,6 +467,15 @@ def scenarios_page(state: str) -> None:
     source_note()
 
 
+def library_page() -> None:
+    library_view.show(read_observations, LINKS["compare"])
+
+
+def compare_page(state: str) -> None:
+    compare_view.show(state, read_observations, forecasts(), RANGES, DEFAULT_RANGE)
+    source_note()
+
+
 def load_or_explain() -> tuple[dict[str, pd.DataFrame], pd.DataFrame] | None:
     try:
         return load()
@@ -456,7 +507,8 @@ MENU = {
         Page("Overview", "overview", overview),
         Page("Stories", "stories", stories_page),
         Page("Events", "events", events_page),
-        Page("Data", "data", data_view.show, by_state=False),
+        Page("Series library", "library", library_page, by_state=False),
+        Page("Compare", "compare", compare_page),
     ],
     ("Forecast", "What could happen next?"): [
         Page("Forecasts", "forecasts", forecasts_page),
@@ -466,6 +518,9 @@ MENU = {
         Page("How it works", "how-it-works", how_it_works.show, by_state=False),
     ],
 }
+
+# The menu's pages by their address, for a page that opens another. Filled on each visit.
+LINKS = {}
 
 
 def state_picker() -> str:
@@ -497,6 +552,7 @@ def main() -> None:
         page: st.Page(body(page), title=page.title, url_path=page.path, default=page is pages[0])
         for page in pages
     }
+    LINKS.update({page.path: link for page, link in links.items()})
     current = st.navigation(list(links.values()), position="hidden")
     with st.sidebar:
         st.markdown("### Forecaster")
