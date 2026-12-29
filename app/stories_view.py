@@ -264,7 +264,7 @@ def show(
     stories = dict(sorted(stories.items(), key=lambda item: found[item[0]][0].starts))
     found = {title: found[title] for title in stories}
     st.title("Stories")
-    st.caption("Related events over time, and the phases they move through")
+    st.caption("Related events over time beside SNAP, and the phases they move through")
     st.warning(
         "AI wrote these stories, mostly from official records. No forecast uses them, because a "
         "first test found that they did not help."

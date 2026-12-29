@@ -240,7 +240,9 @@ def forecasts_page():
 
     months = pd.date_range("2025-01-01", "2026-09-01", freq="MS")
     snap = pd.DataFrame({"region": "PA", "month": months, "value": 100.0})
-    forecasts_view.show("PA", snap, FileStore(Path(os.environ["TEST_FORECASTS"])))
+    forecasts_view.show(
+        "PA", {"snap_households": snap}, FileStore(Path(os.environ["TEST_FORECASTS"]))
+    )
 
 
 def page(folder: Path, monkeypatch) -> AppTest:
@@ -254,7 +256,7 @@ def page(folder: Path, monkeypatch) -> AppTest:
 
 
 def test_the_page_says_when_nothing_is_saved(tmp_path, monkeypatch):
-    assert "No forecast has been saved" in page(tmp_path, monkeypatch).info[0].value
+    assert "No forecast of the households" in page(tmp_path, monkeypatch).info[0].value
 
 
 def test_the_page_lists_ids_and_keeps_scenarios_off_until_chosen(tmp_path, monkeypatch):
@@ -265,9 +267,10 @@ def test_the_page_lists_ids_and_keeps_scenarios_off_until_chosen(tmp_path, monke
 
     app = page(tmp_path, monkeypatch)
 
-    assert app.subheader[0].value == "F-0002 Base: Nothing changes"
+    assert app.subheader[0].value == ":material/shopping_basket: SNAP households"
     assert app.multiselect[0].value == []
-    cases = [text.value for text in app.markdown]
+    cases = [text.value for text in app.markdown if text.value.startswith("**F-")]
+    assert cases.pop(0) == "**F-0002 Base: Nothing changes**"
     assert cases[0].startswith("**F-0002 Base** · Base case  \n**Nothing changes.**")
     assert cases[1].startswith("**F-0002 U1** · Upside (higher) · +10.0% against base")
     app.multiselect[0].select("U1").run()
@@ -323,7 +326,6 @@ def test_the_versions_page_lists_and_searches(tmp_path, monkeypatch):
     assert table["Cases"].tolist() == ["Base, U1", "Base"]
     assert table["Series"].tolist() == ["SNAP households"] * 2
     assert table["Frequency"].tolist() == ["Monthly"] * 2
-    assert app.selectbox[0].options == ["All series", "SNAP households"]
     app.text_input[0].set_value("sam").run()
     assert app.dataframe[0].value["ID"].tolist() == ["F-0001"]
 

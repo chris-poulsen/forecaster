@@ -3,16 +3,17 @@
 import logging
 
 import pandas as pd
+import series_picker
 import streamlit as st
 from forecasts_view import read_forecasts
 from how_it_works import UPDATED
 
-from forecaster.forecasts import base as base_case
 from forecaster.forecasts.record import Case, Forecast, forecast_id
 from forecaster.series import CATALOGUE
+from forecaster.targets import TARGETS
 
-METHODS = {base_case.METHOD: base_case.TITLE}
-SERIES_NAMES = {base_case.SERIES: "SNAP households"}
+METHODS = {target.method: target.base_title for target in TARGETS.values()}
+SERIES_NAMES = {target.series: target.name for target in TARGETS.values()}
 """Short names. Another series goes by its name in the catalogue."""
 
 
@@ -76,12 +77,12 @@ def show(store) -> None:
         st.info("No forecast has been saved yet. The weekly data load saves one.")
         return
 
+    picked = series_picker.pick()
+    if not picked:
+        return
     table = versions(forecasts, cases)
+    table = table[table["Series"].isin([target.name for target in picked])]
     with st.container(border=True, key="versions_card"):
-        names = sorted(table["Series"].unique())
-        series = st.selectbox("Series", ["All series", *names])
-        if series != "All series":
-            table = table[table["Series"] == series]
         query = st.text_input("Search versions", placeholder="ID, description or name")
         if query.strip():
             text = table["ID"] + " " + table["Description"] + " " + table["Run by"]

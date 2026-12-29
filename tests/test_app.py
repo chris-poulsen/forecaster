@@ -161,6 +161,5 @@ def test_track_record_compares_forecasts_with_and_without_stories(app):
     visit(app, "track-record")
 
     assert not app.exception
-    table = app.dataframe[-1].value
-    assert "All since 2021" in table.index
+    table = next(d.value for d in app.dataframe if "All since 2021" in d.value.index)
     assert {"Past growth", "Past growth, with stories"} <= set(table.columns)

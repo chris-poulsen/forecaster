@@ -23,6 +23,7 @@ from forecaster.outcomes import claims, snap
 from forecaster.series import CATALOGUE
 from forecaster.series.sources import collect
 from forecaster.stories import store
+from forecaster.targets import SNAP, TARGETS, Target, history
 
 SCHEMA = "workspace.forecaster"
 """Catalog and schema that hold the tables. Free Edition has a ``workspace`` catalog."""
@@ -284,18 +285,35 @@ def run_by() -> str:
     return os.environ.get("GITHUB_ACTOR", "").strip() or "Weekly load, run by hand"
 
 
-def save_base_case(connection) -> str | None:
-    """Save a new forecast if the stored SNAP figures changed it, and return its ID."""
+def stored_history(connection, target: Target) -> pd.DataFrame:
+    """Read a target's figures from the tables, with when they were loaded."""
     with connection.cursor() as cursor:
-        cursor.execute(f"SELECT region, month, value, loaded_at FROM {SCHEMA}.snap_households")
+        if target is SNAP:
+            columns = ["region", "month", "value", "loaded_at"]
+            cursor.execute(f"SELECT {', '.join(columns)} FROM {SCHEMA}.snap_households")
+        else:
+            columns = ["series", "region", "period", "value", "loaded_at"]
+            cursor.execute(
+                f"SELECT {', '.join(columns)} FROM {SCHEMA}.observations "
+                f"WHERE series IN ('{target.series}', '{target.weight}')"
+            )
         rows = [list(row) for row in cursor.fetchall()]
-    households = pd.DataFrame(rows, columns=["region", "month", "value", "loaded_at"])
-    read_at = forecast_store.as_time(households["loaded_at"].max().to_pydatetime())
+    table = pd.DataFrame(rows, columns=columns)
+    return table if target is SNAP else history(table, target)
+
+
+def save_base_case(connection, target: Target) -> str | None:
+    """Save a new forecast if the stored figures of a series changed it, and return its ID."""
+    outcomes = stored_history(connection, target)
+    if outcomes.empty:
+        report(f"  {target.name}: no figures are stored yet")
+        return None
+    read_at = forecast_store.as_time(outcomes["loaded_at"].max().to_pydatetime())
     forecasts = forecast_store.TableStore(lambda: nullcontext(connection), SCHEMA)
-    saved = base.update(forecasts, households, read_at, run_by())
+    saved = base.update(forecasts, outcomes, read_at, run_by(), target)
     # Every time, so that a load that stopped halfway is finished by the next one.
-    latest = saved or forecasts.forecasts()[-1]
-    for note in scenarios.carry_over(forecasts, latest, scenarios.load_all(), households):
+    latest = saved or [f for f in forecasts.forecasts() if f.series == target.series][-1]
+    for note in scenarios.carry_over(forecasts, latest, scenarios.load_all(), outcomes):
         report(f"  {note}")
     return saved.id if saved else None
 
@@ -336,12 +354,14 @@ def main() -> None:
                 if current_rows(cursor, "observations"):
                     report_series(cursor)
             # Last, so that a forecast that fails to save does not stop the data loading.
-            try:
-                saved = save_base_case(connection)
-                report(f"Saved forecast {saved}" if saved else "No new forecast to save")
-                unsaved = []
-            except Exception as error:
-                unsaved = [f"forecast: {error}"]
+            unsaved = []
+            for target in TARGETS.values():
+                try:
+                    saved = save_base_case(connection, target)
+                    done = f"saved forecast {saved}" if saved else "no new forecast to save"
+                    report(f"{target.name}: {done}")
+                except Exception as error:
+                    unsaved.append(f"{target.name} forecast: {error}")
     for name, reason in collected.skipped.items():
         report(f"Skipped {name}: {reason}")
     problems = [f"{name}: {reason}" for name, reason in collected.failed.items()]

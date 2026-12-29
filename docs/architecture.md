@@ -78,8 +78,9 @@ sequenceDiagram
 | `outcomes` | Loads claims and SNAP households, checks the weekly format and hides unpublished weeks |
 | `series` | One shared format and catalogue for every data series, and the loaders for new ones |
 | `markets` | Defines what a market connector must do. Only an in-memory one exists. |
+| `targets` | The list of forecast series and how each is worded, combined and drawn |
 | `forecasts` | Saves forecasts under [serial IDs](forecasts.md), with a base case and scenarios |
-| `scenarios` | Suggested what-ifs, sized by [past SNAP figures](forecasts.md#scenarios), and answers to them |
+| `scenarios` | Suggested what-ifs, sized by [past figures](forecasts.md#scenarios), and answers to them |
 | `impact` | Seasonal baseline, impact estimate and scenario |
 | `backtest` | Replays past events, tests monthly forecasts with and without drivers, and scores probabilities |
 | `download`, `pull` | Save the public files to disk |
