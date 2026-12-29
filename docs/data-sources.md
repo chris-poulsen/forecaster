@@ -56,7 +56,7 @@ Run `python -m forecaster.pull` to download the loaded sources into `data/`, whi
 
 Cyberattacks on state unemployment systems, [reported from 9 December
 2026](https://www.pbs.org/newshour/nation/cyberattacks-hit-unemployment-claims-and-government-payroll-systems-in-multiple-states),
-stopped new claims in some states. In the file downloaded on 24 December, Maryland shows 2,194 for
+stopped new claims in some states. In the file downloaded on 27 December, Maryland shows 2,194 for
 four weeks in a row, and Kansas and Maine repeat a week and have nothing later. Do not read a fall in claims that month as
 fewer people losing work, and expect a jump when systems reopen.
 
