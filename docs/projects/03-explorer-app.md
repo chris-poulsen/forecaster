@@ -1,6 +1,6 @@
 # 3. Data explorer app
 
-**Status:** First version built, not yet deployed
+**Status:** Built and deployed
 
 ## What
 
@@ -27,7 +27,7 @@ That page became the Series library in [project 12](12-many-series.md).
 
 ## Where it stands
 
-It runs locally. Deployment to Streamlit Community Cloud has not been recorded; see
-[Operations](../operations.md). The Track record page shows the SNAP test results
+It is deployed and reads the tables in Databricks; see [Operations](../operations.md). Each
+forecast's Track record part shows its test results, starting with SNAP
 ([project 7](07-forecast-snap.md)), and the rest of the app work
 is in [project 5](05-markets-and-scenarios.md).
