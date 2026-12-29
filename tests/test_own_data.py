@@ -3,7 +3,7 @@
 import io
 import json
 import logging
-from datetime import date
+from datetime import date, timedelta
 from pathlib import Path
 
 import numpy as np
@@ -13,6 +13,7 @@ from streamlit.testing.v1 import AppTest
 
 from forecaster import own_data
 from forecaster.own_data import AVERAGE, TOTAL, Problem
+from forecaster.own_events import Event
 
 TODAY = date(2026, 12, 29)
 
@@ -139,7 +140,8 @@ def test_an_excel_file_that_is_not_one_is_refused():
 
 def plan() -> own_data.Plan:
     figures = checked(own_data.example(TODAY).to_csv(index=False).encode())
-    return own_data.Plan("Meals", (own_data.forecast(figures, 26, TODAY),))
+    events = own_data.example_events(TODAY)
+    return own_data.Plan("Meals", (own_data.forecast(figures, 26, TODAY, events),))
 
 
 def test_a_saved_file_opens_as_it_was():
@@ -153,6 +155,71 @@ def test_a_saved_file_opens_as_it_was():
     )
     pd.testing.assert_frame_equal(before.values, after.values, check_freq=False)
     assert (after.method, after.description) == (before.method, before.description)
+    assert after.events == before.events
+    assert [e.describe() for e in after.effects] == [e.describe() for e in before.effects]
+    pd.testing.assert_series_equal(
+        before.without, after.without, check_freq=False, check_names=False
+    )
+
+
+def test_a_file_saved_before_plans_were_added_still_opens():
+    saved = json.loads(own_data.to_file(plan()))
+    for name in ("plans", "effects", "without"):
+        del saved["versions"][0][name]
+
+    (version,) = own_data.from_file(json.dumps(saved).encode()).versions
+
+    assert version.events == () and version.effects == () and version.without is None
+
+
+@pytest.mark.parametrize(
+    ("name", "value"),
+    [
+        ("plans", [["Flyer", "2026-02-01", "2026-01-01", None]]),
+        ("plans", [["Flyer", "2026-01-01", "2026-01-02", 99]]),
+        ("plans", [["Flyer", "soon", "2026-01-02", None]]),
+        ("effects", [["Flyer", "certain", 3, 0.1, 0, 0.2]]),
+        ("without", [["2026-01-01", 5]]),
+    ],
+)
+def test_edited_plans_in_a_file_are_refused(name, value):
+    saved = json.loads(own_data.to_file(plan()))
+    saved["versions"][0][name] = value
+
+    with pytest.raises(Problem, match="not a forecast file"):
+        own_data.from_file(json.dumps(saved).encode())
+
+
+def test_plans_survive_the_table_they_are_edited_in():
+    events = (*own_data.example_events(TODAY), Event("Fair", TODAY, TODAY, 0.25))
+
+    assert set(own_data.read_events(own_data.events_table(events))) == set(events)
+    assert own_data.read_events(own_data.events_table(())) == ()
+
+
+@pytest.mark.parametrize(
+    ("row", "message"),
+    [
+        (["Flyer", None, None, None], "a first day"),
+        ([None, TODAY, None, None], "needs a name"),
+        ([None, None, None, 5], "needs a name"),
+        (["Flyer", TODAY, date(2026, 1, 1), None], "ends before"),
+        (["Flyer", TODAY, None, 900], "from -100%"),
+        (["sam@example.org", TODAY, None, None], "contact details"),
+    ],
+)
+def test_a_plan_that_cannot_be_used_says_why(row, message):
+    with pytest.raises(Problem, match=message):
+        own_data.read_events(pd.DataFrame([row], columns=list(own_data.EVENT_COLUMNS)))
+
+
+def test_new_plans_replace_a_version_made_today_and_follow_an_older_one():
+    first = plan()
+
+    assert len(own_data.replan(first, (), TODAY).versions) == 1
+    later = own_data.replan(first, (), date(2026, 12, 30))
+    assert len(later.versions) == 2
+    assert later.versions[0].events and not later.versions[1].events
 
 
 @pytest.mark.parametrize(
@@ -200,6 +267,20 @@ def test_the_page_forecasts_the_example_and_starts_over():
 
     assert app.header[0].value == "Meal sign-ups"
     assert any("made up" in info.value for info in app.info)
+    assert "Flyer campaign:** about" in " ".join(text.value for text in app.markdown)
+    press(app, "Use my changes")
+    assert app.header[0].value == "Meal sign-ups"
+
+    press(app, "Add this plan")
+    assert "needs a name" in app.warning[0].value
+    app.text_input[0].set_value("Holiday closure")
+    app.number_input[0].set_value(-50)
+    app.date_input[0].set_value(date.today() + timedelta(days=60))
+    press(app, "Add this plan")
+    assert not app.warning
+    said = " ".join(text.value for text in app.markdown)
+    assert "Holiday closure (coming):** about 50% less" in said
+    assert "Flyer campaign:** about" in said
     press(app, "Start over")
     assert not app.header
 

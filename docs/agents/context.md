@@ -20,6 +20,7 @@ Condensed map for agents. Code wins over this page; fix the page if they disagre
 | `targets.py` | `Target`, `TARGETS`, `history(observations, target)`, `actual(outcomes, target, state)`, `combine(values, target, state, weights)`; rates are weighted by labor force and need a `weight` column |
 | `method.py` | `prepare(table, frequency)`, `run(history, frequency, steps)` -> `Result(method, values, misses, tested)`, `METHODS`: tests simple methods on any series, picks one, gives an 80% range |
 | `own_data.py` | `read_table`, `columns`, `check` -> `Figures`, `forecast` -> `Version`, `to_file`, `from_file`: figures a person uploads; raises `Problem` with text to show. Never store, cache or log them (decision 0011) |
+| `own_events.py` | `Event`, `share`, `effects`, `forecast` -> `Outcome`: a person's own plans, measured from past ones of the same kind. `own_data` calls it and saves the result |
 | `season.py` | `factors(history, frequency)`, `carry_forward(history, ahead, frequency)`: usual swing, median of 5 years; `CYCLE`, `STEP` by frequency |
 | `backtest/any_series.py` | tries `method.run` on every local series |
 | `types.py` | `Event(id, category, region, start, severity 0..1)`, `MarketQuote(..., as_of tz-aware)`, `Impact(low, mean, high, similar_event_ids)` |
