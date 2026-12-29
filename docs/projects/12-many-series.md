@@ -60,5 +60,5 @@ file's header is now checked before anything is replaced.
 | Upload your numbers, without accounts | Built, tried only on made-up figures |
 | List your plans, measured from past ones | Built, tried only on made-up figures |
 | Read plans from flyers and documents | Not started |
-| AI suggests causes to test | Not started |
+| AI suggests causes to test | Public sources to add are [suggested for approval](13-suggested-sources.md). Testing them is not started |
 | News events | Not started |

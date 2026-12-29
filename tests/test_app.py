@@ -8,7 +8,9 @@ import streamlit as st
 from streamlit.testing.v1 import AppTest
 from streamlit.util import calc_hash
 
+from forecaster import suggestions
 from forecaster.series import CATALOGUE
+from forecaster.series.catalogue import SUGGESTED
 
 APP = Path(__file__).resolve().parents[1] / "app" / "streamlit_app.py"
 
@@ -36,6 +38,7 @@ def test_the_menu_lists_every_page(app):
         "Events",
         "Series library",
         "Compare",
+        "Data suggestions",
         "Forecasts",
         "Your own numbers",
         "How it works",
@@ -84,8 +87,29 @@ def test_the_library_lists_every_series(app, figures):
 
     assert app.title[0].value == "Series library"
     table = app.dataframe[0].value
-    assert len(table) == len(CATALOGUE)
+    assert len(table) == len(CATALOGUE) - len(SUGGESTED)
     assert table.loc["medicaid_enrollment", "Latest"] == pd.Timestamp("2026-12-01")
+
+
+def test_an_approved_suggestion_joins_the_library(app, figures, monkeypatch, tmp_path):
+    store = suggestions.FileStore(tmp_path / "source_approvals.csv")
+    monkeypatch.setattr(
+        suggestions.FileStore, "__init__", lambda self, _: setattr(self, "path", store.path)
+    )
+    visit(app, "suggestions")
+    assert app.title[0].value == "Data suggestions"
+
+    app.button(key="yes_continued_claims").click().run()
+    assert app.warning[0].value == "Type your name first."
+    assert not store.path.exists()
+
+    app.text_input(key="reviewer_continued_claims").set_value("Sam")
+    app.button(key="yes_continued_claims").click().run()
+    assert app.success[0].value.startswith("Approved")
+
+    visit(app, "library")
+    listed = set(app.dataframe[0].value.index)
+    assert listed & set(SUGGESTED) == {"continued_claims"}
 
 
 def test_the_library_can_be_searched(app, figures):

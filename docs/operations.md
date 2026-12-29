@@ -18,6 +18,7 @@ and Medicaid) and writes these tables in `workspace.forecaster`:
 | `snap_policy_changes` | national SNAP rule changes, from the list in the code |
 | `federal_rules` | federal nutrition rule or proposal, from the Federal Register |
 | `story_approvals` | decision about a story: who, when, and yes or no. Written by the app and never rebuilt |
+| `source_approvals` | decision about a suggested data source. Written by the app and never rebuilt |
 | `observations` | series, region and period, for every series in `series` |
 | `forecast_versions`, `forecast_cases`, `forecast_values`, `scenario_answers` | saved forecasts, and answers to suggested scenarios. Added to, never rebuilt ([saved forecasts](forecasts.md)) |
 
@@ -58,6 +59,10 @@ After loading, it saves a new forecast for each forecast series whose figures ch
 save does not stop the load, but the run ends as failed with the reason. To save the first one
 without waiting for Friday, run the workflow by hand.
 
+The load also downloads each suggested source that a person has approved, and no others. The log
+names them on the line "Approved suggestions". To load a new approval without waiting for Friday,
+run the workflow by hand.
+
 State unemployment and consumer prices also need a `BLS_API_KEY` secret. Without it the load skips BLS and
 says so in the log. To set it up, [register with BLS](https://data.bls.gov/registrationEngine/)
 for a free key and add it as a
@@ -85,8 +90,8 @@ To deploy on [Streamlit Community Cloud](https://share.streamlit.io):
 2. Under Advanced settings, Secrets, add `DATABRICKS_HOST`, `DATABRICKS_HTTP_PATH` and
    `DATABRICKS_TOKEN` as `NAME = "value"` lines.
 
-The app reads every table and writes to four: `story_approvals`, `scenario_answers`,
-`forecast_cases` and `forecast_values`. The weekly load creates any that are missing, so run the
+The app reads every table and writes to five: `story_approvals`, `source_approvals`,
+`scenario_answers`, `forecast_cases` and `forecast_values`. The weekly load creates any that are missing, so run the
 load once before the first approval or answer. Give the app its own token, for a user or service
 principal that can read the schema and change only those tables:
 
@@ -94,6 +99,7 @@ principal that can read the schema and change only those tables:
 GRANT USE CATALOG ON CATALOG workspace TO `app-principal`;
 GRANT USE SCHEMA, SELECT ON SCHEMA workspace.forecaster TO `app-principal`;
 GRANT MODIFY ON TABLE workspace.forecaster.story_approvals TO `app-principal`;
+GRANT MODIFY ON TABLE workspace.forecaster.source_approvals TO `app-principal`;
 GRANT MODIFY ON TABLE workspace.forecaster.scenario_answers TO `app-principal`;
 GRANT MODIFY ON TABLE workspace.forecaster.forecast_cases TO `app-principal`;
 GRANT MODIFY ON TABLE workspace.forecaster.forecast_values TO `app-principal`;
@@ -111,7 +117,7 @@ to write. For any other failed save, the reason is in the app's log, under **Man
 On local data, approvals go to `data/story_approvals.csv`, which Git ignores.
 
 The app has no sign-in. Anyone who can open it can approve, and a reviewer's name is only what they
-type. **Do not drop `story_approvals`: it cannot be rebuilt.**
+type. **Do not drop `story_approvals` or `source_approvals`: they cannot be rebuilt.**
 
 After a merge the app picks up the new code by itself. If a page shows an error right after an
 update, choose **Manage app**, the three dots, then **Reboot app**.

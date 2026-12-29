@@ -1,0 +1,27 @@
+drafted = 2026-12-29
+forecast = "unemployment_rate"
+why = "Counts people paid unemployment benefits for the first time, so claims that were turned down are left out."
+helps = "It may show job losses more cleanly than new claims. It may also add little beyond them, which a test would show."
+license = "Public domain, as U.S. government material. Do not suggest that the Department of Labor endorses this project."
+license_checked = 2026-12-24
+personal = "Monthly totals by state. There is no row about a person."
+limits = [
+  "Arrives later than new claims.",
+  "A backlog at a state agency moves payments into later months.",
+]
+
+[series]
+id = "first_benefit_payments"
+name = "First unemployment benefit payments"
+unit = "payments"
+frequency = "month"
+lag_days = 60
+category = "labor market"
+source = "U.S. Department of Labor, ETA 5159"
+terms_url = "https://www.dol.gov/general/aboutdol/copyright"
+
+[file]
+url = "https://oui.doleta.gov/unemploy/csv/ar5159.csv"
+region = "st"
+date = "rptdate"
+value = "c51"

@@ -22,6 +22,7 @@ Last updated 29 December 2026.
 | [10. Scenarios](10-scenarios.md) | Five suggestions built | Suggest them on a schedule |
 | [11. More than one forecast series](11-more-series.md) | Built: unemployment rate saved on Databricks, claims and personal income added | Run the weekly load to save the new two |
 | [12. Many series and your own data](12-many-series.md) | In progress: library, compare, a page per forecast, one method, uploads and plans built | Read plans from flyers |
+| [13. Suggested data sources](13-suggested-sources.md) | Built: three suggestions wait for approval | Run the weekly load, approve, and run it again |
 
 ```mermaid
 flowchart LR
@@ -37,6 +38,7 @@ flowchart LR
     I --> J[10. Scenarios]:::current
     J --> K[11. More series]:::current
     K --> L[12. Many series, own data]:::current
+    B --> M[13. Suggested sources]:::current
     classDef current stroke-width:3px
 ```
 
