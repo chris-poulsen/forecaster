@@ -100,5 +100,6 @@ def test_each_test_learns_only_from_outcomes_that_had_arrived():
 def test_every_series_offered_can_be_described():
     assert "initial_claims" in causes.offered()
     assert "population" not in causes.offered()
+    assert "initial_claims" not in causes.offered({"initial_claims"})
     for verdict in causes.VERDICTS:
         assert causes.Cause("initial_claims", verdict).describe()

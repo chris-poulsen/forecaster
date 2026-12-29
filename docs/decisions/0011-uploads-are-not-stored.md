@@ -25,5 +25,5 @@ sign-in, storage, deletion and legal terms before anyone has asked for the tool.
   only the chosen date and number columns are used or saved.
 - The figures do pass through the app's host, which the page says.
 - An upload leaves the app only if the person asks Claude to assess it
-  ([decision 12](0012-claude-suggests-tests-decide.md)).
+  ([decision 14](0014-claude-suggests-tests-decide.md)).
 - Errors about an upload log only their type, because their text can quote the file.

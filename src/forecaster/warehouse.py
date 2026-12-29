@@ -15,14 +15,15 @@ from pathlib import Path
 
 import pandas as pd
 
-from forecaster import scenarios
+from forecaster import scenarios, suggestions
 from forecaster.events import fema, policy, rules
 from forecaster.forecasts import base
 from forecaster.forecasts import store as forecast_store
 from forecaster.outcomes import claims, snap
 from forecaster.series import CATALOGUE
-from forecaster.series.sources import collect
+from forecaster.series.sources import SOURCES, approved_sources, collect
 from forecaster.stories import store
+from forecaster.suggestions import decisions
 from forecaster.targets import SNAP, TARGETS, Target, history
 
 SCHEMA = "workspace.forecaster"
@@ -30,6 +31,9 @@ SCHEMA = "workspace.forecaster"
 
 APPROVALS = f"{SCHEMA}.story_approvals"
 """Written by the app, one row per decision. The load only creates it."""
+
+SOURCE_APPROVALS = f"{SCHEMA}.source_approvals"
+"""Written by the app, one row per decision about a suggested source. The load only creates it."""
 
 VOLUME = f"/Volumes/{SCHEMA.replace('.', '/')}/staging"
 
@@ -273,6 +277,7 @@ def load(cursor, tables: list[Table]) -> None:
     cursor.execute(f"CREATE SCHEMA IF NOT EXISTS {SCHEMA}")
     cursor.execute(f"CREATE VOLUME IF NOT EXISTS {SCHEMA}.staging")
     cursor.execute(store.CREATE.format(table=APPROVALS))
+    cursor.execute(decisions.CREATE.format(table=SOURCE_APPROVALS))
     for create in forecast_store.CREATE:
         cursor.execute(create.format(schema=SCHEMA))
 
@@ -296,6 +301,12 @@ def load(cursor, tables: list[Table]) -> None:
         if table.keys:
             record_versions(cursor, table)
         report(f"{SCHEMA}.{table.name}: {current_rows(cursor, table.name):,} rows")
+
+
+def approved_suggestions(connection) -> list:
+    """Return the suggested sources a person has approved."""
+    approvals = suggestions.TableStore(lambda: nullcontext(connection), SOURCE_APPROVALS)
+    return suggestions.approved(suggestions.load_all(), approvals.read())
 
 
 def run_by() -> str:
@@ -374,7 +385,10 @@ def main() -> None:
                     load(cursor, [federal_rules(Path(folder))])
                 except Exception as error:
                     other.append(f"federal rules: {error}")
-                collected = collect(Path(folder))
+                approved = approved_suggestions(connection)
+                names = ", ".join(s.id for s in approved) or "none"
+                report(f"Approved suggestions: {names}")
+                collected = collect(Path(folder), SOURCES | approved_sources(approved))
                 shrunken = load_observations(cursor, collected.observations, Path(folder))
                 if current_rows(cursor, "observations"):
                     report_series(cursor)

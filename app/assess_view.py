@@ -37,7 +37,7 @@ class Claude:
         self.uses[today] = self.uses.get(today, 0) + 1
 
 
-def ask(plan: Plan, claude: Claude, today: date, turn: int) -> None:
+def ask(plan: Plan, claude: Claude, today: date, turn: int, hidden: frozenset[str]) -> None:
     """Offer to send the figures, and say what goes where before it does."""
     last = plan.versions[-1]
     codes = sorted(STATES, key=STATES.get)
@@ -78,7 +78,7 @@ def ask(plan: Plan, claude: Claude, today: date, turn: int) -> None:
         document = assess.read_document(file.name, file.getvalue()) if file else None
         claude.count(today)
         with st.spinner("Claude is reading your figures. This can take a minute or two."):
-            answer = assess.ask(claude.send, plan, state, today, document)
+            answer = assess.ask(claude.send, plan, state, today, document, hidden)
     except Problem as reason:
         st.warning(str(reason))
         return

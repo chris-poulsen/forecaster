@@ -265,9 +265,9 @@ def try_causes(plan: Plan, read: Callable, state: str | None, series: list[str])
     st.rerun()
 
 
-def choose_causes(plan: Plan, read: Callable) -> None:
+def choose_causes(plan: Plan, read: Callable, hidden: frozenset[str]) -> None:
     """Pick public series to test against these figures, and forecast again."""
-    last = plan.versions[-1]
+    last, offered = plan.versions[-1], causes.offered(hidden)
     st.subheader("Public data")
     st.markdown(
         "Pick public figures that could drive yours. Each is tested on your past, using only what "
@@ -285,8 +285,8 @@ def choose_causes(plan: Plan, read: Callable) -> None:
         )
         series = right.multiselect(
             "Public figures",
-            causes.offered(),
-            default=[cause.series for cause in last.causes],
+            offered,
+            default=[c.series for c in last.causes if c.series in offered],
             format_func=lambda name: CATALOGUE[name].title,
             max_selections=own_data.MOST_CAUSES,
             placeholder=f"Up to {own_data.MOST_CAUSES}",
@@ -300,14 +300,16 @@ def choose_causes(plan: Plan, read: Callable) -> None:
     try_causes(plan, read, state, series)
 
 
-def assess_figures(plan: Plan, read: Callable, claude: assess_view.Claude) -> None:
+def assess_figures(
+    plan: Plan, read: Callable, hidden: frozenset[str], claude: assess_view.Claude
+) -> None:
     st.subheader("Ask Claude")
     st.markdown(
         "Claude can look for odd figures, read your plans from a flyer, and suggest which public "
         "data is worth testing. It does not make the forecast."
     )
     turn = st.session_state.get(EDITS, 0)
-    assess_view.ask(plan, claude, today(), turn)
+    assess_view.ask(plan, claude, today(), turn, hidden)
     if assess_view.ANSWER in st.session_state:
         assess_view.show_answer(
             plan,
@@ -447,10 +449,15 @@ def show_plan(plan: Plan) -> None:
     )
 
 
-def show(read: Callable, claude: assess_view.Claude | None = None) -> None:
+def show(
+    read: Callable,
+    hidden: frozenset[str] = frozenset(),
+    claude: assess_view.Claude | None = None,
+) -> None:
     """Draw the page. ``read`` returns public series by name, in the shared format.
 
-    Without ``claude`` everything but the assessment works.
+    ``hidden`` holds the series nobody has approved yet. Without ``claude`` everything but the
+    assessment works.
     """
     st.title("Your own numbers")
     st.caption("Forecast something you count, such as meals served each week")
@@ -463,9 +470,9 @@ def show(read: Callable, claude: assess_view.Claude | None = None) -> None:
     if plan:
         show_plan(plan)
         if claude:
-            assess_figures(plan, read, claude)
+            assess_figures(plan, read, hidden, claude)
         edit_plans(plan, read)
-        choose_causes(plan, read)
+        choose_causes(plan, read, hidden)
         if st.session_state.get(EXAMPLE):
             return
         st.subheader("Add newer figures")

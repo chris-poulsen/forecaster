@@ -1,4 +1,4 @@
-# 12. Claude suggests, tests decide
+# 14. Claude suggests, tests decide
 
 **Status:** Accepted, December 2026
 

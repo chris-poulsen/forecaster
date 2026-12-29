@@ -10,7 +10,7 @@ Nothing is sent unless ``ask`` is called, which only a person's button press may
 import base64
 import json
 import re
-from collections.abc import Callable
+from collections.abc import Callable, Collection
 from dataclasses import dataclass
 from datetime import date
 
@@ -98,13 +98,13 @@ def _list(**fields) -> dict:
     return {"type": "array", "items": _object(**fields)}
 
 
-def schema() -> dict:
+def schema(offered: list[str]) -> dict:
     """Return the shape Claude's answer must have."""
     text, day = {"type": "string"}, {"type": "string", "format": "date"}
     return _object(
         summary=text,
         odd=_list(period=day, what=text),
-        suggested=_list(series={"type": "string", "enum": causes.offered()}, why=text),
+        suggested=_list(series={"type": "string", "enum": offered}, why=text),
         plans=_list(name=text, first_day=day, last_day=day, words=text),
         questions={"type": "array", "items": text},
     )
@@ -135,7 +135,7 @@ def read_document(name: str, content: bytes) -> Document:
     return Document(kind, content)
 
 
-def facts(plan: Plan, state: str, today: date) -> str:
+def facts(plan: Plan, state: str, today: date, offered: list[str]) -> str:
     """Return what Claude is told, as text. Test results are left out on purpose."""
     last = plan.versions[-1]
     figures = last.figures[-MOST_PERIODS:]
@@ -154,15 +154,17 @@ def facts(plan: Plan, state: str, today: date) -> str:
             "listed_plans": [[e.kind, e.start.isoformat(), e.end.isoformat()] for e in last.events],
             "public_series_offered": [
                 {"id": name, "name": CATALOGUE[name].name, "one_figure_per": about.frequency}
-                for name, about in ((name, CATALOGUE[name]) for name in causes.offered())
+                for name, about in ((name, CATALOGUE[name]) for name in offered)
             ],
         }
     )
 
 
-def request(plan: Plan, state: str, today: date, document: Document | None = None) -> dict:
-    """Return the request to send."""
-    content = [{"type": "text", "text": facts(plan, state, today)}]
+def request(
+    plan: Plan, state: str, today: date, offered: list[str], document: Document | None = None
+) -> dict:
+    """Return the request to send. ``offered`` holds the public series Claude may name."""
+    content = [{"type": "text", "text": facts(plan, state, today, offered)}]
     if document and document.kind == "text/plain":
         text = document.content.decode("utf-8", errors="replace")
         content.append({"type": "text", "text": json.dumps({"document": text})})
@@ -181,7 +183,7 @@ def request(plan: Plan, state: str, today: date, document: Document | None = Non
         "messages": [{"role": "user", "content": content}],
         "output_config": {
             "effort": EFFORT,
-            "format": {"type": "json_schema", "schema": schema()},
+            "format": {"type": "json_schema", "schema": schema(offered)},
         },
         "betas": ["server-side-fallback-2026-07-01"],
         "fallbacks": "default",
@@ -196,7 +198,7 @@ def clean(text: str, most: int = 400) -> str:
     return re.sub(r"\s+", " ", text).strip()[:most]
 
 
-def read_answer(answer: dict, plan: Plan, has_document: bool) -> Assessment:
+def read_answer(answer: dict, plan: Plan, offered: list[str], has_document: bool) -> Assessment:
     """Check Claude's answer and keep only the parts that hold up."""
     figures = plan.versions[-1].figures
     odd = []
@@ -209,7 +211,7 @@ def read_answer(answer: dict, plan: Plan, has_document: bool) -> Assessment:
             odd.append((day, clean(item["what"])))
     suggested = {}
     for item in answer["suggested"]:
-        if item["series"] in causes.offered() and len(suggested) < MOST_SUGGESTED:
+        if item["series"] in offered and len(suggested) < MOST_SUGGESTED:
             suggested.setdefault(item["series"], clean(item["why"]))
     listed = {(e.kind, e.start, e.end) for e in plan.versions[-1].events}
     plans = []
@@ -238,14 +240,16 @@ def ask(
     state: str,
     today: date,
     document: Document | None = None,
+    hidden: Collection[str] = (),
 ) -> Assessment:
     """Send the figures to Claude and return its checked answer.
 
-    ``send`` is the client's ``beta.messages.create``.
+    ``send`` is the client's ``beta.messages.create``. ``hidden`` holds series not to offer.
     """
-    response = send(**request(plan, state, today, document))
+    offered = causes.offered(hidden)
+    response = send(**request(plan, state, today, offered, document))
     if response.stop_reason != "end_turn":
         raise Problem("Claude could not finish this one. Your forecast is unchanged.")
     # With a fallback model, an earlier block can hold an answer that was cut off.
     text = [block.text for block in response.content if block.type == "text"][-1]
-    return read_answer(json.loads(text), plan, document is not None)
+    return read_answer(json.loads(text), plan, offered, document is not None)

@@ -184,6 +184,17 @@ def testing() -> str:
     )
 
 
+def suggesting() -> str:
+    return flow(
+        [
+            step("1. Suggest", "AI finds a public source and says why it might help."),
+            step("2. Check", "Public, free to reuse, no personal data, likely to help."),
+            step("3. Approve", "A person says yes or no.", drop="No: nothing is downloaded"),
+            step("4. Load", "The next weekly load collects it.", result=True),
+        ]
+    )
+
+
 def choosing() -> str:
     return flow(
         [
@@ -209,10 +220,12 @@ def saving() -> str:
     )
 
 
-def data_table() -> pd.DataFrame:
+def data_table(hidden: frozenset[str] = frozenset()) -> pd.DataFrame:
     """Return every series in the database, with those used in a forecast first."""
     rows = []
     for series in CATALOGUE.values():
+        if series.id in hidden:
+            continue
         if series.id in TARGETS:
             use = "Forecast target"
         else:
@@ -233,7 +246,7 @@ def data_table() -> pd.DataFrame:
     return table.sort_values("Used in forecasts?", key=lambda use: use.map(order), kind="stable")
 
 
-def show() -> None:
+def show(hidden: frozenset[str] = frozenset()) -> None:
     st.html(STYLE)
     st.title("How it works")
     st.markdown(
@@ -374,6 +387,17 @@ def show() -> None:
         "forecast."
     )
 
+    st.header("How new data gets in")
+    st.html(status(True))
+    st.markdown(
+        "AI can suggest a new source, but cannot add it alone. **Data suggestions** shows each "
+        "one with its answers to four questions. An approved source appears in the series "
+        "library, with figures after the next load. It is not used in a forecast until a test "
+        "shows that it helps. So far, suggestions are written during development and do not "
+        "arrive on a schedule."
+    )
+    st.html(suggesting())
+
     st.header("How new information earns its place")
     st.html(status(False))
     st.markdown(
@@ -386,7 +410,7 @@ def show() -> None:
     st.markdown(
         "All of it is public. Having a set of figures does not mean that the forecast uses it."
     )
-    st.dataframe(data_table(), hide_index=True, height="content")
+    st.dataframe(data_table(hidden), hide_index=True, height="content")
     st.caption(
         "The database also holds federal disaster declarations, federal nutrition rules and a list "
         "of national SNAP rule changes. You can see them on the **Events** page. None is used in "
@@ -401,7 +425,7 @@ def show() -> None:
         "reason.\n"
         "- **Better use of stories.** A first test did not improve the forecast. Next, use the "
         "dates that rules start and how many people they reach, not only a story's phase.\n"
-                "- **Questions before answers.** Have the AI ask what you expect when it has to assume "
+        "- **Questions before answers.** Have the AI ask what you expect when it has to assume "
         "something.\n"
         "- **More scenarios.** Have AI suggest new ones as news arrives, and let you describe "
         "your own in plain words.\n"
