@@ -4,7 +4,7 @@ Condensed map for agents. Code wins over this page; fix the page if they disagre
 
 ## State
 
-- Real: loaders (FEMA, claims, SNAP, BLS, BEA, Medicaid, SNAP waivers), SNAP rule changes list, weekly Databricks load, explorer app with SNAP backtest results on its Track record page, saved forecasts with serial IDs and a "no change" base case on its Forecasts page.
+- Real: loaders (FEMA, claims, SNAP, BLS, BEA, Medicaid, SNAP waivers), SNAP rule changes list, weekly Databricks load, explorer app with SNAP backtest results in each forecast's Track record, saved forecasts with serial IDs and a "no change" base case on its Forecasts page.
 - Forecast series: SNAP households and the unemployment rate, listed in `targets.py` (decision 0009). Each has its own base method and scenarios. Stories cover SNAP only.
 - Synthetic only: impact estimate, scenario, backtest, demo.
 - Real but not good enough to use: monthly SNAP backtest. "No change" beats every model since 2020.
@@ -58,8 +58,8 @@ Condensed map for agents. Code wins over this page; fix the page if they disagre
 | `dashboard.py` | `total_series`, `change`, `event_ledger`, `events_by_period` |
 
 Outside the package: `app/streamlit_app.py` (menu in `MENU`; Overview and Events pages), `app/library_view.py` (Series library page), `app/compare_view.py` (Compare page),
-`app/stories_view.py` (Stories page), `app/forecasts_view.py` (Forecasts page), `app/versions_view.py` (Versions page),
-`app/backtest_view.py` (Track record page), `app/series_picker.py` (series choice, colors and icons), `app/how_it_works.py` (plain-language page; update it when the logic changes),
+`app/stories_view.py` (Stories page), `app/workspace_view.py` (Forecasts list, and one page per forecast at `/forecast?series=<id>`, which draws one of `app/forecasts_view.py`, `app/scenarios_view.py`, `app/backtest_view.py` or `app/versions_view.py`),
+`app/series_look.py` (colors and icons), `app/how_it_works.py` (plain-language page; update it when the logic changes),
 `app/export_backtest.py` (writes `app/backtest/*.csv`), `.github/workflows/{tests,weekly-load}.yml`.
 
 ## Data shapes
@@ -131,7 +131,7 @@ key and value columns, `seen_at`, `removed`. It is append-only and cannot be reb
 - Overlapping events are not separated. 2020 and 2021 distort baselines.
 - Light and dark colors live in `.streamlit/config.toml` and again in the `STYLE` CSS of the
   app (card color matches `secondaryBackgroundColor`). Change both, and check both modes.
-- The Track record page draws saved files. After a change to the SNAP backtest or its data, run
+- The Track record part draws saved files. After a change to the SNAP backtest or its data, run
   `python -m forecaster.pull` (with `BLS_API_KEY` for unemployment) and `python app/export_backtest.py`, and commit `app/backtest/`.
 - For all states use `targets.actual`, never a sum, because a series may be a rate.
 - `dashboard.total_series` trims recent periods when states are missing.

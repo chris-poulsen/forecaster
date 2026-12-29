@@ -1,7 +1,8 @@
 # Saved forecasts
 
 Every forecast that is saved gets a serial ID, so that it can be named, found again and checked
-against what happened. In the app, **Forecasts** shows one version and **Versions** lists them all.
+against what happened. In the app, open a forecast from **Forecasts**. **Versions** on its page
+lists every one saved.
 
 ## IDs
 
@@ -31,7 +32,7 @@ Upside and downside describe direction only. For SNAP, an upside means more hous
 - **A half-saved forecast is never read.** Values are written first and the forecast's own row,
   which gives it a number, last. A case added later is written the same way.
 - **One writer at a time.** Two scenarios added to one forecast at the same moment could get the
-  same label. The weekly load and the Scenarios page both write, so do not answer while the load
+  same label. The weekly load and the app's Scenarios part both write, so do not answer while the load
   runs, or from two browsers at once. Nothing enforces this.
 
 ## Tables
@@ -44,9 +45,6 @@ In `workspace.forecaster`, or as CSV files in `data/forecasts/` on local data.
 | `forecast_cases` | base case or scenario | `ref`, `forecast_ref`, `kind`, `rank`, `title`, `description`, `made_by`, `created`, `label` |
 | `forecast_values` | case, area and month | `case_ref`, `region`, `month`, `low`, `mid`, `high` |
 | `scenario_answers` | answer to a suggested scenario | `scenario`, `version`, `answer`, `reviewer`, `answered`, `comment`, `starts`, `strength`, `forecast` |
-
-The **Versions** page shows the series's name and how often it is measured, both worked out from
-`series`.
 
 `description` says why the version was saved, such as new SNAP figures. `run_by` is the GitHub
 username of whoever started the load by hand, "Weekly load (automatic)" for the schedule, or the
@@ -94,7 +92,7 @@ To rebuild one, read `snap_households_history` (or `observations_history`) up to
 AI drafts suggestions as files in
 [`src/forecaster/scenarios/library/`](../src/forecaster/scenarios/library/): the idea, why to
 consider it, which past cases set its size and what it leaves out. A person answers each on the
-**Scenarios** page.
+**Scenarios** part of a forecast's page.
 
 | Answer | Effect |
 | --- | --- |

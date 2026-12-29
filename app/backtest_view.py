@@ -1,17 +1,16 @@
-"""The Track record page: how past forecasts compared with what happened.
+"""The Track record part of a forecast's page: how past forecasts compared with what happened.
 
-Each series has a tab of its own. It draws the files written by ``app/export_backtest.py``.
-It does not forecast the future.
+It draws the files written by ``app/export_backtest.py`` and does not forecast the future.
 """
 
 from pathlib import Path
 
 import pandas as pd
 import plotly.graph_objects as go
-import series_picker
+import series_look
 import streamlit as st
 
-from forecaster.targets import ALL_STATES, SNAP, Target, place
+from forecaster.targets import ALL_STATES, SNAP, Target
 
 DATA = Path(__file__).with_name("backtest")
 EVERY_STATE = "all"
@@ -178,22 +177,8 @@ def folder(target: Target) -> Path:
     return DATA if target is SNAP else DATA / target.series
 
 
-def show(state: str) -> None:
-    st.title(place(state))
+def show(state: str, target: Target) -> None:
     st.caption("Testing forecasts on past data, up to six months ahead")
-    chosen = series_picker.pick()
-    if not chosen:
-        return
-    if len(chosen) == 1:
-        show_series(state, chosen[0])
-        return
-    tabs = st.tabs([series_picker.label(target.series) for target in chosen])
-    for tab, target in zip(tabs, chosen, strict=True):
-        with tab:
-            show_series(state, target)
-
-
-def show_series(state: str, target: Target) -> None:
     region = EVERY_STATE if state == ALL_STATES else state
     files = [folder(target) / "errors.csv", folder(target) / "paths.csv"]
     if not all(file.exists() for file in files):
@@ -215,7 +200,7 @@ def show_series(state: str, target: Target) -> None:
     first_year = int(pivot(errors, "year").index[0])
     st.markdown(f"**{verdict(overall, first_year)}**")
 
-    with series_picker.card(target, "errors"):
+    with series_look.card(target, "errors"):
         st.subheader("Average error")
         st.caption("How far off the forecasts were, in percent. Lower is better.")
         table = periods.rename(columns=NAMES).rename(index={"All": "All years"})
@@ -238,7 +223,7 @@ def show_series(state: str, target: Target) -> None:
         key=f"method_{target.series}",
     )
 
-    with series_picker.card(target, "paths"):
+    with series_look.card(target, "paths"):
         st.subheader("Forecasts against what happened")
         figure = paths_chart(paths, model)
         if target.is_rate:
@@ -252,7 +237,7 @@ def show_series(state: str, target: Target) -> None:
             f"from then.{total}"
         )
 
-    with series_picker.card(target, "years"):
+    with series_look.card(target, "years"):
         st.subheader("Error by year")
         shown = list(dict.fromkeys([model, *(m for m in SIMPLE if m in methods)]))
         st.plotly_chart(

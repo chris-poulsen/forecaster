@@ -7,6 +7,7 @@ import numpy as np
 import pandas as pd
 import pytest
 from streamlit.testing.v1 import AppTest
+from streamlit.util import calc_hash
 from test_scenarios import households
 
 from forecaster import forecasts, scenarios, targets
@@ -92,7 +93,7 @@ def test_every_scenario_belongs_to_a_forecast_series():
     assert {scenario.series for scenario in LIBRARY.values()} == set(TARGETS)
 
 
-def two_series_page():
+def workspace():
     import os
     import sys
     from pathlib import Path
@@ -100,20 +101,26 @@ def two_series_page():
     import pandas as pd
 
     sys.path.insert(0, str(Path.cwd() / "app"))
-    import forecasts_view
-    import scenarios_view
     import streamlit as st
+    import workspace_view
 
     from forecaster.forecasts import FileStore
 
     folder = Path(os.environ["TEST_FORECASTS"])
     histories = {
-        name: pd.read_csv(folder / f"{name}.csv", parse_dates=["month"])
-        for name in ("snap_households", "unemployment_rate")
+        path.stem: pd.read_csv(path, parse_dates=["month"])
+        for path in (folder / "snap_households.csv", folder / "unemployment_rate.csv")
     }
-    st.session_state.setdefault("series", list(histories))
-    view = scenarios_view if os.environ["TEST_PAGE"] == "scenarios" else forecasts_view
-    view.show("US", histories, FileStore(folder))
+    store = FileStore(folder)
+    listed = st.Page(
+        lambda: workspace_view.show_list("US", histories, store, one), title="All", default=True
+    )
+    one = st.Page(
+        lambda: workspace_view.show_one("US", histories, store, listed),
+        title="One",
+        url_path="one",
+    )
+    st.navigation([listed, one], position="hidden").run()
 
 
 @pytest.fixture
@@ -130,27 +137,66 @@ def folder(tmp_path, monkeypatch) -> Path:
     return tmp_path
 
 
-def run(page: str, monkeypatch) -> AppTest:
-    monkeypatch.setenv("TEST_PAGE", page)
-    app = AppTest.from_function(two_series_page, default_timeout=30).run()
+def visit(path: str = "", **address) -> AppTest:
+    app = AppTest.from_function(workspace, default_timeout=30)
+    app._page_hash = calc_hash(path)
+    for name, value in address.items():
+        app.query_params[name] = value
+    app.run()
     assert not app.exception
     return app
 
 
-def test_each_chosen_series_gets_a_card(folder, monkeypatch):
-    app = run("forecasts", monkeypatch)
+def show(app: AppTest, part: str) -> AppTest:
+    """Choose a part of a forecast's page."""
+    app.segmented_control[0].set_value(part).run()
+    assert not app.exception
+    return app
+
+
+def test_every_forecast_is_listed_with_what_waits_for_an_answer(folder):
+    app = visit()
 
     assert [title.value for title in app.subheader] == [
         ":material/shopping_basket: SNAP households",
         ":material/work: Unemployment rate",
     ]
+    texts = [text.value for text in app.markdown]
+    assert any("**F-0001**" in text and "3 scenarios waiting" in text for text in texts)
+    assert any("**F-0002**" in text and "2 scenarios waiting" in text for text in texts)
 
 
-def test_scenarios_are_listed_for_every_chosen_series(folder, monkeypatch):
-    app = run("scenarios", monkeypatch)
+@pytest.mark.parametrize("query", ["unemp", "f-0002"])
+def test_a_forecast_is_found_by_name_or_id(folder, query):
+    app = visit()
+    app.text_input[0].set_value(query).run()
 
-    listed = app.dataframe[0].value
-    assert listed["Series"].value_counts().to_dict() == {
-        "SNAP households": 3,
-        "Unemployment rate": 2,
-    }
+    assert [title.value for title in app.subheader] == [":material/work: Unemployment rate"]
+
+
+def test_the_address_opens_one_forecast_with_all_its_parts(folder):
+    app = visit("one", series="unemployment_rate")
+
+    assert app.title[0].value == ":material/work: Unemployment rate"
+    assert any(text.value.startswith("**F-0002 Base") for text in app.markdown)
+    show(app, "Scenarios")
+    assert len(app.dataframe[0].value) == 2
+    show(app, "Track record")
+    assert "Average error" in [title.value for title in app.subheader]
+    show(app, "Versions")
+    assert app.dataframe[0].value["ID"].tolist() == ["F-0002"]
+
+
+@pytest.mark.parametrize("address", [{}, {"series": "no_such_series"}])
+def test_an_unknown_forecast_points_to_the_list(folder, address):
+    assert "Choose a forecast" in visit("one", **address).info[0].value
+
+
+def test_a_forecast_not_saved_yet_still_has_a_card_and_a_page(folder):
+    for file in folder.glob("forecast_*.csv"):
+        file.unlink()
+
+    assert [text.value for text in visit().markdown].count("Not saved yet") == 2
+    app = visit("one", series="snap_households")
+    assert "No forecast of the households" in app.info[0].value
+    assert "Average error" in [title.value for title in show(app, "Track record").subheader]

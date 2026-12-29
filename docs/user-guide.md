@@ -63,16 +63,22 @@ happen next. The state you pick stays selected as you move between pages.
 | Events | Filter and search the list of federal disaster declarations |
 | Series library | Search every series the project loads by name, topic or source, see its last three years and how late it is published, and tick up to six to compare |
 | Compare | See the chosen series for a state or all states together, each on its own scale or all as % change from the first date they share. Saved base cases appear for series that have one |
-| Forecasts | Choose which series to see. Each has its own card and scale: pick a version by its ID, see its base case beside what happened, compare up to two saved scenarios and their ranges, and download the figures ([IDs explained](forecasts.md)). **Together, as % change** puts the series on one chart |
-| Scenarios | See what-ifs suggested by AI, such as a recession, with their size beside the base case. Change the start or strength, then plan for one or put it away with a reason |
-| Versions | List every saved forecast with its series, description, date and who ran it, filter by series, search them, and open one for details |
-| Track record | See how forecasts did on past months |
+| Forecasts | See every forecast with its latest figure, find one by name or ID, and open its page |
 | How it works | Read how a forecast is made, with diagrams |
 
 The app follows your device's light or dark setting.
 
-**Track record** covers each forecast series in its own tab. For a state, or all states together, it has a table of errors by period, a chart of forecasts against what happened,
-and the error for each year. For SNAP, the last table shows whether stories helped, over all states. It does not predict future months. Saved forecasts are on the **Forecasts** page.
+Each forecast has a page of its own with four parts. Its address names the series, so you can share
+or bookmark a link to it.
+
+| Part | What you can do there |
+| --- | --- |
+| Forecast | Pick a version by its ID, see its base case beside what happened, compare up to two saved scenarios and their ranges, and download the figures ([IDs explained](forecasts.md)) |
+| Scenarios | See what-ifs suggested by AI, such as a recession, with their size beside the base case. Change the start or strength, then plan for one or put it away with a reason |
+| Track record | See how forecasts did on past months: errors by period and by year, and forecasts against what happened. For SNAP, the last table shows whether stories helped, over all states. It does not predict future months |
+| Versions | List every saved version with its description, date and who ran it, search them, and open one for details |
+
+To see several forecasts together, use **Compare**.
 
 ## Reading the data
 

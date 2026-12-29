@@ -21,12 +21,18 @@ dash.
 
 National prices are a plain average of the four census regions and are labelled that way.
 
+**29 December 2026, a page per forecast ([#60](https://github.com/chris-poulsen/forecaster/issues/60)).**
+Forecasts, Scenarios, Versions and Track record were four pages that each asked which series to
+show. Now a searchable list opens one page per forecast that holds all four. The series buttons are
+gone, and Compare replaces the chart that put forecasts together. Compare does not take out the
+usual time-of-year swing, which that chart did.
+
 ## Where it stands
 
 | Step | State |
 | --- | --- |
 | Library and compare | Built, not yet seen on Databricks |
-| One page per forecast, replacing the series buttons | Not started |
+| One page per forecast, replacing the series buttons | Built, not yet seen on Databricks |
 | One method that suits any series | Not started |
 | Upload your numbers, without accounts | Not started |
 | Upload your plans, read into dated events | Not started |

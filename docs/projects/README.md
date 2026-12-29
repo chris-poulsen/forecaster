@@ -21,7 +21,7 @@ Last updated 29 December 2026.
 | [9. Forecast IDs](09-forecast-ids.md) | Built | Run the weekly load to save the first one |
 | [10. Scenarios](10-scenarios.md) | First three built | Run the weekly load, then answer them |
 | [11. More than one forecast series](11-more-series.md) | Built: unemployment added | Run the weekly load |
-| [12. Many series and your own data](12-many-series.md) | In progress: library and compare built | One page per forecast |
+| [12. Many series and your own data](12-many-series.md) | In progress: library, compare and a page per forecast built | One method that suits any series |
 
 ```mermaid
 flowchart LR

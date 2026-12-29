@@ -2,7 +2,7 @@
 
 Both methods assume that nothing changes. For SNAP each state stays at its latest published
 figure. For a series that swings with the time of year, the latest figure is carried forward with
-each month's usual swing. The Track record page shows how each has done. Only six months ahead have
+each month's usual swing. The Track record shows how each has done. Only six months ahead have
 been tested, though two years are saved.
 """
 

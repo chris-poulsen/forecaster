@@ -223,7 +223,7 @@ def show(state: str, read: Reader, store, ranges: dict[str, int | None], default
     if ahead:
         st.caption(
             "Thick lines are saved base cases. They assume that nothing changes, and are not yet "
-            "accurate enough to plan with. The **Forecasts** page has the details."
+            "accurate enough to plan with. Open one from the **Forecasts** page for the details."
         )
     st.caption(sources(list(happened), observations))
 
