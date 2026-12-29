@@ -6,6 +6,7 @@ Condensed map for agents. Code wins over this page; fix the page if they disagre
 
 - Real: loaders (FEMA, claims, SNAP, BLS, BEA, Medicaid, SNAP waivers), SNAP rule changes list, weekly Databricks load, explorer app with SNAP backtest results in each forecast's Track record, saved forecasts with serial IDs, whose base case and range come from `method.py` (decision 0010).
 - Forecast series: SNAP households and the unemployment rate, listed in `targets.py` (decision 0009). Both use the one method in `method.py`. Each has its own scenarios. Stories cover SNAP only.
+- Suggested sources (decision 0012): three AI-drafted, in `suggestions/library/`. Nothing downloads until a person approves it; decisions live in `source_approvals`. No forecast uses them.
 - Synthetic only: impact estimate, scenario, backtest, demo.
 - Real but not good enough to use: monthly SNAP backtest. "No change" beats every model since 2020.
 - Absent: market connectors, scheduled scenario suggestions, forecast scores, drivers in the base case, news, a forecast's own approval of the stories it uses.
@@ -22,6 +23,7 @@ Condensed map for agents. Code wins over this page; fix the page if they disagre
 | `own_data.py` | `read_table`, `columns`, `check` -> `Figures`, `forecast` -> `Version`, `to_file`, `from_file`: figures a person uploads; raises `Problem` with text to show. Never store, cache or log them (decision 0011) |
 | `season.py` | `factors(history, frequency)`, `carry_forward(history, ahead, frequency)`: usual swing, median of 5 years; `CYCLE`, `STEP` by frequency |
 | `backtest/any_series.py` | tries `method.run` on every local series |
+| `suggestions/` | `Suggestion`, `load_all()`, `parse`, `approved(suggestions, decisions)`, `hidden(ids)`, `FileStore`, `TableStore`; one TOML file per suggestion in `library/`, which also describes its series |
 | `types.py` | `Event(id, category, region, start, severity 0..1)`, `MarketQuote(..., as_of tz-aware)`, `Impact(low, mean, high, similar_event_ids)` |
 | `events/fema.py` | `fetch(path)`, `parse(df, as_of=None)`, `load(path, as_of=None)`, `severity(areas)` |
 | `events/policy.py` | `load(path=LIST, as_of=None)`, `PolicyChange`; reads `snap_policy.csv`, edited by hand |
@@ -62,7 +64,7 @@ Condensed map for agents. Code wins over this page; fix the page if they disagre
 
 Outside the package: `app/streamlit_app.py` (menu in `MENU`; Overview and Events pages), `app/library_view.py` (Series library page), `app/compare_view.py` (Compare page),
 `app/stories_view.py` (Stories page), `app/workspace_view.py` (Forecasts list, and one page per forecast at `/forecast?series=<id>`, which draws one of `app/forecasts_view.py`, `app/scenarios_view.py`, `app/backtest_view.py` or `app/versions_view.py`),
-`app/upload_view.py` (Your own numbers page, session only), `app/series_look.py` (colors and icons), `app/how_it_works.py` (plain-language page; update it when the logic changes),
+`app/upload_view.py` (Your own numbers page, session only), `app/suggestions_view.py` (Data suggestions page), `app/series_look.py` (colors and icons), `app/how_it_works.py` (plain-language page; update it when the logic changes),
 `app/export_backtest.py` (writes `app/backtest/*.csv`), `.github/workflows/{tests,weekly-load}.yml`.
 
 ## Data shapes
@@ -143,6 +145,9 @@ key and value columns, `seen_at`, `removed`. It is append-only and cannot be reb
 - The app inserts `src/` into `sys.path` and has its own `app/requirements.txt`. A new package
   dependency must be added there too.
 
+- `CATALOGUE` includes suggested series, approved or not. Pages that list series pass
+  `hidden_series()` to leave out the rest.
+
 ## Commands
 
 ```bash
@@ -158,6 +163,7 @@ python -m forecaster.pull    # network; writes data/
 | Task | Read |
 | --- | --- |
 | Add or change a data source | `docs/data-sources.md`, skill `add-data-source` |
+| Suggest a data source for approval | skill `suggest-data-source` |
 | Change baseline, similarity or estimate | `docs/architecture.md`, skill `check-backtest` |
 | Change the load or app hosting | `docs/operations.md`, decision 0003 |
 | Choose between designs | `docs/decisions/README.md`, skill `record-decision` |

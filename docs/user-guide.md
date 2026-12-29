@@ -64,6 +64,7 @@ happen next. The state you pick stays selected as you move between pages.
 | Events | Filter and search the list of federal disaster declarations |
 | Series library | Search every series the project loads by name, topic or source, see its last three years and how late it is published, and tick up to six to compare |
 | Compare | See the chosen series for a state or all states together, each on its own scale or all as % change from the first date they share. Saved base cases appear for series that have one |
+| Data suggestions | Read the public sources an AI suggests, with why each is safe to use and might help, then approve or turn down each one. An approved source joins the library and loads with the next weekly load |
 | Forecasts | See every forecast with its latest figure, find one by name or ID, and open its page |
 | Your own numbers | Upload totals you count, such as meals served, and get a forecast. Nothing is stored ([how](#using-your-own-data)) |
 | How it works | Read how a forecast is made, with diagrams |

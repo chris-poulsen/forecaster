@@ -16,12 +16,19 @@ ENOUGH_AREAS = 0.97
 """The share of the usual number of areas that a period needs before it gives a national figure."""
 
 
-def search(query: str = "", topics: list[str] | None = None) -> list[Series]:
+def shown(hidden: frozenset[str] = frozenset()) -> list[Series]:
+    """Return the catalogue without ``hidden``, such as suggestions nobody has approved."""
+    return [series for series in CATALOGUE.values() if series.id not in hidden]
+
+
+def search(
+    query: str = "", topics: list[str] | None = None, hidden: frozenset[str] = frozenset()
+) -> list[Series]:
     """Return the series that match every word of ``query`` and any of ``topics``, by name."""
     words = query.lower().split()
     found = [
         series
-        for series in CATALOGUE.values()
+        for series in shown(hidden)
         if (not topics or series.category in topics)
         and all(
             word in f"{series.name} {series.category} {series.source}".lower() for word in words
@@ -30,9 +37,9 @@ def search(query: str = "", topics: list[str] | None = None) -> list[Series]:
     return sorted(found, key=lambda series: series.name)
 
 
-def topics() -> dict[str, int]:
+def topics(hidden: frozenset[str] = frozenset()) -> dict[str, int]:
     """Return each topic that has a series, and how many it has."""
-    names = [series.category for series in CATALOGUE.values()]
+    names = [series.category for series in shown(hidden)]
     return {name: names.count(name) for name in sorted(set(names))}
 
 

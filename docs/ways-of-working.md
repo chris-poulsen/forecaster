@@ -34,6 +34,7 @@ A skill is a set of instructions an AI agent follows for a recurring task. In Cl
 | --- | --- |
 | `/develop` | Start any development task with the right docs and skills |
 | `/add-data-source` | Add an event, outcome or market source |
+| `/suggest-data-source` | Suggest a source that a person approves before it loads |
 | `/check-backtest` | Check whether a modelling change is a real improvement |
 | `/record-decision` | Write down a choice and the reasons for it |
 

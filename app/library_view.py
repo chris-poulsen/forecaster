@@ -76,14 +76,14 @@ def clear() -> None:
     st.session_state[TURN] = st.session_state.get(TURN, 0) + 1
 
 
-def show(read: Reader, compare_page) -> None:
+def show(read: Reader, compare_page, hidden: frozenset[str] = frozenset()) -> None:
     st.title("Series library")
     st.caption(
         f"Find any series, then tick up to {library.MOST_COMPARED} to see side by side. "
         "All of it is public."
     )
     query = st.text_input("Search", placeholder="Name, topic or source")
-    counts = library.topics()
+    counts = library.topics(hidden)
     picked_topics = st.pills(
         "Topic",
         list(counts),
@@ -112,7 +112,7 @@ def show(read: Reader, compare_page) -> None:
         latest = {}
         st.warning("The latest figures could not be loaded, so only descriptions are shown.")
 
-    found = library.search(query, picked_topics)
+    found = library.search(query, picked_topics, hidden)
     if not found:
         st.info("No series match. Try fewer words or another topic.")
         return
@@ -138,7 +138,7 @@ def show(read: Reader, compare_page) -> None:
             },
         )
         st.caption(
-            f"{len(ids)} of {len(CATALOGUE)} series. Small charts show all areas together, each "
-            "on its own scale. Published after is a cautious allowance, counted from the end of "
-            "the week, month, quarter or year."
+            f"{len(ids)} of {len(library.shown(hidden))} series. Small charts show all areas "
+            "together, each on its own scale. Published after is a cautious allowance, counted "
+            "from the end of the week, month, quarter or year."
         )

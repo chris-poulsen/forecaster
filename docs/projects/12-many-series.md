@@ -53,5 +53,5 @@ file's header is now checked before anything is replaced.
 | One method that suits any series | Built, not yet run on Databricks |
 | Upload your numbers, without accounts | Built, tried only on made-up figures |
 | Upload your plans, read into dated events | Not started |
-| AI suggests causes to test | Not started |
+| AI suggests causes to test | Public sources to add are [suggested for approval](13-suggested-sources.md). Testing them is not started |
 | News events | Not started |

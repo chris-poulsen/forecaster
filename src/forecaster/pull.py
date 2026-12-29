@@ -5,9 +5,11 @@ Run with ``python -m forecaster.pull``. Files are saved in ``data/``, which Git 
 
 from pathlib import Path
 
+from forecaster import suggestions
 from forecaster.events import fema
 from forecaster.outcomes import claims, snap
 from forecaster.series import bea, bls, medicaid, waivers
+from forecaster.suggestions.suggestion import fetch
 
 DATA = Path("data")
 
@@ -42,6 +44,11 @@ def main() -> None:
 
     rules = waivers.load(waivers.fetch(DATA / "waivers"))
     print(f"SNAP waivers: {len(rules):,} state quarters to {rules['period'].max():%Y-%m}")
+
+    decided = suggestions.FileStore(DATA / "source_approvals.csv").read()
+    for suggestion in suggestions.approved(suggestions.load_all(), decided):
+        rows = suggestions.parse(suggestion, fetch(suggestion, DATA))
+        print(f"{suggestion.series.name}: {len(rows):,} values to {rows['period'].max():%Y-%m-%d}")
 
 
 if __name__ == "__main__":
