@@ -122,12 +122,18 @@ These explanations come from looking at the results afterwards:
 Limits: the stories are national, there are only four, and they were chosen in December 2026 with
 hindsight. This tests one simple use of phases, not every use of events.
 
+**29 December 2026, one ledger for every event
+([#70](https://github.com/chris-poulsen/forecaster/issues/70)).** The Events page listed only
+disasters. It now also lists the 94 events from stories and the SNAP rule list, with their source
+and story. Combining them showed that a cancelled date, the state share of benefits in October
+2027, still looked as if it was coming. The rule list now records what replaced it.
+
 ## Where it stands
 
 Stories explain the past on the Stories page, and no forecast uses them. The better lead is the date
 each rule starts and how many people it reaches in each state, which is the next step in
-[project 7](07-forecast-snap.md). A daily news feed should wait until events of some kind improve a
-forecast.
+[project 7](07-forecast-snap.md). Federal rules and a one-week trial of news come next.
+A daily news feed should wait until events of some kind improve a forecast.
 
 | Task | State |
 | --- | --- |
@@ -136,6 +142,8 @@ forecast.
 | [#38](https://github.com/chris-poulsen/forecaster/issues/38) First stories, drafted by AI and approved in the app | Done. All four approved |
 | [#43](https://github.com/chris-poulsen/forecaster/issues/43) Review stories in the app | Done |
 | [#39](https://github.com/chris-poulsen/forecaster/issues/39) Test on the SNAP forecast | Done. Phases made it worse |
+| [#70](https://github.com/chris-poulsen/forecaster/issues/70) Every kind of event in the ledger | Done |
+| [#71](https://github.com/chris-poulsen/forecaster/issues/71) Rules from the Federal Register | In progress |
 | [#40](https://github.com/chris-poulsen/forecaster/issues/40) Try GDELT on one week of news | Not started |
 
 Stories in the app, daily updates and uploaded events come later, and depend on those results.

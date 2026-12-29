@@ -142,7 +142,7 @@ Same terms as SNAP households. Checked on 25 December 2026.
 
 ## National SNAP rule changes
 
-Kept by hand in `src/forecaster/events/snap_policy.csv` and loaded into `snap_policy_changes`. Each entry has the date it was announced, the date it started, and a link to the USDA or Federal Register document, except the 2020 suspension, which links to a copy of the USDA memo.
+Kept by hand in `src/forecaster/events/snap_policy.csv` and loaded into `snap_policy_changes`. Each entry has the date it was announced, the date it started, and a link to the USDA or Federal Register document, except the 2020 suspension, which links to a copy of the USDA memo. `replaces` names an earlier change that was moved or cancelled before it began.
 
 - Forecasts may use a change only from its announcement. Where that date is not confirmed, the start date is used, which is later.
 - Proposed rules are left out until they are final.
