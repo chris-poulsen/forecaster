@@ -10,18 +10,20 @@ import json
 import re
 import zipfile
 from dataclasses import dataclass, field
-from datetime import date
+from datetime import date, timedelta
 
 import numpy as np
 import pandas as pd
 
-from forecaster import method, season
+from forecaster import own_events, season
+from forecaster.own_events import Effect, Event
 
 MOST_BYTES = 5_000_000
 MOST_UNPACKED = 100_000_000
 MOST_ROWS = 50_000
 MOST_COLUMNS = 50
 MOST_VERSIONS = 200
+MOST_EVENTS = 100
 FEWEST = 8
 """Periods needed to forecast at all."""
 MOSTLY = 0.9
@@ -278,6 +280,10 @@ class Version:
     """``low``, ``mid`` and ``high`` by period. No range if the history was too short."""
     method: str
     description: str
+    events: tuple[Event, ...] = ()
+    effects: tuple[Effect, ...] = ()
+    without: pd.Series | None = None
+    """The estimate without the coming plans, if any of them count."""
 
 
 @dataclass(frozen=True)
@@ -288,23 +294,91 @@ class Plan:
     versions: tuple[Version, ...] = field(default_factory=tuple)
 
 
-def forecast(figures: Figures, steps: int, today: date) -> Version:
-    history = figures.history.to_frame(AREA).ffill()
-    result = method.run(history, figures.frequency, steps)
-    values = result.values.set_index("period")[["low", "mid", "high"]]
+def forecast(figures: Figures, steps: int, today: date, events: tuple[Event, ...] = ()) -> Version:
+    found = own_events.forecast(figures.history.ffill(), figures.frequency, steps, events)
+    changed = not np.allclose(found.values["mid"], found.without)
+    description = found.result.describe()
+    if any(effect.past and effect.counts for effect in found.effects):
+        description += (
+            " Past plans were first taken out of the figures, so this miss is apart from them."
+        )
     return Version(
         today,
         figures.frequency,
         figures.kind,
         figures.history,
-        values,
-        result.method.id,
-        result.describe(),
+        found.values,
+        found.result.method.id,
+        description,
+        tuple(events),
+        found.effects,
+        found.without if changed else None,
     )
 
 
-def _plain(value: float) -> float | None:
-    return None if pd.isna(value) else round(float(value), 6)
+def replan(plan: Plan, events: tuple[Event, ...], today: date) -> Plan:
+    """Forecast the latest figures again with these plans.
+
+    It replaces a version made today, so that trying out plans does not fill the list.
+    """
+    last = plan.versions[-1]
+    figures = Figures(last.figures, last.frequency, last.kind)
+    version = forecast(figures, len(last.values), today, events)
+    kept = plan.versions[:-1] if last.made == today else plan.versions
+    return Plan(plan.name, (*kept, version)[-MOST_VERSIONS:])
+
+
+EVENT_COLUMNS = ("Plan", "First day", "Last day", "Your guess (%)")
+
+
+def events_table(events: tuple[Event, ...]) -> pd.DataFrame:
+    """Return the plans as a table to edit. ``read_events`` reads it back."""
+    rows = [
+        (e.kind, e.start, e.end, None if e.guess is None else round(e.guess * 100, 1))
+        for e in events
+    ]
+    table = pd.DataFrame(rows, columns=list(EVENT_COLUMNS))
+    return table.astype({EVENT_COLUMNS[0]: "string", EVENT_COLUMNS[3]: "float64"}).assign(
+        **{name: pd.to_datetime(table[name]) for name in EVENT_COLUMNS[1:3]}
+    )
+
+
+def read_events(table: pd.DataFrame) -> tuple[Event, ...]:
+    """Check an edited table of plans. Empty rows are skipped."""
+    events = []
+    for row in table.itertuples(index=False):
+        kind, start, end, guess = (None if pd.isna(cell) else cell for cell in row)
+        kind = _event_kind(str(kind)) if kind is not None else ""
+        if not kind and start is None and end is None and guess is None:
+            continue
+        if not kind or start is None:
+            raise Problem("Each plan needs a name and a first day.")
+        start = pd.Timestamp(start).date()
+        end = start if end is None else pd.Timestamp(end).date()
+        events.append(_event(kind, start, end, None if guess is None else guess / 100))
+    if len(events) > MOST_EVENTS:
+        raise Problem(f"List up to {MOST_EVENTS} plans.")
+    return tuple(sorted(events, key=lambda event: (event.start, event.key)))
+
+
+def _event_kind(text: str) -> str:
+    if PERSONAL_CELL.match(text):
+        raise Problem("A plan's name looks like contact details. Use a kind, such as Flyer.")
+    return re.sub(r"[^\w\s,.'&+-]", "", text).strip()[:60]
+
+
+def _event(kind: str, start: date, end: date, guess: float | None) -> Event:
+    if end < start:
+        raise Problem(f"{kind} ends before it starts.")
+    if (end - start).days > 366:
+        raise Problem(f"{kind} lasts over a year. List it as shorter plans.")
+    if guess is not None and not -1 <= guess <= 5:
+        raise Problem("A guess can be from -100% to 500%.")
+    return Event(kind, start, end, guess)
+
+
+def _plain(value: float | None) -> float | None:
+    return None if value is None or pd.isna(value) else round(float(value), 6)
 
 
 def to_file(plan: Plan) -> str:
@@ -317,6 +391,17 @@ def to_file(plan: Plan) -> str:
             "method": version.method,
             "description": version.description,
             "figures": [[f"{p:%Y-%m-%d}", _plain(v)] for p, v in version.figures.items()],
+            "plans": [
+                [e.kind, e.start.isoformat(), e.end.isoformat(), _plain(e.guess)]
+                for e in version.events
+            ],
+            "effects": [
+                [e.kind, e.basis, e.past, _plain(e.size), _plain(e.low), _plain(e.high)]
+                for e in version.effects
+            ],
+            "without": None
+            if version.without is None
+            else [[f"{p:%Y-%m-%d}", _plain(v)] for p, v in version.without.items()],
             "forecast": [
                 [f"{row.Index:%Y-%m-%d}", _plain(row.low), _plain(row.mid), _plain(row.high)]
                 for row in version.values.itertuples()
@@ -360,6 +445,15 @@ def from_file(content: bytes) -> Plan:
             values = _table(item["forecast"], ["low", "mid", "high"], frequency)
             if values["mid"].isna().any():
                 raise ValueError("forecast")
+            without = item.get("without")
+            if without is not None:
+                without = _table(without, ["without"], frequency)["without"]
+                if not without.index.equals(values.index) or without.isna().any():
+                    raise ValueError("without")
+            # A file saved before plans were added has none.
+            events, effects = item.get("plans", []), item.get("effects", [])
+            if len(events) > MOST_EVENTS or len(effects) > 2 * MOST_EVENTS:
+                raise ValueError("plans")
             versions.append(
                 Version(
                     date.fromisoformat(item["made"]),
@@ -369,11 +463,29 @@ def from_file(content: bytes) -> Plan:
                     values,
                     str(item["method"])[:50],
                     re.sub(r"[^\w\s.,:%'-]", "", str(item["description"]))[:2000],
+                    tuple(
+                        _event(
+                            _event_kind(str(kind)) or "Plan",
+                            date.fromisoformat(start),
+                            date.fromisoformat(end),
+                            None if guess is None else float(guess),
+                        )
+                        for kind, start, end, guess in events
+                    ),
+                    tuple(_saved_effect(*effect) for effect in effects),
+                    without,
                 )
             )
         return Plan(clean_name(str(saved["name"])), tuple(versions))
     except (ValueError, KeyError, TypeError, IndexError, AttributeError, RecursionError):
         raise Problem("This is not a forecast file saved from this page.") from None
+
+
+def _saved_effect(kind, basis, past, *sizes) -> Effect:
+    size, low, high = (float(value) for value in sizes)
+    if basis not in own_events.BASES or not np.isfinite([size, low, high]).all():
+        raise ValueError("effect")
+    return Effect(_event_kind(str(kind)) or "Plan", basis, int(past), size, low, high)
 
 
 def clean_name(name: str) -> str:
@@ -388,5 +500,15 @@ def example(today: date) -> pd.DataFrame:
     chance = np.random.default_rng(12)
     season_ = 1 + 0.18 * np.cos(2 * np.pi * (weeks.day_of_year.to_numpy() - 340) / 365)
     level = 400 * np.exp(np.cumsum(chance.normal(0.001, 0.015, len(weeks))))
-    meals = chance.poisson(level * season_)
+    lifted = np.ones(len(weeks))
+    for event in example_events(today):
+        lifted *= 1 + 0.2 * own_events.share(event, weeks, "week")
+    meals = chance.poisson(level * season_ * lifted)
     return pd.DataFrame({"Week starting": weeks.strftime("%Y-%m-%d"), "Meal sign-ups": meals})
+
+
+def example_events(today: date) -> tuple[Event, ...]:
+    """Return the example's made-up flyer campaigns, four past and one to come."""
+    monday = today - timedelta(days=today.weekday())
+    starts = [monday + timedelta(weeks=weeks) for weeks in (-140, -103, -64, -27, 6)]
+    return tuple(Event("Flyer campaign", start, start + timedelta(days=20)) for start in starts)

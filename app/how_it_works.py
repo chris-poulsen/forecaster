@@ -135,7 +135,7 @@ def bringing() -> str:
         [
             step("1. Upload", "A spreadsheet of totals, such as meals served each week."),
             step("2. Check", "We show gaps and repeats. Records about people are refused."),
-            step("3. Forecast", "The same four steps, using only your past figures."),
+            step("3. Forecast", "The same four steps, using your past figures and plans."),
             step("4. Save", "You download a file. We keep nothing.", result=True),
         ]
     )
@@ -271,6 +271,13 @@ def show() -> None:
         "a little over two years of figures. Open the saved file next time to add newer figures "
         "and see how the earlier forecast did."
     )
+    st.markdown(
+        "**Your plans.** List campaigns, closures and other plans, with past dates. We measure how "
+        "far your numbers moved each time, compared with the weeks around it. With three or more "
+        "past dates, a kind of plan counts only if the earlier ones would have predicted the later "
+        "ones. With fewer, it is marked as weak evidence. For something new, you can enter your "
+        "own guess, and it is labelled as one."
+    )
 
     st.header("More detailed methods we tested")
     st.html(status(True))
@@ -369,8 +376,8 @@ def show() -> None:
         "reason.\n"
         "- **Better use of stories.** A first test did not improve the forecast. Next, use the "
         "dates that rules start and how many people they reach, not only a story's phase.\n"
-        "- **Your own plans.** Let an organization add its plans, such as a campaign, and public "
-        "data that may matter to its numbers.\n"
+        "- **More help with your own numbers.** Read plans from flyers and documents, and suggest "
+        "public data that may matter.\n"
         "- **Questions before answers.** Have the AI ask what you expect when it has to assume "
         "something.\n"
         "- **More scenarios.** Have AI suggest new ones as news arrives, and let you describe "
