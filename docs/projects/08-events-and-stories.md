@@ -128,11 +128,21 @@ disasters. It now also lists the 94 events from stories and the SNAP rule list, 
 and story. Combining them showed that a cancelled date, the state share of benefits in October
 2027, still looked as if it was coming. The rule list now records what replaced it.
 
+**29 December 2026, rules from the Federal Register
+([#71](https://github.com/chris-poulsen/forecaster/issues/71)).** The ledger adds 354 nutrition
+rules and proposals since 1998, loaded weekly. What we learned:
+
+- **It misses most of what changed lately.** The 2025 changes came through a law, memos and court
+  orders. Only published rules are here.
+- **A start date is a plan.** One work rule due in April 2020 never took effect.
+- **Few would move SNAP.** Many are about school meals or record keeping. Finding the ones that
+  matter, and how many people they reach, is still a person's or an AI's job.
+
 ## Where it stands
 
 Stories explain the past on the Stories page, and no forecast uses them. The better lead is the date
 each rule starts and how many people it reaches in each state, which is the next step in
-[project 7](07-forecast-snap.md). Federal rules and a one-week trial of news come next.
+[project 7](07-forecast-snap.md). A one-week trial of news comes next.
 A daily news feed should wait until events of some kind improve a forecast.
 
 | Task | State |
@@ -143,7 +153,7 @@ A daily news feed should wait until events of some kind improve a forecast.
 | [#43](https://github.com/chris-poulsen/forecaster/issues/43) Review stories in the app | Done |
 | [#39](https://github.com/chris-poulsen/forecaster/issues/39) Test on the SNAP forecast | Done. Phases made it worse |
 | [#70](https://github.com/chris-poulsen/forecaster/issues/70) Every kind of event in the ledger | Done |
-| [#71](https://github.com/chris-poulsen/forecaster/issues/71) Rules from the Federal Register | In progress |
+| [#71](https://github.com/chris-poulsen/forecaster/issues/71) Rules from the Federal Register | Done |
 | [#40](https://github.com/chris-poulsen/forecaster/issues/40) Try GDELT on one week of news | Not started |
 
 Stories in the app, daily updates and uploaded events come later, and depend on those results.

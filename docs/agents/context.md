@@ -25,6 +25,7 @@ Condensed map for agents. Code wins over this page; fix the page if they disagre
 | `types.py` | `Event(id, category, region, start, severity 0..1)`, `MarketQuote(..., as_of tz-aware)`, `Impact(low, mean, high, similar_event_ids)` |
 | `events/fema.py` | `fetch(path)`, `parse(df, as_of=None)`, `load(path, as_of=None)`, `severity(areas)` |
 | `events/policy.py` | `load(path=LIST, as_of=None)`, `PolicyChange`; reads `snap_policy.csv`, edited by hand |
+| `events/rules.py` | `fetch(path)`, `load(path, as_of=None)`, `Rule(id, published, starts, kind, title)`; Federal Register, nutrition rules only; `starts` is not proof that it took effect |
 | `stories/story.py` | `Story`, `StoryEvent(known, starts, signal, binding, region, series, owner)`, `Channel`, `Correction`, `AssumedEvent`, `from_policy`, `from_fema`, `load_all()`; one TOML file per story in `stories/library/` |
 | `stories/phases.py` | `phases(story, as_of, region)`; `CONFIRM_DAYS`, `SETTLE_DAYS`, `FADE_DAYS` |
 | `stories/approvals.py` | `Approval`, `version(story, as_of)`, `is_approved(approvals, story, as_of, forecast=None)`; append-only |
@@ -58,7 +59,7 @@ Condensed map for agents. Code wins over this page; fix the page if they disagre
 | `series/medicaid.py` | `fetch(path)`, `parse(table)`, `load(path)`; monthly since June 2017 |
 | `series/waivers.py` | `fetch(folder)`, `parse(text)`, `load(folder)`; `REPORTS` lists file names by fiscal quarter |
 | `warehouse.py` | `prepare`, `load`, `record_versions`, `load_observations`, `SCHEMA = "workspace.forecaster"`, `SMALLEST_SHARE = 0.9` |
-| `dashboard.py` | `total_series`, `change`, `event_ledger` (disasters only), `all_events` (disasters, story events and rule changes, for the Events page), `events_by_period` |
+| `dashboard.py` | `total_series`, `change`, `event_ledger` (disasters only), `all_events` (those, story events, SNAP rule changes and federal rules, for the Events page), `events_by_period` |
 
 Outside the package: `app/streamlit_app.py` (menu in `MENU`; Overview and Events pages), `app/library_view.py` (Series library page), `app/compare_view.py` (Compare page),
 `app/stories_view.py` (Stories page), `app/workspace_view.py` (Forecasts list, and one page per forecast at `/forecast?series=<id>`, which draws one of `app/forecasts_view.py`, `app/scenarios_view.py`, `app/backtest_view.py` or `app/versions_view.py`),

@@ -15,6 +15,7 @@ It downloads the three public sources and rebuilds these tables in `workspace.fo
 | `snap_households` | state and month |
 | `series` | data series: its unit, frequency, publication delay, category and terms |
 | `snap_policy_changes` | national SNAP rule changes, from the list in the code |
+| `federal_rules` | federal nutrition rule or proposal, from the Federal Register |
 | `story_approvals` | decision about a story: who, when, and yes or no. Written by the app and never rebuilt |
 | `observations` | series, region and period, for every series in `series` |
 | `forecast_versions`, `forecast_cases`, `forecast_values`, `scenario_answers` | saved forecasts, and answers to suggested scenarios. Added to, never rebuilt ([saved forecasts](forecasts.md)) |

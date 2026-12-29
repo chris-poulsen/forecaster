@@ -30,12 +30,12 @@ Do not add a Kalshi or Polymarket connector, or commit their data, until written
 
 ## News
 
-Checked on 26 December 2026. None is loaded yet. See [project 8](projects/08-events-and-stories.md).
+Checked on 26 December 2026. Only the Federal Register is loaded. See [project 8](projects/08-events-and-stories.md).
 
 | Source | Status | What we found |
 | --- | --- | --- |
 | [GDELT](https://gdeltproject.org/about) | Planned first | Free for any use, including redistribution, with a citation and a link to the project. Events since 1979. Headlines only since late September 2019, and no excerpts. |
-| [Federal Register](https://www.federalregister.gov/reader-aids/developer-resources/rest-api) | Planned | Documents since 1994, no key. Do not use its logos or seals. |
+| [Federal Register](https://www.federalregister.gov/reader-aids/developer-resources/rest-api) | Loaded, [details below](#federal-nutrition-rules) | No key. Do not use its logos or seals. |
 | [Geopolitical Risk Index](https://www.matteoiacoviello.com/gpr.htm) | Planned, to check war phases | CC BY. Monthly since 1985, with 44 countries. Recent figures are revised. |
 | [UCDP](https://ucdp.uu.se/apidocs/) | License to confirm | Conflict events, updated monthly. Free, but needs a token on request. |
 | [NewsAPI.ai](https://newsapi.ai/plans) | Fallback, terms not read | Groups articles into events. Archive since 2014 from $90 a month. |
@@ -51,6 +51,21 @@ Store a headline, publisher and link. Do not copy article text.
 Accept weekly totals only, never records about individual people. Keep the data out of this public repository, along with anything that identifies the organization without its written permission.
 
 Run `python -m forecaster.pull` to download the loaded sources into `data/`, which Git ignores.
+
+## Federal nutrition rules
+
+Rules and proposed rules from the Food and Nutrition Service, from the
+[Federal Register API](https://www.federalregister.gov/developers/documentation/api/v1). Loaded
+weekly into `federal_rules`. Its documents are federal government works, and no key is needed.
+
+- **Coverage:** 1998 on, 354 documents by December 2026 and 68 since 2019. Corrections, comment
+  period extensions and other housekeeping are left out.
+- **Dates:** `published` is when the public could know. `starts` is the date first given. It is not
+  proof that a rule took effect. The work rule published in December 2019 was due on 1 April
+  2020, but a court struck it down, which appears only as a separate entry in June 2021.
+- **What it misses:** laws, agency memos, waivers and court orders. Most recent SNAP changes came
+  that way, so the hand-kept rule list and the stories are still needed.
+- Many rules cover school meals or paperwork, and would not move SNAP.
 
 ## FEMA disaster declarations
 

@@ -34,7 +34,7 @@ import upload_view  # noqa: E402
 import workspace_view  # noqa: E402
 
 from forecaster import dashboard, warehouse  # noqa: E402
-from forecaster.events import policy  # noqa: E402
+from forecaster.events import policy, rules  # noqa: E402
 from forecaster.forecasts import store as forecast_store  # noqa: E402
 from forecaster.outcomes import claims, snap  # noqa: E402
 from forecaster.series import bea, bls, medicaid, sources, waivers  # noqa: E402
@@ -398,8 +398,21 @@ def overview(state: str) -> None:
 
 
 @st.cache_data(ttl=6 * 3600, show_spinner=False)
-def every_event(declarations: pd.DataFrame) -> pd.DataFrame:
-    return dashboard.all_events(declarations, load_stories(), policy.load())
+def federal_rules() -> list[rules.Rule]:
+    """Return the federal nutrition rules. Raises if they are not stored yet."""
+    settings = databricks_settings()
+    if not settings:
+        return rules.load(ROOT / "data" / "federal_rules.json")
+    with connect(settings) as connection, connection.cursor() as cursor:
+        cursor.execute(
+            f"SELECT id, published, starts, kind, title FROM {warehouse.SCHEMA}.federal_rules"
+        )
+        return [rules.Rule(*row) for row in cursor.fetchall()]
+
+
+@st.cache_data(ttl=6 * 3600, show_spinner=False)
+def every_event(declarations: pd.DataFrame, federal: list[rules.Rule]) -> pd.DataFrame:
+    return dashboard.all_events(declarations, load_stories(), policy.load(), federal)
 
 
 def events_page(state: str) -> None:
@@ -409,7 +422,14 @@ def events_page(state: str) -> None:
     chosen = page_heading(state, "Disasters, rule changes and other dated events, newest first")
     months = RANGES[chosen]
     start = None if months is None else pd.Timestamp.now() - pd.DateOffset(months=months)
-    events = every_event(loaded[1])
+    try:
+        federal = federal_rules()
+    except Exception:
+        # The table does not exist until the first weekly load after it was added.
+        logging.exception("Could not load the federal rules")
+        federal = []
+        st.info("Federal rules are not loaded yet. The weekly data load adds them.")
+    events = every_event(loaded[1], federal)
     if state != dashboard.ALL_STATES:
         # A national event affects every state.
         events = events[events["state"].isin([state, dashboard.ALL_STATES])]
@@ -443,7 +463,8 @@ def events_page(state: str) -> None:
         st.caption(
             f"{len(events):,} events"
             + (f", {ahead} of them still to come" if ahead else "")
-            + ". US means the whole country. A blank story means the event stands alone."
+            + ". US means the whole country. A blank story means the event stands alone. "
+            "Rules show the date first published, which a court or a later rule can change."
         )
         st.dataframe(
             events,

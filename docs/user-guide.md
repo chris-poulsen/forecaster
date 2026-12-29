@@ -61,7 +61,7 @@ happen next. The state you pick stays selected as you move between pages.
 | --- | --- |
 | Overview | Chart SNAP households, the unemployment rate or unemployment claims, change the dates, smooth the line, and hover over the orange markers to see which disasters began then |
 | Stories | See every story's phases beside SNAP households, then read one: what caused each phase, how it could affect SNAP, and what the AI was unsure about. There are four, all drafted by AI. Under **Review** you can approve one or several, or undo an approval. No forecast uses them, because a first test found that they did not help |
-| Events | Filter and search every event the project holds: disasters, SNAP rule changes and the events behind each story. Dates still to come are at the top |
+| Events | Filter and search every event the project holds: disasters, federal nutrition rules, SNAP rule changes and the events behind each story. Dates still to come are at the top |
 | Series library | Search every series the project loads by name, topic or source, see its last three years and how late it is published, and tick up to six to compare |
 | Compare | See the chosen series for a state or all states together, each on its own scale or all as % change from the first date they share. Saved base cases appear for series that have one |
 | Forecasts | See every forecast with its latest figure, find one by name or ID, and open its page |
