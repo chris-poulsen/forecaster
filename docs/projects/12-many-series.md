@@ -27,13 +27,20 @@ show. Now a searchable list opens one page per forecast that holds all four. The
 gone, and Compare replaces the chart that put forecasts together. Compare does not take out the
 usual time-of-year swing, which that chart did.
 
+**29 December 2026, one method for any series ([#62](https://github.com/chris-poulsen/forecaster/issues/62)).**
+The same steps now test four simple methods on any series, pick one and give a range
+([decision 10](../decisions/0010-one-method-for-any-series.md)). For SNAP and unemployment they pick
+the methods chosen by hand before. Tried on seven loaded series, the pick beat "no change" clearly
+on three, was about equal on three and did worse on Medicaid enrollment
+([results](../forecasts.md#the-base-case)). Ranges held 7 to 9 in 10 outcomes, and fewer in 2020.
+
 ## Where it stands
 
 | Step | State |
 | --- | --- |
 | Library and compare | Built, not yet seen on Databricks |
 | One page per forecast, replacing the series buttons | Built, not yet seen on Databricks |
-| One method that suits any series | Not started |
+| One method that suits any series | Built, not yet run on Databricks |
 | Upload your numbers, without accounts | Not started |
 | Upload your plans, read into dated events | Not started |
 | AI suggests causes to test | Not started |

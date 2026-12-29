@@ -1,6 +1,6 @@
 # 9. Forecast series are entries in one list
 
-**Status:** Proposed, December 2026
+**Status:** Proposed, December 2026. The method each series uses is now set by [decision 10](0010-one-method-for-any-series.md)
 
 ## Context
 

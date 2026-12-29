@@ -11,6 +11,7 @@ import streamlit as st
 
 from forecaster.backtest.monthly import MONTHS_AHEAD, RECENT
 from forecaster.backtest.snap import MODELS, PERIODS
+from forecaster.method import METHODS, MOST_TESTS
 from forecaster.series import CATALOGUE
 from forecaster.targets import TARGETS
 
@@ -111,6 +112,24 @@ def what_ifs() -> str:
     )
 
 
+def picking() -> str:
+    return flow(
+        [
+            step("1. Try", f"Forecast with {len(METHODS)} simple methods."),
+            step(
+                "2. Test",
+                f"Replay up to {MOST_TESTS} past dates, hiding what came after each.",
+            ),
+            step("3. Pick", "Use the simplest one that did about as well as the best."),
+            step(
+                "4. Add a range",
+                "Past misses show how far off it could be.",
+                result=True,
+            ),
+        ]
+    )
+
+
 def baseline() -> str:
     return flow(
         [
@@ -173,7 +192,7 @@ def saving() -> str:
     return flow(
         [
             step("New figures arrive", "The weekly load finds a change in a series."),
-            step("Base case", "The likeliest path. Today, nothing changes.", "F-0042 Base"),
+            step("Base case", "The likeliest path, with a range.", "F-0042 Base"),
             step("Keep it", "It gets the next number and is never changed.", result=True),
         ]
     )
@@ -213,9 +232,9 @@ def show() -> None:
         "the same way, so more can be added."
     )
     st.info(
-        "For future months it only saves very simple forecasts: that nothing changes. For "
-        "unemployment, which rises and falls with the time of year, that usual swing is added "
-        "back. No other method has been accurate enough to replace these."
+        "Forecasts of future months are still very simple. SNAP is expected to stay where it is. "
+        "Unemployment is too, apart from its usual rise and fall with the time of year. Nothing "
+        "else we tested was clearly more accurate."
     )
 
     st.header("The big picture")
@@ -223,7 +242,20 @@ def show() -> None:
 
     st.header("How a forecast is made")
     st.html(status(True))
+    st.markdown("Every series goes through the same four steps, so more can be added easily.")
+    st.html(picking())
     st.markdown(
+        "\n".join(f"- **{method.title}.** {method.explained}" for method in METHODS)
+        + "\n\nThe range is meant to hold 8 in 10 outcomes. In tests two years ahead it held about "
+        "7 in 10 for SNAP and unemployment, and fewer in a shock such as 2020. A series with too "
+        "short a history gets no range."
+    )
+
+    st.header("More detailed methods we tested")
+    st.html(status(True))
+    st.markdown(
+        "We also test methods that use other information, on past months only. They have not been "
+        "accurate enough to use for future months.\n\n"
         "**First, make a simple estimate.** Take the same month last year and adjust it for how "
         "things have changed since. The numbers here are made up."
     )
@@ -323,6 +355,6 @@ def show() -> None:
         "- **More scenarios.** Have AI suggest new ones as news arrives, and let you describe "
         "your own in plain words.\n"
         "- **Scores.** Measure each saved forecast against what happened.\n"
-        "- **Better forecasts.** Show a likely range for future months, with the reasons behind "
-        "it."
+        "- **Better forecasts.** Let other information, such as unemployment claims, into the "
+        "forecast when it proves more accurate, and show the reasons."
     )

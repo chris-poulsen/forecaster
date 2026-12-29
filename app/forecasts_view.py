@@ -141,6 +141,18 @@ def chart(
     return layout(figure, rangemode="tozero", **scale)
 
 
+def shading(bands: dict[str, pd.DataFrame], chosen: list[str], state: str) -> str:
+    """Explain the shaded areas of the chart, where there are any."""
+    text = ""
+    if not bands["Base"].empty:
+        text = " The shaded area around it is meant to hold 8 in 10 outcomes."
+        if state == ALL_STATES:
+            text += " For all states it adds up the ranges of each state."
+    if chosen:
+        text += " Each scenario has its own shaded range."
+    return text
+
+
 def described(forecast: Forecast) -> str:
     return f"{forecast.id}, made {forecast.as_of:%-d %b %Y}, data to {forecast.data_to:%B %Y}"
 
@@ -151,10 +163,9 @@ def history_of(target: Target, state: str, outcomes: pd.DataFrame) -> pd.Series:
 
 def show(state: str, target: Target, outcomes: pd.DataFrame, store, saved: list[Forecast]) -> None:
     """Draw a chosen version, its chart, its cases and a download."""
-    season = ", apart from the usual time-of-year swing" if target.seasonal else ""
     st.warning(
-        f"The base case assumes that nothing changes{season}. It is a simple starting point, not "
-        "yet accurate enough to plan with."
+        "The base case comes from a simple method, picked by testing it on past figures. It is a "
+        "starting point, not yet accurate enough to plan with."
     )
     with series_look.card(target, "forecast"):
         by_number = {forecast.number: forecast for forecast in reversed(saved)}
@@ -191,14 +202,14 @@ def show(state: str, target: Target, outcomes: pd.DataFrame, store, saved: list[
         shown = {f"What if {label}": lines[label] for label in chosen}
         bands = {
             label: band(stored[label], target, state, outcomes, forecast.data_to)
-            for label in chosen
+            for label in ["Base", *chosen]
         }
         figure = chart(target, history_of(target, state, outcomes), base, shown, bands)
         st.plotly_chart(figure, config={"displayModeBar": False}, key=f"chart_{target.series}")
         st.caption(
             "The solid colored line is the base case, the likeliest path. Figures after "
             f"{forecast.data_to:%B %Y} were not known when this forecast was made."
-            + (" The shaded areas show each scenario's range." if chosen else "")
+            + shading(bands, chosen, state)
         )
 
         # A block per case rather than a table, so long descriptions read well on a phone.

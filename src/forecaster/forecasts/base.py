@@ -1,9 +1,7 @@
 """The base case saved each time new figures arrive.
 
-Both methods assume that nothing changes. For SNAP each state stays at its latest published
-figure. For a series that swings with the time of year, the latest figure is carried forward with
-each month's usual swing. The Track record shows how each has done. Only six months ahead have
-been tested, though two years are saved.
+``forecaster.method`` tests simple methods on the series' own past, picks one and gives a range.
+Every series goes through the same steps.
 """
 
 from datetime import date, datetime
@@ -11,7 +9,7 @@ from datetime import date, datetime
 import numpy as np
 import pandas as pd
 
-from forecaster import season
+from forecaster import method
 from forecaster.forecasts import book
 from forecaster.forecasts.record import Forecast
 from forecaster.targets import SNAP, Target
@@ -21,41 +19,34 @@ STALE_AFTER = 6
 """A state with no figure in this many months before the latest one is left out."""
 
 
-def no_change(outcomes: pd.DataFrame, read_at: datetime, seasonal: bool = False) -> pd.DataFrame:
-    """Carry each state's latest figure over the months after the latest one known.
-
-    ``seasonal`` adds back the usual swing of each month, measured from the state's own figures.
+def forecast(outcomes: pd.DataFrame, read_at: datetime) -> method.Result:
+    """Forecast each state over the months after the latest one known.
 
     A month that had not ended when the data was read is ignored.
     """
     today = pd.Timestamp(read_at.date())
     month = pd.to_datetime(outcomes["month"])
-    known = outcomes.assign(month=month)[month + pd.DateOffset(months=1) <= today]
+    known = outcomes.assign(period=month)[month + pd.DateOffset(months=1) <= today]
     if known.empty:
         raise ValueError("there are no figures to forecast from")
-    latest = known.sort_values("month").groupby("region").tail(1)
-    last = latest["month"].max()
-    latest = latest[latest["month"] > last - pd.DateOffset(months=STALE_AFTER)]
-    months = pd.date_range(last + pd.DateOffset(months=1), periods=MONTHS_AHEAD, freq="MS")
-    if not seasonal:
-        values = latest[["region", "value"]].rename(columns={"value": "mid"})
-        return values.merge(pd.DataFrame({"month": months}), how="cross")
-    parts = []
-    for row in latest.itertuples():
-        own = known[known["region"] == row.region].set_index("month")["value"].sort_index()
-        history = own.to_frame("mid")
-        ahead = season.carry_forward(history, months).rename_axis("month").reset_index()
-        parts.append(ahead.assign(region=row.region))
-    return pd.concat(parts, ignore_index=True)[["region", "mid", "month"]]
+    latest = known.groupby("region")["period"].max()
+    current = latest.index[latest > latest.max() - pd.DateOffset(months=STALE_AFTER)]
+    history = method.prepare(known[known["region"].isin(current)], "month")
+    return method.run(history, "month", MONTHS_AHEAD)
 
 
-def why(data_to: date, previous: Forecast | None, target: Target) -> str:
+def why(data_to: date, previous: Forecast | None, target: Target, chosen: method.Method) -> str:
     """Say what led to a new version."""
     month = f"{data_to:%B %Y}"
     if previous is None:
         return f"First saved version, with {target.figures} to {month}."
+    switched = ""
+    if chosen.id != previous.method:
+        switched = f" The tests now favor another method: {chosen.title.lower()}."
     if data_to > previous.data_to:
-        return f"New {target.figures} to {month}."
+        return f"New {target.figures} to {month}.{switched}"
+    if switched:
+        return switched.strip()
     return f"Revised {target.figures} to {month}."
 
 
@@ -71,31 +62,39 @@ def update(
     Returns None when the latest saved forecast already says the same, so running this again
     adds nothing.
     """
-    values = book.check_values(no_change(outcomes, read_at, target.seasonal))
+    result = forecast(outcomes, read_at)
+    values = book.check_values(result.values.rename(columns={"period": "month"}))
     data_to = (values["month"].min() - pd.DateOffset(months=1)).date()
-    saved = [f for f in store.forecasts() if (f.series, f.method) == (target.series, target.method)]
+    saved = [f for f in store.forecasts() if f.series == target.series]
     previous = saved[-1] if saved else None
+    reason = why(data_to, previous, target, result.method)
     if previous:
         if data_to < previous.data_to:
             return None
         cases = store.cases(previous.ref)
         before = store.values(next(case.ref for case in cases if case.kind == "base"))
+        columns = ["low", "mid", "high"]
         same = (
-            len(before) == len(values)
+            previous.method == result.method.id
+            and len(before) == len(values)
             and (before[["region", "month"]] == values[["region", "month"]]).all(axis=None)
-            and np.allclose(before["mid"], values["mid"].astype(float))
         )
         if same:
-            return None
+            now, then = values[columns].astype(float), before[columns].astype(float)
+            if np.allclose(now, then, equal_nan=True):
+                return None
+            added = then["low"].isna().all() and now["low"].notna().any()
+            if added and data_to == previous.data_to and np.allclose(now["mid"], then["mid"]):
+                reason = "Adds a range, from how far off past forecasts were."
     return book.save(
         store,
         values,
         series=target.series,
         forecast_type=target.forecast_type,
-        method=target.method,
-        description=why(data_to, previous, target),
-        case_title=target.base_title,
-        case_description=target.base_description,
+        method=result.method.id,
+        description=reason,
+        case_title=result.method.title,
+        case_description=f"{result.describe()} {target.assumes}",
         data_to=data_to,
         data_read_at=read_at,
         run_by=run_by,

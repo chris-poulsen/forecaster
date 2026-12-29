@@ -16,7 +16,7 @@ record of similar past events says what it would do.
 | Explore that data in the app | Works |
 | See how past SNAP forecasts did, in the app | Works, not accurate enough to use |
 | Run a forecast and backtest on made-up data | Works, as a demonstration only |
-| See saved SNAP and unemployment forecasts and their IDs, in the app | Works, for simple "nothing changes" base cases |
+| See saved SNAP and unemployment forecasts and their IDs, in the app | Works, for base cases from simple methods, with a range |
 | Forecast a real upcoming event | Not built yet |
 | Get live probabilities from a prediction market | Not built yet |
 
@@ -73,7 +73,7 @@ or bookmark a link to it.
 
 | Part | What you can do there |
 | --- | --- |
-| Forecast | Pick a version by its ID, see its base case beside what happened, compare up to two saved scenarios and their ranges, and download the figures ([IDs explained](forecasts.md)) |
+| Forecast | Pick a version by its ID, see its base case and range beside what happened, compare up to two saved scenarios and their ranges, and download the figures ([IDs explained](forecasts.md)) |
 | Scenarios | See what-ifs suggested by AI, such as a recession, with their size beside the base case. Change the start or strength, then plan for one or put it away with a reason |
 | Track record | See how forecasts did on past months: errors by period and by year, and forecasts against what happened. For SNAP, the last table shows whether stories helped, over all states. It does not predict future months |
 | Versions | List every saved version with its description, date and who ran it, search them, and open one for details |

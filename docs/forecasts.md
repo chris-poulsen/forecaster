@@ -51,8 +51,9 @@ username of whoever started the load by hand, "Weekly load (automatic)" for the 
 `--by` name of a local run. Whether a version is the latest or has been replaced, and which cases
 it has, are worked out when shown.
 
-`ref` is a hidden code that joins the tables. `mid` is the estimate. `low` and `high` are empty for a
-base case, because no method can give a tested range yet. For a scenario they are the range of past
+`ref` is a hidden code that joins the tables. `mid` is the estimate. For a base case `low` and
+`high` come from past misses, and are empty in versions saved before 30 December 2026 or with too few
+figures. For a scenario they are the range of past
 cases, or an assumption when there is only one. **Do not drop these tables: they cannot be
 rebuilt** as they were.
 
@@ -72,16 +73,46 @@ The weekly load saves a new one for each forecast series when its stored figures
 would say: a new month, or a revision to a figure it uses. Running it again adds nothing. Numbers
 are shared, so F-0001 may be SNAP and F-0002 unemployment.
 
-Each series names its method in [`targets.py`](../src/forecaster/targets.py).
+[`method.py`](../src/forecaster/method.py) makes it, with the same steps for every series:
 
-| Method | Series | What it does |
-| --- | --- | --- |
-| `no-change-v1` | SNAP households | Holds each state at its latest published figure. Since 2020, and over all years since 2000, no tested model has beaten it, though some did from 2000 to 2019 |
-| `same-season-v1` | Unemployment rate | Holds each state's latest rate, adding back the usual swing of each month, taken from the middle of the last five years. From 1995 to 2026 it was off by 10.3%, against 14.9% for plain no change and 13.1% for the best model |
+1. Forecast from up to 240 past dates with each method, seeing only the figures up to then.
+2. Use the simplest method whose average miss is within 5% of the best.
+3. Give a range from that method's past misses: the middle 80% at each month ahead.
+4. Test the choice itself. At each past date, choose from the misses known by then.
 
-Both cover the 24 months after the latest month known, and a state with nothing in the six months
-before that is left out. Only six months ahead have been tested. A rate for all states is the 50
-states and DC, weighted by labor force.
+| Method | What it does |
+| --- | --- |
+| `no-change-v1` | Holds the latest figure |
+| `recent-average-v1` | Holds the average of the latest three months |
+| `same-season-v1` | Holds the latest figure, adding back the usual swing with the time of year, taken from the middle of the last five years |
+| `last-year-v1` | Repeats the last year, scaled by how recent figures compare with a year before them |
+
+It needs weekly, monthly or quarterly figures. A miss is a share of the area's average over the year
+before. Testing starts after four years of figures, and with fewer than 12 past dates the answer is
+"no change" without a range.
+
+**How the choice did.** One year ahead, except unemployment, averaged over past dates and areas:
+
+| Series | Used now | Miss | No change | Inside the range |
+| --- | --- | --- | --- | --- |
+| SNAP households | `no-change-v1` | 5.0% | 5.1% | 75% |
+| Unemployment rate, 6 months ahead | `same-season-v1` | 10.3% | 14.0% | 74% |
+| Unemployment claims | `same-season-v1` | 38.1% | 47.2% | 80% |
+| Medicaid enrollment | `no-change-v1` | 4.6% | 3.8% | 74% |
+| Medicaid benefits | `no-change-v1` | 8.1% | 8.2% | 80% |
+| Personal income | `last-year-v1` | 2.4% | 4.4% | 86% |
+| Government benefits | `last-year-v1` | 6.1% | 6.5% | 85% |
+
+Medicaid enrollment did worse than "no change": it has few years, and most of them were the
+pandemic freeze on removals and its end. Over two years SNAP's range held 71% and unemployment's
+69%. Repeat this with `python -m forecaster.backtest.any_series`. Unemployment was tested on the
+figures saved with the app's track record. Prices have not been tried, because they need a BLS key.
+All figures are the latest revisions, so real forecasts would do somewhat worse.
+
+A base case covers the 24 months after the latest month known, and a state with nothing in the six
+months before that is left out. A rate for all states is the 50 states and DC, weighted by labor
+force. The range for all states adds up the states' ranges, which on past dates held 73% (SNAP) and
+77% (unemployment) of outcomes over two years.
 
 `as_of` is the day the figures were loaded, so nothing published later can be in the forecast.
 To rebuild one, read `snap_households_history` (or `observations_history`) up to its `data_read_at`
@@ -156,4 +187,4 @@ Code is in [`src/forecaster/forecasts/`](../src/forecaster/forecasts/).
   in their own words.
 - Effects that differ by state.
 - Scores against the real figures.
-- Ranges.
+- Drivers, such as claims, in the choice of method.

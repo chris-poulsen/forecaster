@@ -121,16 +121,16 @@ def test_figures_for_months_not_yet_ended_change_nothing():
     later = households("2027-06-01")
     later.loc[later["month"] >= "2026-12-01", "value"] = 999.0
 
-    expected = base.no_change(households("2026-11-01"), READ)
+    expected = base.forecast(households("2026-11-01"), READ).values
 
-    pd.testing.assert_frame_equal(base.no_change(later, READ), expected)
+    pd.testing.assert_frame_equal(base.forecast(later, READ).values, expected)
 
 
 def test_a_state_that_stopped_reporting_is_left_out():
     figures = households()
     figures = figures[(figures["region"] == "PA") | (figures["month"] < "2026-01-01")]
 
-    assert set(base.no_change(figures, READ)["region"]) == {"PA"}
+    assert set(base.forecast(figures, READ).values["region"]) == {"PA"}
 
 
 def test_scenarios_are_labelled_by_whether_they_are_higher_or_lower(saved):

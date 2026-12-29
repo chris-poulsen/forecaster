@@ -26,10 +26,8 @@ class Target:
     figures: str
     """What its published numbers are called, as in "New SNAP figures"."""
     forecast_type: str
-    base_description: str
-    method: str
-    base_title: str
-    """What the base case assumes, in a few words."""
+    assumes: str
+    """What the base case leaves out, in a sentence."""
     source_note: str
     color: str
     """Its color on every chart and label. Chosen to stay apart for color-blind readers."""
@@ -59,13 +57,8 @@ SNAP = Target(
     noun="households",
     figures="SNAP figures",
     forecast_type="SNAP households, monthly",
-    base_description=(
-        "Each state stays at its latest published number of households. Since 2020, no method "
-        "tested has been more accurate. It assumes no new recession, pandemic or rule change."
-    ),
+    assumes="It assumes no new recession, pandemic or rule change.",
     source_note="Source: U.S. Department of Agriculture.",
-    method="no-change-v1",
-    base_title="Nothing changes",
     color="#2a78d6",
     icon=":material/shopping_basket:",
 )
@@ -76,18 +69,12 @@ UNEMPLOYMENT = Target(
     noun="unemployment rate",
     figures="unemployment figures",
     forecast_type="Unemployment rate, monthly, not seasonally adjusted",
-    base_description=(
-        "Each state stays at its latest unemployment rate, apart from the usual swing with the "
-        "time of year. In tests from 1995 to 2026, no method tried was more accurate. It assumes "
-        "no new recession or pandemic."
-    ),
+    assumes="It assumes no new recession or pandemic.",
     source_note=(
         "Source: U.S. Bureau of Labor Statistics, not seasonally adjusted. BLS.gov cannot vouch "
         "for the data or analyses derived from these data after the data have been retrieved "
         "from BLS.gov."
     ),
-    method="same-season-v1",
-    base_title="Nothing changes but the season",
     color="#c2408f",
     icon=":material/work:",
     weight="employment",

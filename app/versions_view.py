@@ -6,9 +6,9 @@ import pandas as pd
 import streamlit as st
 
 from forecaster.forecasts.record import Case, Forecast, forecast_id
-from forecaster.targets import TARGETS
+from forecaster.method import METHODS
 
-METHODS = {target.method: target.base_title for target in TARGETS.values()}
+TITLES = {method.id: method.title for method in METHODS}
 
 
 @st.cache_data(ttl=600, show_spinner=False)
@@ -36,7 +36,7 @@ def versions(forecasts: list[Forecast], cases: list[Case]) -> pd.DataFrame:
             "Run by": f.run_by,
             "Cases": case_labels([c for c in cases if c.forecast_ref == f.ref]),
             "Data to": f"{f.data_to:%B %Y}",
-            "Method": METHODS.get(f.method, f.method),
+            "Method": TITLES.get(f.method, f.method),
         }
         for f in reversed(forecasts)
     )
