@@ -4,7 +4,7 @@ Condensed map for agents. Code wins over this page; fix the page if they disagre
 
 ## State
 
-- Real: loaders (FEMA, claims, SNAP, BLS, BEA, Medicaid, SNAP waivers), SNAP rule changes list, weekly Databricks load, explorer app with SNAP backtest results in each forecast's Track record, saved forecasts with serial IDs, whose base case and range come from `method.py` (decision 0010).
+- Real: loaders (FEMA, claims, SNAP, BLS, BEA, Medicaid, SNAP waivers), SNAP rule changes list, weekly Databricks load, explorer app with SNAP and unemployment backtest results in each forecast's Track record, saved forecasts with serial IDs, whose base case and range come from `method.py` (decision 0010).
 - Forecast series: SNAP households and the unemployment rate, listed in `targets.py` (decision 0009). Both use the one method in `method.py`. Each has its own scenarios. Stories cover SNAP only.
 - Suggested sources (decision 0012): three AI-drafted, in `suggestions/library/`. Nothing downloads until a person approves it; decisions live in `source_approvals`. No forecast uses them.
 - Synthetic only: impact estimate, scenario, backtest, demo.

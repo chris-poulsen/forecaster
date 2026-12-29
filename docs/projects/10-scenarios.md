@@ -26,8 +26,8 @@ method handles this yet.
 
 | Part | Status |
 | --- | --- |
-| Three suggestions, answers and saving | Built, not yet run on Databricks |
-| Planned scenarios added to each new forecast | Built, not yet run on Databricks |
+| Five suggestions (three SNAP, two unemployment), answers and saving | Built |
+| Planned scenarios added to each new forecast | Built. The weekly load runs this step |
 | Suggestions on a schedule | Not built. Needs a paid Claude API key |
 | Scenarios in a person's own words | Not built |
 | A base case that follows a clear trend | Not built |

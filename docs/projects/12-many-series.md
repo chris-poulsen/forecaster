@@ -48,9 +48,9 @@ file's header is now checked before anything is replaced.
 
 | Step | State |
 | --- | --- |
-| Library and compare | Built, not yet seen on Databricks |
-| One page per forecast, replacing the series buttons | Built, not yet seen on Databricks |
-| One method that suits any series | Built, not yet run on Databricks |
+| Library and compare | Built |
+| One page per forecast, replacing the series buttons | Built |
+| One method that suits any series | Running on Databricks |
 | Upload your numbers, without accounts | Built, tried only on made-up figures |
 | Upload your plans, read into dated events | Not started |
 | AI suggests causes to test | Public sources to add are [suggested for approval](13-suggested-sources.md). Testing them is not started |
