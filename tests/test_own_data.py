@@ -141,7 +141,10 @@ def test_an_excel_file_that_is_not_one_is_refused():
 def plan() -> own_data.Plan:
     figures = checked(own_data.example(TODAY).to_csv(index=False).encode())
     events = own_data.example_events(TODAY)
-    return own_data.Plan("Meals", (own_data.forecast(figures, 26, TODAY, events),))
+    months = pd.date_range("2018-01-01", "2026-09-01", freq="MS")
+    level = 100 + 10 * np.sin(np.arange(len(months)) / 9)
+    public = {"snap_households": pd.Series(level, months), "initial_claims": pd.Series(dtype=float)}
+    return own_data.Plan("Meals", (own_data.forecast(figures, 26, TODAY, events, "PA", public),))
 
 
 def test_a_saved_file_opens_as_it_was():
@@ -156,6 +159,8 @@ def test_a_saved_file_opens_as_it_was():
     pd.testing.assert_frame_equal(before.values, after.values, check_freq=False)
     assert (after.method, after.description) == (before.method, before.description)
     assert after.events == before.events
+    assert after.state == before.state == "PA"
+    assert [c.describe() for c in after.causes] == [c.describe() for c in before.causes]
     assert [e.describe() for e in after.effects] == [e.describe() for e in before.effects]
     pd.testing.assert_series_equal(
         before.without, after.without, check_freq=False, check_names=False
@@ -164,7 +169,7 @@ def test_a_saved_file_opens_as_it_was():
 
 def test_a_file_saved_before_plans_were_added_still_opens():
     saved = json.loads(own_data.to_file(plan()))
-    for name in ("plans", "effects", "without"):
+    for name in ("plans", "effects", "without", "state", "causes"):
         del saved["versions"][0][name]
 
     (version,) = own_data.from_file(json.dumps(saved).encode()).versions
@@ -180,6 +185,9 @@ def test_a_file_saved_before_plans_were_added_still_opens():
         ("plans", [["Flyer", "soon", "2026-01-02", None]]),
         ("effects", [["Flyer", "certain", 3, 0.1, 0, 0.2]]),
         ("without", [["2026-01-01", 5]]),
+        ("state", "ZZ"),
+        ("causes", [["my_series", "used", 0.1, 0.1, 5, 0]]),
+        ("causes", [["snap_households", "proven", 0.1, 0.1, 5, 0]]),
     ],
 )
 def test_edited_plans_in_a_file_are_refused(name, value):
@@ -253,10 +261,19 @@ def upload_page():
     import sys
     from pathlib import Path
 
+    import pandas as pd
+
     sys.path.insert(0, str(Path.cwd() / "app"))
     import upload_view
 
-    upload_view.show()
+    def read(series):
+        months = pd.date_range("2018-01-01", periods=120, freq="MS")
+        return pd.concat(
+            pd.DataFrame({"series": name, "region": "PA", "period": months, "value": 100.0})
+            for name in series
+        )
+
+    upload_view.show(read)
 
 
 def test_the_page_forecasts_the_example_and_starts_over():
@@ -281,6 +298,19 @@ def test_the_page_forecasts_the_example_and_starts_over():
     said = " ".join(text.value for text in app.markdown)
     assert "Holiday closure (coming):** about 50% less" in said
     assert "Flyer campaign:** about" in said
+    press(app, "Test them")
+    assert not app.warning
+    app.multiselect[0].set_value(["snap_households"])
+    press(app, "Test them")
+    assert "Choose your state" in app.warning[0].value
+    app.selectbox[-1].set_value("PA")
+    app.multiselect[0].set_value(["snap_households"])
+    press(app, "Test them")
+    said = " ".join(text.value for text in app.markdown)
+    assert "Public data for Pennsylvania" in said
+    assert "Households receiving SNAP" in said or "SNAP" in said
+    # Plans are kept when public data is tested.
+    assert "Holiday closure (coming)" in said
     press(app, "Start over")
     assert not app.header
 

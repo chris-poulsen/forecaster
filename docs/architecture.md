@@ -38,8 +38,9 @@ Loaded data is not committed to GitHub. The exceptions are the saved test result
 
 SNAP households, the unemployment rate, unemployment claims and personal income are forecast from their own past figures. The weekly
 load tests simple methods, picks one and saves the result with a range
-([how](forecasts.md#the-base-case)). The Your own numbers page uses the same method on an upload
-and stores nothing. Events and market probabilities play no part in these forecasts.
+([how](forecasts.md#the-base-case)). The Your own numbers page uses the same method on an upload,
+tests public series against it ([how](forecasts.md#public-series-against-a-persons-own-figures)) and
+stores nothing. Events and market probabilities play no part in these forecasts.
 
 ## The event pipeline
 
@@ -90,6 +91,7 @@ sequenceDiagram
 | `method`, `season` | Test simple forecasting methods on any series, pick one and give a range |
 | `own_data` | Reads and forecasts an uploaded spreadsheet without storing it |
 | `own_events` | Measures a person's own plans from past ones and adds the coming ones to the forecast |
+| `causes` | Tests whether a public series improves the forecast of uploaded figures, and uses at most one |
 | `markets` | Defines what a market connector must do. Only an in-memory one exists. |
 | `targets` | The list of forecast series and how each is worded, combined and drawn |
 | `forecasts` | Saves forecasts under [serial IDs](forecasts.md), with a base case and scenarios |

@@ -160,7 +160,12 @@ def _start(figures: int, frequency: str) -> tuple[int, list[int]]:
     return recent, [n for n in without_season if METHODS[n].id != LAST_YEAR]
 
 
-def _replay(history: pd.DataFrame, frequency: str, steps: int) -> tuple[np.ndarray, np.ndarray]:
+def _replay(
+    history: pd.DataFrame,
+    frequency: str,
+    steps: int,
+    start: tuple[int, list[int]] | None = None,
+) -> tuple[np.ndarray, np.ndarray]:
     """Forecast from past dates. Return their row numbers, and every miss.
 
     Misses are by method, date, step ahead and area, as a share of the area's average over the
@@ -169,7 +174,7 @@ def _replay(history: pd.DataFrame, frequency: str, steps: int) -> tuple[np.ndarr
     cycle = season.CYCLE[frequency]
     values = history.to_numpy()
     # From here each of these methods has the figures it needs, so that all face the same tests.
-    first, methods = _start(len(values), frequency)
+    first, methods = start or _start(len(values), frequency)
     origins = np.arange(first, len(values) - 1)
     origins = origins[:: -(-len(origins) // MOST_TESTS) or 1]
     misses = np.full((len(METHODS), len(origins), steps, values.shape[1]), np.nan)
@@ -187,6 +192,25 @@ def _replay(history: pd.DataFrame, frequency: str, steps: int) -> tuple[np.ndarr
     # A figure that some method could not forecast is left out for all of them.
     misses[:, np.isnan(misses[methods]).any(axis=0)] = np.nan
     return origins, misses
+
+
+def replay(
+    history: pd.DataFrame, frequency: str, steps: int, chosen: Method
+) -> tuple[np.ndarray, np.ndarray]:
+    """Return the row number of each past date, and one method's misses by date and step.
+
+    ``history`` has a single column. Dates start as soon as this method has the figures it needs.
+    """
+    cycle = season.CYCLE[frequency]
+    first = {
+        SAME_SEASON: cycle * (season.FEWEST_YEARS + 1),
+        LAST_YEAR: cycle + RECENT[frequency],
+    }.get(chosen.id, RECENT[frequency])
+    number = METHODS.index(chosen)
+    with warnings.catch_warnings():
+        warnings.filterwarnings("ignore", "Mean of empty slice|invalid value|divide")
+        origins, misses = _replay(history, frequency, steps, (first, [number]))
+    return origins, misses[number, :, :, 0]
 
 
 def _choose(misses: np.ndarray) -> int:

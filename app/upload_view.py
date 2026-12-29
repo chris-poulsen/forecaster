@@ -6,6 +6,7 @@ visitor, and an error's text can quote the file.
 
 import logging
 import re
+from collections.abc import Callable
 from datetime import UTC, date, datetime
 
 import pandas as pd
@@ -13,10 +14,12 @@ import plotly.graph_objects as go
 import streamlit as st
 from forecasts_view import ACTUAL_COLOR, layout, shade
 
-from forecaster import own_data
+from forecaster import causes, own_data
 from forecaster.method import METHODS
 from forecaster.own_data import AVERAGE, TOTAL, Plan, Problem, Version
 from forecaster.own_events import GUESS
+from forecaster.series.catalogue import CATALOGUE
+from forecaster.states import STATES
 
 PLAN, TABLE, TURN, EXAMPLE = "own_plan", "own_table", "own_turn", "own_example"
 EDITS = "own_edits"
@@ -59,6 +62,17 @@ def use_example() -> None:
     next_turn()
     st.session_state[TABLE] = own_data.example(today())
     st.session_state[EXAMPLE] = True
+
+
+def public_figures(read: Callable, state: str | None, series: list[str]) -> dict:
+    """Return public figures for a state. Only the names of the series leave the session."""
+    if not state or not series:
+        return {}
+    try:
+        return causes.figures_for(read(tuple(sorted(series))), sorted(series), state)
+    except Exception as error:
+        logging.error("Could not read public series: %s", type(error).__name__)
+        raise Problem("The public data could not be read. Try again in a few minutes.") from None
 
 
 def chart(version: Version, latest: pd.Series) -> go.Figure:
@@ -120,7 +134,7 @@ def read_upload(uploaded) -> pd.DataFrame:
     return own_data.read_table(content, uploaded.name)
 
 
-def choose(table: pd.DataFrame, plan: Plan | None) -> None:
+def choose(table: pd.DataFrame, plan: Plan | None, read: Callable) -> None:
     """Ask what the columns mean, show what was found, and make the forecast."""
     dates, numbers = own_data.columns(table)
     turn = st.session_state.get(TURN, 0)
@@ -186,7 +200,10 @@ def choose(table: pd.DataFrame, plan: Plan | None) -> None:
                 events = earlier.events if earlier else ()
                 if st.session_state.get(EXAMPLE):
                     events = own_data.example_events(today())
-                version = own_data.forecast(figures, choices[ahead], today(), events)
+                state = earlier.state if earlier else None
+                again = [cause.series for cause in earlier.causes] if earlier else []
+                public = public_figures(read, state, again)
+                version = own_data.forecast(figures, choices[ahead], today(), events, state, public)
             versions = (*plan.versions, version) if plan else (version,)
             st.session_state[PLAN] = Plan(
                 own_data.clean_name(name), versions[-own_data.MOST_VERSIONS :]
@@ -209,12 +226,14 @@ def show_effects(version: Version) -> None:
         st.markdown(f"Together, the coming plans change the total by about **{extra:+,.0f}**.")
 
 
-def use_plans(plan: Plan, table: pd.DataFrame) -> None:
+def use_plans(plan: Plan, table: pd.DataFrame, read: Callable) -> None:
     """Forecast again with these plans, or say what is wrong with them."""
     try:
         events = own_data.read_events(table)
         with st.spinner("Measuring your past plans"):
-            st.session_state[PLAN] = own_data.replan(plan, events, today())
+            last = plan.versions[-1]
+            public = public_figures(read, last.state, [cause.series for cause in last.causes])
+            st.session_state[PLAN] = own_data.replan(plan, events, today(), last.state, public)
     except Problem as reason:
         st.warning(str(reason))
         return
@@ -222,7 +241,59 @@ def use_plans(plan: Plan, table: pd.DataFrame) -> None:
     st.rerun()
 
 
-def edit_plans(plan: Plan) -> None:
+def show_causes(version: Version) -> None:
+    """Say which public series were tested, and what each test found."""
+    if not version.causes:
+        return
+    st.markdown(f"**Public data for {STATES[version.state]}**")
+    for cause in version.causes:
+        st.markdown(f"- **{CATALOGUE[cause.series].title}:** {cause.describe()}")
+
+
+def choose_causes(plan: Plan, read: Callable, hidden: frozenset[str]) -> None:
+    """Pick public series to test against these figures, and forecast again."""
+    last, offered = plan.versions[-1], causes.offered(hidden)
+    st.subheader("Public data")
+    st.markdown(
+        "Pick public figures that could drive yours. Each is tested on your past, using only what "
+        "had been published by then. **Most will not help**, and one that does not is left out."
+    )
+    with st.form(f"own_causes_{st.session_state.get(EDITS, 0)}"):
+        left, right = st.columns([1, 2])
+        codes = sorted(STATES, key=STATES.get)
+        state = left.selectbox(
+            "Your state",
+            codes,
+            index=codes.index(last.state) if last.state else None,
+            format_func=STATES.get,
+            placeholder="Choose",
+        )
+        series = right.multiselect(
+            "Public figures",
+            offered,
+            default=[c.series for c in last.causes if c.series in offered],
+            format_func=lambda name: CATALOGUE[name].title,
+            max_selections=own_data.MOST_CAUSES,
+            placeholder=f"Up to {own_data.MOST_CAUSES}",
+        )
+        pressed = st.form_submit_button("Test them")
+    if not pressed:
+        return
+    if series and not state:
+        st.warning("Choose your state first.")
+        return
+    try:
+        with st.spinner("Testing public data on your past figures"):
+            public = public_figures(read, state, series)
+            st.session_state[PLAN] = own_data.replan(plan, last.events, today(), state, public)
+    except Problem as reason:
+        st.warning(str(reason))
+        return
+    refresh_plans()
+    st.rerun()
+
+
+def edit_plans(plan: Plan, read: Callable) -> None:
     """Add, change or remove past and coming plans, and forecast again with them."""
     st.subheader("Your plans")
     st.markdown(
@@ -256,7 +327,7 @@ def edit_plans(plan: Plan) -> None:
         st.warning("Each plan needs a name and a first day.")
     elif added:
         row = pd.DataFrame([[kind or None, first, last, guess]], columns=list(names))
-        use_plans(plan, row if listed.empty else pd.concat([listed.astype(object), row]))
+        use_plans(plan, row if listed.empty else pd.concat([listed.astype(object), row]), read)
     if listed.empty:
         return
     st.caption(
@@ -277,7 +348,7 @@ def edit_plans(plan: Plan) -> None:
         },
     )
     if st.button("Use my changes"):
-        use_plans(plan, edited)
+        use_plans(plan, edited, read)
 
 
 def show_plan(plan: Plan) -> None:
@@ -314,6 +385,7 @@ def show_plan(plan: Plan) -> None:
                 f"**{together:,.0f}**."
             )
         show_effects(version)
+        show_causes(version)
         st.markdown(version.description)
         since = latest[latest.index.isin(values.index)].dropna()
         if len(since):
@@ -324,8 +396,8 @@ def show_plan(plan: Plan) -> None:
                 f"forecast was off by {miss:.0%} on average."
             )
         st.caption(
-            "It uses only your past figures and the plans you list. It does not know about public "
-            "data or public events yet."
+            "It uses your past figures, the plans you list and any public data that passed the "
+            "test. It does not know about public events yet."
         )
     slug = re.sub(r"\W+", "-", plan.name).strip("-").lower() or "forecast"
     with st.container(horizontal=True):
@@ -351,7 +423,11 @@ def show_plan(plan: Plan) -> None:
     )
 
 
-def show() -> None:
+def show(read: Callable, hidden: frozenset[str] = frozenset()) -> None:
+    """Draw the page. ``read`` returns public series by name, in the shared format.
+
+    ``hidden`` holds the series nobody has approved yet.
+    """
     st.title("Your own numbers")
     st.caption("Forecast something you count, such as meals served each week")
     st.info(
@@ -361,7 +437,8 @@ def show() -> None:
     plan = st.session_state.get(PLAN)
     if plan:
         show_plan(plan)
-        edit_plans(plan)
+        edit_plans(plan, read)
+        choose_causes(plan, read, hidden)
         if st.session_state.get(EXAMPLE):
             return
         st.subheader("Add newer figures")
@@ -385,7 +462,7 @@ def show() -> None:
             st.session_state.pop(TABLE, None)
             st.session_state.pop(EXAMPLE, None)
         if table is not None:
-            choose(table, plan)
+            choose(table, plan, read)
     except Problem as reason:
         st.warning(str(reason))
     except Exception as error:

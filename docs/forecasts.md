@@ -92,32 +92,6 @@ before. A method that needs years of figures is tested only if a year of past da
 left to test it: `same-season-v1` needs about five years and `last-year-v1` about two and a quarter.
 With fewer than 12 past dates the answer is "no change" without a range.
 
-### A person's own plans
-
-For uploaded figures only (`src/forecaster/own_events.py`):
-
-1. **Measure.** A past plan's size is how far its periods stood from the average of up to four
-   undisturbed weeks (two months, one quarter) on each side. A period partly covered counts in part.
-2. **Test.** With three or more, a kind counts only if each one was, on average, closer to the mean
-   of those before it than to zero. With one or two it counts as weak evidence.
-3. **Forecast.** Plans that count are taken out of the past, the usual method runs on what is left,
-   and coming plans are put back. The range adds the doubt about a plan's size to the usual miss.
-
-The reported miss is therefore apart from plans. On **synthetic** weekly histories (20 per row, three
-years, a campaign of about two and a half weeks), with the miss during the coming campaign as a share
-of the starting level:
-
-| True effect | Past plans | Counted | Miss with plans | Without |
-| --- | --- | --- | --- | --- |
-| None | 4 | 15% of the time | 9.8% | 10.0% |
-| None | 1 | Always | 9.5% | 7.7% |
-| +10% | 4 | Always | 9.6% | 12.3% |
-| +25% | 4 | Always | 8.7% | 21.7% |
-| -30% | 4 | Always | 8.4% | 31.5% |
-
-A single past plan with no real effect made the forecast slightly worse, which is why it is marked
-as weak. No real plans have been tried.
-
 **How the choice did.** One year ahead, except the unemployment rate, averaged over past dates and areas:
 
 | Series | Used now | Miss | No change | Inside the range |
@@ -152,6 +126,61 @@ force. The range for all states adds up the states' ranges, which on past dates 
 `as_of` is the day the figures were loaded, so nothing published later can be in the forecast.
 To rebuild one, read `snap_households_history` (or `observations_history`) up to its `data_read_at`
 ([query](operations.md#weekly-data-load)).
+
+### A person's own plans
+
+For uploaded figures only (`src/forecaster/own_events.py`):
+
+1. **Measure.** A past plan's size is how far its periods stood from the average of up to four
+   undisturbed weeks (two months, one quarter) on each side. A period partly covered counts in part.
+2. **Test.** With three or more, a kind counts only if each one was, on average, closer to the mean
+   of those before it than to zero. With one or two it counts as weak evidence.
+3. **Forecast.** Plans that count are taken out of the past, the usual method runs on what is left,
+   and coming plans are put back. The range adds the doubt about a plan's size to the usual miss.
+
+The reported miss is therefore apart from plans. On **synthetic** weekly histories (20 per row, three
+years, a campaign of about two and a half weeks), with the miss during the coming campaign as a share
+of the starting level:
+
+| True effect | Past plans | Counted | Miss with plans | Without |
+| --- | --- | --- | --- | --- |
+| None | 4 | 15% of the time | 9.8% | 10.0% |
+| None | 1 | Always | 9.5% | 7.7% |
+| +10% | 4 | Always | 9.6% | 12.3% |
+| +25% | 4 | Always | 8.7% | 21.7% |
+| -30% | 4 | Always | 8.4% | 31.5% |
+
+A single past plan with no real effect made the forecast slightly worse, which is why it is marked
+as weak. No real plans have been tried.
+
+### Public series against a person's own figures
+
+For uploaded figures only, with series the person picks (`src/forecaster/causes.py`):
+
+1. **Read the public series** as it had been published by each past date: how much its yearly growth
+   had changed over the last quarter. No forecast of the public series is needed.
+2. **Test.** Link that change to how far the usual method then missed, using at least two years of
+   earlier dates, and correct the later forecasts with it. This takes about 3½ years of history.
+3. **Use at most one.** A series must cut the average miss by more than 5% overall, and cut it in
+   both halves of the test. The best one moves the forecast. The range keeps its width.
+
+Four series were offered to **synthetic** histories (20 per row). In the lower rows, one of them
+really moved the figures three months later:
+
+| History | Real link | Used a series that did not matter | Used the right one | Miss, without and with |
+| --- | --- | --- | --- | --- |
+| 4 years, monthly | None | 0% | | 3.2%, 3.2% |
+| 6 years, monthly | None | 0% | | 3.9%, 3.9% |
+| 5 years, weekly | None | 10% | | 5.1%, 5.2% |
+| 4 years, monthly | Strong | 0% | 45% | 11.5%, 10.6% |
+| 6 years, monthly | Strong | 0% | 30% | 10.6%, 10.3% |
+| 5 years, weekly | Strong | 0% | 25% | 13.4%, 12.7% |
+
+So the test rarely uses a series that does not matter, but it misses most real links, and weaker
+links nearly always. Asking for one year of earlier dates instead of two let more series through
+that did not matter: up to 40% of the time with four years of months. On 14 states' real SNAP
+figures, treated as if uploaded, a looser version of the test used none of claims, personal income
+or Medicaid benefits at either of two dates.
 
 ## Scenarios
 

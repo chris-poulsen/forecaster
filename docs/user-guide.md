@@ -116,7 +116,8 @@ of numbers, by day, week, month or quarter. Upload totals only, never records ab
 3. **Save this forecast** before you leave. Nothing is stored in the app, so this file is the only
    copy.
 4. Add your plans, past and coming ([how they count](#your-plans)).
-5. Next time, open the saved file and upload your history with the newer figures. That adds a
+5. Test public data that could drive your figures ([how](#public-data)).
+6. Next time, open the saved file and upload your history with the newer figures. That adds a
    version, and earlier versions show how they did.
 
 | History | What you get |
@@ -126,7 +127,8 @@ of numbers, by day, week, month or quarter. Upload totals only, never records ab
 | Two years or more (about 2¼ for weekly) | Also tests a forecast that follows last year's pattern |
 | Five years or more | Also tests the usual swing through the year |
 
-It uses only your past figures and plans. Public data and events come later.
+It uses your past figures, your plans and any [public data that passes a test](#public-data).
+Public events come later.
 
 ### Your plans
 
@@ -142,6 +144,16 @@ matter most, because the page measures each plan against the weeks just before a
 A guess you type for a coming plan is used instead of what past dates show. A plan that always falls
 at the same time of year cannot be told apart from the season. Effects after a plan ends are not
 measured.
+
+### Public data
+
+Choose your state and up to five public series, such as unemployment claims. Each is tested on your
+past, using only what had been published by then. At most one is used, and only if it would have made
+your earlier forecasts clearly more accurate. The page shows the result for each.
+
+This needs about 3½ years of history. Expect most tests to find nothing: with one organization's
+history, even a real link is often too faint to prove. Pick series you have a reason to expect,
+because each extra one adds a chance of a lucky match.
 
 This repository is public. Never commit an organization's data, records about people or anything
 that identifies the organization without its written permission.
