@@ -1,0 +1,10 @@
+title = "Large hurricanes and SNAP households"
+events = "hurricane"
+series = "snap_households"
+direction = "higher"
+delay = [0, 2]
+makes_sense = true
+reason = "After a large storm a state can run a short disaster program that gives food benefits to households that would not normally qualify, and others qualify because they lost income."
+against = "The disaster program must be requested and covers only some counties, for about a month. People who move away lower the count."
+others = "Recessions raise SNAP in every state, which comparing with states that were not hit should remove."
+drafted = 2026-12-30

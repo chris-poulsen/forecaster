@@ -1,0 +1,10 @@
+title = "Large floods and unemployment claims"
+events = "flood"
+series = "initial_claims"
+direction = "higher"
+delay = [1, 6]
+makes_sense = true
+reason = "Flooded workplaces close and farm and construction work stops, so some workers claim."
+against = "Even a flood that covers many counties usually touches a small part of a state's jobs."
+others = "Floods often come with severe storms or hurricanes, and in spring, when claims are falling."
+drafted = 2026-12-30

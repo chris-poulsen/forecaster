@@ -1,6 +1,6 @@
 # Design: base forecasts, events and assumptions
 
-**Status:** Agreed in December 2026. Steps 1 and 2 of the [build order](#9-build-order) are built. The rest is not, unless the page says so.
+**Status:** Agreed in December 2026. Steps 1 to 3 of the [build order](#9-build-order) are built. The rest is not, unless the page says so.
 [Project 14](projects/14-forecast-ecosystem.md) tracks progress. The short reasons are in decisions
 [15](decisions/0015-approved-assumptions-enter-the-base.md),
 [16](decisions/0016-two-routes-for-events.md) and
@@ -131,6 +131,39 @@ from the policy that follows.
 **Rare shocks also distort learning.** Months marked as disrupted, such as the first COVID-19 months,
 are left out when the usual season and usual miss are learned. The page says so, because a range learned
 without them understates how wrong a forecast can be in the next shock.
+
+### How the checks are built
+
+The code is in `src/forecaster/checks/`. Each link is a file in `library/` with its direction, delay,
+reason, case against and other explanations. Add a link by writing its file and committing it **before**
+running anything, then run `python app/export_checks.py`.
+
+- **A move** is the average level over the periods where the effect should show, against the level just
+  before (4 weeks, 3 months or 1 quarter). The middle move at the same time in the last 5 undisturbed
+  years is taken out, and so is the middle move in areas the event did not hit.
+- **Clearly moved** means a quarter of the usual spread on ordinary dates, in the expected direction.
+- **Ordinary dates** are for the same areas and near the same time of year, with no such event close by.
+- **Large disasters** only: severity of 0.5 or more in a state, about 9 counties. A second event of the
+  same kind that is too close to the first is left out.
+- **Disrupted months** are March 2020, when closures began, to September 2021, when the last federal
+  pandemic unemployment programs ended. The checks leave them out. The base forecasts do not yet.
+
+**Error rates** on made-up monthly histories (synthetic, 500 of each):
+
+| Past cases | No effect, accepted | Effect as big as a usual change, found | Twice as big, found |
+| --- | --- | --- | --- |
+| 3 | 4% | 30% | 70% |
+| 5 | 4% | 47% | 91% |
+| 10 | 0% | 46% | 97% |
+| 20 | 0% | 61% | 100% |
+
+"Beats chance" alone lets through 12% to 17% rather than the 10% it aims for, because nearby dates share
+moves. Real series have shocks that these histories lack, so real error rates are probably higher.
+
+**Limits.** AI knows how many past events ended, so its reasons are not a fair test, and a file says so
+when the writer had seen a result. Figures are the corrected ones, not those first published. Prices and
+employment have no links yet. Results are saved in the repository when a person runs the export, not by
+the weekly load, and **no forecast uses them**. A kind that passes would still need a dated event to come.
 
 ### When the checks disagree
 
@@ -350,6 +383,6 @@ baseline.
 | Can the 2025 SNAP law be sized? | It needs the number of people reached by state, probably from USDA's yearly household sample. Its site refuses automated downloads, so a person has to fetch the files |
 | Can wrong approvals spread? | Yes, along links. The with and without view, the review date and versions limit the damage |
 | How are ranges combined when events overlap? | Open. Adding them as if unrelated would make ranges too narrow |
-| Which months count as disrupted? | Open. It should be a short, fixed list with reasons, set before testing |
+| Which months count as disrupted? | March 2020 to September 2021 for the event checks. Not yet applied to base forecasts |
 | Where does the background job run? | Open. GitHub Actions already runs the weekly load, and is the first option to try |
 | What will AI cost? | Not measured. Earlier estimates were about $1 a week to label news and up to $0.40 for one assessment. Research will cost more for each question |

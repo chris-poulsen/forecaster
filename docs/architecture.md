@@ -99,6 +99,7 @@ sequenceDiagram
 | `forecasts` | Saves forecasts under [serial IDs](forecasts.md), with a base case and scenarios |
 | `scenarios` | Suggested what-ifs, sized by [past figures](forecasts.md#scenarios), and answers to them |
 | `assumptions` | Events a person can [approve into a base forecast](forecasts.md#assumptions), with their questions, answers and size |
+| `checks` | Eight [checks](forecast-ecosystem.md#2-checks-for-events) on whether a kind of event moves a series, and their error rates on made-up histories |
 | `impact` | Seasonal baseline, impact estimate and scenario |
 | `backtest` | Replays past events, tests monthly forecasts with and without drivers, and scores probabilities |
 | `download`, `pull` | Save the public files to disk |

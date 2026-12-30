@@ -28,6 +28,14 @@ answers it was given for. The first two proposals show both ways to size one. Th
 uses the number of people reached and the share affected, from published estimates. The SNAP fall uses an
 official projection and what followed the 1996 law. Both have wide ranges, and neither has been tested.
 
+**30 December 2026, checks for events that repeat
+([#89](https://github.com/chris-poulsen/forecaster/issues/89)).** Nine links were written with their
+reasons and committed before any was tested. One passed: government shutdowns raise unemployment claims
+in DC, Maryland and Virginia by about 31% over the next few weeks, from only four cases. Large
+hurricanes raise claims (about 9%) and SNAP (about 2%) more than chance would, but too unevenly to
+predict the next one. The likely reason is that the kind is too broad: a storm that closes a city and
+one that wets nine counties count the same. The two links that AI rejected also failed on the numbers.
+
 ## Where it stands
 
 | Step | State |
@@ -35,7 +43,7 @@ official projection and what followed the 1996 law. Both have wide ranges, and n
 | Design | Agreed |
 | A base forecast for every series | Built. Prices and employment are first tested by the weekly load |
 | The assumptions list | Built, with two proposals waiting for a decision |
-| Event checks and scorecards | Next |
-| Links between series | Not started |
+| Event checks and scorecards | Built. No forecast uses a result yet |
+| Links between series | Next |
 | Private copies for users | Not started |
 | Research agent | Later phase |
