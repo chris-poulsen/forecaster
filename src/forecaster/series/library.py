@@ -9,11 +9,9 @@ import pandas as pd
 from forecaster.series.catalogue import CATALOGUE, Series
 from forecaster.series.observations import for_state
 from forecaster.states import REGION_OF
-from forecaster.targets import ALL_STATES, TARGETS, actual, history
+from forecaster.targets import ALL_STATES, ENOUGH_AREAS, TARGETS, actual, history
 
 MOST_COMPARED = 6
-ENOUGH_AREAS = 0.97
-"""The share of the usual number of areas that a period needs before it gives a national figure."""
 
 
 def shown(hidden: frozenset[str] = frozenset()) -> list[Series]:

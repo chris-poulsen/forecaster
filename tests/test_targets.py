@@ -13,6 +13,8 @@ from test_scenarios import households
 from forecaster import forecasts, scenarios, targets
 from forecaster.forecasts import base
 from forecaster.scenarios.scenario import effect
+from forecaster.series import CATALOGUE
+from forecaster.series.catalogue import SUGGESTED
 from forecaster.targets import CLAIMS, INCOME, SNAP, TARGETS, UNEMPLOYMENT
 
 READ = datetime(2026, 12, 28, 12, tzinfo=UTC)
@@ -90,10 +92,41 @@ def test_later_figures_do_not_change_a_rate_scenario():
 
 
 def test_every_scenario_belongs_to_a_forecast_series():
-    assert {scenario.series for scenario in LIBRARY.values()} == set(TARGETS) - {
-        CLAIMS.series,
-        INCOME.series,
-    }
+    assert {scenario.series for scenario in LIBRARY.values()} == {SNAP.series, UNEMPLOYMENT.series}
+
+
+def test_every_series_is_forecast_except_yearly_ones_and_rules():
+    left_out = set(CATALOGUE) - set(TARGETS)
+
+    assert left_out == {"population", "snap_time_limit_waiver"}
+    for target in TARGETS.values():
+        assert target.forecast_type and target.assumes and target.noun
+
+
+PRICES = TARGETS["food_prices"]
+
+
+def prices() -> pd.DataFrame:
+    months = pd.date_range("2010-01-01", "2026-11-01", freq="MS")
+    levels = {"northeast": 100.0, "midwest": 200.0, "south": 300.0, "west": 400.0}
+    return pd.concat(
+        pd.DataFrame({"region": region, "month": months, "value": level})
+        for region, level in levels.items()
+    )
+
+
+def test_a_price_is_averaged_and_a_state_gets_its_region(tmp_path):
+    store = forecasts.FileStore(tmp_path)
+    saved = base.update(store, prices(), READ, "test", PRICES)
+    values = store.values(store.cases(saved.ref)[0].ref)
+
+    assert targets.actual(prices(), PRICES, "US").iloc[-1] == 250
+    assert targets.combine(values, PRICES, "US").iloc[-1] == pytest.approx(250)
+    assert targets.actual(prices(), PRICES, "PA").iloc[-1] == 100
+    assert targets.combine(values, PRICES, "PA").iloc[-1] == pytest.approx(100)
+    # Territories are in no census region.
+    assert targets.combine(values, PRICES, "PR").empty
+    assert PRICES.format(251.26) == "251.3"
 
 
 def steady(target, last: str) -> pd.DataFrame:
@@ -156,18 +189,24 @@ def workspace():
     import workspace_view
 
     from forecaster.forecasts import FileStore
+    from forecaster.series.catalogue import SUGGESTED
+    from forecaster.targets import TARGETS
 
     folder = Path(os.environ["TEST_FORECASTS"])
     histories = {
         path.stem: pd.read_csv(path, parse_dates=["month"])
-        for path in (folder / "snap_households.csv", folder / "unemployment_rate.csv")
+        for path in folder.glob("*.csv")
+        if path.stem in TARGETS
     }
+    state = os.environ.get("TEST_STATE", "US")
     store = FileStore(folder)
     listed = st.Page(
-        lambda: workspace_view.show_list("US", histories, store, one), title="All", default=True
+        lambda: workspace_view.show_list(state, histories, store, one, frozenset(SUGGESTED)),
+        title="All",
+        default=True,
     )
     one = st.Page(
-        lambda: workspace_view.show_one("US", histories, store, listed),
+        lambda: workspace_view.show_one(state, histories, store, listed),
         title="One",
         url_path="one",
     )
@@ -208,18 +247,20 @@ def show(app: AppTest, part: str) -> AppTest:
 def test_every_forecast_is_listed_with_what_waits_for_an_answer(folder):
     app = visit()
 
-    assert [title.value for title in app.subheader] == [
+    assert [title.value for title in app.subheader][:4] == [
         ":material/shopping_basket: SNAP households",
         ":material/work: Unemployment rate",
         ":material/assignment: Unemployment claims",
         ":material/payments: Personal income",
     ]
+    # Nobody has approved the suggested series here, so they are not listed.
+    assert len(app.subheader) == len(set(TARGETS) - set(SUGGESTED))
     texts = [text.value for text in app.markdown]
     assert any("**F-0001**" in text and "3 scenarios waiting" in text for text in texts)
     assert any("**F-0002**" in text and "2 scenarios waiting" in text for text in texts)
 
 
-@pytest.mark.parametrize("query", ["rate", "f-0002"])
+@pytest.mark.parametrize("query", ["unemployment rate", "f-0002"])
 def test_a_forecast_is_found_by_name_or_id(folder, query):
     app = visit()
     app.text_input[0].set_value(query).run()
@@ -240,6 +281,22 @@ def test_the_address_opens_one_forecast_with_all_its_parts(folder):
     assert app.dataframe[0].value["ID"].tolist() == ["F-0002"]
 
 
+def test_a_regional_price_has_a_page_for_a_state(folder, monkeypatch):
+    prices().to_csv(folder / "food_prices.csv", index=False)
+    base.update(forecasts.FileStore(folder), prices(), READ, "test", PRICES)
+    monkeypatch.setenv("TEST_STATE", "PA")
+
+    app = visit("one", series="food_prices")
+
+    assert "Northeast" in app.caption[0].value
+    assert any(text.value.startswith("**F-0003 Base") for text in app.markdown)
+    assert "no state by state track record" in show(app, "Track record").info[0].value
+    app = visit()
+    app.text_input[0].set_value("prices").run()
+    assert len(app.subheader) == 3
+    assert "Northeast" in " ".join(text.value for text in app.caption)
+
+
 @pytest.mark.parametrize("address", [{}, {"series": "no_such_series"}])
 def test_an_unknown_forecast_points_to_the_list(folder, address):
     assert "Choose a forecast" in visit("one", **address).info[0].value
@@ -249,7 +306,9 @@ def test_a_forecast_not_saved_yet_still_has_a_card_and_a_page(folder):
     for file in folder.glob("forecast_*.csv"):
         file.unlink()
 
-    assert [text.value for text in visit().markdown].count("Not saved yet") == 4
+    assert [text.value for text in visit().markdown].count("Not saved yet") == len(
+        set(TARGETS) - set(SUGGESTED)
+    )
     app = visit("one", series="snap_households")
     assert "No forecast of the households" in app.info[0].value
     assert "Average error" in [title.value for title in show(app, "Track record").subheader]

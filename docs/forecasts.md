@@ -69,7 +69,13 @@ ORDER BY f.number DESC, c.kind, c.rank
 
 ## The base case
 
-The weekly load saves a new one for each forecast series when its stored figures change what it
+Every weekly, monthly or quarterly series in the [catalogue](../src/forecaster/series/catalogue.py)
+has one, except rules such as work-rule waivers. `targets.py` words four of them by hand and the rest
+from the catalogue, so a new series needs no more code. Suggested sources get one after a person
+approves them and they load. A price index is averaged over the four census regions, each counting
+the same, and a state shows its region.
+
+The weekly load saves a new one for each series when its stored figures change what it
 would say: a new period, or a revision to a figure it uses. Running it again adds nothing. Numbers
 are shared, so F-0001 may be SNAP and F-0002 unemployment.
 
@@ -107,12 +113,12 @@ With fewer than 12 past dates the answer is "no change" without a range.
 Medicaid enrollment did worse than "no change": it has few years, and most of them were the
 pandemic freeze on removals and its end. Over two years SNAP's range held 71% and unemployment's
 69%. Repeat this with `python -m forecaster.backtest.any_series`. Unemployment was tested on the
-figures saved with the app's track record. Prices have not been tried, because they need a BLS key.
+figures saved with the app's track record. Prices and employment have not been tried, because they need a
+BLS key. Their first saved forecasts say how the method did.
 All figures are the latest revisions, so real forecasts would do somewhat worse.
 
-A base case starts after the latest period known. It covers 24 months of monthly figures (SNAP and
-the unemployment rate), 52 weeks of weekly ones (unemployment claims) and 4 quarters of quarterly
-ones (personal income). Quarterly figures stop at a year because `last-year-v1` would repeat the same
+A base case starts after the latest period known. It covers 24 months of monthly figures, 52
+weeks of weekly ones and 4 quarters of quarterly ones. Quarterly figures stop at a year because `last-year-v1` would repeat the same
 level in a second one. A state with nothing in the six months before the latest figure is left out.
 The `month` column of `forecast_values` holds the first day of the week, month or quarter.
 

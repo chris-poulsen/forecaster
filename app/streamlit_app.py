@@ -45,6 +45,7 @@ from forecaster.stories import load_all as load_stories  # noqa: E402
 from forecaster.stories import store  # noqa: E402
 from forecaster.targets import (  # noqa: E402
     CLAIMS,
+    FEATURED,
     SNAP,
     TARGETS,
     UNEMPLOYMENT,
@@ -265,8 +266,8 @@ def read_observations(series: tuple[str, ...], since: pd.Timestamp | None = None
 
 
 def read_shared(settings: dict) -> dict[str, pd.DataFrame]:
-    """Read the forecast series in the shared table. Without it, the rest of the app still works."""
-    shared = [t for t in TARGETS.values() if t not in (SNAP, CLAIMS)]
+    """Read the main forecast series in the shared table. The app still works without it."""
+    shared = [t for t in FEATURED.values() if t not in (SNAP, CLAIMS)]
     wanted = tuple(s for t in shared for s in (t.series, t.weight) if s)
     try:
         return forecast_histories(query_observations(settings, wanted))
@@ -539,11 +540,32 @@ def stories_page(state: str) -> None:
     source_note()
 
 
+# Enough for the small charts, and for a change over a year.
+RECENT_YEARS = 5
+
+
+def other_histories(series: list[str], since: pd.Timestamp | None = None) -> dict:
+    """Return the histories of forecast series that are not read when the app starts."""
+    if not series:
+        return {}
+    try:
+        return forecast_histories(read_observations(tuple(series), since))
+    except Exception:
+        logging.exception("Could not load the other forecast series")
+        st.warning("Some figures could not be read. Try again in a few minutes.")
+        return {}
+
+
 def forecasts_page(state: str) -> None:
     loaded = load_or_explain()
     if loaded is None:
         return
-    workspace_view.show_list(state, loaded[0], forecasts(), LINKS["forecast"])
+    hidden = hidden_series()
+    others = [series for series in TARGETS if series not in FEATURED and series not in hidden]
+    # A date without a time, so that the reading can be kept for the day.
+    since = pd.Timestamp.now().normalize() - pd.DateOffset(years=RECENT_YEARS)
+    histories = other_histories(others, since) | loaded[0]
+    workspace_view.show_list(state, histories, forecasts(), LINKS["forecast"], hidden)
     source_note()
 
 
@@ -551,7 +573,10 @@ def forecast_page(state: str) -> None:
     loaded = load_or_explain()
     if loaded is None:
         return
-    workspace_view.show_one(state, loaded[0], forecasts(), LINKS["forecasts"])
+    target = workspace_view.opened()
+    extra = target is not None and target.series not in FEATURED
+    histories = loaded[0] | (other_histories([target.series]) if extra else {})
+    workspace_view.show_one(state, histories, forecasts(), LINKS["forecasts"])
     source_note()
 
 

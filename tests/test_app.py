@@ -156,7 +156,8 @@ def test_how_it_works_lists_what_the_forecast_uses(app):
     assert used["Households receiving SNAP"] == "Forecast target"
     assert used["Initial unemployment claims"] == "Forecast target"
     assert used["Personal income"] == "Forecast target"
-    assert used["Rent prices"] == "Not yet"
+    assert used["Rent prices"] == "Forecast target"
+    assert used["Population at midyear"] == "Not yet"
 
 
 def test_the_chosen_state_survives_a_visit_to_a_page_without_it(app, figures):

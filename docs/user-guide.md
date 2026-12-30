@@ -65,7 +65,7 @@ happen next. The state you pick stays selected as you move between pages.
 | Series library | Search every series the project loads by name, topic or source, see its last three years and how late it is published, and tick up to six to compare |
 | Compare | See the chosen series for a state or all states together, each on its own scale or all as % change from the first date they share. Saved base cases appear for series that have one |
 | Data suggestions | Read the public sources an AI suggests, with why each is safe to use and might help, then approve or turn down each one. An approved source joins the library and loads with the next weekly load |
-| Forecasts | See every forecast with its latest figure, find one by name or ID, and open its page |
+| Forecasts | See the base forecast of every weekly, monthly or quarterly series with its latest figure, find one by name, topic or ID, and open its page |
 | Your own numbers | Upload totals you count, such as meals served, and get a forecast. Nothing is stored ([how](#using-your-own-data)) |
 | How it works | Read how a forecast is made, with diagrams |
 
@@ -78,7 +78,7 @@ or bookmark a link to it.
 | --- | --- |
 | Forecast | Pick a version by its ID, see its base case and range beside what happened, compare up to two saved scenarios and their ranges, and download the figures ([IDs explained](forecasts.md)) |
 | Scenarios | See what-ifs suggested by AI, such as a recession, with their size beside the base case. Change the start or strength, then plan for one or put it away with a reason |
-| Track record | See how forecasts did on past months: errors by period and by year, and forecasts against what happened. For SNAP, the last table shows whether stories helped, over all states. It does not predict future months |
+| Track record | For SNAP and the unemployment rate, see how forecasts did on past months: errors by period and by year, and forecasts against what happened. For SNAP, the last table shows whether stories helped, over all states. It does not predict future months |
 | Versions | List every saved version with its description, date and who ran it, search them, and open one for details |
 
 To see several forecasts together, use **Compare**.

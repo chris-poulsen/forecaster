@@ -60,7 +60,7 @@ def band(
 ) -> pd.DataFrame:
     """Return a scenario's low and high estimates, or nothing if it was saved without them."""
     if state != ALL_STATES:
-        values = values[values["region"] == state]
+        values = values[values["region"] == target.area(state)]
     if values[["low", "high"]].isna().any(axis=None):
         return pd.DataFrame(columns=["low", "high"])
     return pd.DataFrame(
@@ -103,6 +103,8 @@ def chart(
     the scenarios that have them.
     """
     number = "%{y:.1f}%" if target.is_rate else "%{y:,.0f}"
+    if target.is_average:
+        number = "%{y:,.1f}"
     if target.dollars:
         number = "%{y:$.4s}"
         happened, base = happened * target.dollars, base * target.dollars
@@ -149,19 +151,21 @@ def chart(
     scale = {"ticksuffix": "%"} if target.is_rate else {"tickformat": "~s"}
     if target.dollars:
         scale = {"tickformat": "$~s"}
-    # Income is far from zero, so starting there would hide where it is heading.
-    layout(figure, rangemode="normal" if target.dollars else "tozero", **scale)
+    # Income and prices are far from zero, so starting there would hide where they are heading.
+    far = target.dollars or target.is_average
+    layout(figure, rangemode="normal" if far else "tozero", **scale)
     figure.update_xaxes(hoverformat=HOVER_DATES[target.frequency])
     return figure
 
 
-def shading(bands: dict[str, pd.DataFrame], chosen: list[str], state: str) -> str:
+def shading(bands: dict[str, pd.DataFrame], chosen: list[str], state: str, target: Target) -> str:
     """Explain the shaded areas of the chart, where there are any."""
     text = ""
     if not bands["Base"].empty:
         text = " The shaded area around it is meant to hold 8 in 10 outcomes."
         if state == ALL_STATES:
-            text += " For all states it adds up the ranges of each state."
+            joined = "averages" if target.is_rate or target.is_average else "adds up"
+            text += f" For all states it {joined} the ranges of each area."
     if chosen:
         text += " Each scenario has its own shaded range."
     return text
@@ -228,7 +232,7 @@ def show(state: str, target: Target, outcomes: pd.DataFrame, store, saved: list[
         st.caption(
             "The solid colored line is the base case, the likeliest path. Figures after "
             f"{target.period(forecast.data_to)} were not known when this forecast was made."
-            + shading(bands, chosen, state)
+            + shading(bands, chosen, state, target)
         )
 
         # A block per case rather than a table, so long descriptions read well on a phone.

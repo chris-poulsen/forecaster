@@ -1,7 +1,7 @@
 """The Forecasts page, which lists every forecast, and the page of one forecast.
 
 A forecast's page holds its base case, scenarios, track record and versions. The address names the
-series, so a link to it can be shared. Another entry in ``TARGETS`` gets a card and a page.
+series, so a link to it can be shared. Every entry in ``TARGETS`` gets a card and a page.
 """
 
 import logging
@@ -17,6 +17,7 @@ import versions_view
 from forecaster import scenarios
 from forecaster.forecasts.record import Forecast
 from forecaster.method import METHODS
+from forecaster.series import CATALOGUE, library
 from forecaster.targets import TARGETS, Target, actual, place
 
 OPEN = "open_forecast"
@@ -28,8 +29,8 @@ SPARK_YEARS = 3
 METHOD_TITLES = {method.id: method.title for method in METHODS}
 
 
-def search(query: str, saved: list[Forecast]) -> list[Target]:
-    """Find forecasts by name, or by the ID of any of their versions."""
+def search(query: str, saved: list[Forecast], hidden: frozenset[str] = frozenset()) -> list[Target]:
+    """Find forecasts by name, topic or the ID of any of their versions, but not ``hidden``."""
     words = query.lower().split()
     ids: dict[str, str] = {}
     for forecast in saved:
@@ -37,8 +38,11 @@ def search(query: str, saved: list[Forecast]) -> list[Target]:
     return [
         target
         for target in TARGETS.values()
-        if all(
-            word in f"{target.name} {target.noun}{ids.get(target.series, '')}".lower()
+        if target.series not in hidden
+        and all(
+            word
+            in f"{target.name} {target.noun} {CATALOGUE[target.series].category}"
+            f"{ids.get(target.series, '')}".lower()
             for word in words
         )
     ]
@@ -75,6 +79,9 @@ def tile(target: Target, state: str, outcomes, versions: list[Forecast], answers
                 delta_color="off",
                 chart_data=series.iloc[-SPARK_YEARS * target.per_year :].tolist(),
             )
+            covers = library.covers(CATALOGUE[target.series], state)
+            if covers:
+                st.caption(f"{covers}.")
         if versions:
             forecast = versions[-1]
             lines = [f"**{forecast.id}** · {METHOD_TITLES.get(forecast.method, forecast.method)}"]
@@ -92,8 +99,17 @@ def tile(target: Target, state: str, outcomes, versions: list[Forecast], answers
         )
 
 
-def show_list(state: str, histories: dict[str, pd.DataFrame], store, page) -> None:
-    """Draw a card per forecast. ``page`` is the page that shows one of them."""
+def show_list(
+    state: str,
+    histories: dict[str, pd.DataFrame],
+    store,
+    page,
+    hidden: frozenset[str] = frozenset(),
+) -> None:
+    """Draw a card per forecast. ``page`` is the page that shows one of them.
+
+    ``hidden`` holds the suggested series that nobody has approved.
+    """
     st.title("Forecasts")
     st.caption(f"{place(state)}. Open one to see its scenarios, track record and versions.")
     try:
@@ -106,8 +122,8 @@ def show_list(state: str, histories: dict[str, pd.DataFrame], store, page) -> No
             "The saved forecasts could not be loaded. The weekly data load creates their tables, "
             "so they may not exist yet."
         )
-    query = st.text_input("Search forecasts", placeholder="Name, or an ID such as F-0001")
-    found = search(query, saved)
+    query = st.text_input("Search forecasts", placeholder="Name, topic, or an ID such as F-0001")
+    found = search(query, saved, hidden)
     if not found:
         st.info("No forecast matches. Try fewer words.")
         return
@@ -139,7 +155,8 @@ def show_one(state: str, histories: dict[str, pd.DataFrame], store, list_page) -
         st.info("Choose a forecast from the list first.")
         return
     st.title(series_look.label(target.series))
-    st.caption(place(state))
+    covers = library.covers(CATALOGUE[target.series], state)
+    st.caption(f"{place(state)}. {covers}." if covers else place(state))
     part = (
         st.segmented_control(
             "Show",

@@ -18,13 +18,18 @@ Two choices shaped it. Rare events get their own checks, because they can never 
 that repeat. And approving an assumption is kept apart from the evidence behind it, so that a research
 agent can supply evidence later.
 
+**30 December 2026, a base forecast for every series.** The list is now read from the catalogue, so
+a new series gets a forecast without more code. On local figures the method beat "no change" for
+claims, personal income and, a little, government benefits. It matched it for SNAP and Medicaid
+benefits, and did worse for Medicaid enrollment, which has few years.
+
 ## Where it stands
 
 | Step | State |
 | --- | --- |
 | Design | Agreed |
-| A base forecast for every series | Next. Four series have one |
-| The assumptions list | Not started |
+| A base forecast for every series | Built. Prices and employment are first tested by the weekly load |
+| The assumptions list | Next |
 | Event checks and scorecards | Not started |
 | Links between series | Not started |
 | Private copies for users | Not started |
