@@ -1,0 +1,3555 @@
+{
+ "run": "2026-12-30",
+ "cards": [
+  {
+   "link": "floods-claims",
+   "verdict": "not used",
+   "size": 0.00048033383773147484,
+   "data_to": "2026-12-14",
+   "left_out": {
+    "no figures for that time or place": 151,
+    "too soon after another of the same kind": 12,
+    "too few figures around it": 23,
+    "during the COVID-19 disruption": 3
+   },
+   "checks": [
+    {
+     "id": "sense",
+     "passed": true,
+     "detail": "Flooded workplaces close and farm and construction work stops, so some workers claim."
+    },
+    {
+     "id": "repeats",
+     "passed": true,
+     "detail": "175 separate cases could be measured."
+    },
+    {
+     "id": "consistent",
+     "passed": false,
+     "detail": "66 of 175 cases clearly moved higher."
+    },
+    {
+     "id": "chance",
+     "passed": false,
+     "detail": "The average move was +0.0%. Sets of ordinary dates matched it in 36% of 2,000 draws."
+    },
+    {
+     "id": "order",
+     "passed": false,
+     "detail": "The average move just before the events was +2.0%, and after them +0.0%."
+    },
+    {
+     "id": "else",
+     "passed": false,
+     "detail": "168 of 175 cases had no other known event close by, and moved -0.1%."
+    },
+    {
+     "id": "predicts",
+     "passed": false,
+     "detail": "Expecting what earlier cases did was no better than expecting nothing."
+    },
+    {
+     "id": "time",
+     "passed": false,
+     "detail": "75 of 175 were known before the figures showed them."
+    }
+   ],
+   "cases": [
+    {
+     "case": "fema-89013",
+     "start": "1989-05-04",
+     "areas": 1,
+     "move": -0.0054
+    },
+    {
+     "case": "fema-89015",
+     "start": "1989-05-23",
+     "areas": 1,
+     "move": 0.0341
+    },
+    {
+     "case": "fema-89019",
+     "start": "1989-06-15",
+     "areas": 1,
+     "move": 0.2007
+    },
+    {
+     "case": "fema-89044",
+     "start": "1989-10-16",
+     "areas": 1,
+     "move": -0.1074
+    },
+    {
+     "case": "fema-90014",
+     "start": "1990-03-16",
+     "areas": 1,
+     "move": -0.0573
+    },
+    {
+     "case": "fema-90017",
+     "start": "1990-05-01",
+     "areas": 1,
+     "move": 0.0038
+    },
+    {
+     "case": "fema-90020",
+     "start": "1990-05-15",
+     "areas": 1,
+     "move": 0.1104
+    },
+    {
+     "case": "fema-90021",
+     "start": "1990-05-18",
+     "areas": 1,
+     "move": -0.0509
+    },
+    {
+     "case": "fema-90049",
+     "start": "1990-10-11",
+     "areas": 1,
+     "move": 0.0092
+    },
+    {
+     "case": "fema-90052",
+     "start": "1990-11-09",
+     "areas": 1,
+     "move": 0.0745
+    },
+    {
+     "case": "fema-91006",
+     "start": "1990-12-06",
+     "areas": 1,
+     "move": -0.1235
+    },
+    {
+     "case": "fema-91002",
+     "start": "1990-12-19",
+     "areas": 1,
+     "move": -0.4286
+    },
+    {
+     "case": "fema-91003",
+     "start": "1990-12-21",
+     "areas": 1,
+     "move": -0.0642
+    },
+    {
+     "case": "fema-91004",
+     "start": "1990-12-28",
+     "areas": 1,
+     "move": -0.0489
+    },
+    {
+     "case": "fema-91008",
+     "start": "1991-02-17",
+     "areas": 1,
+     "move": 0.0161
+    },
+    {
+     "case": "fema-91010",
+     "start": "1991-03-01",
+     "areas": 1,
+     "move": -0.2289
+    },
+    {
+     "case": "fema-91020",
+     "start": "1991-04-12",
+     "areas": 1,
+     "move": 0.2231
+    },
+    {
+     "case": "fema-91026",
+     "start": "1991-04-12",
+     "areas": 1,
+     "move": 0.0356
+    },
+    {
+     "case": "fema-91031",
+     "start": "1991-06-01",
+     "areas": 1,
+     "move": -0.0138
+    },
+    {
+     "case": "fema-91063",
+     "start": "1991-12-20",
+     "areas": 1,
+     "move": 0.0873
+    },
+    {
+     "case": "fema-92001",
+     "start": "1992-01-05",
+     "areas": 1,
+     "move": -0.274
+    },
+    {
+     "case": "fema-92010",
+     "start": "1992-03-10",
+     "areas": 1,
+     "move": -0.2149
+    },
+    {
+     "case": "fema-92015",
+     "start": "1992-04-21",
+     "areas": 1,
+     "move": 0.0153
+    },
+    {
+     "case": "fema-92046",
+     "start": "1992-09-14",
+     "areas": 1,
+     "move": -0.0222
+    },
+    {
+     "case": "fema-92055",
+     "start": "1992-12-10",
+     "areas": 1,
+     "move": -0.0753
+    },
+    {
+     "case": "fema-93002",
+     "start": "1993-01-05",
+     "areas": 1,
+     "move": -0.0842
+    },
+    {
+     "case": "fema-93004",
+     "start": "1993-01-05",
+     "areas": 1,
+     "move": -0.1492
+    },
+    {
+     "case": "fema-93037",
+     "start": "1993-03-07",
+     "areas": 1,
+     "move": 0.0055
+    },
+    {
+     "case": "fema-93045",
+     "start": "1993-03-26",
+     "areas": 1,
+     "move": -0.0346
+    },
+    {
+     "case": "fema-93047",
+     "start": "1993-04-09",
+     "areas": 1,
+     "move": 0.1371
+    },
+    {
+     "case": "fema-93032",
+     "start": "1993-04-13",
+     "areas": 1,
+     "move": 0.1091
+    },
+    {
+     "case": "fema-93030",
+     "start": "1993-06-10",
+     "areas": 1,
+     "move": 0.0141
+    },
+    {
+     "case": "fema-93036",
+     "start": "1993-06-22",
+     "areas": 1,
+     "move": 0.0472
+    },
+    {
+     "case": "fema-93033",
+     "start": "1993-06-23",
+     "areas": 1,
+     "move": 0.001
+    },
+    {
+     "case": "fema-93035",
+     "start": "1993-06-28",
+     "areas": 1,
+     "move": 0.0953
+    },
+    {
+     "case": "fema-94020",
+     "start": "1994-03-25",
+     "areas": 1,
+     "move": -0.1386
+    },
+    {
+     "case": "fema-94063",
+     "start": "1994-07-02",
+     "areas": 1,
+     "move": 0.0226
+    },
+    {
+     "case": "fema-95005",
+     "start": "1994-10-14",
+     "areas": 1,
+     "move": 0.0567
+    },
+    {
+     "case": "fema-95029",
+     "start": "1995-03-01",
+     "areas": 1,
+     "move": 0.2934
+    },
+    {
+     "case": "fema-96005",
+     "start": "1995-10-04",
+     "areas": 1,
+     "move": -0.046
+    },
+    {
+     "case": "fema-96047",
+     "start": "1996-01-06",
+     "areas": 1,
+     "move": -0.0672
+    },
+    {
+     "case": "fema-96023",
+     "start": "1996-01-19",
+     "areas": 1,
+     "move": 0.0249
+    },
+    {
+     "case": "fema-96027",
+     "start": "1996-01-19",
+     "areas": 1,
+     "move": -0.0119
+    },
+    {
+     "case": "fema-96028",
+     "start": "1996-01-19",
+     "areas": 1,
+     "move": -0.001
+    },
+    {
+     "case": "fema-96032",
+     "start": "1996-01-19",
+     "areas": 1,
+     "move": -0.1094
+    },
+    {
+     "case": "fema-96033",
+     "start": "1996-01-19",
+     "areas": 1,
+     "move": -0.1187
+    },
+    {
+     "case": "fema-96029",
+     "start": "1996-01-20",
+     "areas": 1,
+     "move": 0.0172
+    },
+    {
+     "case": "fema-96034",
+     "start": "1996-01-26",
+     "areas": 1,
+     "move": 0.1976
+    },
+    {
+     "case": "fema-96035",
+     "start": "1996-02-04",
+     "areas": 1,
+     "move": 0.0428
+    },
+    {
+     "case": "fema-96128",
+     "start": "1996-03-14",
+     "areas": 1,
+     "move": 0.1218
+    },
+    {
+     "case": "fema-96136",
+     "start": "1996-05-02",
+     "areas": 1,
+     "move": -0.2503
+    },
+    {
+     "case": "fema-96130",
+     "start": "1996-05-15",
+     "areas": 1,
+     "move": 0.0532
+    },
+    {
+     "case": "fema-96162",
+     "start": "1996-07-19",
+     "areas": 1,
+     "move": 0.0122
+    },
+    {
+     "case": "fema-97049",
+     "start": "1997-02-03",
+     "areas": 1,
+     "move": -0.0767
+    },
+    {
+     "case": "fema-97045",
+     "start": "1997-02-28",
+     "areas": 1,
+     "move": 0.1225
+    },
+    {
+     "case": "fema-97050",
+     "start": "1997-02-28",
+     "areas": 1,
+     "move": 0.1601
+    },
+    {
+     "case": "fema-97047",
+     "start": "1997-03-18",
+     "areas": 1,
+     "move": -0.0011
+    },
+    {
+     "case": "fema-97051",
+     "start": "1997-03-21",
+     "areas": 1,
+     "move": 0.1316
+    },
+    {
+     "case": "fema-97052",
+     "start": "1997-04-04",
+     "areas": 1,
+     "move": 0.0021
+    },
+    {
+     "case": "fema-97063",
+     "start": "1997-06-21",
+     "areas": 1,
+     "move": 0.0392
+    },
+    {
+     "case": "fema-97071",
+     "start": "1997-07-28",
+     "areas": 1,
+     "move": 0.0255
+    },
+    {
+     "case": "fema-98045",
+     "start": "1998-03-02",
+     "areas": 1,
+     "move": 0.0572
+    },
+    {
+     "case": "fema-1999071902",
+     "start": "1998-06-13",
+     "areas": 1,
+     "move": 0.0923
+    },
+    {
+     "case": "fema-8101800003",
+     "start": "1998-10-17",
+     "areas": 1,
+     "move": 0.177
+    },
+    {
+     "case": "fema-9040900005",
+     "start": "1999-03-01",
+     "areas": 1,
+     "move": -0.2506
+    },
+    {
+     "case": "fema-1999072101",
+     "start": "1999-07-04",
+     "areas": 1,
+     "move": 0.1033
+    },
+    {
+     "case": "fema-2000021902",
+     "start": "2000-02-18",
+     "areas": 1,
+     "move": -0.1677
+    },
+    {
+     "case": "fema-2000050801",
+     "start": "2000-05-06",
+     "areas": 1,
+     "move": -0.0234
+    },
+    {
+     "case": "fema-2001040902",
+     "start": "2001-03-01",
+     "areas": 1,
+     "move": -0.0777
+    },
+    {
+     "case": "fema-2001040903",
+     "start": "2001-03-01",
+     "areas": 1,
+     "move": -0.1312
+    },
+    {
+     "case": "fema-2001040201",
+     "start": "2001-03-23",
+     "areas": 1,
+     "move": 0.0973
+    },
+    {
+     "case": "fema-2001041102",
+     "start": "2001-04-10",
+     "areas": 1,
+     "move": 0.191
+    },
+    {
+     "case": "fema-2001041801",
+     "start": "2001-04-18",
+     "areas": 1,
+     "move": -0.1007
+    },
+    {
+     "case": "fema-2002051404",
+     "start": "2002-04-27",
+     "areas": 1,
+     "move": -0.2402
+    },
+    {
+     "case": "fema-2002060502",
+     "start": "2002-06-03",
+     "areas": 1,
+     "move": 0.1059
+    },
+    {
+     "case": "fema-2002070203",
+     "start": "2002-06-29",
+     "areas": 1,
+     "move": -0.014
+    },
+    {
+     "case": "fema-2008042201",
+     "start": "2008-04-09",
+     "areas": 1,
+     "move": -0.0699
+    },
+    {
+     "case": "fema-2009010601",
+     "start": "2009-01-06",
+     "areas": 1,
+     "move": -0.1455
+    },
+    {
+     "case": "fema-2010030302",
+     "start": "2010-02-26",
+     "areas": 1,
+     "move": -0.0499
+    },
+    {
+     "case": "fema-2010031602",
+     "start": "2010-03-01",
+     "areas": 1,
+     "move": -0.0934
+    },
+    {
+     "case": "fema-2010032202",
+     "start": "2010-03-06",
+     "areas": 1,
+     "move": 0.0227
+    },
+    {
+     "case": "fema-2010030301",
+     "start": "2010-03-10",
+     "areas": 1,
+     "move": -0.0368
+    },
+    {
+     "case": "fema-2010123002",
+     "start": "2010-12-17",
+     "areas": 1,
+     "move": -0.0558
+    },
+    {
+     "case": "fema-2011042504",
+     "start": "2011-02-14",
+     "areas": 1,
+     "move": 0.1057
+    },
+    {
+     "case": "fema-2011032301",
+     "start": "2011-03-11",
+     "areas": 1,
+     "move": 0.0137
+    },
+    {
+     "case": "fema-2011032801",
+     "start": "2011-03-16",
+     "areas": 1,
+     "move": 0.0034
+    },
+    {
+     "case": "fema-2011071402",
+     "start": "2011-04-18",
+     "areas": 1,
+     "move": -0.0994
+    },
+    {
+     "case": "fema-2011050403",
+     "start": "2011-04-25",
+     "areas": 1,
+     "move": 0.0135
+    },
+    {
+     "case": "fema-2011050601",
+     "start": "2011-04-26",
+     "areas": 1,
+     "move": 0.1724
+    },
+    {
+     "case": "fema-2011050401",
+     "start": "2011-04-27",
+     "areas": 1,
+     "move": -0.0223
+    },
+    {
+     "case": "fema-2011051901",
+     "start": "2011-05-24",
+     "areas": 1,
+     "move": 0.1035
+    },
+    {
+     "case": "fema-2011060703",
+     "start": "2011-06-01",
+     "areas": 1,
+     "move": -0.0135
+    },
+    {
+     "case": "fema-2011090802",
+     "start": "2011-09-03",
+     "areas": 1,
+     "move": 0.0891
+    },
+    {
+     "case": "fema-2012012001",
+     "start": "2012-01-17",
+     "areas": 1,
+     "move": 0.1022
+    },
+    {
+     "case": "fema-2013041803",
+     "start": "2013-04-16",
+     "areas": 1,
+     "move": -0.019
+    },
+    {
+     "case": "fema-2013051001",
+     "start": "2013-04-16",
+     "areas": 1,
+     "move": 0.1251
+    },
+    {
+     "case": "fema-2013050601",
+     "start": "2013-04-17",
+     "areas": 1,
+     "move": 0.0119
+    },
+    {
+     "case": "fema-2013041203",
+     "start": "2013-04-22",
+     "areas": 1,
+     "move": -0.1194
+    },
+    {
+     "case": "fema-2013070102",
+     "start": "2013-05-19",
+     "areas": 1,
+     "move": 0.0495
+    },
+    {
+     "case": "fema-2013070101",
+     "start": "2013-06-26",
+     "areas": 1,
+     "move": -0.1072
+    },
+    {
+     "case": "fema-2013070201",
+     "start": "2013-07-03",
+     "areas": 1,
+     "move": -0.4662
+    },
+    {
+     "case": "fema-2013102202",
+     "start": "2013-09-09",
+     "areas": 1,
+     "move": 0.065
+    },
+    {
+     "case": "fema-2013091201",
+     "start": "2013-09-11",
+     "areas": 1,
+     "move": 0.1124
+    },
+    {
+     "case": "fema-2014032401",
+     "start": "2014-03-01",
+     "areas": 1,
+     "move": -0.085
+    },
+    {
+     "case": "fema-2014061901",
+     "start": "2014-06-11",
+     "areas": 1,
+     "move": -0.0649
+    },
+    {
+     "case": "fema-2014061802",
+     "start": "2014-06-13",
+     "areas": 1,
+     "move": -0.1604
+    },
+    {
+     "case": "fema-2014062401",
+     "start": "2014-06-14",
+     "areas": 1,
+     "move": 0.0719
+    },
+    {
+     "case": "fema-2014081301",
+     "start": "2014-06-25",
+     "areas": 1,
+     "move": 0.0595
+    },
+    {
+     "case": "fema-2015030301",
+     "start": "2015-03-03",
+     "areas": 1,
+     "move": -0.2843
+    },
+    {
+     "case": "fema-2015051203",
+     "start": "2015-04-08",
+     "areas": 1,
+     "move": -0.0249
+    },
+    {
+     "case": "fema-2015052702",
+     "start": "2015-05-04",
+     "areas": 1,
+     "move": -0.0025
+    },
+    {
+     "case": "fema-2015093001",
+     "start": "2015-10-01",
+     "areas": 1,
+     "move": 0.3433
+    },
+    {
+     "case": "fema-2015121001",
+     "start": "2015-12-01",
+     "areas": 1,
+     "move": -0.0039
+    },
+    {
+     "case": "fema-2015122901",
+     "start": "2015-12-22",
+     "areas": 1,
+     "move": 0.1651
+    },
+    {
+     "case": "fema-2016031401",
+     "start": "2016-03-07",
+     "areas": 1,
+     "move": -0.0525
+    },
+    {
+     "case": "fema-2016031101",
+     "start": "2016-03-08",
+     "areas": 1,
+     "move": -0.0499
+    },
+    {
+     "case": "fema-2016031201",
+     "start": "2016-03-09",
+     "areas": 1,
+     "move": 0.0049
+    },
+    {
+     "case": "fema-2016062402",
+     "start": "2016-06-22",
+     "areas": 1,
+     "move": -0.0138
+    },
+    {
+     "case": "fema-2016081301",
+     "start": "2016-08-11",
+     "areas": 1,
+     "move": 0.2674
+    },
+    {
+     "case": "fema-2016092301",
+     "start": "2016-09-21",
+     "areas": 1,
+     "move": 0.0369
+    },
+    {
+     "case": "fema-2016100501",
+     "start": "2016-09-21",
+     "areas": 1,
+     "move": -0.0864
+    },
+    {
+     "case": "fema-2016100502",
+     "start": "2016-09-21",
+     "areas": 1,
+     "move": -0.0645
+    },
+    {
+     "case": "fema-2017021701",
+     "start": "2017-01-18",
+     "areas": 1,
+     "move": 0.1462
+    },
+    {
+     "case": "fema-2017031101",
+     "start": "2017-01-30",
+     "areas": 1,
+     "move": 0.1339
+    },
+    {
+     "case": "fema-2017030709",
+     "start": "2017-02-05",
+     "areas": 1,
+     "move": -0.0361
+    },
+    {
+     "case": "fema-2017052301",
+     "start": "2017-03-23",
+     "areas": 1,
+     "move": -0.1196
+    },
+    {
+     "case": "fema-2017042901",
+     "start": "2017-04-28",
+     "areas": 1,
+     "move": 0.1296
+    },
+    {
+     "case": "fema-2018022001",
+     "start": "2018-02-09",
+     "areas": 1,
+     "move": -0.2187
+    },
+    {
+     "case": "fema-2018022302",
+     "start": "2018-02-14",
+     "areas": 1,
+     "move": -0.0376
+    },
+    {
+     "case": "fema-2018022303",
+     "start": "2018-02-14",
+     "areas": 1,
+     "move": 0.0309
+    },
+    {
+     "case": "fema-2018081102",
+     "start": "2018-06-15",
+     "areas": 1,
+     "move": 0.1179
+    },
+    {
+     "case": "fema-2018082801",
+     "start": "2018-08-17",
+     "areas": 1,
+     "move": 0.0603
+    },
+    {
+     "case": "fema-2018101701",
+     "start": "2018-09-10",
+     "areas": 1,
+     "move": -0.0138
+    },
+    {
+     "case": "fema-2019031502",
+     "start": "2019-02-05",
+     "areas": 1,
+     "move": -0.1041
+    },
+    {
+     "case": "fema-2019022201",
+     "start": "2019-02-19",
+     "areas": 1,
+     "move": 0.2767
+    },
+    {
+     "case": "fema-2019050201",
+     "start": "2019-02-24",
+     "areas": 1,
+     "move": 0.0768
+    },
+    {
+     "case": "fema-2019031901",
+     "start": "2019-03-09",
+     "areas": 1,
+     "move": 0.0548
+    },
+    {
+     "case": "fema-2019040501",
+     "start": "2019-03-11",
+     "areas": 1,
+     "move": 0.0136
+    },
+    {
+     "case": "fema-2019032201",
+     "start": "2019-03-12",
+     "areas": 1,
+     "move": -0.089
+    },
+    {
+     "case": "fema-2019052301",
+     "start": "2019-03-12",
+     "areas": 1,
+     "move": 0.0967
+    },
+    {
+     "case": "fema-2019031801",
+     "start": "2019-03-13",
+     "areas": 1,
+     "move": -0.2883
+    },
+    {
+     "case": "fema-2019052801",
+     "start": "2019-03-21",
+     "areas": 1,
+     "move": 0.0073
+    },
+    {
+     "case": "fema-2019052501",
+     "start": "2019-05-10",
+     "areas": 1,
+     "move": 0.0936
+    },
+    {
+     "case": "fema-2019052601",
+     "start": "2019-05-21",
+     "areas": 1,
+     "move": 0.2753
+    },
+    {
+     "case": "fema-2019080502",
+     "start": "2019-07-18",
+     "areas": 1,
+     "move": -0.0681
+    },
+    {
+     "case": "fema-2019121601",
+     "start": "2019-10-09",
+     "areas": 1,
+     "move": 0.0798
+    },
+    {
+     "case": "fema-2021111801",
+     "start": "2021-11-05",
+     "areas": 1,
+     "move": 0.0414
+    },
+    {
+     "case": "fema-2022061601",
+     "start": "2022-04-22",
+     "areas": 1,
+     "move": -0.132
+    },
+    {
+     "case": "fema-2022072802",
+     "start": "2022-07-26",
+     "areas": 1,
+     "move": 0.1755
+    },
+    {
+     "case": "fema-2023010401",
+     "start": "2022-12-27",
+     "areas": 1,
+     "move": -0.0004
+    },
+    {
+     "case": "fema-2023030102",
+     "start": "2023-02-15",
+     "areas": 1,
+     "move": 0.444
+    },
+    {
+     "case": "fema-2023052602",
+     "start": "2023-04-09",
+     "areas": 1,
+     "move": -0.2391
+    },
+    {
+     "case": "fema-2023052601",
+     "start": "2023-04-10",
+     "areas": 1,
+     "move": -0.2145
+    },
+    {
+     "case": "fema-2023051001",
+     "start": "2023-04-11",
+     "areas": 1,
+     "move": -0.093
+    },
+    {
+     "case": "fema-2023063001",
+     "start": "2023-05-12",
+     "areas": 1,
+     "move": 0.0635
+    },
+    {
+     "case": "fema-2023083001",
+     "start": "2023-06-01",
+     "areas": 1,
+     "move": -0.0197
+    },
+    {
+     "case": "fema-2023072701",
+     "start": "2023-06-08",
+     "areas": 1,
+     "move": 0.0689
+    },
+    {
+     "case": "fema-2023071001",
+     "start": "2023-07-07",
+     "areas": 1,
+     "move": 0.7092
+    },
+    {
+     "case": "fema-2024050201",
+     "start": "2024-04-11",
+     "areas": 1,
+     "move": -0.0377
+    },
+    {
+     "case": "fema-2024042701",
+     "start": "2024-04-26",
+     "areas": 1,
+     "move": -0.008
+    },
+    {
+     "case": "fema-2024051002",
+     "start": "2024-04-29",
+     "areas": 1,
+     "move": -0.1626
+    },
+    {
+     "case": "fema-2024062501",
+     "start": "2024-06-16",
+     "areas": 1,
+     "move": -0.0209
+    },
+    {
+     "case": "fema-2024062801",
+     "start": "2024-06-16",
+     "areas": 1,
+     "move": -0.1148
+    },
+    {
+     "case": "fema-2025050801",
+     "start": "2025-03-30",
+     "areas": 1,
+     "move": -0.1004
+    },
+    {
+     "case": "fema-2025050301",
+     "start": "2025-04-02",
+     "areas": 1,
+     "move": 0.0357
+    },
+    {
+     "case": "fema-2025070401",
+     "start": "2025-07-02",
+     "areas": 1,
+     "move": 0.0105
+    },
+    {
+     "case": "fema-2025101101",
+     "start": "2025-10-08",
+     "areas": 1,
+     "move": 0.1173
+    },
+    {
+     "case": "fema-2025121001",
+     "start": "2025-12-05",
+     "areas": 1,
+     "move": -0.0208
+    },
+    {
+     "case": "fema-2026050101",
+     "start": "2026-04-10",
+     "areas": 1,
+     "move": -0.1052
+    },
+    {
+     "case": "fema-2026042801",
+     "start": "2026-04-13",
+     "areas": 1,
+     "move": -0.1135
+    },
+    {
+     "case": "fema-2026071703",
+     "start": "2026-07-12",
+     "areas": 1,
+     "move": 0.0339
+    },
+    {
+     "case": "fema-2026072201",
+     "start": "2026-07-21",
+     "areas": 1,
+     "move": -0.0815
+    },
+    {
+     "case": "fema-2026090202",
+     "start": "2026-08-10",
+     "areas": 1,
+     "move": 0.0978
+    },
+    {
+     "case": "fema-2026081403",
+     "start": "2026-08-11",
+     "areas": 1,
+     "move": -0.1272
+    },
+    {
+     "case": "fema-2026110203",
+     "start": "2026-09-20",
+     "areas": 1,
+     "move": -0.0453
+    }
+   ]
+  },
+  {
+   "link": "hurricanes-benefits",
+   "verdict": "not used",
+   "size": 0.0009008533187318769,
+   "data_to": "2026-07-01",
+   "left_out": {
+    "too soon after another of the same kind": 23,
+    "no figures for that time or place": 10,
+    "during the COVID-19 disruption": 8
+   },
+   "checks": [
+    {
+     "id": "sense",
+     "passed": true,
+     "detail": "Disaster aid, unemployment pay and food benefits all rise after a large storm, and all are counted as benefits paid to people."
+    },
+    {
+     "id": "repeats",
+     "passed": true,
+     "detail": "86 separate cases could be measured."
+    },
+    {
+     "id": "consistent",
+     "passed": false,
+     "detail": "34 of 86 cases clearly moved higher."
+    },
+    {
+     "id": "chance",
+     "passed": false,
+     "detail": "The average move was +0.1%. Sets of ordinary dates matched it in 17% of 2,000 draws."
+    },
+    {
+     "id": "order",
+     "passed": true,
+     "detail": "The average move just before the events was -0.1%, and after them +0.1%."
+    },
+    {
+     "id": "else",
+     "passed": true,
+     "detail": "69 of 86 cases had no other known event close by, and moved +0.1%."
+    },
+    {
+     "id": "predicts",
+     "passed": false,
+     "detail": "Expecting what earlier cases did was no better than expecting nothing."
+    },
+    {
+     "id": "time",
+     "passed": true,
+     "detail": "86 of 86 were known before the figures showed them."
+    }
+   ],
+   "cases": [
+    {
+     "case": "fema-64022",
+     "start": "1964-09-08",
+     "areas": 1,
+     "move": -0.0086
+    },
+    {
+     "case": "fema-64024",
+     "start": "1964-09-10",
+     "areas": 1,
+     "move": 0.0074
+    },
+    {
+     "case": "fema-64025",
+     "start": "1964-10-03",
+     "areas": 1,
+     "move": 0.0055
+    },
+    {
+     "case": "fema-65034",
+     "start": "1965-09-10",
+     "areas": 1,
+     "move": -0.0179
+    },
+    {
+     "case": "fema-65035",
+     "start": "1965-09-14",
+     "areas": 1,
+     "move": 0.0059
+    },
+    {
+     "case": "fema-65036",
+     "start": "1965-09-25",
+     "areas": 1,
+     "move": -0.0073
+    },
+    {
+     "case": "fema-67026",
+     "start": "1967-09-28",
+     "areas": 1,
+     "move": -0.0015
+    },
+    {
+     "case": "fema-68022",
+     "start": "1968-11-07",
+     "areas": 1,
+     "move": 0.007
+    },
+    {
+     "case": "fema-69034",
+     "start": "1969-08-18",
+     "areas": 1,
+     "move": 0.0256
+    },
+    {
+     "case": "fema-69037",
+     "start": "1969-08-23",
+     "areas": 1,
+     "move": 0.0076
+    },
+    {
+     "case": "fema-71056",
+     "start": "1971-10-13",
+     "areas": 1,
+     "move": -0.002
+    },
+    {
+     "case": "fema-75025",
+     "start": "1974-09-23",
+     "areas": 1,
+     "move": -0.0072
+    },
+    {
+     "case": "fema-79074",
+     "start": "1979-09-13",
+     "areas": 1,
+     "move": 0.009
+    },
+    {
+     "case": "fema-79075",
+     "start": "1979-09-13",
+     "areas": 1,
+     "move": -0.0059
+    },
+    {
+     "case": "fema-80062",
+     "start": "1980-08-11",
+     "areas": 1,
+     "move": -0.0015
+    },
+    {
+     "case": "fema-85065",
+     "start": "1985-09-27",
+     "areas": 1,
+     "move": 0.0154
+    },
+    {
+     "case": "fema-85069",
+     "start": "1985-10-26",
+     "areas": 1,
+     "move": 0.0125
+    },
+    {
+     "case": "fema-89041",
+     "start": "1989-09-21",
+     "areas": 1,
+     "move": 0.0155
+    },
+    {
+     "case": "fema-89042",
+     "start": "1989-09-21",
+     "areas": 1,
+     "move": -0.0003
+    },
+    {
+     "case": "fema-91039",
+     "start": "1991-08-19",
+     "areas": 1,
+     "move": -0.0262
+    },
+    {
+     "case": "fema-92037",
+     "start": "1992-08-25",
+     "areas": 1,
+     "move": 0.0195
+    },
+    {
+     "case": "fema-95043",
+     "start": "1995-08-02",
+     "areas": 1,
+     "move": 0.0007
+    },
+    {
+     "case": "fema-96002",
+     "start": "1995-10-04",
+     "areas": 1,
+     "move": -0.0023
+    },
+    {
+     "case": "fema-96003",
+     "start": "1995-10-04",
+     "areas": 1,
+     "move": -0.0081
+    },
+    {
+     "case": "fema-96160",
+     "start": "1996-07-10",
+     "areas": 1,
+     "move": -0.0055
+    },
+    {
+     "case": "fema-96179",
+     "start": "1996-09-05",
+     "areas": 1,
+     "move": -0.0017
+    },
+    {
+     "case": "fema-8082000002",
+     "start": "1998-08-20",
+     "areas": 1,
+     "move": -0.0089
+    },
+    {
+     "case": "fema-8091000001",
+     "start": "1998-09-09",
+     "areas": 1,
+     "move": 0.0024
+    },
+    {
+     "case": "fema-8091800001",
+     "start": "1998-09-19",
+     "areas": 3,
+     "move": -0.0057
+    },
+    {
+     "case": "fema-1999082101",
+     "start": "1999-08-21",
+     "areas": 1,
+     "move": -0.0068
+    },
+    {
+     "case": "fema-1999082602",
+     "start": "1999-08-29",
+     "areas": 1,
+     "move": -0.0059
+    },
+    {
+     "case": "fema-1999091001",
+     "start": "1999-09-13",
+     "areas": 4,
+     "move": -0.0021
+    },
+    {
+     "case": "fema-1999091407",
+     "start": "1999-09-13",
+     "areas": 2,
+     "move": -0.0003
+    },
+    {
+     "case": "fema-2002092302",
+     "start": "2002-09-21",
+     "areas": 2,
+     "move": 0.0038
+    },
+    {
+     "case": "fema-2003071301",
+     "start": "2003-07-15",
+     "areas": 1,
+     "move": 0.0031
+    },
+    {
+     "case": "fema-2003091101",
+     "start": "2003-09-18",
+     "areas": 4,
+     "move": 0.0054
+    },
+    {
+     "case": "fema-2004081102",
+     "start": "2004-08-11",
+     "areas": 1,
+     "move": 0.0178
+    },
+    {
+     "case": "fema-2004082901",
+     "start": "2004-09-03",
+     "areas": 3,
+     "move": 0.0021
+    },
+    {
+     "case": "fema-2004090502",
+     "start": "2004-09-13",
+     "areas": 4,
+     "move": 0.0118
+    },
+    {
+     "case": "fema-2005070601",
+     "start": "2005-07-07",
+     "areas": 3,
+     "move": 0.0323
+    },
+    {
+     "case": "fema-2005082401",
+     "start": "2005-08-24",
+     "areas": 14,
+     "move": 0.0164
+    },
+    {
+     "case": "fema-2005090403",
+     "start": "2005-08-29",
+     "areas": 1,
+     "move": 0.0044
+    },
+    {
+     "case": "fema-2005090501",
+     "start": "2005-08-29",
+     "areas": 1,
+     "move": 0.0208
+    },
+    {
+     "case": "fema-2005090701",
+     "start": "2005-08-29",
+     "areas": 1,
+     "move": 0.0254
+    },
+    {
+     "case": "fema-2005090702",
+     "start": "2005-08-29",
+     "areas": 1,
+     "move": -0.0004
+    },
+    {
+     "case": "fema-2005090801",
+     "start": "2005-08-29",
+     "areas": 1,
+     "move": 0.0095
+    },
+    {
+     "case": "fema-2005090802",
+     "start": "2005-08-29",
+     "areas": 1,
+     "move": -0.0069
+    },
+    {
+     "case": "fema-2005090803",
+     "start": "2005-08-29",
+     "areas": 1,
+     "move": 0.0027
+    },
+    {
+     "case": "fema-2005090804",
+     "start": "2005-08-29",
+     "areas": 1,
+     "move": -0.0071
+    },
+    {
+     "case": "fema-2005090805",
+     "start": "2005-08-29",
+     "areas": 1,
+     "move": -0.0058
+    },
+    {
+     "case": "fema-2005090806",
+     "start": "2005-08-29",
+     "areas": 1,
+     "move": 0.0095
+    },
+    {
+     "case": "fema-2005090901",
+     "start": "2005-08-29",
+     "areas": 1,
+     "move": 0.003
+    },
+    {
+     "case": "fema-2005090902",
+     "start": "2005-08-29",
+     "areas": 1,
+     "move": -0.0025
+    },
+    {
+     "case": "fema-2005091003",
+     "start": "2005-08-29",
+     "areas": 1,
+     "move": -0.0063
+    },
+    {
+     "case": "fema-2005091101",
+     "start": "2005-08-29",
+     "areas": 1,
+     "move": 0.0013
+    },
+    {
+     "case": "fema-2005091102",
+     "start": "2005-08-29",
+     "areas": 1,
+     "move": 0.0065
+    },
+    {
+     "case": "fema-2005091201",
+     "start": "2005-08-29",
+     "areas": 1,
+     "move": 0.0084
+    },
+    {
+     "case": "fema-2005091501",
+     "start": "2005-08-29",
+     "areas": 1,
+     "move": -0.0198
+    },
+    {
+     "case": "fema-2005091601",
+     "start": "2005-08-29",
+     "areas": 2,
+     "move": -0.0041
+    },
+    {
+     "case": "fema-2005090703",
+     "start": "2005-09-01",
+     "areas": 1,
+     "move": 0.0042
+    },
+    {
+     "case": "fema-2007081302",
+     "start": "2007-08-17",
+     "areas": 1,
+     "move": -0.0038
+    },
+    {
+     "case": "fema-2008072001",
+     "start": "2008-07-22",
+     "areas": 1,
+     "move": -0.0653
+    },
+    {
+     "case": "fema-2008082602",
+     "start": "2008-08-27",
+     "areas": 3,
+     "move": -0.0349
+    },
+    {
+     "case": "fema-2008091101",
+     "start": "2008-09-02",
+     "areas": 1,
+     "move": -0.0152
+    },
+    {
+     "case": "fema-2010062802",
+     "start": "2010-06-27",
+     "areas": 1,
+     "move": -0.0001
+    },
+    {
+     "case": "fema-2010083001",
+     "start": "2010-09-01",
+     "areas": 1,
+     "move": -0.0082
+    },
+    {
+     "case": "fema-2010083102",
+     "start": "2010-09-01",
+     "areas": 1,
+     "move": 0.0059
+    },
+    {
+     "case": "fema-2011082201",
+     "start": "2011-08-21",
+     "areas": 6,
+     "move": 0.0012
+    },
+    {
+     "case": "fema-2011082401",
+     "start": "2011-08-26",
+     "areas": 4,
+     "move": 0.0051
+    },
+    {
+     "case": "fema-2012082201",
+     "start": "2012-08-26",
+     "areas": 2,
+     "move": -0.0029
+    },
+    {
+     "case": "fema-2012082601",
+     "start": "2012-08-26",
+     "areas": 1,
+     "move": 0.0133
+    },
+    {
+     "case": "fema-2012102505",
+     "start": "2012-10-26",
+     "areas": 8,
+     "move": -0.0017
+    },
+    {
+     "case": "fema-2016082401",
+     "start": "2016-08-31",
+     "areas": 1,
+     "move": 0.0075
+    },
+    {
+     "case": "fema-2016092802",
+     "start": "2016-10-03",
+     "areas": 4,
+     "move": 0.0016
+    },
+    {
+     "case": "fema-2017082301",
+     "start": "2017-08-23",
+     "areas": 2,
+     "move": -0.0047
+    },
+    {
+     "case": "fema-2017083101",
+     "start": "2017-09-04",
+     "areas": 4,
+     "move": -0.0004
+    },
+    {
+     "case": "fema-2018090602",
+     "start": "2018-09-07",
+     "areas": 3,
+     "move": 0.0033
+    },
+    {
+     "case": "fema-2018100601",
+     "start": "2018-10-07",
+     "areas": 3,
+     "move": 0.0104
+    },
+    {
+     "case": "fema-2019070902",
+     "start": "2019-07-10",
+     "areas": 1,
+     "move": 0.0025
+    },
+    {
+     "case": "fema-2019082401",
+     "start": "2019-08-28",
+     "areas": 4,
+     "move": 0.003
+    },
+    {
+     "case": "fema-2022092201",
+     "start": "2022-09-23",
+     "areas": 3,
+     "move": 0.0066
+    },
+    {
+     "case": "fema-2023082403",
+     "start": "2023-08-27",
+     "areas": 3,
+     "move": 0.007
+    },
+    {
+     "case": "fema-2023090401",
+     "start": "2023-09-15",
+     "areas": 2,
+     "move": 0.001
+    },
+    {
+     "case": "fema-2024070302",
+     "start": "2024-07-05",
+     "areas": 1,
+     "move": 0.0008
+    },
+    {
+     "case": "fema-2024090902",
+     "start": "2024-09-09",
+     "areas": 1,
+     "move": 0.0029
+    },
+    {
+     "case": "fema-2024092301",
+     "start": "2024-09-22",
+     "areas": 4,
+     "move": -0.0013
+    }
+   ]
+  },
+  {
+   "link": "hurricanes-claims",
+   "verdict": "not used",
+   "size": 0.08803786273197134,
+   "data_to": "2026-12-14",
+   "left_out": {
+    "no figures for that time or place": 17,
+    "too soon after another of the same kind": 23,
+    "too few figures around it": 2,
+    "during the COVID-19 disruption": 9
+   },
+   "checks": [
+    {
+     "id": "sense",
+     "passed": true,
+     "detail": "Businesses close for days or weeks after a large storm, and their workers can claim. Offices often close too, so claims should come from the week after."
+    },
+    {
+     "id": "repeats",
+     "passed": true,
+     "detail": "76 separate cases could be measured."
+    },
+    {
+     "id": "consistent",
+     "passed": false,
+     "detail": "45 of 76 cases clearly moved higher."
+    },
+    {
+     "id": "chance",
+     "passed": true,
+     "detail": "The average move was +8.8%. Sets of ordinary dates matched it in less than 1% of 2,000 draws."
+    },
+    {
+     "id": "order",
+     "passed": true,
+     "detail": "The average move just before the events was -0.7%, and after them +8.8%."
+    },
+    {
+     "id": "else",
+     "passed": true,
+     "detail": "69 of 76 cases had no other known event close by, and moved +9.2%."
+    },
+    {
+     "id": "predicts",
+     "passed": false,
+     "detail": "Expecting what earlier cases did was no better than expecting nothing."
+    },
+    {
+     "id": "time",
+     "passed": true,
+     "detail": "72 of 76 were known before the figures showed them."
+    }
+   ],
+   "cases": [
+    {
+     "case": "fema-89039",
+     "start": "1989-09-17",
+     "areas": 1,
+     "move": 0.1708
+    },
+    {
+     "case": "fema-89041",
+     "start": "1989-09-21",
+     "areas": 1,
+     "move": 0.4956
+    },
+    {
+     "case": "fema-89042",
+     "start": "1989-09-21",
+     "areas": 1,
+     "move": 0.2585
+    },
+    {
+     "case": "fema-91039",
+     "start": "1991-08-19",
+     "areas": 1,
+     "move": 0.0823
+    },
+    {
+     "case": "fema-92037",
+     "start": "1992-08-25",
+     "areas": 1,
+     "move": 0.0284
+    },
+    {
+     "case": "fema-95043",
+     "start": "1995-08-02",
+     "areas": 1,
+     "move": 0.0304
+    },
+    {
+     "case": "fema-95052",
+     "start": "1995-09-15",
+     "areas": 1,
+     "move": 0.1927
+    },
+    {
+     "case": "fema-96002",
+     "start": "1995-10-04",
+     "areas": 1,
+     "move": 0.212
+    },
+    {
+     "case": "fema-96003",
+     "start": "1995-10-04",
+     "areas": 1,
+     "move": 0.0112
+    },
+    {
+     "case": "fema-96160",
+     "start": "1996-07-10",
+     "areas": 1,
+     "move": 0.0447
+    },
+    {
+     "case": "fema-96179",
+     "start": "1996-09-05",
+     "areas": 1,
+     "move": -0.0455
+    },
+    {
+     "case": "fema-96182",
+     "start": "1996-09-09",
+     "areas": 1,
+     "move": 0.4389
+    },
+    {
+     "case": "fema-8082000002",
+     "start": "1998-08-20",
+     "areas": 1,
+     "move": 0.0633
+    },
+    {
+     "case": "fema-8091000001",
+     "start": "1998-09-09",
+     "areas": 1,
+     "move": 0.1053
+    },
+    {
+     "case": "fema-8091800001",
+     "start": "1998-09-19",
+     "areas": 5,
+     "move": 0.4238
+    },
+    {
+     "case": "fema-1999082101",
+     "start": "1999-08-21",
+     "areas": 1,
+     "move": 0.0521
+    },
+    {
+     "case": "fema-1999082602",
+     "start": "1999-08-29",
+     "areas": 1,
+     "move": 0.4043
+    },
+    {
+     "case": "fema-1999091001",
+     "start": "1999-09-13",
+     "areas": 4,
+     "move": 0.1353
+    },
+    {
+     "case": "fema-1999091407",
+     "start": "1999-09-13",
+     "areas": 2,
+     "move": 0.0306
+    },
+    {
+     "case": "fema-1999111501",
+     "start": "1999-11-17",
+     "areas": 1,
+     "move": 0.0109
+    },
+    {
+     "case": "fema-2002092302",
+     "start": "2002-09-21",
+     "areas": 2,
+     "move": 0.066
+    },
+    {
+     "case": "fema-2003071301",
+     "start": "2003-07-15",
+     "areas": 1,
+     "move": 0.0083
+    },
+    {
+     "case": "fema-2003091101",
+     "start": "2003-09-18",
+     "areas": 4,
+     "move": 0.0373
+    },
+    {
+     "case": "fema-2004081102",
+     "start": "2004-08-11",
+     "areas": 1,
+     "move": 0.3816
+    },
+    {
+     "case": "fema-2004082901",
+     "start": "2004-09-03",
+     "areas": 3,
+     "move": -0.0359
+    },
+    {
+     "case": "fema-2004090502",
+     "start": "2004-09-13",
+     "areas": 4,
+     "move": 0.1013
+    },
+    {
+     "case": "fema-2005070601",
+     "start": "2005-07-07",
+     "areas": 3,
+     "move": 0.0335
+    },
+    {
+     "case": "fema-2005082401",
+     "start": "2005-08-24",
+     "areas": 14,
+     "move": 0.1614
+    },
+    {
+     "case": "fema-2005090403",
+     "start": "2005-08-29",
+     "areas": 1,
+     "move": -0.2291
+    },
+    {
+     "case": "fema-2005090501",
+     "start": "2005-08-29",
+     "areas": 1,
+     "move": -0.01
+    },
+    {
+     "case": "fema-2005090701",
+     "start": "2005-08-29",
+     "areas": 1,
+     "move": -0.0511
+    },
+    {
+     "case": "fema-2005090702",
+     "start": "2005-08-29",
+     "areas": 1,
+     "move": -0.1834
+    },
+    {
+     "case": "fema-2005090801",
+     "start": "2005-08-29",
+     "areas": 1,
+     "move": -0.1974
+    },
+    {
+     "case": "fema-2005090802",
+     "start": "2005-08-29",
+     "areas": 1,
+     "move": -0.0598
+    },
+    {
+     "case": "fema-2005090803",
+     "start": "2005-08-29",
+     "areas": 1,
+     "move": -0.0564
+    },
+    {
+     "case": "fema-2005090804",
+     "start": "2005-08-29",
+     "areas": 1,
+     "move": -0.1154
+    },
+    {
+     "case": "fema-2005090805",
+     "start": "2005-08-29",
+     "areas": 1,
+     "move": -0.0557
+    },
+    {
+     "case": "fema-2005090806",
+     "start": "2005-08-29",
+     "areas": 1,
+     "move": 0.0536
+    },
+    {
+     "case": "fema-2005090901",
+     "start": "2005-08-29",
+     "areas": 1,
+     "move": -0.0923
+    },
+    {
+     "case": "fema-2005090902",
+     "start": "2005-08-29",
+     "areas": 1,
+     "move": -0.1813
+    },
+    {
+     "case": "fema-2005091003",
+     "start": "2005-08-29",
+     "areas": 1,
+     "move": 0.0145
+    },
+    {
+     "case": "fema-2005091101",
+     "start": "2005-08-29",
+     "areas": 1,
+     "move": -0.152
+    },
+    {
+     "case": "fema-2005091102",
+     "start": "2005-08-29",
+     "areas": 1,
+     "move": 0.0455
+    },
+    {
+     "case": "fema-2005091201",
+     "start": "2005-08-29",
+     "areas": 1,
+     "move": -0.0456
+    },
+    {
+     "case": "fema-2005091501",
+     "start": "2005-08-29",
+     "areas": 1,
+     "move": -0.014
+    },
+    {
+     "case": "fema-2005091601",
+     "start": "2005-08-29",
+     "areas": 2,
+     "move": -0.0339
+    },
+    {
+     "case": "fema-2005090703",
+     "start": "2005-09-01",
+     "areas": 1,
+     "move": -0.1738
+    },
+    {
+     "case": "fema-2005101801",
+     "start": "2005-10-23",
+     "areas": 1,
+     "move": 0.3666
+    },
+    {
+     "case": "fema-2007081302",
+     "start": "2007-08-17",
+     "areas": 1,
+     "move": -0.009
+    },
+    {
+     "case": "fema-2008072001",
+     "start": "2008-07-22",
+     "areas": 1,
+     "move": -0.0909
+    },
+    {
+     "case": "fema-2008082602",
+     "start": "2008-08-27",
+     "areas": 3,
+     "move": 0.3354
+    },
+    {
+     "case": "fema-2008091101",
+     "start": "2008-09-02",
+     "areas": 1,
+     "move": 0.1037
+    },
+    {
+     "case": "fema-2010062802",
+     "start": "2010-06-27",
+     "areas": 1,
+     "move": 0.0416
+    },
+    {
+     "case": "fema-2010083001",
+     "start": "2010-09-01",
+     "areas": 1,
+     "move": 0.0713
+    },
+    {
+     "case": "fema-2010083102",
+     "start": "2010-09-01",
+     "areas": 1,
+     "move": 0.0038
+    },
+    {
+     "case": "fema-2011082201",
+     "start": "2011-08-21",
+     "areas": 7,
+     "move": -0.0013
+    },
+    {
+     "case": "fema-2011082401",
+     "start": "2011-08-26",
+     "areas": 4,
+     "move": 0.0988
+    },
+    {
+     "case": "fema-2012082201",
+     "start": "2012-08-26",
+     "areas": 2,
+     "move": 0.1615
+    },
+    {
+     "case": "fema-2012082601",
+     "start": "2012-08-26",
+     "areas": 1,
+     "move": 0.294
+    },
+    {
+     "case": "fema-2012102505",
+     "start": "2012-10-26",
+     "areas": 8,
+     "move": 0.1839
+    },
+    {
+     "case": "fema-2016082401",
+     "start": "2016-08-31",
+     "areas": 1,
+     "move": -0.016
+    },
+    {
+     "case": "fema-2016092802",
+     "start": "2016-10-03",
+     "areas": 4,
+     "move": 0.1684
+    },
+    {
+     "case": "fema-2017082301",
+     "start": "2017-08-23",
+     "areas": 2,
+     "move": 0.4108
+    },
+    {
+     "case": "fema-2017083101",
+     "start": "2017-09-04",
+     "areas": 5,
+     "move": 0.0023
+    },
+    {
+     "case": "fema-2018090602",
+     "start": "2018-09-07",
+     "areas": 3,
+     "move": 0.3723
+    },
+    {
+     "case": "fema-2018100601",
+     "start": "2018-10-07",
+     "areas": 3,
+     "move": 0.1686
+    },
+    {
+     "case": "fema-2019070902",
+     "start": "2019-07-10",
+     "areas": 1,
+     "move": 0.0484
+    },
+    {
+     "case": "fema-2019082401",
+     "start": "2019-08-28",
+     "areas": 4,
+     "move": 0.0181
+    },
+    {
+     "case": "fema-2022091201",
+     "start": "2022-09-17",
+     "areas": 1,
+     "move": 0.7517
+    },
+    {
+     "case": "fema-2022092201",
+     "start": "2022-09-23",
+     "areas": 3,
+     "move": 0.0897
+    },
+    {
+     "case": "fema-2023082403",
+     "start": "2023-08-27",
+     "areas": 3,
+     "move": -0.0132
+    },
+    {
+     "case": "fema-2023090401",
+     "start": "2023-09-15",
+     "areas": 2,
+     "move": 0.0003
+    },
+    {
+     "case": "fema-2024070302",
+     "start": "2024-07-05",
+     "areas": 1,
+     "move": 0.3298
+    },
+    {
+     "case": "fema-2024090902",
+     "start": "2024-09-09",
+     "areas": 1,
+     "move": 0.0497
+    },
+    {
+     "case": "fema-2024092301",
+     "start": "2024-09-22",
+     "areas": 4,
+     "move": 0.1125
+    },
+    {
+     "case": "fema-2026100601",
+     "start": "2026-10-06",
+     "areas": 2,
+     "move": -0.0012
+    }
+   ]
+  },
+  {
+   "link": "hurricanes-snap",
+   "verdict": "not used",
+   "size": 0.02194538506739688,
+   "data_to": "2026-09-01",
+   "left_out": {
+    "no figures for that time or place": 27,
+    "too soon after another of the same kind": 23,
+    "too few figures around it": 3,
+    "during the COVID-19 disruption": 8
+   },
+   "checks": [
+    {
+     "id": "sense",
+     "passed": true,
+     "detail": "After a large storm a state can run a short disaster program that gives food benefits to households that would not normally qualify, and others qualify because they lost income."
+    },
+    {
+     "id": "repeats",
+     "passed": true,
+     "detail": "66 separate cases could be measured."
+    },
+    {
+     "id": "consistent",
+     "passed": false,
+     "detail": "36 of 66 cases clearly moved higher."
+    },
+    {
+     "id": "chance",
+     "passed": true,
+     "detail": "The average move was +2.2%. Sets of ordinary dates matched it in less than 1% of 2,000 draws."
+    },
+    {
+     "id": "order",
+     "passed": true,
+     "detail": "The average move just before the events was -0.2%, and after them +2.2%."
+    },
+    {
+     "id": "else",
+     "passed": true,
+     "detail": "56 of 66 cases had no other known event close by, and moved +2.5%."
+    },
+    {
+     "id": "predicts",
+     "passed": false,
+     "detail": "Expecting what earlier cases did was no better than expecting nothing."
+    },
+    {
+     "id": "time",
+     "passed": true,
+     "detail": "66 of 66 were known before the figures showed them."
+    }
+   ],
+   "cases": [
+    {
+     "case": "fema-92037",
+     "start": "1992-08-25",
+     "areas": 1,
+     "move": 0.049
+    },
+    {
+     "case": "fema-95043",
+     "start": "1995-08-02",
+     "areas": 1,
+     "move": 0.0068
+    },
+    {
+     "case": "fema-96002",
+     "start": "1995-10-04",
+     "areas": 1,
+     "move": 0.0032
+    },
+    {
+     "case": "fema-96003",
+     "start": "1995-10-04",
+     "areas": 1,
+     "move": -0.0142
+    },
+    {
+     "case": "fema-96160",
+     "start": "1996-07-10",
+     "areas": 1,
+     "move": 0.1319
+    },
+    {
+     "case": "fema-96179",
+     "start": "1996-09-05",
+     "areas": 1,
+     "move": 0.0018
+    },
+    {
+     "case": "fema-8082000002",
+     "start": "1998-08-20",
+     "areas": 1,
+     "move": -0.0148
+    },
+    {
+     "case": "fema-8091000001",
+     "start": "1998-09-09",
+     "areas": 1,
+     "move": 0.0394
+    },
+    {
+     "case": "fema-8091800001",
+     "start": "1998-09-19",
+     "areas": 4,
+     "move": -0.0171
+    },
+    {
+     "case": "fema-1999082101",
+     "start": "1999-08-21",
+     "areas": 1,
+     "move": 0.0101
+    },
+    {
+     "case": "fema-1999082602",
+     "start": "1999-08-29",
+     "areas": 1,
+     "move": 0.1109
+    },
+    {
+     "case": "fema-1999091001",
+     "start": "1999-09-13",
+     "areas": 4,
+     "move": -0.0034
+    },
+    {
+     "case": "fema-1999091407",
+     "start": "1999-09-13",
+     "areas": 2,
+     "move": -0.0073
+    },
+    {
+     "case": "fema-2002092302",
+     "start": "2002-09-21",
+     "areas": 2,
+     "move": 0.0126
+    },
+    {
+     "case": "fema-2003071301",
+     "start": "2003-07-15",
+     "areas": 1,
+     "move": 0.0708
+    },
+    {
+     "case": "fema-2003091101",
+     "start": "2003-09-18",
+     "areas": 4,
+     "move": 0.0705
+    },
+    {
+     "case": "fema-2004081102",
+     "start": "2004-08-11",
+     "areas": 1,
+     "move": 0.1749
+    },
+    {
+     "case": "fema-2004082901",
+     "start": "2004-09-03",
+     "areas": 3,
+     "move": -0.0149
+    },
+    {
+     "case": "fema-2004090502",
+     "start": "2004-09-13",
+     "areas": 4,
+     "move": 0.0118
+    },
+    {
+     "case": "fema-2005070601",
+     "start": "2005-07-07",
+     "areas": 3,
+     "move": 0.1298
+    },
+    {
+     "case": "fema-2005082401",
+     "start": "2005-08-24",
+     "areas": 14,
+     "move": 0.0504
+    },
+    {
+     "case": "fema-2005090403",
+     "start": "2005-08-29",
+     "areas": 1,
+     "move": 0.0091
+    },
+    {
+     "case": "fema-2005090501",
+     "start": "2005-08-29",
+     "areas": 1,
+     "move": 0.0077
+    },
+    {
+     "case": "fema-2005090701",
+     "start": "2005-08-29",
+     "areas": 1,
+     "move": -0.015
+    },
+    {
+     "case": "fema-2005090702",
+     "start": "2005-08-29",
+     "areas": 1,
+     "move": -0.0159
+    },
+    {
+     "case": "fema-2005090801",
+     "start": "2005-08-29",
+     "areas": 1,
+     "move": 0.0225
+    },
+    {
+     "case": "fema-2005090802",
+     "start": "2005-08-29",
+     "areas": 1,
+     "move": -0.0405
+    },
+    {
+     "case": "fema-2005090803",
+     "start": "2005-08-29",
+     "areas": 1,
+     "move": -0.0064
+    },
+    {
+     "case": "fema-2005090804",
+     "start": "2005-08-29",
+     "areas": 1,
+     "move": -0.0002
+    },
+    {
+     "case": "fema-2005090805",
+     "start": "2005-08-29",
+     "areas": 1,
+     "move": -0.0009
+    },
+    {
+     "case": "fema-2005090806",
+     "start": "2005-08-29",
+     "areas": 1,
+     "move": 0.0022
+    },
+    {
+     "case": "fema-2005090901",
+     "start": "2005-08-29",
+     "areas": 1,
+     "move": -0.007
+    },
+    {
+     "case": "fema-2005090902",
+     "start": "2005-08-29",
+     "areas": 1,
+     "move": 0.0047
+    },
+    {
+     "case": "fema-2005091003",
+     "start": "2005-08-29",
+     "areas": 1,
+     "move": 0.099
+    },
+    {
+     "case": "fema-2005091101",
+     "start": "2005-08-29",
+     "areas": 1,
+     "move": -0.0374
+    },
+    {
+     "case": "fema-2005091102",
+     "start": "2005-08-29",
+     "areas": 1,
+     "move": -0.0009
+    },
+    {
+     "case": "fema-2005091201",
+     "start": "2005-08-29",
+     "areas": 1,
+     "move": 0.0211
+    },
+    {
+     "case": "fema-2005091501",
+     "start": "2005-08-29",
+     "areas": 1,
+     "move": 0.0252
+    },
+    {
+     "case": "fema-2005091601",
+     "start": "2005-08-29",
+     "areas": 2,
+     "move": -0.0025
+    },
+    {
+     "case": "fema-2005090703",
+     "start": "2005-09-01",
+     "areas": 1,
+     "move": 0.0086
+    },
+    {
+     "case": "fema-2007081302",
+     "start": "2007-08-17",
+     "areas": 1,
+     "move": -0.0294
+    },
+    {
+     "case": "fema-2008072001",
+     "start": "2008-07-22",
+     "areas": 1,
+     "move": 0.0448
+    },
+    {
+     "case": "fema-2008082602",
+     "start": "2008-08-27",
+     "areas": 3,
+     "move": 0.1266
+    },
+    {
+     "case": "fema-2008091101",
+     "start": "2008-09-02",
+     "areas": 1,
+     "move": -0.036
+    },
+    {
+     "case": "fema-2010062802",
+     "start": "2010-06-27",
+     "areas": 1,
+     "move": 0.0087
+    },
+    {
+     "case": "fema-2010083001",
+     "start": "2010-09-01",
+     "areas": 1,
+     "move": 0.013
+    },
+    {
+     "case": "fema-2010083102",
+     "start": "2010-09-01",
+     "areas": 1,
+     "move": -0.0423
+    },
+    {
+     "case": "fema-2011082201",
+     "start": "2011-08-21",
+     "areas": 6,
+     "move": 0.014
+    },
+    {
+     "case": "fema-2011082401",
+     "start": "2011-08-26",
+     "areas": 4,
+     "move": -0.005
+    },
+    {
+     "case": "fema-2012082201",
+     "start": "2012-08-26",
+     "areas": 2,
+     "move": -0.0021
+    },
+    {
+     "case": "fema-2012082601",
+     "start": "2012-08-26",
+     "areas": 1,
+     "move": 0.1766
+    },
+    {
+     "case": "fema-2012102505",
+     "start": "2012-10-26",
+     "areas": 8,
+     "move": 0.0051
+    },
+    {
+     "case": "fema-2016082401",
+     "start": "2016-08-31",
+     "areas": 1,
+     "move": -0.0065
+    },
+    {
+     "case": "fema-2016092802",
+     "start": "2016-10-03",
+     "areas": 4,
+     "move": 0.0322
+    },
+    {
+     "case": "fema-2017082301",
+     "start": "2017-08-23",
+     "areas": 2,
+     "move": 0.0991
+    },
+    {
+     "case": "fema-2017083101",
+     "start": "2017-09-04",
+     "areas": 4,
+     "move": 0.0538
+    },
+    {
+     "case": "fema-2018090602",
+     "start": "2018-09-07",
+     "areas": 3,
+     "move": 0.0275
+    },
+    {
+     "case": "fema-2018100601",
+     "start": "2018-10-07",
+     "areas": 3,
+     "move": -0.0025
+    },
+    {
+     "case": "fema-2019070902",
+     "start": "2019-07-10",
+     "areas": 1,
+     "move": -0.009
+    },
+    {
+     "case": "fema-2019082401",
+     "start": "2019-08-28",
+     "areas": 4,
+     "move": -0.0094
+    },
+    {
+     "case": "fema-2022092201",
+     "start": "2022-09-23",
+     "areas": 3,
+     "move": 0.0365
+    },
+    {
+     "case": "fema-2023082403",
+     "start": "2023-08-27",
+     "areas": 3,
+     "move": -0.0145
+    },
+    {
+     "case": "fema-2023090401",
+     "start": "2023-09-15",
+     "areas": 2,
+     "move": 0.0058
+    },
+    {
+     "case": "fema-2024070302",
+     "start": "2024-07-05",
+     "areas": 1,
+     "move": 0.0212
+    },
+    {
+     "case": "fema-2024090902",
+     "start": "2024-09-09",
+     "areas": 1,
+     "move": -0.0031
+    },
+    {
+     "case": "fema-2024092301",
+     "start": "2024-09-22",
+     "areas": 4,
+     "move": 0.0518
+    }
+   ]
+  },
+  {
+   "link": "ice-storms-claims",
+   "verdict": "not used",
+   "size": 0.046355450847614,
+   "data_to": "2026-12-14",
+   "left_out": {
+    "no figures for that time or place": 3,
+    "too soon after another of the same kind": 1,
+    "during the COVID-19 disruption": 2
+   },
+   "checks": [
+    {
+     "id": "sense",
+     "passed": true,
+     "detail": "Long power cuts and blocked roads close workplaces, and workers paid by the hour can claim for the lost week."
+    },
+    {
+     "id": "repeats",
+     "passed": true,
+     "detail": "34 separate cases could be measured."
+    },
+    {
+     "id": "consistent",
+     "passed": false,
+     "detail": "19 of 34 cases clearly moved higher."
+    },
+    {
+     "id": "chance",
+     "passed": true,
+     "detail": "The average move was +4.6%. Sets of ordinary dates matched it in 5% of 2,000 draws."
+    },
+    {
+     "id": "order",
+     "passed": true,
+     "detail": "The average move just before the events was -1.0%, and after them +4.6%."
+    },
+    {
+     "id": "else",
+     "passed": true,
+     "detail": "34 of 34 cases had no other known event close by, and moved +4.6%."
+    },
+    {
+     "id": "predicts",
+     "passed": true,
+     "detail": "Expecting what earlier cases did came closer than expecting nothing."
+    },
+    {
+     "id": "time",
+     "passed": false,
+     "detail": "12 of 34 were known before the figures showed them."
+    }
+   ],
+   "cases": [
+    {
+     "case": "fema-90012",
+     "start": "1990-02-14",
+     "areas": 1,
+     "move": -0.0795
+    },
+    {
+     "case": "fema-91012",
+     "start": "1991-03-12",
+     "areas": 1,
+     "move": 0.0773
+    },
+    {
+     "case": "fema-91061",
+     "start": "1991-10-31",
+     "areas": 1,
+     "move": 0.2897
+    },
+    {
+     "case": "fema-91062",
+     "start": "1991-10-31",
+     "areas": 1,
+     "move": -0.0499
+    },
+    {
+     "case": "fema-8122300002",
+     "start": "1998-12-23",
+     "areas": 1,
+     "move": -0.0419
+    },
+    {
+     "case": "fema-2000121402",
+     "start": "2000-12-12",
+     "areas": 1,
+     "move": 0.0926
+    },
+    {
+     "case": "fema-2000121502",
+     "start": "2000-12-12",
+     "areas": 1,
+     "move": -0.0256
+    },
+    {
+     "case": "fema-2000122801",
+     "start": "2000-12-25",
+     "areas": 1,
+     "move": -0.1959
+    },
+    {
+     "case": "fema-2002020101",
+     "start": "2002-01-29",
+     "areas": 1,
+     "move": -0.0892
+    },
+    {
+     "case": "fema-2002020104",
+     "start": "2002-01-29",
+     "areas": 1,
+     "move": 0.1855
+    },
+    {
+     "case": "fema-2002013102",
+     "start": "2002-01-30",
+     "areas": 1,
+     "move": 0.3018
+    },
+    {
+     "case": "fema-2002120501",
+     "start": "2002-12-03",
+     "areas": 1,
+     "move": 0.1823
+    },
+    {
+     "case": "fema-2002120502",
+     "start": "2002-12-03",
+     "areas": 1,
+     "move": -0.0091
+    },
+    {
+     "case": "fema-2002120701",
+     "start": "2002-12-04",
+     "areas": 1,
+     "move": 0.0822
+    },
+    {
+     "case": "fema-2003031001",
+     "start": "2003-02-27",
+     "areas": 1,
+     "move": 0.1425
+    },
+    {
+     "case": "fema-2003040701",
+     "start": "2003-04-03",
+     "areas": 1,
+     "move": -0.0396
+    },
+    {
+     "case": "fema-2004020202",
+     "start": "2004-01-26",
+     "areas": 1,
+     "move": -0.1104
+    },
+    {
+     "case": "fema-2006120101",
+     "start": "2006-11-30",
+     "areas": 1,
+     "move": 0.1052
+    },
+    {
+     "case": "fema-2007011402",
+     "start": "2007-01-12",
+     "areas": 1,
+     "move": 0.1849
+    },
+    {
+     "case": "fema-2007121002",
+     "start": "2007-12-06",
+     "areas": 1,
+     "move": 0.124
+    },
+    {
+     "case": "fema-2007121001",
+     "start": "2007-12-08",
+     "areas": 1,
+     "move": 0.1053
+    },
+    {
+     "case": "fema-2007121701",
+     "start": "2007-12-10",
+     "areas": 1,
+     "move": 0.0447
+    },
+    {
+     "case": "fema-2008021402",
+     "start": "2008-02-10",
+     "areas": 1,
+     "move": 0.1445
+    },
+    {
+     "case": "fema-2008121201",
+     "start": "2008-12-11",
+     "areas": 1,
+     "move": 0.0591
+    },
+    {
+     "case": "fema-2009012701",
+     "start": "2009-01-26",
+     "areas": 1,
+     "move": -0.0335
+    },
+    {
+     "case": "fema-2009012802",
+     "start": "2009-01-26",
+     "areas": 1,
+     "move": 0.0054
+    },
+    {
+     "case": "fema-2010021001",
+     "start": "2010-01-28",
+     "areas": 1,
+     "move": 0.0987
+    },
+    {
+     "case": "fema-2013120404",
+     "start": "2013-12-05",
+     "areas": 1,
+     "move": 0.0221
+    },
+    {
+     "case": "fema-2014020901",
+     "start": "2014-02-10",
+     "areas": 2,
+     "move": 0.0807
+    },
+    {
+     "case": "fema-2014022802",
+     "start": "2014-03-02",
+     "areas": 1,
+     "move": -0.0766
+    },
+    {
+     "case": "fema-2015021401",
+     "start": "2015-02-15",
+     "areas": 2,
+     "move": 0.1198
+    },
+    {
+     "case": "fema-2015121801",
+     "start": "2015-11-27",
+     "areas": 1,
+     "move": -0.343
+    },
+    {
+     "case": "fema-2017011102",
+     "start": "2017-01-13",
+     "areas": 1,
+     "move": 0.1546
+    },
+    {
+     "case": "fema-2025041101",
+     "start": "2025-03-28",
+     "areas": 1,
+     "move": 0.032
+    }
+   ]
+  },
+  {
+   "link": "ice-storms-snap",
+   "verdict": "not used",
+   "size": 0.0013770214741998896,
+   "data_to": "2026-09-01",
+   "left_out": {
+    "no figures for that time or place": 3,
+    "too soon after another of the same kind": 3,
+    "too few figures around it": 4,
+    "during the COVID-19 disruption": 2
+   },
+   "checks": [
+    {
+     "id": "sense",
+     "passed": false,
+     "detail": "Replacements go to households already in the program, so the number of households should not change."
+    },
+    {
+     "id": "repeats",
+     "passed": true,
+     "detail": "28 separate cases could be measured."
+    },
+    {
+     "id": "consistent",
+     "passed": false,
+     "detail": "8 of 28 cases clearly moved higher."
+    },
+    {
+     "id": "chance",
+     "passed": false,
+     "detail": "The average move was +0.1%. Sets of ordinary dates matched it in 17% of 2,000 draws."
+    },
+    {
+     "id": "order",
+     "passed": false,
+     "detail": "The average move just before the events was +0.2%, and after them +0.1%."
+    },
+    {
+     "id": "else",
+     "passed": true,
+     "detail": "26 of 28 cases had no other known event close by, and moved +0.2%."
+    },
+    {
+     "id": "predicts",
+     "passed": false,
+     "detail": "Expecting what earlier cases did was no better than expecting nothing."
+    },
+    {
+     "id": "time",
+     "passed": true,
+     "detail": "27 of 28 were known before the figures showed them."
+    }
+   ],
+   "cases": [
+    {
+     "case": "fema-8122300002",
+     "start": "1998-12-23",
+     "areas": 1,
+     "move": -0.0191
+    },
+    {
+     "case": "fema-2000121402",
+     "start": "2000-12-12",
+     "areas": 1,
+     "move": -0.0102
+    },
+    {
+     "case": "fema-2000121502",
+     "start": "2000-12-12",
+     "areas": 1,
+     "move": 0.0135
+    },
+    {
+     "case": "fema-2000122801",
+     "start": "2000-12-25",
+     "areas": 1,
+     "move": 0.1168
+    },
+    {
+     "case": "fema-2002020101",
+     "start": "2002-01-29",
+     "areas": 1,
+     "move": -0.0181
+    },
+    {
+     "case": "fema-2002020104",
+     "start": "2002-01-29",
+     "areas": 1,
+     "move": -0.0149
+    },
+    {
+     "case": "fema-2002013102",
+     "start": "2002-01-30",
+     "areas": 1,
+     "move": 0.053
+    },
+    {
+     "case": "fema-2002120501",
+     "start": "2002-12-03",
+     "areas": 1,
+     "move": -0.0104
+    },
+    {
+     "case": "fema-2002120502",
+     "start": "2002-12-03",
+     "areas": 1,
+     "move": 0.0162
+    },
+    {
+     "case": "fema-2002120701",
+     "start": "2002-12-04",
+     "areas": 1,
+     "move": 0.0081
+    },
+    {
+     "case": "fema-2003040701",
+     "start": "2003-04-03",
+     "areas": 1,
+     "move": -0.0055
+    },
+    {
+     "case": "fema-2004020202",
+     "start": "2004-01-26",
+     "areas": 1,
+     "move": -0.0039
+    },
+    {
+     "case": "fema-2006120101",
+     "start": "2006-11-30",
+     "areas": 1,
+     "move": 0.0068
+    },
+    {
+     "case": "fema-2007011402",
+     "start": "2007-01-12",
+     "areas": 1,
+     "move": -0.0258
+    },
+    {
+     "case": "fema-2007121002",
+     "start": "2007-12-06",
+     "areas": 1,
+     "move": -0.0078
+    },
+    {
+     "case": "fema-2007121001",
+     "start": "2007-12-08",
+     "areas": 1,
+     "move": -0.0051
+    },
+    {
+     "case": "fema-2007121701",
+     "start": "2007-12-10",
+     "areas": 1,
+     "move": -0.0115
+    },
+    {
+     "case": "fema-2008121201",
+     "start": "2008-12-11",
+     "areas": 1,
+     "move": -0.0037
+    },
+    {
+     "case": "fema-2009012701",
+     "start": "2009-01-26",
+     "areas": 1,
+     "move": -0.029
+    },
+    {
+     "case": "fema-2009012802",
+     "start": "2009-01-26",
+     "areas": 1,
+     "move": -0.0127
+    },
+    {
+     "case": "fema-2010021001",
+     "start": "2010-01-28",
+     "areas": 1,
+     "move": -0.0006
+    },
+    {
+     "case": "fema-2013120404",
+     "start": "2013-12-05",
+     "areas": 1,
+     "move": 0.0084
+    },
+    {
+     "case": "fema-2014020901",
+     "start": "2014-02-10",
+     "areas": 2,
+     "move": 0.0074
+    },
+    {
+     "case": "fema-2014022802",
+     "start": "2014-03-02",
+     "areas": 1,
+     "move": -0.0017
+    },
+    {
+     "case": "fema-2015021401",
+     "start": "2015-02-15",
+     "areas": 2,
+     "move": -0.0234
+    },
+    {
+     "case": "fema-2015121801",
+     "start": "2015-11-27",
+     "areas": 1,
+     "move": 0.0166
+    },
+    {
+     "case": "fema-2017011102",
+     "start": "2017-01-13",
+     "areas": 1,
+     "move": -0.008
+    },
+    {
+     "case": "fema-2025041101",
+     "start": "2025-03-28",
+     "areas": 1,
+     "move": 0.0033
+    }
+   ]
+  },
+  {
+   "link": "shutdowns-claims",
+   "verdict": "passed",
+   "size": 0.3089876578061784,
+   "data_to": "2026-12-14",
+   "left_out": {
+    "too soon after another of the same kind": 1
+   },
+   "checks": [
+    {
+     "id": "sense",
+     "passed": true,
+     "detail": "Contractors stop being paid when their agency closes, and unlike federal staff they get no back pay. Many live in and around Washington, so claims there should rise within weeks."
+    },
+    {
+     "id": "repeats",
+     "passed": true,
+     "detail": "4 separate cases could be measured."
+    },
+    {
+     "id": "consistent",
+     "passed": true,
+     "detail": "4 of 4 cases clearly moved higher."
+    },
+    {
+     "id": "chance",
+     "passed": true,
+     "detail": "The average move was +30.9%. Sets of ordinary dates matched it in less than 1% of 2,000 draws."
+    },
+    {
+     "id": "order",
+     "passed": true,
+     "detail": "The average move just before the events was -0.2%, and after them +30.9%."
+    },
+    {
+     "id": "else",
+     "passed": true,
+     "detail": "4 of 4 cases had no other known event close by, and moved +30.9%."
+    },
+    {
+     "id": "predicts",
+     "passed": true,
+     "detail": "Expecting what earlier cases did came closer than expecting nothing."
+    },
+    {
+     "id": "time",
+     "passed": true,
+     "detail": "4 of 4 were known before the figures showed them."
+    }
+   ],
+   "cases": [
+    {
+     "case": "shutdown-1995-11",
+     "start": "1995-11-14",
+     "areas": 3,
+     "move": 0.1588
+    },
+    {
+     "case": "shutdown-2013",
+     "start": "2013-10-01",
+     "areas": 3,
+     "move": 0.3398
+    },
+    {
+     "case": "shutdown-2018-12",
+     "start": "2018-12-22",
+     "areas": 3,
+     "move": 0.2934
+    },
+    {
+     "case": "shutdown-2025",
+     "start": "2025-10-01",
+     "areas": 3,
+     "move": 0.2851
+    }
+   ]
+  },
+  {
+   "link": "time-limit-snap",
+   "verdict": "not used",
+   "size": 0.011076765830795088,
+   "data_to": "2026-09-01",
+   "left_out": {
+    "too soon after another of the same kind": 2
+   },
+   "checks": [
+    {
+     "id": "sense",
+     "passed": true,
+     "detail": "People newly covered by the time limit lose benefits after three months unless they work enough hours or are exempt."
+    },
+    {
+     "id": "repeats",
+     "passed": false,
+     "detail": "Only 2 could be measured, and 3 are needed."
+    },
+    {
+     "id": "consistent",
+     "passed": null,
+     "detail": "Not run."
+    },
+    {
+     "id": "chance",
+     "passed": null,
+     "detail": "Not run."
+    },
+    {
+     "id": "order",
+     "passed": null,
+     "detail": "Not run."
+    },
+    {
+     "id": "else",
+     "passed": null,
+     "detail": "Not run."
+    },
+    {
+     "id": "predicts",
+     "passed": null,
+     "detail": "Not run."
+    },
+    {
+     "id": "time",
+     "passed": null,
+     "detail": "Not run."
+    }
+   ],
+   "cases": [
+    {
+     "case": "time-limit-age-50",
+     "start": "2023-09-01",
+     "areas": 1,
+     "move": -0.0019
+    },
+    {
+     "case": "time-limit-age-54",
+     "start": "2024-10-01",
+     "areas": 1,
+     "move": 0.0239
+    }
+   ]
+  },
+  {
+   "link": "tornadoes-medicaid",
+   "verdict": "not used",
+   "size": 0.005237508519736992,
+   "data_to": "2026-07-01",
+   "left_out": {
+    "no figures for that time or place": 10,
+    "too soon after another of the same kind": 1,
+    "too few figures around it": 3,
+    "during the COVID-19 disruption": 4
+   },
+   "checks": [
+    {
+     "id": "sense",
+     "passed": false,
+     "detail": "Tornadoes injure hundreds of people at most, while a state's Medicaid program covers hundreds of thousands. No effect could be seen at this scale."
+    },
+    {
+     "id": "repeats",
+     "passed": true,
+     "detail": "38 separate cases could be measured."
+    },
+    {
+     "id": "consistent",
+     "passed": false,
+     "detail": "14 of 38 cases clearly moved higher."
+    },
+    {
+     "id": "chance",
+     "passed": false,
+     "detail": "The average move was +0.5%. Sets of ordinary dates matched it in 27% of 2,000 draws."
+    },
+    {
+     "id": "order",
+     "passed": false,
+     "detail": "The average move just before the events was +1.4%, and after them +0.5%."
+    },
+    {
+     "id": "else",
+     "passed": true,
+     "detail": "32 of 38 cases had no other known event close by, and moved +0.9%."
+    },
+    {
+     "id": "predicts",
+     "passed": false,
+     "detail": "Expecting what earlier cases did was no better than expecting nothing."
+    },
+    {
+     "id": "time",
+     "passed": true,
+     "detail": "38 of 38 were known before the figures showed them."
+    }
+   ],
+   "cases": [
+    {
+     "case": "fema-73022",
+     "start": "1973-04-04",
+     "areas": 1,
+     "move": -0.0628
+    },
+    {
+     "case": "fema-74026",
+     "start": "1974-04-04",
+     "areas": 1,
+     "move": 0.0937
+    },
+    {
+     "case": "fema-74027",
+     "start": "1974-04-04",
+     "areas": 1,
+     "move": -0.0138
+    },
+    {
+     "case": "fema-74028",
+     "start": "1974-04-04",
+     "areas": 1,
+     "move": 0.1022
+    },
+    {
+     "case": "fema-74029",
+     "start": "1974-04-04",
+     "areas": 1,
+     "move": -0.1224
+    },
+    {
+     "case": "fema-74030",
+     "start": "1974-04-04",
+     "areas": 1,
+     "move": -0.0309
+    },
+    {
+     "case": "fema-74031",
+     "start": "1974-04-05",
+     "areas": 1,
+     "move": 0.1558
+    },
+    {
+     "case": "fema-78068",
+     "start": "1978-04-24",
+     "areas": 1,
+     "move": 0.0101
+    },
+    {
+     "case": "fema-79041",
+     "start": "1979-04-21",
+     "areas": 1,
+     "move": 0.0056
+    },
+    {
+     "case": "fema-82021",
+     "start": "1982-04-23",
+     "areas": 1,
+     "move": 0.0044
+    },
+    {
+     "case": "fema-84019",
+     "start": "1984-03-28",
+     "areas": 1,
+     "move": -0.029
+    },
+    {
+     "case": "fema-84051",
+     "start": "1984-06-11",
+     "areas": 1,
+     "move": -0.0348
+    },
+    {
+     "case": "fema-85029",
+     "start": "1985-05-31",
+     "areas": 1,
+     "move": 0.0329
+    },
+    {
+     "case": "fema-87034",
+     "start": "1987-11-15",
+     "areas": 1,
+     "move": -0.0122
+    },
+    {
+     "case": "fema-87036",
+     "start": "1987-11-15",
+     "areas": 1,
+     "move": 0.0116
+    },
+    {
+     "case": "fema-88028",
+     "start": "1988-11-15",
+     "areas": 1,
+     "move": 0.0398
+    },
+    {
+     "case": "fema-89010",
+     "start": "1989-05-05",
+     "areas": 1,
+     "move": 0.0066
+    },
+    {
+     "case": "fema-92050",
+     "start": "1992-11-21",
+     "areas": 1,
+     "move": -0.0033
+    },
+    {
+     "case": "fema-92051",
+     "start": "1992-11-22",
+     "areas": 1,
+     "move": 0.0076
+    },
+    {
+     "case": "fema-93007",
+     "start": "1993-03-12",
+     "areas": 1,
+     "move": -0.0081
+    },
+    {
+     "case": "fema-94018",
+     "start": "1994-03-27",
+     "areas": 1,
+     "move": 0.0098
+    },
+    {
+     "case": "fema-95030",
+     "start": "1995-05-13",
+     "areas": 1,
+     "move": 0.0302
+    },
+    {
+     "case": "fema-95034",
+     "start": "1995-05-26",
+     "areas": 1,
+     "move": 0.0121
+    },
+    {
+     "case": "fema-97044",
+     "start": "1997-02-28",
+     "areas": 1,
+     "move": 0.0141
+    },
+    {
+     "case": "fema-98048",
+     "start": "1998-05-15",
+     "areas": 1,
+     "move": 0.016
+    },
+    {
+     "case": "fema-9050400009",
+     "start": "1999-05-03",
+     "areas": 1,
+     "move": 0.0218
+    },
+    {
+     "case": "fema-2000010404",
+     "start": "2000-01-03",
+     "areas": 1,
+     "move": 0.0182
+    },
+    {
+     "case": "fema-2002042801",
+     "start": "2002-04-21",
+     "areas": 1,
+     "move": 0.0388
+    },
+    {
+     "case": "fema-2002090301",
+     "start": "2002-09-02",
+     "areas": 1,
+     "move": -0.0232
+    },
+    {
+     "case": "fema-2003072204",
+     "start": "2003-07-21",
+     "areas": 1,
+     "move": -0.0333
+    },
+    {
+     "case": "fema-2010062103",
+     "start": "2010-06-17",
+     "areas": 1,
+     "move": 0.0031
+    },
+    {
+     "case": "fema-2013052001",
+     "start": "2013-05-18",
+     "areas": 1,
+     "move": -0.0249
+    },
+    {
+     "case": "fema-2013111701",
+     "start": "2013-11-17",
+     "areas": 1,
+     "move": -0.0638
+    },
+    {
+     "case": "fema-2017012001",
+     "start": "2017-01-21",
+     "areas": 1,
+     "move": -0.0052
+    },
+    {
+     "case": "fema-2017052201",
+     "start": "2017-05-16",
+     "areas": 1,
+     "move": 0.0373
+    },
+    {
+     "case": "fema-2019060602",
+     "start": "2019-05-27",
+     "areas": 1,
+     "move": 0.0056
+    },
+    {
+     "case": "fema-2024032101",
+     "start": "2024-03-14",
+     "areas": 1,
+     "move": -0.0493
+    },
+    {
+     "case": "fema-2024042701",
+     "start": "2024-04-25",
+     "areas": 1,
+     "move": 0.0382
+    }
+   ]
+  }
+ ]
+}

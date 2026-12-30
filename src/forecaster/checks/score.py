@@ -5,6 +5,7 @@ show, from its level just before the event. Two things are taken out of it: the 
 time of year in earlier years, and the move in states that the event did not hit.
 """
 
+import warnings
 import zlib
 from collections.abc import Sequence
 from dataclasses import dataclass, field
@@ -57,14 +58,6 @@ class Check:
     passed: bool | None
     """None when there were too few cases to run it."""
     detail: str
-
-    @property
-    def name(self) -> str:
-        return CHECKS[self.id][0]
-
-    @property
-    def decided_by(self) -> str:
-        return CHECKS[self.id][1]
 
 
 @dataclass(frozen=True)
@@ -130,8 +123,6 @@ class _Moves:
 
 
 def _quiet(function, *args, **kwargs):
-    import warnings
-
     with warnings.catch_warnings():
         warnings.simplefilter("ignore", RuntimeWarning)
         return function(*args, **kwargs)
@@ -141,7 +132,7 @@ def _mean(logs: pd.DataFrame, length: int) -> pd.DataFrame:
     return logs.rolling(length, min_periods=length).mean()
 
 
-def _rows(index: pd.DatetimeIndex, day: date) -> int:
+def _row(index: pd.DatetimeIndex, day: date) -> int:
     """Return the row of the period that holds ``day``, or -1 if it is outside the figures."""
     row = int(index.searchsorted(pd.Timestamp(day), side="right")) - 1
     if row < 0 or pd.Timestamp(day) >= index[-1] + (index[-1] - index[-2]):
@@ -149,7 +140,7 @@ def _rows(index: pd.DatetimeIndex, day: date) -> int:
     return row
 
 
-def _sure(sizes: np.ndarray) -> bool:
+def _predicts(sizes: np.ndarray) -> bool:
     """Whether each case was closer to the average of those before it than to nothing."""
     expected = np.cumsum(sizes)[:-1] / np.arange(1, len(sizes))
     return bool(np.abs(sizes[1:] - expected).mean() < np.abs(sizes[1:]).mean())
@@ -182,8 +173,8 @@ def run(
     span = link.delay[1] + moves.before
     national = len(columns) == 1
 
+    # Whether an event of this kind touches each area's figures around each date.
     hit = np.zeros(history.shape, dtype=bool)
-    """Whether an event of this kind touches each area's figures around each date."""
     placed, left_out = [], {}
 
     def skip(why: str) -> None:
@@ -191,7 +182,7 @@ def run(
 
     kept: dict[int, int] = {}
     for case in (case for case in cases if case.kind == link.events):
-        row = _rows(index, case.start)
+        row = _row(index, case.start)
         states = link.states or case.states
         areas = (
             [0]
@@ -273,8 +264,8 @@ def run(
         Check(
             "chance",
             bool(average > 0 and lucky < CHANCE),
-            f"The average move was {percent}. Ordinary dates did as much "
-            f"{_often(lucky)} of the time.",
+            f"The average move was {percent}. Sets of ordinary dates matched it in "
+            f"{_often(lucky)} of {SETS:,} draws.",
         ),
         Check(
             "order",
@@ -290,10 +281,10 @@ def run(
         ),
         Check(
             "predicts",
-            bool(average > 0 and _sure(toward)),
-            "Earlier cases "
-            + ("came closer than" if _sure(toward) else "did no better than")
-            + " expecting no effect.",
+            bool(average > 0 and _predicts(toward)),
+            "Expecting what earlier cases did "
+            + ("came closer than" if _predicts(toward) else "was no better than")
+            + " expecting nothing.",
         ),
         Check(
             "time",

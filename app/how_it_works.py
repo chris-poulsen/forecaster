@@ -6,17 +6,34 @@ page in the same pull request. The data table and the numbers in the text are re
 
 from html import escape
 
+import checks_view
 import pandas as pd
 import streamlit as st
 
 from forecaster.backtest.monthly import MONTHS_AHEAD, RECENT
 from forecaster.backtest.snap import MODELS, PERIODS
+from forecaster.checks import CHECKS
+from forecaster.checks.score import CHANCE, CONSISTENT, FEWEST, KNOWN
 from forecaster.method import METHODS, MOST_TESTS
 from forecaster.series import CATALOGUE
 from forecaster.targets import TARGETS
 
 DRIVERS = sorted({driver for model in MODELS.values() for driver in model.drivers})
 FIRST_YEAR = PERIODS["All"][0].year
+
+RULES = {
+    "sense": "Is there a sensible reason, written before the test, that survives a case against?",
+    "repeats": f"Has it happened at least {FEWEST} separate times?",
+    "consistent": f"Did the figures clearly move the expected way in at least {CONSISTENT:.0%} "
+    "of cases? Events with no effect count against it.",
+    "chance": f"Is the average move bigger than on {1 - CHANCE:.0%} of sets of ordinary dates?",
+    "order": "Did the move come after the event, not before it?",
+    "else": "Is it still there without the usual season, and without cases that overlap another "
+    "known event?",
+    "predicts": "Would earlier cases have helped to predict later ones?",
+    "time": f"In at least {KNOWN:.0%} of cases, did we know of the event before the figures "
+    "showed it?",
+}
 
 UPDATED = {"week": "Weekly", "month": "Monthly", "quarter": "Every 3 months", "year": "Yearly"}
 AREAS = {"state": "State", "census region": "Region of the country"}
@@ -247,6 +264,49 @@ def assuming() -> str:
     )
 
 
+def judging() -> str:
+    return flow(
+        [
+            step(
+                "Write the reason",
+                "AI says why the event could move the series, which way and how soon, then argues "
+                "against itself. This comes before any test.",
+                "Shutdowns push claims up around Washington within weeks",
+            ),
+            step(
+                "Measure every past case",
+                "How far did the figures move each time, beyond the usual change?",
+                "{cases} shutdowns, about {size:.0%} more claims".format(**shutdowns()),
+            ),
+            step(
+                "Try to explain it away",
+                "Could luck, the season or another event have done it?",
+                drop="Any check fails: not used",
+            ),
+            step("It passed", "Its scorecard shows every result.", result=True),
+        ]
+    )
+
+
+def shutdowns() -> dict:
+    """Return the example in the diagram, from the saved scorecards."""
+    [card] = [c for c in checks_view.saved()["cards"] if c["link"] == "shutdowns-claims"]
+    return {"cases": len(card["cases"]), "size": card["size"]}
+
+
+def error_table() -> pd.DataFrame:
+    """Return how often the checks were right and wrong on made-up histories."""
+    rates = checks_view.error_rates()
+    return pd.DataFrame(
+        {
+            "Past cases": rates.index,
+            "No real effect, but accepted": rates[0.0].map("{:.0%}".format),
+            "Effect as big as a usual change, found": rates[1.0].map("{:.0%}".format),
+            "Effect twice as big, found": rates[2.0].map("{:.0%}".format),
+        }
+    )
+
+
 def data_table(hidden: frozenset[str] = frozenset()) -> pd.DataFrame:
     """Return every series in the database, with those used in a forecast first."""
     rows = []
@@ -395,9 +455,44 @@ def show(hidden: frozenset[str] = frozenset()) -> None:
         "An assumption without a size cannot change a forecast. If an answer or the proposal "
         "changes, it needs a new approval. The range gets wider, to allow for the size being "
         "wrong.\n\n"
-        "**Planned:** checks for events that happen often enough to measure, a comparison on the "
-        "review date of whether the assumption helped, and a **Research with Claude** button that "
+        "**Planned:** a comparison on the review "
+        "date of whether the assumption helped, and a **Research with Claude** button that "
         "looks for better answers."
+    )
+
+    st.header("How we check that an event matters")
+    st.html(status(True))
+    st.markdown(
+        "With enough events, every jump in a chart has one nearby. So a kind of event that "
+        "repeats, such as a hurricane, has to pass eight checks. **Event checks** shows the "
+        "scorecard for each one. For now this only tells us which events matter. No forecast uses "
+        "the results yet."
+    )
+    st.html(judging())
+    st.markdown(
+        "\n".join(
+            f"- **{CHECKS[name][0]}.** {rule} :gray[Decided by {CHECKS[name][1]}.]"
+            for name, rule in RULES.items()
+        )
+    )
+    st.markdown(
+        "**Where AI is used.** It writes the reasons and judges whether they make sense. Python "
+        "does all the counting. If the numbers pass but AI finds no good reason, the event is "
+        "listed as an unexplained match and not used. AI cannot overrule a failed number.\n\n"
+        "**How often the checks are wrong.** We ran them on made-up histories where we knew the "
+        "truth. They rarely accept an event that does nothing, but they often miss a real effect "
+        "that is no bigger than the series' usual changes. The checks were not adjusted after "
+        "seeing results for real events."
+    )
+    st.dataframe(error_table(), hide_index=True, height="content")
+    st.markdown(
+        "**Rare events** such as COVID-19 or a new law can never pass, because there are too few "
+        "past cases. They need a different list: a reason and a case against it, a size from "
+        "something concrete, a wide range, a review date and a person's approval. They are "
+        "always labelled as assumptions.\n\n"
+        "**Two cautions.** AI already knows how many past events turned out, so its reasons are "
+        "not a completely fair test. And the checks leave out figures from March 2020 to "
+        "September 2021, because the pandemic would hide everything else."
     )
 
     st.header("How scenarios are made")

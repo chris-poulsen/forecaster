@@ -41,6 +41,7 @@ def test_the_menu_lists_every_page(app):
         "Data suggestions",
         "Forecasts",
         "Assumptions",
+        "Event checks",
         "Your own numbers",
         "How it works",
     ]
@@ -153,7 +154,7 @@ def test_how_it_works_lists_what_the_forecast_uses(app):
     visit(app, "how-it-works")
 
     assert app.title[0].value == "How it works"
-    used = app.dataframe[0].value.set_index("Data")["Used in forecasts?"]
+    used = app.dataframe[-1].value.set_index("Data")["Used in forecasts?"]
     assert used["Households receiving SNAP"] == "Forecast target"
     assert used["Initial unemployment claims"] == "Forecast target"
     assert used["Personal income"] == "Forecast target"
@@ -277,3 +278,11 @@ def test_track_record_compares_forecasts_with_and_without_stories():
     assert not app.exception
     table = next(d.value for d in app.dataframe if "All since 2021" in d.value.index)
     assert {"Past growth", "Past growth, with stories"} <= set(table.columns)
+
+
+def test_event_checks_show_a_scorecard_and_who_decided(app):
+    visit(app, "event-checks")
+
+    [scorecard] = [one.value for one in app.markdown if "**Makes sense.**" in one.value]
+    assert len(scorecard.splitlines()) == 8
+    assert "Decided by Python, then AI." in scorecard

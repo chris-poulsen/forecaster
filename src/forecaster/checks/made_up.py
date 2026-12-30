@@ -71,7 +71,7 @@ def trial(rng: np.random.Generator, cases: int, size: float):
     return run(LINK, moved, "month", events)
 
 
-def rates(trials: int = 1000) -> pd.DataFrame:
+def rates(trials: int = 500) -> pd.DataFrame:
     """Return how often each check passed, and all of them together, by cases and effect."""
     rows = []
     for cases in CASES:

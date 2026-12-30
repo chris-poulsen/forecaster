@@ -26,6 +26,7 @@ fresh.forget_changed_code([ROOT / "app", ROOT / "src"])
 
 import assess_view  # noqa: E402
 import assumptions_view  # noqa: E402
+import checks_view  # noqa: E402
 import compare_view  # noqa: E402
 import forecasts_view  # noqa: E402
 import how_it_works  # noqa: E402
@@ -601,6 +602,10 @@ def assumptions_page(state: str) -> None:
     source_note()
 
 
+def checks_page() -> None:
+    checks_view.show(assumption_store(), LINKS["assumptions"])
+
+
 def forecast_page(state: str) -> None:
     loaded = load_or_explain()
     if loaded is None:
@@ -687,6 +692,7 @@ MENU = {
         Page("Forecasts", "forecasts", forecasts_page),
         Page("Forecast", "forecast", forecast_page, in_menu=False),
         Page("Assumptions", "assumptions", assumptions_page),
+        Page("Event checks", "event-checks", checks_page, by_state=False),
         Page("Your own numbers", "own-numbers", own_numbers_page, by_state=False),
         Page("How it works", "how-it-works", how_it_works_page, by_state=False),
     ],
