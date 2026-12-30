@@ -36,6 +36,13 @@ hurricanes raise claims (about 9%) and SNAP (about 2%) more than chance would, b
 predict the next one. The likely reason is that the kind is too broad: a storm that closes a city and
 one that wets nine counties count the same. The two links that AI rejected also failed on the numbers.
 
+**30 December 2026, every event against every series
+([#91](https://github.com/chris-poulsen/forecaster/issues/91)).** Nine pairs could not
+say whether an event is useful, because a storm may move one series and not another. All 66 pairs now
+have a reason, and the weekly load tests them. Of the 36 that could be tested locally, still only
+shutdowns and claims passed. Tornadoes and claims came closest, failing only on consistency. The 30 pairs
+for jobs and prices wait for the first load.
+
 ## Where it stands
 
 | Step | State |

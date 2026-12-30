@@ -134,9 +134,13 @@ without them understates how wrong a forecast can be in the next shock.
 
 ### How the checks are built
 
-The code is in `src/forecaster/checks/`. Each link is a file in `library/` with its direction, delay,
-reason, case against and other explanations. Add a link by writing its file and committing it **before**
-running anything, then run `python app/export_checks.py`.
+The code is in `src/forecaster/checks/`. Every kind of event is paired once with every series that is
+forecast: 6 kinds and 11 series make 66 links. Each is written in `library/` with its direction, delay,
+reason, case against and other explanations, and is committed **before** it is tested. A new series or
+kind of event needs its links first, and a test fails until they are there.
+
+The weekly load scores every pair and saves them in `event_scorecards`. The app keeps an older copy in
+`app/checks/` for when that table is missing, made by `python app/export_checks.py`.
 
 - **A move** is the average level over the periods where the effect should show, against the level just
   before (4 weeks, 3 months or 1 quarter). The middle move at the same time in the last 5 undisturbed
@@ -145,8 +149,12 @@ running anything, then run `python app/export_checks.py`.
 - **Ordinary dates** are for the same areas and near the same time of year, with no such event close by.
 - **Large disasters** only: severity of 0.5 or more in a state, about 9 counties. A second event of the
   same kind that is too close to the first is left out.
+- **Series published by region**, such as prices, use the regions that the hit states are in.
 - **Disrupted months** are March 2020, when closures began, to September 2021, when the last federal
   pandemic unemployment programs ended. The checks leave them out. The base forecasts do not yet.
+
+**Many tests.** More pairs mean more lucky passes. The page adds up the measured error rates and says how
+many to expect. A pair that passes with no sensible reason is never used.
 
 **Error rates** on made-up monthly histories (synthetic, 500 of each):
 
@@ -161,9 +169,9 @@ running anything, then run `python app/export_checks.py`.
 moves. Real series have shocks that these histories lack, so real error rates are probably higher.
 
 **Limits.** AI knows how many past events ended, so its reasons are not a fair test, and a file says so
-when the writer had seen a result. Figures are the corrected ones, not those first published. Prices and
-employment have no links yet. Results are saved in the repository when a person runs the export, not by
-the weekly load, and **no forecast uses them**. A kind that passes would still need a dated event to come.
+when the writer had seen a result. Figures are the corrected ones, not those first published. Of the 66
+reasons, 57 were written after the first nine results were known, and a file says so where that matters.
+Each pair is tested in one direction only. **No forecast uses the results**. A kind that passes would still need a dated event to come.
 
 ### When the checks disagree
 

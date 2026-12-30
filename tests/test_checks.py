@@ -9,13 +9,38 @@ import numpy as np
 import pandas as pd
 import pytest
 
+from forecaster import suggestions
 from forecaster.assumptions import Answer
-from forecaster.checks import CHECKS, Case, find, load_all, made_up, one_off, run
+from forecaster.checks import CHECKS, Case, find, grid, load_all, made_up, one_off, run
+from forecaster.checks.cases import NAMES
 from forecaster.checks.score import DISRUPTED, FAILED, PASSED, UNEXPLAINED
 from forecaster.targets import TARGETS
 
 LINK = made_up.LINK
 STARTS = [date(y, 5, 1) for y in (1998, 2001, 2005, 2009, 2013, 2016)]
+
+
+def declared(state: str, counties: int, day: str) -> list[dict]:
+    return [
+        {
+            "state": state,
+            "incidentId": "9",
+            "declarationType": "DR",
+            "declarationDate": day,
+            "incidentType": "Hurricane",
+            "incidentBeginDate": "2005-08-29",
+            "placeCode": str(n),
+            "designatedArea": f"County {n}",
+        }
+        for n in range(counties)
+    ]
+
+
+DECLARED = pd.DataFrame(
+    declared("LA", 40, "2005-08-29")
+    + declared("MS", 40, "2005-08-30")
+    + declared("GA", 2, "2005-09-10")
+)
 
 
 def cases(starts=STARTS, kind="made_up", states=()) -> list[Case]:
@@ -137,33 +162,50 @@ def test_too_few_cases_stop_the_other_checks():
     assert card.verdict == FAILED
 
 
-def test_every_reason_is_complete_and_names_a_series_we_forecast():
-    kinds = {case.kind for case in find()} | {"hurricane", "flood", "severe_ice_storm", "tornado"}
-    for link in load_all():
-        assert link.series in TARGETS
-        assert link.events in kinds
+def test_every_kind_of_event_is_paired_with_every_series():
+    suggested = {suggestion.id for suggestion in suggestions.load_all()}
+    pairs = {(link.events, link.series) for link in load_all()}
+
+    assert pairs == {
+        (kind, series) for kind in NAMES for series in TARGETS if series not in suggested
+    }
+
+
+def test_a_regional_series_is_scored_by_the_region_a_storm_hit():
+    regions = ("midwest", "northeast", "south", "west")
+    wide = figures(areas=regions, hit=("south",))
+    outcomes = wide.rename_axis("month").melt(ignore_index=False, var_name="region").reset_index()
+    storms = [replace(c, kind="hurricane", states=("LA", "MS")) for c in cases()]
+    storms.append(Case("guam", "hurricane", date(2011, 5, 1), date(2011, 5, 1), ("GU",)))
+    link = replace(LINK, events="hurricane", series="energy_prices")
+    card = grid.score(link, outcomes, storms)
+
+    assert card.verdict == PASSED
+    assert set(card.moves["areas"]) == {1}
+    assert len(card.moves) == len(STARTS)
+
+
+def test_one_series_that_cannot_be_read_does_not_stop_the_rest():
+    def read(series):
+        if series == "snap_households":
+            raise ValueError("no table")
+        if series != "medicaid_enrollment":
+            return pd.DataFrame(columns=["region", "month", "value"])
+        wide = figures(areas=("LA", "TX", "DC", "MD", "VA"), hit=())
+        return wide.rename_axis("month").melt(ignore_index=False, var_name="region").reset_index()
+
+    failed = []
+    cards = grid.score_all(read, DECLARED, lambda series, error: failed.append(series))
+
+    assert failed == ["snap_households"]
+    assert {card.link.series for card in cards} == {"medicaid_enrollment"}
+    saved = grid.as_table(cards, date(2026, 12, 30))
+    assert list(saved.columns) == ["link", "run_on", "card"]
+    assert json.loads(saved["card"][0])["link"] == saved["link"][0]
 
 
 def test_disasters_become_one_case_with_the_states_they_hit():
-    def rows(state, counties, declared):
-        return [
-            {
-                "state": state,
-                "incidentId": "9",
-                "declarationType": "DR",
-                "declarationDate": declared,
-                "incidentType": "Hurricane",
-                "incidentBeginDate": "2005-08-29",
-                "placeCode": str(n),
-                "designatedArea": f"County {n}",
-            }
-            for n in range(counties)
-        ]
-
-    table = pd.DataFrame(
-        rows("LA", 40, "2005-08-29") + rows("MS", 40, "2005-08-30") + rows("GA", 2, "2005-09-10")
-    )
-    [storm] = [case for case in find(table) if case.kind == "hurricane"]
+    [storm] = [case for case in find(DECLARED) if case.kind == "hurricane"]
 
     assert storm.states == ("LA", "MS")
     assert (storm.start, storm.known) == (date(2005, 8, 29), date(2005, 8, 30))
@@ -180,9 +222,9 @@ def test_made_up_trials_rarely_accept_nothing_and_find_a_large_effect():
 
 def test_saved_scorecards_match_the_reasons():
     folder = Path(__file__).parents[1] / "app" / "checks"
-    saved = json.loads((folder / "scorecards.json").read_text(encoding="utf-8"))
+    saved = pd.read_csv(folder / "scorecards.csv")
 
-    assert {card["link"] for card in saved["cards"]} == {link.id for link in load_all()}
+    assert set(saved["link"]) <= {link.id for link in load_all()}
     assert set(pd.read_csv(folder / "error_rates.csv")["cases"]) == set(made_up.CASES)
 
 

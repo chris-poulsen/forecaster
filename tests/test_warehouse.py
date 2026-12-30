@@ -6,6 +6,7 @@ import pandas as pd
 import pytest
 
 from forecaster import warehouse
+from forecaster.events import fema
 from forecaster.series import CATALOGUE
 
 
@@ -219,3 +220,26 @@ def test_the_log_describes_each_series(capsys):
 
     expected = "employment: 63,440 rows, 52 areas, 1976-01-01 to 2026-11-01"
     assert expected in capsys.readouterr().out
+
+
+def test_event_scorecards_are_saved_even_if_one_series_cannot_be_read(tmp_path, monkeypatch):
+    row = ["LA", "9", "DR", "2005-08-29", "Hurricane", "2005-08-29", "1", "Statewide"]
+    declared = pd.DataFrame([row], columns=fema.COLUMNS)
+    declared.to_csv(tmp_path / "fema_declarations.csv", index=False)
+
+    def stored(connection, target):
+        if target.series == "employment":
+            raise ValueError("no table")
+        days = pd.date_range("2000-01-01", periods=120, freq="MS").date
+        areas = ["LA", "DC", "MD", "VA"] if target.series == "snap_households" else []
+        return pd.DataFrame(
+            [(area, day, 100.0 + n) for area in areas for n, day in enumerate(days)],
+            columns=["region", "month", "value"],
+        )
+
+    monkeypatch.setattr(warehouse, "stored_history", stored)
+    table, failed = warehouse.event_scorecards(None, tmp_path)
+
+    warehouse.check_header(table)
+    assert failed == ["event checks for employment: no table"]
+    assert table.rows == len(pd.read_csv(table.file)) == 6

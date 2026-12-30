@@ -14,11 +14,20 @@ from forecaster import assumptions
 from forecaster.assumptions.decisions import approval
 from forecaster.checks import CHECKS, Link, load_all, one_off
 from forecaster.checks.cases import DISASTERS, NAMES
-from forecaster.checks.score import FAILED, PASSED, UNEXPLAINED, Check
+from forecaster.checks.score import FAILED, FEWEST, PASSED, UNEXPLAINED, Check
 from forecaster.targets import TARGETS
 
 FOLDER = Path(__file__).with_name("checks")
 PARAMETER = "event"
+KINDS = {
+    "shutdown": "Shutdowns",
+    "hurricane": "Hurricanes",
+    "flood": "Floods",
+    "severe_ice_storm": "Ice storms",
+    "tornado": "Tornadoes",
+    "time_limit_widened": "SNAP rules",
+}
+"""Each kind of event, in the order shown."""
 VERDICTS = {
     PASSED: ("Passed every check", ":material/check_circle:"),
     UNEXPLAINED: ("Unexplained match, not used", ":material/help:"),
@@ -27,14 +36,13 @@ VERDICTS = {
 RESULTS = {True: "✅", False: "❌", None: "➖"}
 
 
-@st.cache_data
-def scorecards(changed: float) -> dict:
-    """Read the saved scorecards. ``changed`` is the file's time, so a new file is read afresh."""
-    return json.loads((FOLDER / "scorecards.json").read_text(encoding="utf-8"))
+def saved() -> pd.DataFrame:
+    """Return the scorecards kept with the app, for when the database has none."""
+    return pd.read_csv(FOLDER / "scorecards.csv")
 
 
-def saved() -> dict:
-    return scorecards((FOLDER / "scorecards.json").stat().st_mtime)
+def cards(table: pd.DataFrame) -> dict[str, dict]:
+    return {row.link: json.loads(row.card) for row in table.itertuples()}
 
 
 @st.cache_data
@@ -42,6 +50,41 @@ def error_rates() -> pd.DataFrame:
     """Return how often made-up links were accepted, by cases and size of the real effect."""
     rates = pd.read_csv(FOLDER / "error_rates.csv")
     return rates.pivot(index="cases", columns="size", values="accepted")
+
+
+def lucky(found: dict[str, dict]) -> float:
+    """Return how many pairs with no effect would pass by luck, at the measured error rates.
+
+    This is a high estimate, because it takes every pair to have no effect.
+    """
+    rates = error_rates()[0.0]
+    return sum(
+        rates[rates.index <= len(card["cases"])].iloc[-1]
+        for card in found.values()
+        if len(card["cases"]) >= rates.index[0]
+    )
+
+
+def grid(links: dict[str, Link], found: dict[str, dict]) -> pd.DataFrame:
+    """Return a row per series and a column per kind of event."""
+    rows = {series: {} for series in TARGETS if any(o.series == series for o in links.values())}
+    for link in links.values():
+        rows[link.series][KINDS[link.events]] = mark(found.get(link.id))
+    table = pd.DataFrame.from_dict(rows, orient="index")[list(KINDS.values())]
+    table.insert(0, "Series", [TARGETS[series].name for series in table.index])
+    return table
+
+
+def mark(card: dict | None) -> str:
+    if card is None:
+        return "Waiting"
+    if card["verdict"] == PASSED:
+        return "✅ Passed"
+    if card["verdict"] == UNEXPLAINED:
+        return "❔ Unexplained"
+    if len(card["cases"]) < FEWEST:
+        return "Too few cases"
+    return f"{sum(bool(check['passed']) for check in card['checks'])} of 8"
 
 
 def listed(checks: list[Check], names: dict, results: dict) -> str:
@@ -149,45 +192,59 @@ def show_one_offs(store, page) -> None:
             )
 
 
-def show(store, assumptions_page) -> None:
+def show(table: pd.DataFrame | None, store, assumptions_page) -> None:
+    """``table`` holds the latest scorecards, or is None to show those kept with the app."""
     st.title("Event checks")
     st.caption(
-        "Does a kind of event really move a series? Each one has to pass eight checks. "
+        "Does a kind of event really move a series? Each pair has to pass eight checks. "
         "**How it works** explains them."
     )
-    found = saved()
-    cards = {card["link"]: card for card in found["cards"]}
-    links = {link.id: link for link in load_all() if link.id in cards}
-    order = [PASSED, UNEXPLAINED, FAILED]
-    ids = sorted(links, key=lambda key: (order.index(cards[key]["verdict"]), links[key].title))
+    table = saved() if table is None else table
+    found = cards(table)
+    links = {link.id: link for link in load_all()}
+    found = {key: card for key, card in found.items() if key in links}
+    passed = sum(card["verdict"] == PASSED for card in found.values())
+    enough = sum(len(card["cases"]) >= FEWEST for card in found.values())
+    chance = lucky(found)
+    luck = "fewer than 1" if chance < 1 else f"about {chance:.0f}"
     st.header("Events that repeat")
     with st.container(border=True, key="event_checks_card"):
-        st.dataframe(
-            pd.DataFrame(
-                {
-                    "Event and series": links[key].title,
-                    "Result": VERDICTS[cards[key]["verdict"]][0],
-                    "Checks passed": f"{sum(bool(c['passed']) for c in cards[key]['checks'])} of 8",
-                    "Cases": len(cards[key]["cases"]),
-                    "Average move": cards[key]["size"],
-                }
-                for key in ids
-            ).assign(**{"Average move": lambda rows: rows["Average move"] * 100}),
-            hide_index=True,
-            height="content",
-            column_config={"Average move": st.column_config.NumberColumn(format="%+.1f%%")},
+        st.markdown(
+            f"**{len(found)} of {len(links)}** pairs have been tested, and **{passed}** passed. "
+            f"{enough} had the {FEWEST} or more past cases that a full test needs. If no event "
+            f"had any effect, we would still expect {luck} to pass by luck."
         )
+        st.dataframe(grid(links, found), hide_index=True, height="content")
         st.caption(
-            f"Last run on {pd.Timestamp(found['run']):%-d %B %Y}. No forecast uses these results "
+            f"A number is how many checks the pair passed. It needs all 8. "
+            f"Waiting means that its figures have not been tested yet. Last run on "
+            f"{pd.Timestamp(table['run_on'].max()):%-d %B %Y}. No forecast uses these results "
             "yet, including those that passed."
         )
-    named = st.query_params.get(PARAMETER)
-    chosen = st.selectbox(
-        "Scorecard to look at",
-        ids,
-        index=ids.index(named) if named in ids else 0,
-        format_func=lambda key: links[key].title,
+    named = links.get(st.query_params.get(PARAMETER))
+    best = max(found, key=lambda key: rank(found[key]))
+    start = named if named and named.id in found else links[best]
+    left, right = st.columns(2)
+    kinds = [kind for kind in KINDS if any(links[key].events == kind for key in found)]
+    kind = left.selectbox(
+        "Event", kinds, index=kinds.index(start.events), format_func=KINDS.get, key="check_event"
     )
+    mine = {links[key].series: key for key in found if links[key].events == kind}
+    # The best result comes first when the event changes.
+    order = sorted(mine, key=lambda series: rank(found[mine[series]]), reverse=True)
+    series = right.selectbox(
+        "Series",
+        order,
+        index=order.index(start.series) if kind == start.events else 0,
+        format_func=lambda key: f"{TARGETS[key].name} ({mark(found[mine[key]])})",
+        key=f"check_series_{kind}",
+    )
+    chosen = mine[series]
     st.query_params[PARAMETER] = chosen
-    show_link(links[chosen], cards[chosen])
+    show_link(links[chosen], found[chosen])
     show_one_offs(store, assumptions_page)
+
+
+def rank(card: dict) -> tuple:
+    checks = sum(bool(check["passed"]) for check in card["checks"])
+    return card["verdict"] == PASSED, card["verdict"] == UNEXPLAINED, checks
