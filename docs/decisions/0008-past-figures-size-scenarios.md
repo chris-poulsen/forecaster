@@ -1,6 +1,6 @@
 # 8. Past figures set the size of a scenario, and AI only suggests it
 
-**Status:** Proposed, December 2026
+**Status:** Proposed, December 2026. "The base case never includes a scenario" is replaced by [decision 15](0015-approved-assumptions-enter-the-base.md), which is not built yet
 
 ## Context
 

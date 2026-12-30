@@ -18,3 +18,6 @@ One short file per choice that would be costly to reverse or that someone will l
 | [0012](0012-forecast-series-of-any-frequency.md) | Forecast series can be weekly or quarterly | Proposed |
 | [0013](0013-a-person-approves-suggested-sources.md) | A person approves each suggested source before it loads | Proposed |
 | [0014](0014-claude-suggests-tests-decide.md) | Claude suggests, tests decide | Accepted |
+| [0015](0015-approved-assumptions-enter-the-base.md) | Approved assumptions can change the base forecast | Accepted |
+| [0016](0016-two-routes-for-events.md) | Events reach a forecast by one of two routes | Accepted |
+| [0017](0017-answers-carry-their-basis.md) | Every answer says what it rests on | Accepted |

@@ -11,6 +11,7 @@ Condensed map for agents. Code wins over this page; fix the page if they disagre
 - Real but not good enough to use: monthly SNAP backtest. "No change" beats every model since 2020.
 - Absent: market connectors, scheduled scenario suggestions, forecast scores, drivers in the base case, news, a forecast's own approval of the stories it uses.
 - Stories (decision 0006): four, approved 27 December 2026. AI drafts; approvals live in the `story_approvals` table, not in Git. No live forecast reads stories. Tested in `backtest/stories.py`: phases made SNAP forecasts worse.
+- Agreed but not built (decisions 0015 to 0017, `docs/forecast-ecosystem.md`): a base forecast for every series, event checks, an assumptions list that can change the base, links between series. The research agent is a later phase; the page lists what must be left ready for it.
 - Scenarios (decision 0008): five AI-drafted what-ifs (three SNAP, two unemployment). Past figures set the size, never AI. Answers live in the `scenario_answers` table. Not related to the synthetic `impact/scenario.py`.
 - Progress and next steps: `docs/projects/README.md`.
 
@@ -172,4 +173,5 @@ python -m forecaster.pull    # network; writes data/
 | Suggest a data source for approval | skill `suggest-data-source` |
 | Change baseline, similarity or estimate | `docs/architecture.md`, skill `check-backtest` |
 | Change the load or app hosting | `docs/operations.md`, decision 0003 |
+| Work on base forecasts, events, assumptions, links or the research agent | `docs/forecast-ecosystem.md`, `docs/projects/14-forecast-ecosystem.md` |
 | Choose between designs | `docs/decisions/README.md`, skill `record-decision` |
