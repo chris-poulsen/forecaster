@@ -1,8 +1,8 @@
 """The series that are forecast, and everything that differs between them.
 
-Code that saves, adds up, words or draws a forecast reads it from here, so that another series is
-one more entry in ``TARGETS``. Each needs weekly, monthly or quarterly figures by state, as its
-entry in the series catalogue says. Scenarios for it are files in ``scenarios/library`` that name
+Code that saves, adds up, words or draws a forecast reads it from here. Every weekly, monthly or
+quarterly series in the catalogue is in ``TARGETS``, worded from its entry there. Those with wording
+of their own are listed first. Scenarios for a series are files in ``scenarios/library`` that name
 it. They are optional, and only monthly series can have them.
 
 In the tables of figures and forecasts, the column ``month`` holds the first day of each period,
@@ -15,8 +15,8 @@ from datetime import date
 import pandas as pd
 
 from forecaster.season import CYCLE
-from forecaster.series.catalogue import CATALOGUE
-from forecaster.states import CENSUS_REGIONS, STATES
+from forecaster.series.catalogue import CATALOGUE, Series
+from forecaster.states import CENSUS_REGIONS, REGION_OF, STATES
 
 AHEAD = {"week": 52, "month": 24, "quarter": 4}
 """Periods a base case covers. Quarterly figures stop at a year, because "Like last year" would
@@ -56,6 +56,15 @@ class Target:
         return self.weight is not None
 
     @property
+    def is_average(self) -> bool:
+        """Whether areas are averaged, each counting the same, as for a price index."""
+        return CATALOGUE[self.series].combine == "average"
+
+    def area(self, state: str) -> str | None:
+        """Return the area whose figures stand for a state: itself, or its census region."""
+        return state if CATALOGUE[self.series].area == "state" else REGION_OF.get(state)
+
+    @property
     def frequency(self) -> str:
         """``week``, ``month`` or ``quarter``."""
         return CATALOGUE[self.series].frequency
@@ -85,6 +94,8 @@ class Target:
     def format(self, value: float) -> str:
         if self.is_rate:
             return f"{value:.1f}%"
+        if self.is_average:
+            return f"{value:,.1f}"
         if not self.dollars:
             return f"{value:,.0f}"
         amount = value * self.dollars
@@ -160,8 +171,58 @@ INCOME = Target(
     dollars=1000,
 )
 
-TARGETS = {target.series: target for target in (SNAP, UNEMPLOYMENT, CLAIMS, INCOME)}
-"""In the order they are shown everywhere."""
+LOOKS = {
+    "labor market": ("#8a5a00", ":material/engineering:"),
+    "prices": ("#b03a48", ":material/sell:"),
+    "housing": ("#5b6bbf", ":material/home:"),
+    "energy": ("#9a6a00", ":material/bolt:"),
+    "income and wages": ("#00a386", ":material/payments:"),
+    "benefit administration": ("#3f7f93", ":material/volunteer_activism:"),
+}
+"""A color and icon by topic, because no set of colors stays apart for dozens of series."""
+OTHER_LOOK = ("#6b7280", ":material/show_chart:")
+PROPER_NAMES = {"Medicaid", "SNAP"}
+ENOUGH_AREAS = 0.97
+"""The share of the usual number of areas that a period needs before it gives a national figure."""
+NOT_FORECAST = {"benefit rules"}
+"""Topics whose series are decisions, not something with a course of its own."""
+
+
+def described(series: Series) -> Target:
+    """Return a target worded from the catalogue alone."""
+    color, icon = LOOKS.get(series.category, OTHER_LOOK)
+    noun = series.title
+    if noun.split()[0] not in PROPER_NAMES:
+        noun = noun[0].lower() + noun[1:]
+    money = series.unit.startswith("thousands of dollars")
+    assumes = "It assumes no new recession, pandemic or rule change."
+    if money:
+        assumes = "Figures are not adjusted for inflation. " + assumes
+    return Target(
+        series=series.id,
+        name=series.title,
+        noun=noun,
+        figures="figures",
+        forecast_type=f"{series.name}, every {series.frequency}",
+        assumes=assumes,
+        source_note=f"Source: {series.source}. {series.notice}".strip(),
+        color=color,
+        icon=icon,
+        dollars=1000 if money else 0,
+    )
+
+
+FEATURED = {target.series: target for target in (SNAP, UNEMPLOYMENT, CLAIMS, INCOME)}
+"""The series with wording of their own."""
+TARGETS = FEATURED | {
+    series.id: described(series)
+    for series in sorted(CATALOGUE.values(), key=lambda series: series.name)
+    if series.id not in FEATURED
+    and series.frequency in AHEAD
+    and series.category not in NOT_FORECAST
+}
+"""In the order they are shown everywhere. Includes suggested sources, which have no figures until a
+person approves them."""
 
 
 def history(observations: pd.DataFrame, target: Target) -> pd.DataFrame:
@@ -201,26 +262,28 @@ def combine(
 ) -> pd.Series:
     """Return a saved case's months for one state, or for all of them together.
 
-    Counts are added. A rate is averaged, weighting each state by ``by_region``.
+    Counts are added. A rate is averaged, weighting each state by ``by_region``. An index is
+    averaged with every area counting the same.
     """
     if state != ALL_STATES:
-        values = values[values["region"] == state]
+        values = values[values["region"] == target.area(state)]
     elif target.is_rate:
         values = values[values["region"].isin(NATIONAL & set(by_region.index))]
         share = values["region"].map(by_region)
         totals = (values[column] * share).groupby(values["month"]).sum()
         return (totals / share.groupby(values["month"]).sum()).rename(column)
-    return values.groupby("month")[column].sum()
+    by_month = values.groupby("month")[column]
+    return by_month.mean() if target.is_average else by_month.sum()
 
 
 def actual(outcomes: pd.DataFrame, target: Target, state: str) -> pd.Series:
     """Return what happened, by month, for one state or all of them together.
 
-    States report at different speeds, so the combined figure stops at the last month that has
-    as many states as usual. Otherwise a missing state would look like a fall.
+    A month with fewer states than usual has no combined figure, because a missing state would
+    look like a fall. States report at different speeds, so this is common in the latest month.
     """
     if state != ALL_STATES:
-        rows = outcomes[outcomes["region"] == state]
+        rows = outcomes[outcomes["region"] == target.area(state)]
         return rows.set_index("month")["value"].sort_index()
     if target.is_rate:
         outcomes = outcomes[outcomes["region"].isin(NATIONAL)]
@@ -230,10 +293,13 @@ def actual(outcomes: pd.DataFrame, target: Target, state: str) -> pd.Series:
     totals = parts.groupby("month").agg(
         top=("top", "sum"), bottom=("weight", "sum"), count=("top", "count")
     )
+    nearby = totals["count"].rolling(9, center=True, min_periods=1).median()
+    totals = totals[totals["count"] >= nearby * ENOUGH_AREAS]
     usual = totals["count"].iloc[-9:-1].median() if len(totals) > 1 else 0
-    while len(totals) > 1 and totals["count"].iloc[-1] < usual * 0.97:
+    while len(totals) > 1 and totals["count"].iloc[-1] < usual * ENOUGH_AREAS:
         totals = totals.iloc[:-1]
-    result = totals["top"] / totals["bottom"] if target.is_rate else totals["top"]
+    averaged = target.is_rate or target.is_average
+    result = totals["top"] / totals["bottom"] if averaged else totals["top"]
     return result.rename("value")
 
 

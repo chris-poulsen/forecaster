@@ -5,13 +5,13 @@ Condensed map for agents. Code wins over this page; fix the page if they disagre
 ## State
 
 - Real: loaders (FEMA, claims, SNAP, BLS, BEA, Medicaid, SNAP waivers), SNAP rule changes list, weekly Databricks load, explorer app with SNAP and unemployment backtest results in each forecast's Track record, saved forecasts with serial IDs, whose base case and range come from `method.py` (decision 0010).
-- Forecast series: SNAP households, the unemployment rate, initial claims (weekly) and personal income (quarterly), listed in `targets.py` (decisions 0009 and 0012). All use the one method in `method.py`. SNAP and the unemployment rate have scenarios and a track record. Stories cover SNAP only.
+- Forecast series: every weekly, monthly or quarterly one in the catalogue except the topic "benefit rules" (`targets.TARGETS`, decisions 0009, 0012 and 0015). Four have wording of their own (`targets.FEATURED`); the rest are worded by `targets.described`. All use the one method in `method.py`. SNAP and the unemployment rate have scenarios and a track record. Stories cover SNAP only.
 - Suggested sources (decision 0013): three AI-drafted, in `suggestions/library/`. Nothing downloads until a person approves it; decisions live in `source_approvals`. No forecast uses them.
 - Synthetic only: impact estimate, scenario, backtest, demo.
 - Real but not good enough to use: monthly SNAP backtest. "No change" beats every model since 2020.
 - Absent: market connectors, scheduled scenario suggestions, forecast scores, drivers in the base case, news, a forecast's own approval of the stories it uses.
 - Stories (decision 0006): four, approved 27 December 2026. AI drafts; approvals live in the `story_approvals` table, not in Git. No live forecast reads stories. Tested in `backtest/stories.py`: phases made SNAP forecasts worse.
-- Agreed but not built (decisions 0015 to 0017, `docs/forecast-ecosystem.md`): a base forecast for every series, event checks, an assumptions list that can change the base, links between series. The research agent is a later phase; the page lists what must be left ready for it.
+- Agreed but not built (decisions 0015 to 0017, `docs/forecast-ecosystem.md`): event checks, an assumptions list that can change the base, links between series. The research agent is a later phase; the page lists what must be left ready for it.
 - Scenarios (decision 0008): five AI-drafted what-ifs (three SNAP, two unemployment). Past figures set the size, never AI. Answers live in the `scenario_answers` table. Not related to the synthetic `impact/scenario.py`.
 - Progress and next steps: `docs/projects/README.md`.
 
@@ -109,7 +109,11 @@ key and value columns, `seen_at`, `removed`. It is append-only and cannot be reb
 - `snap_time_limit_waiver` had little effect while the limit was suspended, April 2020 to June
   2023.
 - `Series.combine` says how areas make a national figure. A rate needs `weight` and an entry in
-  `targets.TARGETS`. `Series.notice` holds words the publisher requires; Compare shows them.
+  `targets.FEATURED`. An "average" counts every area the same.
+- The app reads `FEATURED` series when it starts and the others when a page needs them. The
+  Forecasts list reads only their last five years.
+- A suggested source is in `TARGETS` before approval, with no figures. Pages must hide it.
+- `Series.notice` holds words the publisher requires; Compare shows them.
 - The list of compared series is `st.session_state["compared"]`. The library table takes a new key
   after every tick, so that a tick never lands on another row.
 - New series go in `observations` only. Claims and SNAP also have their own tables because the

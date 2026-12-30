@@ -251,15 +251,16 @@ def show(hidden: frozenset[str] = frozenset()) -> None:
     st.title("How it works")
     st.markdown(
         "Forecaster estimates where a number is heading by learning from how it moved before. "
-        "It forecasts four numbers by state: how many households receive SNAP, the food "
-        "assistance program once called food stamps; the unemployment rate; new unemployment "
-        "claims, which are applications for unemployment pay; and personal income. Each is "
-        "built the same way, so more can be added."
+        "Every weekly, monthly or quarterly series it holds has a **base forecast**: the "
+        "likeliest path if nothing unusual happens. That includes how many households receive "
+        "SNAP, the food assistance program once called food stamps, as well as unemployment, "
+        "income, benefits and prices. Each is built the same way."
     )
     st.info(
-        "Forecasts are still very simple. SNAP is expected to stay where it is. The unemployment "
-        "rate and claims are too, apart from their usual rise and fall with the time of year. "
-        "Personal income is expected to keep growing as it did over the last year."
+        "Forecasts are still very simple. Many, such as SNAP, are expected to stay where they are, "
+        "because nothing else we tried was clearly better. Others add the usual rise and fall "
+        "with the time of year, or keep growing as they did over the last year. No event changes "
+        "a base forecast yet."
     )
 
     st.header("The big picture")
@@ -267,7 +268,9 @@ def show(hidden: frozenset[str] = frozenset()) -> None:
 
     st.header("How a forecast is made")
     st.html(status(True))
-    st.markdown("Every series goes through the same four steps, so more can be added easily.")
+    st.markdown(
+        "Every series goes through the same four steps, and a new one gets a forecast on its own."
+    )
     st.html(picking())
     st.markdown(
         "\n".join(f"- **{method.title}.** {method.explained}" for method in METHODS)
@@ -278,8 +281,9 @@ def show(hidden: frozenset[str] = frozenset()) -> None:
 
     st.markdown(
         "**How far ahead** depends on how often figures arrive: two years for monthly figures, "
-        "one year for claims, which are weekly, and one year for personal income, which comes "
-        "every 3 months. Claims jump around from week to week, and their forecast starts from "
+        "and one year for weekly figures and for those that come every 3 months. Yearly figures, "
+        "such as population, and rules, such as work-rule waivers, are not forecast. Claims "
+        "jump around from week to week, and their forecast starts from "
         "the latest week alone, so one unusual week can move the whole year."
     )
 
@@ -373,7 +377,9 @@ def show(hidden: frozenset[str] = frozenset()) -> None:
         "SNAP, averaged over every state and year tested, none has. For unemployment, adding "
         "the usual swing of the year to that rival cuts its error from about 15% to 10%, and "
         "nothing else tried does better. For claims and personal income, the method picked also "
-        "did better than assuming no change. **Track record**, on the SNAP and unemployment rate "
+        "did better than assuming no change. For Medicaid enrollment it did worse, so its forecast "
+        "is weak. Each forecast's page says how far off its method was. "
+        "**Track record**, on the SNAP and unemployment rate "
         "pages, shows the scores for each state.\n\n"
         "One caution: agencies correct their figures later, and the tests use the corrected "
         "ones. Real forecasts would probably do a little worse."

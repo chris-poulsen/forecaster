@@ -38,7 +38,7 @@ def test_search_keeps_to_the_chosen_topics():
 def test_every_rate_says_what_its_areas_are_weighted_by():
     for series in CATALOGUE.values():
         rate = series.id in TARGETS and TARGETS[series.id].is_rate
-        assert (series.combine == "weight") == rate
+        assert (series.combine == "weight") == bool(rate)
 
 
 def test_counts_are_added_and_indexes_averaged():
