@@ -290,7 +290,7 @@ def judging() -> str:
 
 def shutdowns() -> dict:
     """Return the example in the diagram, from the saved scorecards."""
-    [card] = [c for c in checks_view.saved()["cards"] if c["link"] == "shutdowns-claims"]
+    [card] = [checks_view.cards(checks_view.saved())["shutdowns-claims"]]
     return {"cases": len(card["cases"]), "size": card["size"]}
 
 
@@ -464,9 +464,10 @@ def show(hidden: frozenset[str] = frozenset()) -> None:
     st.html(status(True))
     st.markdown(
         "With enough events, every jump in a chart has one nearby. So a kind of event that "
-        "repeats, such as a hurricane, has to pass eight checks. **Event checks** shows the "
-        "scorecard for each one. For now this only tells us which events matter. No forecast uses "
-        "the results yet."
+        "repeats, such as a hurricane, has to pass eight checks. We test every kind against every "
+        "series, because a storm could move one and not another. **Event checks** shows the whole "
+        "grid, with a scorecard for each pair. For now this only tells us which events matter. "
+        "No forecast uses the results yet."
     )
     st.html(judging())
     st.markdown(
@@ -485,6 +486,11 @@ def show(hidden: frozenset[str] = frozenset()) -> None:
         "seeing results for real events."
     )
     st.dataframe(error_table(), hide_index=True, height="content")
+    st.markdown(
+        "**Why testing everything needs care.** The more pairs we test, the more pass by luck. So "
+        "AI wrote a reason and a direction for every pair before that pair was tested, and said "
+        "which ones make no sense. **Event checks** shows how many lucky passes to expect."
+    )
     st.markdown(
         "**Rare events** such as COVID-19 or a new law can never pass, because there are too few "
         "past cases. They need a different list: a reason and a case against it, a size from "

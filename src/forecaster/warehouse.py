@@ -17,6 +17,7 @@ from pathlib import Path
 import pandas as pd
 
 from forecaster import assumptions, scenarios, suggestions
+from forecaster.checks import grid
 from forecaster.events import fema, policy, rules
 from forecaster.forecasts import base
 from forecaster.forecasts import store as forecast_store
@@ -359,6 +360,29 @@ def save_base_case(connection, target: Target) -> str | None:
     return saved.id if saved else None
 
 
+def event_scorecards(connection, folder: Path) -> tuple[Table, list[str]]:
+    """Test every kind of event against every stored series.
+
+    Returns the table to load and a line about each series that could not be tested.
+    """
+    failed: list[str] = []
+    declarations = pd.read_csv(folder / "fema_declarations.csv", dtype=str, usecols=fema.COLUMNS)
+    cards = grid.score_all(
+        lambda series: stored_history(connection, TARGETS[series]),
+        declarations,
+        lambda series, error: failed.append(f"event checks for {series}: {error}"),
+    )
+    path = folder / "event_scorecards.csv"
+    grid.as_table(cards).to_csv(path, index=False)
+    passed = sum(card.verdict == "passed" for card in cards)
+    report(f"Event checks: {len(cards)} pairs tested, {passed} passed")
+    for card in cards:
+        if card.verdict != "not used":
+            report(f"  {card.link.title}: {card.verdict}, {card.size:+.1%}")
+    columns = "link STRING, run_on DATE, card STRING"
+    return Table("event_scorecards", path, columns, len(cards)), failed
+
+
 def hostname(value: str) -> str:
     """Accept a server hostname with or without ``https://`` and a trailing slash."""
     return value.strip().removeprefix("https://").strip("/")
@@ -411,6 +435,13 @@ def main() -> None:
                     report(f"{target.name}: {done}")
                 except Exception as error:
                     unsaved.append(f"{target.name} forecast: {error}")
+            try:
+                scorecards, untested = event_scorecards(connection, Path(folder))
+                unsaved += untested
+                with connection.cursor() as cursor:
+                    load(cursor, [scorecards])
+            except Exception as error:
+                unsaved.append(f"event checks: {error}")
     for name, reason in collected.skipped.items():
         report(f"Skipped {name}: {reason}")
     problems = [f"{name}: {reason}" for name, reason in collected.failed.items()]

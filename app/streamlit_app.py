@@ -602,8 +602,29 @@ def assumptions_page(state: str) -> None:
     source_note()
 
 
+@st.cache_data(ttl=6 * 3600, show_spinner=False)
+def stored_scorecards() -> pd.DataFrame:
+    """Return the scorecards from the last weekly load. Raises if there are none yet."""
+    with connect(databricks_settings()) as connection, connection.cursor() as cursor:
+        cursor.execute(f"SELECT link, run_on, card FROM {warehouse.SCHEMA}.event_scorecards")
+        return pd.DataFrame(
+            [list(row) for row in cursor.fetchall()], columns=["link", "run_on", "card"]
+        )
+
+
 def checks_page() -> None:
-    checks_view.show(assumption_store(), LINKS["assumptions"])
+    cards = None
+    if databricks_settings():
+        try:
+            cards = stored_scorecards()
+        except Exception:
+            # The table does not exist until the first weekly load after it was added.
+            logging.exception("Could not load the event scorecards")
+            st.info(
+                "The latest results are not loaded yet, so these are older ones that cover fewer "
+                "series. The weekly data load adds the rest."
+            )
+    checks_view.show(cards, assumption_store(), LINKS["assumptions"])
 
 
 def forecast_page(state: str) -> None:
