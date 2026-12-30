@@ -40,7 +40,8 @@ SNAP households, the unemployment rate, unemployment claims and personal income 
 load tests simple methods, picks one and saves the result with a range
 ([how](forecasts.md#the-base-case)). The Your own numbers page uses the same method on an upload,
 tests public series against it ([how](forecasts.md#public-series-against-a-persons-own-figures)) and
-stores nothing. Events and market probabilities play no part in these forecasts.
+stores nothing. Events and market probabilities play no part in these forecasts. The
+[agreed design](forecast-ecosystem.md) for how events will is not built yet.
 
 ## The event pipeline
 

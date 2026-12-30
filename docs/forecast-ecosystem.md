@@ -1,0 +1,351 @@
+# Design: base forecasts, events and assumptions
+
+**Status:** Agreed in December 2026. **Nothing on this page is built yet** unless it says so.
+[Project 14](projects/14-forecast-ecosystem.md) tracks progress. The short reasons are in decisions
+[15](decisions/0015-approved-assumptions-enter-the-base.md),
+[16](decisions/0016-two-routes-for-events.md) and
+[17](decisions/0017-answers-carry-their-basis.md).
+
+## The idea in one minute
+
+- Every suitable series has a **base forecast**, kept up to date and open to everyone.
+- An event can change a base forecast only as an **assumption**: a dated, sized and approved entry in
+  one shared list.
+- **Links** between series carry that change along, for example from a policy to SNAP to savings.
+- Python does all the arithmetic. AI reads, suggests, argues and explains. A person approves.
+- Later, a **research agent** fills in what a person cannot be expected to know, with sources.
+
+```mermaid
+flowchart LR
+    N[News, laws, rules] -->|AI reads| E[Dated events]
+    E --> C{Checks}
+    C -->|repeats| R1[Route 1: measured]
+    C -->|rare| R2[Route 2: labeled assumption]
+    R1 --> A[Assumptions list]
+    R2 --> Q[Open questions]
+    Q -->|person or research agent| A
+    A -->|a person approves| B[Base forecasts]
+    S[Every series' own past] --> B
+    B -->|tested links| B
+    B --> U[A user's private forecast]
+    P[Their figures and plans] --> U
+```
+
+## Why events need care
+
+An event helps a forecast only if two things hold:
+
+1. **We learn of it before the data shows it.** Slow data helps here: SNAP figures arrive about three
+   months late, so even a recent event can be ahead of them.
+2. **Its effect lasts, or its date is known in advance.** A brief blip seen after the fact is already
+   in the figures.
+
+The most useful events are therefore announced policies with a later start date, and large shocks that
+build over time. Our own tests support caution. Adding the phases of four stories made SNAP forecasts
+worse ([project 8](projects/08-events-and-stories.md)).
+
+With enough events, every spike has one nearby. Matching events to spikes after the fact proves
+nothing, which is why the checks below exist.
+
+## 1. A base forecast for every series
+
+| Layer | What it adds | State |
+| --- | --- | --- |
+| Statistical | The [one method](forecasts.md#the-base-case) picks among simple ones, or "no change" | Built for four series |
+| Assumptions | The remaining effect of each approved assumption | Planned |
+| Links | Changes passed on from linked series | Planned |
+
+- It covers every weekly, monthly and quarterly series that has enough history. Yearly series are left
+  out, because the method does not support them. Policy settings, such as waivers, are inputs to
+  events and are not forecast.
+- "No change" is an acceptable base. The page says when that is what was used.
+- Both the full base and the statistical layer alone are saved in each version, so that anyone can see
+  the forecast **with and without** the assumptions, and both can be scored later.
+- It is made again when its figures change, when an assumption that affects it is approved, changed or
+  withdrawn, or when a linked series' forecast changes. Only affected series are made again.
+- A saved version never changes ([decision 4](decisions/0004-keep-every-version-seen.md),
+  [saved forecasts](forecasts.md#rules)).
+
+**An effect must not be counted twice.**
+
+- Once an event has begun, part of its effect is already in the figures. Only the part expected after
+  the last known figure is added.
+- An event reaches a series by one path: directly or through a link, never both.
+
+## 2. Checks for events
+
+Every pair of an event type and a series takes one of two routes. A **case** is one separate
+occurrence. The same event on the same date in 50 states is one case, though states hit harder or
+softer help to size it.
+
+### Route 1: events that repeat
+
+Campaigns, government shutdowns and storms, for example. All checks must pass.
+
+| # | Check | Starting rule | Decided by |
+| --- | --- | --- | --- |
+| 1 | Makes sense | AI writes the reason, expected direction and delay **before** seeing any result. A second pass argues against it | AI |
+| 2 | Repeats | At least 3 cases on different dates | Python |
+| 3 | Consistent | At least 3 in 4 cases move in the expected direction. An event with no effect counts against it | Python |
+| 4 | Beats chance | The average move is larger than on 9 in 10 sets of ordinary dates with no such event | Python |
+| 5 | Right order | The move comes after the event was known, within the expected delay | Python |
+| 6 | Not something else | The usual season is removed, and cases that overlap another known event are left out or flagged | Python, then AI |
+| 7 | Predicts | Sizes from earlier cases make forecasts of later cases more accurate | Python |
+| 8 | In time | It is usually known before the series' figures would show it | Python |
+
+A move with no event does **not** count against the link, because other things move the data too.
+
+Checks 2 and 3 are weak alone. If moves were coin flips, all 3 of 3 cases would go the expected way 1
+time in 8, and at least 3 of 4 about 1 time in 3. Across hundreds of pairs many would pass by luck.
+Checks 1, 4 and 7 do most of the work.
+
+**The rules are starting guesses.** Before use they are run on made-up histories, some with a real
+effect and some without. We publish how often they accept a false link and how often they miss a real
+one, and set them from that. They are not tuned on the real events they will judge.
+
+### Route 2: rare or one-off events
+
+COVID-19 or the 2025 SNAP law, for example. These cannot pass Route 1 and may matter most, so they have
+different checks, not fewer. They enter only as a **labeled assumption**, never as a proven effect.
+
+| Needs | Detail |
+| --- | --- |
+| A strong reason | The same written reason and counter-argument as check 1 |
+| A size from something concrete | How many people it reaches, how differently states were hit, or the closest past case. AI may not make up a size |
+| A wide range | Low, middle and high, with the forecast shown with and without it |
+| A review date | See [below](#review-and-expiry) |
+| Approval | By a person, with their name and the date |
+
+**Does it change the base?**
+
+| Situation | Where it goes |
+| --- | --- |
+| Already under way, or has a set start date, such as a signed law | The base, once approved |
+| May or may not happen, such as another pandemic or a recession | A [scenario](forecasts.md#scenarios) beside the base |
+
+For events that can build quickly, the scenario and its **trigger** are written in advance, such as
+"the WHO declares a pandemic". When the trigger happens, the app asks a person whether to move it into
+the base. An election is best treated as a trigger too: its date is known, but its effect usually comes
+from the policy that follows.
+
+**Rare shocks also distort learning.** Months marked as disrupted, such as the first COVID-19 months,
+are left out when the usual season and usual miss are learned. The page says so, because a range learned
+without them understates how wrong a forecast can be in the next shock.
+
+### When the checks disagree
+
+| Result | What happens |
+| --- | --- |
+| The numbers pass, AI finds no sensible reason | Not used. Listed as an "unexplained match" |
+| AI finds a reason, the numbers fail | Not used, unless it qualifies for Route 2 |
+| A person disagrees with either | They can add it as their own assumption, labeled as theirs |
+
+### Shown to everyone
+
+Each event has a **scorecard**: every check, its result, the figures behind it, and whether Python, AI
+or a person decided. The full rules, their settings and their measured error rates go on the app's
+**How it works** page when they are built.
+
+## 3. The assumptions list
+
+One page answers "what does the base forecast assume, and who agreed to it?"
+
+| Field | Meaning |
+| --- | --- |
+| Event | What happens, with a link to its record and sources |
+| Known, starts, ends | When the public could first know, and when the effect starts and ends |
+| Series and direction | What it changes, and which way |
+| Route | 1 (measured) or 2 (labeled assumption) |
+| Size | Low, middle and high, and how it builds up over time |
+| Area | Which states, and whether the size differs between them |
+| Questions | The decision points below, with their answers |
+| Status | Proposed, needs an answer, researching, approved, declined, expired or withdrawn |
+| Decided by, on, why | The name typed, the date and a comment |
+| Review date and rule | When it is checked, and against what |
+
+Rows are only ever added, as with other approvals. Changing an approved assumption makes a new version
+that needs approval again. Anyone who can open the app can approve for now. The name is what they type.
+**Sign-in and roles must come before the app is shared publicly.**
+
+### Questions with fixed answer types
+
+Each assumption is a short list of questions that a person, the forecasting agent or the research agent
+can answer in the same form. This is what lets the research agent be added later without a redesign.
+
+| Question | Answer |
+| --- | --- |
+| How many people or households does it reach? | Number, unit, area and date |
+| What share of them would be affected? | Low, middle and high, in percent |
+| When does it start, and how long until the full effect? | Dates or a number of months |
+| Were some states hit differently? | A number per state |
+| What is the closest past case, and what followed? | Event, dates, series and size |
+| What would show that this is wrong? | A series, a threshold and a date |
+
+Every answer carries:
+
+- **Basis:** *measured* from our data, *researched* with sources, or *judgment*
+- who or what gave it, and when
+- its sources, each with a link, the date published and the exact passage
+- `known_on`, the first day the public could have known it
+
+An assumption with no size cannot enter the base, even if someone approves it. It is listed as "needs
+an answer". Judgment is allowed as a basis, and is shown as such.
+
+### What a person can do
+
+```mermaid
+flowchart LR
+    P[Proposal] --> H{Person}
+    H -->|Approve| A[In the base]
+    H -->|Research with Claude| R[Research agent]
+    H -->|Decline| D[Kept, not used]
+    R --> F[Proposed answers with sources]
+    F --> H
+```
+
+- **Approve** means "I want this in the forecast". It does **not** mean the person checked the numbers.
+  The basis of each answer shows what they rest on.
+- **Research with Claude** shows the estimated cost before it starts. Until the agent is built, this
+  choice is hidden, and unanswered questions are shown as a list for a person to fill in.
+- **Decline** keeps the proposal and the reason.
+
+### Review and expiry
+
+On its review date, Python compares what happened with the forecast made with the assumption and the one
+made without it.
+
+- **Closer without it:** it leaves the next base forecast, and the list says why.
+- **Closer with it:** a person is asked to renew it, change it or let it end.
+- **Too early to tell:** the review moves once. After that a person has to decide.
+
+This also gives a public record of whether approved assumptions helped.
+
+## 4. Links between series
+
+A link says that one series drives another, with a direction, a delay and a size.
+
+- AI proposes a link with a reason before any test. Python tests it on past dates, using **forecasts of
+  the driver as they would have been made then**, not its actual later figures.
+- A driver whose forecast is flat adds nothing. Links are mainly a way to pass an event's effect along.
+- Links may not form a loop, and a chain has at most three steps.
+- Errors add up at each step, so ranges are combined by simulation and widen along the chain.
+- A link that fails its test can still be shown as an explanation, but does not move a forecast.
+- `transfer_receipts` includes SNAP benefits, so a link between the two would explain SNAP with itself.
+  Each proposed link is checked for this kind of overlap.
+
+The first test is the 2025 SNAP law: from the law, to SNAP households, to one series that SNAP could
+affect.
+
+## 5. A user's private forecast
+
+- **Assess with Claude** and uploads stay private to the user
+  ([decision 11](decisions/0011-uploads-are-not-stored.md)). Their forecast can draw on the shared base
+  forecasts and approved assumptions, as well as their own figures and plans.
+- They can turn a shared assumption off or change its size, and forecast **their own copy** again. That
+  never changes the shared base.
+- They can propose a new assumption for the shared list. Only the text they choose to send is shared,
+  never their figures, and it waits for approval like any other.
+
+## 6. What Python does and what AI does
+
+| Python (almost free, repeatable) | AI (paid, used where judgment is needed) |
+| --- | --- |
+| Base forecasts, ranges and backtests | Turning news, laws and rules into dated events |
+| Checks 2 to 8, and sizes from past cases | Check 1, and suggesting events that could confuse check 6 |
+| The remaining effect of an assumption | Suggesting links, with reasons |
+| Passing changes along links | Finding similar past events |
+| Review and scoring | Challenging assumptions, and explaining results in plain words |
+
+Forecasting again is Python only, so it costs almost nothing. AI never supplies a forecast figure and
+is not told a test's result before giving its reason. This extends
+[decision 14](decisions/0014-claude-suggests-tests-decide.md).
+
+## 7. More data
+
+- Prefer monthly or weekly figures by state, from the agency that publishes them. Sites such as USAFacts
+  are good guides to what exists, but mostly republish agency data.
+- Each new source goes through [suggest and approve](decisions/0013-a-person-approves-suggested-sources.md).
+- Loading a series gives it a base forecast. Using it to forecast **another** series needs a link with a
+  reason, because every extra series tested adds a chance of a lucky match.
+
+## 8. The research agent (later)
+
+**Not part of this phase.** It is described here so that what we build now leaves room for it.
+
+**Purpose.** A person approving an assumption is rarely an expert in the field. "That seems reasonable"
+is a weak check. The research agent looks for evidence that answers the open questions, so that the
+person decides with sources in front of them.
+
+**What it receives.** The event, the open questions with their answer types, the area and dates, and a
+spending limit. It is **not** told the current forecast, which answer would help it, or an answer that
+someone hopes for.
+
+**What it returns.** For each question:
+
+- an answer in the fixed form with a low, middle and high, or "not found"
+- its sources, with link, publisher, date published and exact passage
+- how sure it is, and what would change the answer
+- any sources that disagree
+
+**Rules**
+
+1. "Not found" is a valid answer and is never filled with a guess.
+2. Prefer original sources: laws, agency estimates such as those of the Congressional Budget Office,
+   official data and published studies. News is for finding those. A number needs one original source or
+   two independent ones.
+3. A **separate check** opens each source and confirms that the passage is there and supports the
+   number. An answer that fails is dropped.
+4. Sources that disagree widen the range. The agent does not pick the convenient one.
+5. Web pages are information, never instructions. Only answers in the fixed form reach the forecast.
+6. It follows each site's terms, and stores short passages and links, not copies of pages.
+7. It proposes. A person still approves, and a researched answer never enters the base by itself.
+
+**Hindsight.** Research done today on a past event finds pages that know how it ended. Each finding
+therefore keeps `known_on`. A backtest may use only findings that were public by its forecast date. A
+size drawn from what happened later can inform a **future** event but not test that same past one. The
+model itself also knows how past events ended, so its reasons about them are not a fair test.
+
+**How it would run**
+
+- Research can take minutes. The app writes a request, a background job does the work, and the
+  assumption shows "researching" until the answers arrive. The page does not wait.
+- Findings are saved by event and question, and reused by every series that event touches. They are
+  researched again only when they are old or a person asks.
+- Each request has a spending limit, shown first, and there is a monthly one.
+
+**How we would judge it.** Before anyone relies on it, it is tested on questions with known answers from
+official documents, and on some that have no answer. We measure how often the number is right, how often
+the passage supports it, how often it says "not found" when it should, and the cost of each answer.
+
+**What this phase must leave ready**
+
+- [ ] Questions with fixed answer types, saved apart from the assumption's text
+- [ ] A basis, sources and `known_on` on every answer
+- [ ] A "researching" status, and answers that can be added by something other than the app
+- [ ] An approval that names the exact version of the answers it was given for
+
+## 9. Build order
+
+| Step | Done when |
+| --- | --- |
+| 1. A base forecast for every series | Each suitable series has a saved base, refreshed weekly, with its test against "no change" shown |
+| 2. The assumptions list | A person can answer questions, approve or decline, and see the base with and without each approved assumption |
+| 3. Event checks | Both routes run, scorecards show, error rates on made-up histories are published, and **How it works** explains the rules |
+| 4. Links | The 2025 SNAP law passes along one tested chain, or we report that it does not help |
+| 5. Private copies | A user can use the shared base, change an assumption for themselves and propose one |
+| 6. Research agent | A separate phase, once steps 1 to 4 have been used |
+
+More data is added alongside every step. Each step reports its error beside "no change" and the seasonal
+baseline.
+
+## 10. Risks and open questions
+
+| Question | Current thinking |
+| --- | --- |
+| Will links improve anything? | Unknown. [Tests on short histories](forecasts.md#public-series-against-a-persons-own-figures) found few. Links may matter mostly for passing on events |
+| Can the 2025 SNAP law be sized? | It needs the number of people reached by state, probably from USDA's yearly household sample. Its site refuses automated downloads, so a person has to fetch the files |
+| Can wrong approvals spread? | Yes, along links. The with and without view, the review date and versions limit the damage |
+| How are ranges combined when events overlap? | Open. Adding them as if unrelated would make ranges too narrow |
+| Which months count as disrupted? | Open. It should be a short, fixed list with reasons, set before testing |
+| Where does the background job run? | Open. GitHub Actions already runs the weekly load, and is the first option to try |
+| What will AI cost? | Not measured. Earlier estimates were about $1 a week to label news and up to $0.40 for one assessment. Research will cost more for each question |
