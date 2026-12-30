@@ -1,0 +1,10 @@
+title = "Large hurricanes and unemployment claims"
+events = "hurricane"
+series = "initial_claims"
+direction = "higher"
+delay = [1, 6]
+makes_sense = true
+reason = "Businesses close for days or weeks after a large storm, and their workers can claim. Offices often close too, so claims should come from the week after."
+against = "Closed offices and lost power can delay claims, and rebuilding creates jobs. Some workers use a separate disaster program that these figures leave out."
+others = "Several storms can hit the same state in one season."
+drafted = 2026-12-30

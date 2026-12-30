@@ -1,0 +1,12 @@
+title = "Government shutdowns and unemployment claims"
+events = "shutdown"
+series = "initial_claims"
+direction = "higher"
+states = ["DC", "MD", "VA"]
+delay = [0, 4]
+makes_sense = true
+reason = "Contractors stop being paid when their agency closes, and unlike federal staff they get no back pay. Many live in and around Washington, so claims there should rise within weeks."
+against = "Furloughed federal staff claim under a separate federal program that these figures leave out. A shutdown of a few days may end before anyone files."
+others = "Shutdowns have started in October or around the holidays, when claims rise anyway."
+drafted = 2026-12-30
+seen = "Claude had seen the weekly claims for Washington, DC around the 2025 shutdown before writing this, so that case is not a fair test of the reason."

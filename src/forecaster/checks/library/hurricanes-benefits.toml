@@ -1,0 +1,10 @@
+title = "Large hurricanes and government benefits paid"
+events = "hurricane"
+series = "transfer_receipts"
+direction = "higher"
+delay = [0, 1]
+makes_sense = true
+reason = "Disaster aid, unemployment pay and food benefits all rise after a large storm, and all are counted as benefits paid to people."
+against = "Most benefits are Social Security and Medicare, which a storm does not change, so the rise may be too small to see."
+others = "National payments, such as pandemic checks, dwarf any storm. Those months are left out."
+drafted = 2026-12-30

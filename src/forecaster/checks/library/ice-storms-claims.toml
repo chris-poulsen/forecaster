@@ -1,0 +1,10 @@
+title = "Large ice storms and unemployment claims"
+events = "severe_ice_storm"
+series = "initial_claims"
+direction = "higher"
+delay = [0, 3]
+makes_sense = true
+reason = "Long power cuts and blocked roads close workplaces, and workers paid by the hour can claim for the lost week."
+against = "Most closures last only days, and many states make people wait a week before they are paid."
+others = "January is the busiest time of year for claims."
+drafted = 2026-12-30

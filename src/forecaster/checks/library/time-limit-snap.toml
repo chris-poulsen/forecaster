@@ -1,0 +1,11 @@
+title = "Wider SNAP work time limits and SNAP households"
+events = "time_limit_widened"
+series = "snap_households"
+direction = "lower"
+delay = [1, 6]
+makes_sense = true
+reason = "People newly covered by the time limit lose benefits after three months unless they work enough hours or are exempt."
+against = "Each change reached a narrow age group, many of whom were exempt, and the 2023 changes added new exemptions."
+others = "Other rule changes started on the same day in 2025, and pandemic rules were ending in 2023."
+drafted = 2026-12-30
+seen = "Claude already knew that SNAP fell sharply after the 2025 law, so that case is not a fair test of the reason."

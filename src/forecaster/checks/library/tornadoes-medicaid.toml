@@ -1,0 +1,10 @@
+title = "Large tornado outbreaks and Medicaid spending"
+events = "tornado"
+series = "medicaid_benefits"
+direction = "higher"
+delay = [0, 1]
+makes_sense = false
+reason = "Injuries lead to hospital bills, and Medicaid pays some of them."
+against = "Tornadoes injure hundreds of people at most, while a state's Medicaid program covers hundreds of thousands. No effect could be seen at this scale."
+others = "Medicaid spending moves with rule changes and enrollment."
+drafted = 2026-12-30

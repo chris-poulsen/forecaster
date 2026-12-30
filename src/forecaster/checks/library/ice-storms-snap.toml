@@ -1,0 +1,10 @@
+title = "Large ice storms and SNAP households"
+events = "severe_ice_storm"
+series = "snap_households"
+direction = "higher"
+delay = [0, 2]
+makes_sense = false
+reason = "An ice storm spoils food, and SNAP can replace benefits that were lost."
+against = "Replacements go to households already in the program, so the number of households should not change."
+others = "SNAP often peaks in winter for other reasons."
+drafted = 2026-12-30
