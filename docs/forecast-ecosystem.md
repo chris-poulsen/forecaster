@@ -310,7 +310,8 @@ Made-up series, 200 trials each, eight areas, with a follower published 90 days 
 | 35 | 0.5 | 61% | 8.5% |
 | 35 | 1 | 100% | 0.0% |
 
-Not built: using a link in a forecast, chains and their ranges. They wait for a link that helps or explains.
+Not built: using a link in a forecast, chains and their ranges. They wait for a link that helps or explains. In the
+first load none did, and the 2025 SNAP law did not carry through to food prices or employment.
 
 ## 5. A user's private forecast
 
