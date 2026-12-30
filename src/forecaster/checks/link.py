@@ -48,13 +48,23 @@ class Link:
         return 1 if self.direction == HIGHER else -1
 
 
-def load(path: Path) -> Link:
+def _link(fields: dict) -> Link:
+    lists = {name: tuple(fields[name]) for name in ("delay", "states") if name in fields}
+    return Link(**fields | lists)
+
+
+def load(path: Path) -> list[Link]:
+    """Return the link in a file, or each one from a file that lists several."""
     fields = tomllib.loads(path.read_text(encoding="utf-8"))
-    for name in ("delay", "states"):
-        if name in fields:
-            fields[name] = tuple(fields[name])
-    return Link(id=path.stem, **fields)
+    if "links" in fields:
+        return [_link(link) for link in fields["links"]]
+    return [_link({"id": path.stem, **fields})]
 
 
 def load_all(folder: Path = LIBRARY) -> list[Link]:
-    return [load(path) for path in sorted(folder.glob("*.toml"))]
+    """Return every link. Each kind of event is paired once with each series that is forecast."""
+    links = [link for path in sorted(folder.glob("*.toml")) for link in load(path)]
+    pairs = [(link.events, link.series) for link in links]
+    if len(set(pairs)) != len(pairs) or len({link.id for link in links}) != len(links):
+        raise ValueError("a link is listed twice")
+    return links

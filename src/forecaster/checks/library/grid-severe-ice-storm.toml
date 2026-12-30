@@ -1,0 +1,120 @@
+# Every other series that this event is tested against. Written before testing any of them.
+
+[[links]]
+id = "severe-ice-storm--unemployment-rate"
+title = "Large ice storms and the unemployment rate"
+events = "severe_ice_storm"
+series = "unemployment_rate"
+direction = "higher"
+delay = [0, 1]
+makes_sense = false
+reason = "Workplaces close."
+against = "People kept home by weather for a week still have a job, so they do not count as unemployed."
+others = "January is always high."
+drafted = 2026-12-30
+seen = "This was written after the test of the same event on unemployment claims, which had already moved."
+
+[[links]]
+id = "severe-ice-storm--employment"
+title = "Large ice storms and employment"
+events = "severe_ice_storm"
+series = "employment"
+direction = "lower"
+delay = [0, 1]
+makes_sense = false
+reason = "Workplaces close."
+against = "People kept home by weather still count as employed."
+others = "January is always low."
+drafted = 2026-12-30
+seen = "This was written after the test of the same event on unemployment claims, which had already moved."
+
+[[links]]
+id = "severe-ice-storm--food-prices"
+title = "Large ice storms and food prices"
+events = "severe_ice_storm"
+series = "food_prices"
+direction = "higher"
+delay = [0, 2]
+makes_sense = false
+reason = "Blocked roads and lost crops can raise prices."
+against = "Prices are published only for four large regions, so a local shock is diluted."
+others = "Food prices often rise in winter."
+drafted = 2026-12-30
+
+[[links]]
+id = "severe-ice-storm--rent-prices"
+title = "Large ice storms and rent prices"
+events = "severe_ice_storm"
+series = "rent_prices"
+direction = "higher"
+delay = [1, 6]
+makes_sense = false
+reason = "Damaged homes push people into rentals."
+against = "Ice storms rarely make homes unusable, and prices are published only for four large regions, so a local shock is diluted."
+others = "Rents rise steadily everywhere."
+drafted = 2026-12-30
+
+[[links]]
+id = "severe-ice-storm--energy-prices"
+title = "Large ice storms and energy prices"
+events = "severe_ice_storm"
+series = "energy_prices"
+direction = "higher"
+delay = [0, 2]
+makes_sense = true
+reason = "The cold that brings ice also raises demand for heating fuel and power."
+against = "Household energy prices are often set by regulators and change slowly."
+others = "Cold winters raise prices in regions without ice too."
+drafted = 2026-12-30
+
+[[links]]
+id = "severe-ice-storm--personal-income"
+title = "Large ice storms and personal income"
+events = "severe_ice_storm"
+series = "personal_income"
+direction = "lower"
+delay = [0, 1]
+makes_sense = false
+reason = "Some workers lose pay."
+against = "A few lost days are too small to show in a quarter."
+others = "Bonuses and yearly pay rises come in winter."
+drafted = 2026-12-30
+
+[[links]]
+id = "severe-ice-storm--transfer-receipts"
+title = "Large ice storms and government benefits paid"
+events = "severe_ice_storm"
+series = "transfer_receipts"
+direction = "higher"
+delay = [0, 1]
+makes_sense = false
+reason = "Some aid is paid."
+against = "It is tiny next to Social Security and Medicare."
+others = "National benefit increases each January."
+drafted = 2026-12-30
+
+[[links]]
+id = "severe-ice-storm--medicaid-benefits"
+title = "Large ice storms and Medicaid spending"
+events = "severe_ice_storm"
+series = "medicaid_benefits"
+direction = "higher"
+delay = [0, 1]
+makes_sense = false
+reason = "Falls and accidents lead to hospital bills."
+against = "Far too few people are hurt to show in a state's spending."
+others = "Winter illness raises spending every year."
+drafted = 2026-12-30
+
+[[links]]
+id = "severe-ice-storm--medicaid-enrollment"
+title = "Large ice storms and Medicaid enrollment"
+events = "severe_ice_storm"
+series = "medicaid_enrollment"
+direction = "higher"
+delay = [1, 6]
+makes_sense = false
+reason = "Some workers lose income."
+against = "A few lost days do not change who qualifies."
+others = "Yearly sign-up periods fall in winter."
+drafted = 2026-12-30

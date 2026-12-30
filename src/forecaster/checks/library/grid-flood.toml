@@ -1,0 +1,133 @@
+# Every other series that this event is tested against. Written before testing any of them.
+
+[[links]]
+id = "flood--snap-households"
+title = "Large floods and SNAP households"
+events = "flood"
+series = "snap_households"
+direction = "higher"
+delay = [0, 2]
+makes_sense = true
+reason = "A state can run the same short disaster food program after a flood as after a hurricane."
+against = "It is approved for few floods and covers only some counties."
+others = "Floods often come with severe storms."
+drafted = 2026-12-30
+
+[[links]]
+id = "flood--unemployment-rate"
+title = "Large floods and the unemployment rate"
+events = "flood"
+series = "unemployment_rate"
+direction = "higher"
+delay = [1, 3]
+makes_sense = true
+reason = "Closed workplaces and lost farm work put some people out of a job."
+against = "Even a large flood touches a small part of a state's jobs."
+others = "Spring floods come as seasonal hiring starts."
+drafted = 2026-12-30
+seen = "This was written after the test of the same event on unemployment claims, which had already moved."
+
+[[links]]
+id = "flood--employment"
+title = "Large floods and employment"
+events = "flood"
+series = "employment"
+direction = "lower"
+delay = [1, 3]
+makes_sense = true
+reason = "Closed workplaces and lost farm work mean fewer people working."
+against = "People kept from work by weather still count as employed."
+others = "Spring floods come as seasonal hiring starts."
+drafted = 2026-12-30
+seen = "This was written after the test of the same event on unemployment claims, which had already moved."
+
+[[links]]
+id = "flood--food-prices"
+title = "Large floods and food prices"
+events = "flood"
+series = "food_prices"
+direction = "higher"
+delay = [0, 2]
+makes_sense = false
+reason = "Lost crops can raise food prices."
+against = "Prices are published only for four large regions, so a local shock is diluted. Crop losses reach shops slowly and nationally."
+others = "National food prices rise for many other reasons."
+drafted = 2026-12-30
+
+[[links]]
+id = "flood--rent-prices"
+title = "Large floods and rent prices"
+events = "flood"
+series = "rent_prices"
+direction = "higher"
+delay = [1, 6]
+makes_sense = false
+reason = "Damaged homes push people into rentals."
+against = "Prices are published only for four large regions, so a local shock is diluted."
+others = "Rents rise steadily everywhere."
+drafted = 2026-12-30
+
+[[links]]
+id = "flood--energy-prices"
+title = "Large floods and energy prices"
+events = "flood"
+series = "energy_prices"
+direction = "higher"
+delay = [0, 2]
+makes_sense = false
+reason = "Floods can close pipelines and roads."
+against = "Few floods reach major fuel supplies."
+others = "World oil prices swing far more."
+drafted = 2026-12-30
+
+[[links]]
+id = "flood--personal-income"
+title = "Large floods and personal income"
+events = "flood"
+series = "personal_income"
+direction = "lower"
+delay = [0, 1]
+makes_sense = true
+reason = "Farm income falls when fields flood."
+against = "Crop insurance replaces much of it, and farming is a small part of income in most states."
+others = "Crop prices move farm income more than floods do."
+drafted = 2026-12-30
+
+[[links]]
+id = "flood--transfer-receipts"
+title = "Large floods and government benefits paid"
+events = "flood"
+series = "transfer_receipts"
+direction = "higher"
+delay = [0, 1]
+makes_sense = false
+reason = "Disaster aid counts as a benefit."
+against = "Aid after most floods is tiny next to Social Security and Medicare."
+others = "National benefit increases each January."
+drafted = 2026-12-30
+
+[[links]]
+id = "flood--medicaid-benefits"
+title = "Large floods and Medicaid spending"
+events = "flood"
+series = "medicaid_benefits"
+direction = "higher"
+delay = [0, 1]
+makes_sense = false
+reason = "Injuries and illness follow floods."
+against = "Far too few people are affected to show in a state's spending."
+others = "Medicaid spending moves with rule changes."
+drafted = 2026-12-30
+
+[[links]]
+id = "flood--medicaid-enrollment"
+title = "Large floods and Medicaid enrollment"
+events = "flood"
+series = "medicaid_enrollment"
+direction = "higher"
+delay = [1, 6]
+makes_sense = false
+reason = "People who lose income may qualify."
+against = "Too few people lose income for long enough."
+others = "Pandemic rules and their end dominate these figures."
+drafted = 2026-12-30

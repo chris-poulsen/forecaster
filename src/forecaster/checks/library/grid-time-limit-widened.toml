@@ -1,0 +1,131 @@
+# Every other series that this event is tested against. Written before testing any of them.
+
+[[links]]
+id = "time-limit-widened--initial-claims"
+title = "Wider SNAP work time limits and unemployment claims"
+events = "time_limit_widened"
+series = "initial_claims"
+direction = "higher"
+delay = [1, 13]
+makes_sense = false
+reason = "More people look for work."
+against = "People who were not working have no recent job to claim for."
+others = "Claims move with the whole economy."
+drafted = 2026-12-30
+
+[[links]]
+id = "time-limit-widened--unemployment-rate"
+title = "Wider SNAP work time limits and the unemployment rate"
+events = "time_limit_widened"
+series = "unemployment_rate"
+direction = "higher"
+delay = [1, 6]
+makes_sense = true
+reason = "People who must work or lose benefits start looking for a job, which counts as unemployed."
+against = "Each change reached a small group, and studies of earlier time limits found little effect on work."
+others = "The economy cooled over the same years."
+drafted = 2026-12-30
+
+[[links]]
+id = "time-limit-widened--employment"
+title = "Wider SNAP work time limits and employment"
+events = "time_limit_widened"
+series = "employment"
+direction = "higher"
+delay = [1, 6]
+makes_sense = true
+reason = "The rule is meant to push people into work."
+against = "Studies of earlier time limits found little effect on work."
+others = "Employment usually grows anyway."
+drafted = 2026-12-30
+
+[[links]]
+id = "time-limit-widened--food-prices"
+title = "Wider SNAP work time limits and food prices"
+events = "time_limit_widened"
+series = "food_prices"
+direction = "lower"
+delay = [1, 6]
+makes_sense = false
+reason = "Fewer benefits mean less spending on food."
+against = "The people affected are a tiny share of shoppers."
+others = "Food prices rise for many other reasons."
+drafted = 2026-12-30
+
+[[links]]
+id = "time-limit-widened--rent-prices"
+title = "Wider SNAP work time limits and rent prices"
+events = "time_limit_widened"
+series = "rent_prices"
+direction = "lower"
+delay = [1, 6]
+makes_sense = false
+reason = "Households with less money can pay less rent."
+against = "The group is tiny and rents are set by leases."
+others = "Rents rise steadily everywhere."
+drafted = 2026-12-30
+
+[[links]]
+id = "time-limit-widened--energy-prices"
+title = "Wider SNAP work time limits and energy prices"
+events = "time_limit_widened"
+series = "energy_prices"
+direction = "lower"
+delay = [1, 6]
+makes_sense = false
+reason = "Households with less money use less energy."
+against = "The group is far too small."
+others = "World oil prices swing far more."
+drafted = 2026-12-30
+
+[[links]]
+id = "time-limit-widened--personal-income"
+title = "Wider SNAP work time limits and personal income"
+events = "time_limit_widened"
+series = "personal_income"
+direction = "lower"
+delay = [0, 2]
+makes_sense = false
+reason = "Lost benefits count as lost income."
+against = "The loss is a tiny part of national income."
+others = "Income grows with the economy."
+drafted = 2026-12-30
+
+[[links]]
+id = "time-limit-widened--transfer-receipts"
+title = "Wider SNAP work time limits and government benefits paid"
+events = "time_limit_widened"
+series = "transfer_receipts"
+direction = "lower"
+delay = [0, 2]
+makes_sense = false
+reason = "Lost benefits lower the total paid."
+against = "SNAP is a small part of all benefits, and the time limit a small part of SNAP."
+others = "Social Security and Medicare rise every year."
+drafted = 2026-12-30
+
+[[links]]
+id = "time-limit-widened--medicaid-benefits"
+title = "Wider SNAP work time limits and Medicaid spending"
+events = "time_limit_widened"
+series = "medicaid_benefits"
+direction = "lower"
+delay = [0, 2]
+makes_sense = false
+reason = "People who leave SNAP may drop Medicaid too."
+against = "Those affected are adults who cost Medicaid little."
+others = "Medicaid spending moves with rule changes."
+drafted = 2026-12-30
+
+[[links]]
+id = "time-limit-widened--medicaid-enrollment"
+title = "Wider SNAP work time limits and Medicaid enrollment"
+events = "time_limit_widened"
+series = "medicaid_enrollment"
+direction = "lower"
+delay = [1, 6]
+makes_sense = true
+reason = "Many states use one application for both, so people who leave SNAP may lose Medicaid too."
+against = "The two programs have separate rules, and losing SNAP does not end Medicaid."
+others = "Pandemic protections ended in 2023, when the first changes began."
+drafted = 2026-12-30

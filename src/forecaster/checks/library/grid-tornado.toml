@@ -1,0 +1,131 @@
+# Every other series that this event is tested against. Written before testing any of them.
+
+[[links]]
+id = "tornado--initial-claims"
+title = "Large tornado outbreaks and unemployment claims"
+events = "tornado"
+series = "initial_claims"
+direction = "higher"
+delay = [1, 4]
+makes_sense = true
+reason = "Destroyed workplaces put people out of work at once."
+against = "A tornado's path is narrow, so few workplaces are hit even in a large outbreak."
+others = "Spring is when claims usually fall."
+drafted = 2026-12-30
+
+[[links]]
+id = "tornado--snap-households"
+title = "Large tornado outbreaks and SNAP households"
+events = "tornado"
+series = "snap_households"
+direction = "higher"
+delay = [0, 2]
+makes_sense = true
+reason = "The disaster food program can run after a large outbreak."
+against = "It covers only the counties hit and is approved for few outbreaks."
+others = "Other storms come in the same months."
+drafted = 2026-12-30
+
+[[links]]
+id = "tornado--unemployment-rate"
+title = "Large tornado outbreaks and the unemployment rate"
+events = "tornado"
+series = "unemployment_rate"
+direction = "higher"
+delay = [1, 3]
+makes_sense = false
+reason = "Destroyed workplaces put people out of work."
+against = "Too few jobs are lost to show in a state's rate."
+others = "Spring hiring lowers the rate."
+drafted = 2026-12-30
+
+[[links]]
+id = "tornado--employment"
+title = "Large tornado outbreaks and employment"
+events = "tornado"
+series = "employment"
+direction = "lower"
+delay = [1, 3]
+makes_sense = false
+reason = "Destroyed workplaces put people out of work."
+against = "Too few jobs are lost to show in a state's total."
+others = "Spring hiring raises employment."
+drafted = 2026-12-30
+
+[[links]]
+id = "tornado--food-prices"
+title = "Large tornado outbreaks and food prices"
+events = "tornado"
+series = "food_prices"
+direction = "higher"
+delay = [0, 2]
+makes_sense = false
+reason = "Damage to farms and shops can raise prices."
+against = "Prices are published only for four large regions, so a local shock is diluted."
+others = "National food prices rise for many other reasons."
+drafted = 2026-12-30
+
+[[links]]
+id = "tornado--rent-prices"
+title = "Large tornado outbreaks and rent prices"
+events = "tornado"
+series = "rent_prices"
+direction = "higher"
+delay = [1, 6]
+makes_sense = false
+reason = "Destroyed homes push people into rentals."
+against = "Prices are published only for four large regions, so a local shock is diluted."
+others = "Rents rise steadily everywhere."
+drafted = 2026-12-30
+
+[[links]]
+id = "tornado--energy-prices"
+title = "Large tornado outbreaks and energy prices"
+events = "tornado"
+series = "energy_prices"
+direction = "higher"
+delay = [0, 2]
+makes_sense = false
+reason = "Power lines are damaged."
+against = "Repairs do not change prices for months, if at all."
+others = "Energy prices usually rise in spring."
+drafted = 2026-12-30
+
+[[links]]
+id = "tornado--personal-income"
+title = "Large tornado outbreaks and personal income"
+events = "tornado"
+series = "personal_income"
+direction = "lower"
+delay = [0, 1]
+makes_sense = false
+reason = "Some people lose work."
+against = "Too few to show in a state's income."
+others = "Farm income moves in the same months."
+drafted = 2026-12-30
+
+[[links]]
+id = "tornado--transfer-receipts"
+title = "Large tornado outbreaks and government benefits paid"
+events = "tornado"
+series = "transfer_receipts"
+direction = "higher"
+delay = [0, 1]
+makes_sense = false
+reason = "Disaster aid counts as a benefit."
+against = "It is tiny next to Social Security and Medicare."
+others = "Other benefits rise steadily."
+drafted = 2026-12-30
+
+[[links]]
+id = "tornado--medicaid-enrollment"
+title = "Large tornado outbreaks and Medicaid enrollment"
+events = "tornado"
+series = "medicaid_enrollment"
+direction = "higher"
+delay = [1, 6]
+makes_sense = false
+reason = "People who lose income may qualify."
+against = "Too few people are affected."
+others = "Pandemic rules and their end dominate these figures."
+drafted = 2026-12-30
