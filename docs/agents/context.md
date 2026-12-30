@@ -22,6 +22,7 @@ Condensed map for agents. Code wins over this page; fix the page if they disagre
 | `method.py` | `prepare(table, frequency)`, `run(history, frequency, steps)` -> `Result(method, values, misses, tested)`, `METHODS`: tests simple methods on any series, picks one, gives an 80% range |
 | `own_data.py` | `read_table`, `columns`, `check` -> `Figures`, `forecast` -> `Version`, `to_file`, `from_file`: figures a person uploads; raises `Problem` with text to show. Never store, cache or log them (decision 0011) |
 | `own_events.py` | `Event`, `share`, `effects`, `forecast` -> `Outcome`: a person's own plans, measured from past ones of the same kind. `own_data` calls it and saves the result |
+| `assess.py` | `ask(send, plan, state, today, document)` -> `Assessment`, `request`, `facts`, `read_answer`, `read_document`: Claude's part of uploads (decision 0014). Never tell it a test result; tests use a stand-in `send` |
 | `causes.py` | `offered()`, `standing(values, series, dates)`, `adjust(history, frequency, chosen, values, public)` -> `Outcome(values, causes)`, `figures_for(observations, series, state)`: tests public series on uploaded figures, as published by each past date, and uses at most one. `own_events.forecast` calls it |
 | `season.py` | `factors(history, frequency)`, `carry_forward(history, ahead, frequency)`: usual swing, median of 5 years; `CYCLE`, `STEP` by frequency |
 | `backtest/any_series.py` | tries `method.run` on every local series |
@@ -67,7 +68,7 @@ Condensed map for agents. Code wins over this page; fix the page if they disagre
 
 Outside the package: `app/streamlit_app.py` (menu in `MENU`; Overview and Events pages), `app/library_view.py` (Series library page), `app/compare_view.py` (Compare page),
 `app/stories_view.py` (Stories page), `app/workspace_view.py` (Forecasts list, and one page per forecast at `/forecast?series=<id>`, which draws one of `app/forecasts_view.py`, `app/scenarios_view.py`, `app/backtest_view.py` or `app/versions_view.py`),
-`app/upload_view.py` (Your own numbers page, session only), `app/suggestions_view.py` (Data suggestions page), `app/series_look.py` (colors and icons), `app/how_it_works.py` (plain-language page; update it when the logic changes),
+`app/upload_view.py` (Your own numbers page, session only), `app/assess_view.py` (its Claude part, with the limits on use), `app/suggestions_view.py` (Data suggestions page), `app/series_look.py` (colors and icons), `app/how_it_works.py` (plain-language page; update it when the logic changes),
 `app/export_backtest.py` (writes `app/backtest/*.csv`), `.github/workflows/{tests,weekly-load}.yml`.
 
 ## Data shapes

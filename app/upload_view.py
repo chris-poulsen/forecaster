@@ -9,6 +9,7 @@ import re
 from collections.abc import Callable
 from datetime import UTC, date, datetime
 
+import assess_view
 import pandas as pd
 import plotly.graph_objects as go
 import streamlit as st
@@ -52,7 +53,7 @@ def refresh_plans() -> None:
 
 
 def start_over() -> None:
-    for key in (PLAN, EXAMPLE):
+    for key in (PLAN, EXAMPLE, assess_view.ANSWER):
         st.session_state.pop(key, None)
     next_turn()
     refresh_plans()
@@ -250,6 +251,20 @@ def show_causes(version: Version) -> None:
         st.markdown(f"- **{CATALOGUE[cause.series].title}:** {cause.describe()}")
 
 
+def try_causes(plan: Plan, read: Callable, state: str | None, series: list[str]) -> None:
+    """Test public series and forecast again."""
+    last = plan.versions[-1]
+    try:
+        with st.spinner("Testing public data on your past figures"):
+            public = public_figures(read, state, series)
+            st.session_state[PLAN] = own_data.replan(plan, last.events, today(), state, public)
+    except Problem as reason:
+        st.warning(str(reason))
+        return
+    refresh_plans()
+    st.rerun()
+
+
 def choose_causes(plan: Plan, read: Callable, hidden: frozenset[str]) -> None:
     """Pick public series to test against these figures, and forecast again."""
     last, offered = plan.versions[-1], causes.offered(hidden)
@@ -282,15 +297,26 @@ def choose_causes(plan: Plan, read: Callable, hidden: frozenset[str]) -> None:
     if series and not state:
         st.warning("Choose your state first.")
         return
-    try:
-        with st.spinner("Testing public data on your past figures"):
-            public = public_figures(read, state, series)
-            st.session_state[PLAN] = own_data.replan(plan, last.events, today(), state, public)
-    except Problem as reason:
-        st.warning(str(reason))
-        return
-    refresh_plans()
-    st.rerun()
+    try_causes(plan, read, state, series)
+
+
+def assess_figures(
+    plan: Plan, read: Callable, hidden: frozenset[str], claude: assess_view.Claude
+) -> None:
+    st.subheader("Ask Claude")
+    st.markdown(
+        "Claude can look for odd figures, read your plans from a flyer, and suggest which public "
+        "data is worth testing. It does not make the forecast."
+    )
+    turn = st.session_state.get(EDITS, 0)
+    assess_view.ask(plan, claude, today(), turn, hidden)
+    if assess_view.ANSWER in st.session_state:
+        assess_view.show_answer(
+            plan,
+            turn,
+            lambda state, series: try_causes(plan, read, state, series),
+            lambda table: use_plans(plan, table, read),
+        )
 
 
 def edit_plans(plan: Plan, read: Callable) -> None:
@@ -423,20 +449,28 @@ def show_plan(plan: Plan) -> None:
     )
 
 
-def show(read: Callable, hidden: frozenset[str] = frozenset()) -> None:
+def show(
+    read: Callable,
+    hidden: frozenset[str] = frozenset(),
+    claude: assess_view.Claude | None = None,
+) -> None:
     """Draw the page. ``read`` returns public series by name, in the shared format.
 
-    ``hidden`` holds the series nobody has approved yet.
+    ``hidden`` holds the series nobody has approved yet. Without ``claude`` everything but the
+    assessment works.
     """
     st.title("Your own numbers")
     st.caption("Forecast something you count, such as meals served each week")
     st.info(
         "Upload totals only, never records about people. Your file is read on the app's server "
-        "and held in memory while this page is open. We do not store it or send it to anyone."
+        "and held in memory while this page is open. We do not store it"
+        + (", and send it to Claude only if you ask." if claude else " or send it to anyone.")
     )
     plan = st.session_state.get(PLAN)
     if plan:
         show_plan(plan)
+        if claude:
+            assess_figures(plan, read, hidden, claude)
         edit_plans(plan, read)
         choose_causes(plan, read, hidden)
         if st.session_state.get(EXAMPLE):

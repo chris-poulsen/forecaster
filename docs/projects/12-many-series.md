@@ -52,6 +52,11 @@ A person picks a state and public series, and each is tested on their past
 a year earlier found few of the made-up links. Its recent change in growth found more. The test is
 strict on purpose: it seldom uses a series that does not matter, and it misses most real links.
 
+**29 December 2026, Claude's assessment ([#81](https://github.com/chris-poulsen/forecaster/issues/81)).**
+A person can ask Claude to look over their figures, read plans from a flyer and suggest public series
+to test ([decision 14](../decisions/0014-claude-suggests-tests-decide.md)). It has been tested only
+with a stand-in, because no API key was available.
+
 The first weekly load after the library change failed: the series catalogue had gained two fields
 that its stored table lacked ([#64](https://github.com/chris-poulsen/forecaster/issues/64)). Each
 file's header is now checked before anything is replaced.
@@ -66,6 +71,6 @@ file's header is now checked before anything is replaced.
 | Upload your numbers, without accounts | Built, tried only on made-up figures |
 | List your plans, measured from past ones | Built, tried only on made-up figures |
 | Test public series against your numbers | Built, tried on made-up figures and state SNAP figures |
-| Read plans from flyers and documents | Not started |
-| AI suggests causes to test | Public sources to add are [suggested for approval](13-suggested-sources.md). Testing them is not started |
+| Claude looks over the figures, reads plans and suggests causes to test | Built, not yet tried with the real service |
+| Claude asks about gaps and explains the forecast | Not started |
 | News events | Not started |

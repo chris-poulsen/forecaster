@@ -24,6 +24,7 @@ import fresh  # noqa: E402
 # This has to run before the imports below.
 fresh.forget_changed_code([ROOT / "app", ROOT / "src"])
 
+import assess_view  # noqa: E402
 import compare_view  # noqa: E402
 import forecasts_view  # noqa: E402
 import how_it_works  # noqa: E402
@@ -562,8 +563,21 @@ def suggestions_page() -> None:
     suggestions_view.show(source_store(), hidden_series.clear)
 
 
+@st.cache_resource
+def claude() -> assess_view.Claude | None:
+    """Return a way to ask Claude, or None without a key. It is shared, to limit use by day."""
+    try:
+        key = st.secrets["ANTHROPIC_API_KEY"]
+    except (FileNotFoundError, KeyError):
+        return None
+    from anthropic import Anthropic
+
+    client = Anthropic(api_key=key, timeout=240, max_retries=1)
+    return assess_view.Claude(client.beta.messages.create)
+
+
 def own_numbers_page() -> None:
-    upload_view.show(read_observations, hidden_series())
+    upload_view.show(read_observations, hidden_series(), claude())
 
 
 def compare_page(state: str) -> None:
