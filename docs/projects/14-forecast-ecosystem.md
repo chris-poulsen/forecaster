@@ -43,6 +43,17 @@ have a reason, and the weekly load tests them. Of the 36 that could be tested lo
 shutdowns and claims passed. Tornadoes and claims came closest, failing only on consistency. The 30 pairs
 for jobs and prices wait for the first load.
 
+**30 December 2026, links between series
+([#93](https://github.com/chris-poulsen/forecaster/issues/93)).** Fourteen links were written with their
+reasons before any was tested. Local figures allow four. None improved a forecast, and none did even when
+the driver's future was known. SNAP and Medicaid enrollment have too few years together. Claims cut
+the miss for SNAP a little on dates up to 2019 (5.00% to 4.94%) and raised it since. An
+[earlier backtest](07-forecast-snap.md) also found that claims helped until 2019 and not after. Whether
+the 2025 SNAP law reaches food prices or employment waits for the weekly load, which has those figures.
+
+While building it, two faults were fixed before the affected links had been scored: a slow driver could
+have taught the link from figures not yet out, and one slower than the link's delay was skipped.
+
 ## Where it stands
 
 | Step | State |
@@ -51,6 +62,6 @@ for jobs and prices wait for the first load.
 | A base forecast for every series | Built. Prices and employment are first tested by the weekly load |
 | The assumptions list | Built, with two proposals waiting for a decision |
 | Event checks and scorecards | Built. No forecast uses a result yet |
-| Links between series | Next |
+| Links between series | Test built. No link has helped so far, and ten wait for the weekly load |
 | Private copies for users | Not started |
 | Research agent | Later phase |

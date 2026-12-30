@@ -11,9 +11,10 @@ Condensed map for agents. Code wins over this page; fix the page if they disagre
 - Real but not good enough to use: monthly SNAP backtest. "No change" beats every model since 2020.
 - Absent: market connectors, scheduled scenario suggestions, forecast scores, drivers in the base case, news, a forecast's own approval of the stories it uses.
 - Stories (decision 0006): four, approved 27 December 2026. AI drafts; approvals live in the `story_approvals` table, not in Git. No live forecast reads stories. Tested in `backtest/stories.py`: phases made SNAP forecasts worse.
-- Agreed but not built (decisions 0015 to 0017, `docs/forecast-ecosystem.md`): using an event that passed its checks in a forecast, scoring assumptions on their review date, links between series. The research agent is a later phase; the page lists what must be left ready for it.
+- Agreed but not built (decisions 0015 to 0017, `docs/forecast-ecosystem.md`): using an event that passed its checks in a forecast, scoring assumptions on their review date, using a link between series in a forecast. The research agent is a later phase; the page lists what must be left ready for it.
 - Assumptions (decisions 0015 and 0017): two proposed, for Medicaid and SNAP. Approvals live in `assumption_decisions`, not in Git. Counts and amounts by state only.
 - Event checks: 66 pairs of 6 kinds of event and 11 series, scored by the weekly load into `event_scorecards` and shown on **Event checks**. 36 tested locally, one passed (shutdowns and claims around Washington, DC). No forecast uses them.
+- Links between series: 14 with reasons, scored by the weekly load into `series_links` and shown on **Series links**. Four tested locally, none helped. No forecast uses them.
 - Scenarios (decision 0008): five AI-drafted what-ifs (three SNAP, two unemployment). Past figures set the size, never AI. Answers live in the `scenario_answers` table. Not related to the synthetic `impact/scenario.py`.
 - Progress and next steps: `docs/projects/README.md`.
 
@@ -44,6 +45,7 @@ Condensed map for agents. Code wins over this page; fix the page if they disagre
 | `forecasts/base.py` | `update(store, outcomes, read_at, run_by, target, approved)`, `reapply(store, outcomes, run_by, target, approved)` (same figures, new approvals), `saved_values(store, forecast)` -> with, without, case; `python -m forecaster.forecasts` |
 | `assumptions/` | `load_all()`, `current(assumption, added)` -> answers, `active(assumptions, added, decisions, series, as_of)` -> `Approved`, `apply(chosen, values, outcomes, data_to)`, `status`, `overlapped`; `FileStore`, `TableStore`; one TOML file per proposal in `library/` |
 | `checks/` | `load_all()` -> `Link`s, `find(declarations)` -> `Case`s, `run(link, history, frequency, cases, lag_days, as_of)` -> `Scorecard`, `grid.score_all(read, declarations, failed)`, `one_off.needs()`, `made_up.rates()` |
+| `links/` | `load_all()` -> `Link`s, `overlaps()`, `replay(history, frequency)` once per follower, `run(link, replay, driver, follower_lag, driver_lag)` -> `Score`, `by_date()`, `score_all(read, failed)`, `made_up.rates()` |
 | `scenarios/scenario.py` | `Scenario`, `load_all()`, `effect(scenario, outcomes, data_to)`, `apply(scenario, base, outcomes, data_to, starts, strength)`; one TOML file per scenario in `scenarios/library/` |
 | `scenarios/answers.py` | `plan`, `put_away`, `is_waiting`, `carry_over(store, forecast, scenarios, outcomes)` (run by the load); answers go through `store.add_answer` |
 | `events/similarity.py` | `find_similar(target, candidates, limit)`; `SEVERITY_SCALE`, `OTHER_REGION_WEIGHT` |

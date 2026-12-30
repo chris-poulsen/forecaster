@@ -281,6 +281,37 @@ A link says that one series drives another, with a direction, a delay and a size
 The first test is the 2025 SNAP law: from the law, to SNAP households, to one series that SNAP could
 affect.
 
+### How the test is built
+
+`links/library.toml` holds 14 links and 6 banned pairs. Every reason was committed before any test. The
+weekly load scores the links and saves them in `series_links`. The app keeps an older copy in `app/links/`.
+
+- On each past date the follower is forecast by the usual method, choosing it from what was known then.
+- The link asks how far the driver has moved since the time that the follower's latest figure reflects. The
+  usual season is taken out. Each percent moves the forecast by a size learned from earlier dates.
+- Learning waits until both figures would have been published. A driver that is not out yet counts as no
+  news.
+- Three average misses over the next year are compared: without the link, with it, and **knowing** the
+  driver's later figures. The last is the most that a good driver forecast, or a law that sets its path,
+  could give.
+- **Helps** needs the miss to fall by more than 5%, and to fall in each of three stretches of time.
+  **Explains** means that only the "knowing" version does. **Short** means fewer than five years of dates.
+- Dates that touch March 2020 to September 2021 are left out, as in the event checks.
+- The later figures are the revised ones, so real results would be a little worse.
+
+Made-up series, 200 trials each, eight areas, with a follower published 90 days after the driver:
+
+| Years of figures | Real size | Said to help | Said only to explain |
+| --- | --- | --- | --- |
+| 20 | 0 | 0% | 0.0% |
+| 20 | 0.5 | 45% | 6.5% |
+| 20 | 1 | 91% | 1.5% |
+| 35 | 0 | 0% | 0.0% |
+| 35 | 0.5 | 61% | 8.5% |
+| 35 | 1 | 100% | 0.0% |
+
+Not built: using a link in a forecast, chains and their ranges. They wait for a link that helps or explains.
+
 ## 5. A user's private forecast
 
 - **Assess with Claude** and uploads stay private to the user

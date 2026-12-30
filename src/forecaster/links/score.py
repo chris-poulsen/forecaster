@@ -30,6 +30,8 @@ FEWEST_YEARS = 5
 """Years of past dates that a link must be scored on."""
 LEARN_YEARS = 3
 """Years of earlier dates needed before a size is learned."""
+LAW = pd.Timestamp("2025-07-01")
+"""The month that the 2025 SNAP law was signed."""
 HELPS, EXPLAINS, NO, SHORT = "helps", "explains", "no", "short"
 
 
@@ -45,6 +47,10 @@ class Score:
     """Percent that the follower moves, for each percent that the driver does. Learned from every
     date, for use from now on."""
     dates: int = 0
+    law_dates: int = 0
+    law_without: float = np.nan
+    law_knowing: float = np.nan
+    """Average misses of forecasts made since the 2025 SNAP law."""
     since: pd.Timestamp | None = None
     until: pd.Timestamp | None = None
 
@@ -85,7 +91,7 @@ def _steady(driver: pd.DataFrame, last: int, frequency: str) -> np.ndarray:
     return logs - np.log(swing.reindex(where)).to_numpy()
 
 
-def _learn(misses: np.ndarray, moves: np.ndarray, sign: int) -> float:
+def _learn(misses: np.ndarray, moves: np.ndarray, sign: int, cycle: int) -> float:
     """Return the size of the link, never in the direction that was not expected."""
     there = np.isfinite(misses) & np.isfinite(moves)
     if not there.any():
@@ -93,7 +99,7 @@ def _learn(misses: np.ndarray, moves: np.ndarray, sign: int) -> float:
     m, d = misses[there], moves[there]
     # Areas and nearby dates move together, so the many rows hold far fewer lessons. This adds
     # doubt as if there were one lesson a year, and pulls an unsure size towards none.
-    size = (m * d).sum() / ((d**2).sum() * (1 + 1 / max(misses.shape[0] / 12, 1)))
+    size = (m * d).sum() / ((d**2).sum() * (1 + 1 / max(misses.shape[0] / cycle, 1)))
     return float(max(size * sign, 0) * sign)
 
 
@@ -136,6 +142,70 @@ def replay(history: pd.DataFrame, frequency: str) -> Replay:
     return Replay(history, frequency, origins, chosen)
 
 
+def by_date(
+    link: Link,
+    follower: Replay,
+    driver: pd.DataFrame,
+    follower_lag: int,
+    driver_lag: int,
+) -> tuple[pd.DataFrame, float]:
+    """Return the three average misses on each past date, and the size learned from all of them."""
+    index, frequency, origins = follower.history.index, follower.frequency, follower.origins
+    steps, cycle = STEPS[frequency], season.CYCLE[frequency]
+    step = pd.tseries.frequencies.to_offset(season.STEP[frequency])
+    areas = [area for area in follower.history.columns if area in driver.columns]
+    table = pd.DataFrame(columns=["without", "with_it", "knowing"], dtype=float)
+    if not areas or not len(origins):
+        return table, np.nan
+    misses = follower.misses[:, :, [follower.history.columns.get_loc(area) for area in areas]]
+    known, later = np.full(misses.shape, np.nan), np.full(misses.shape, np.nan)
+    # The driver's last row out by each date, and the row that each forecast step needs.
+    latest = np.full(len(origins), -1)
+    needs = np.full((len(origins), steps), len(driver))
+    ends = driver.index + step + pd.Timedelta(days=driver_lag)
+    off = [pd.Timestamp(day) for day in DISRUPTED]
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore", RuntimeWarning)
+        for row, origin in enumerate(origins):
+            made = index[origin] + step + pd.Timedelta(days=follower_lag)
+            latest[row] = last = int(ends.searchsorted(made, side="right")) - 1
+            here = driver.index.get_indexer([index[origin]])[0]
+            if here < 0:
+                here = len(driver) if index[origin] > driver.index[-1] else -1
+            first = here - link.delay
+            if last < 0 or not 0 <= first < len(driver):
+                continue
+            level = _steady(driver[areas], last, frequency)
+            for ahead in range(steps):
+                needs[row, ahead] = at = first + ahead + 1
+                begins = index[origin] - link.delay * step
+                finish = index[origin] + (ahead + 1) * step
+                if begins <= off[1] and finish >= off[0]:
+                    continue
+                # Nothing is known yet if the driver has not even reached the starting row.
+                known[row, ahead] = level[min(at, last)] - level[min(first, last)]
+                if at < len(level):
+                    later[row, ahead] = level[at] - level[first]
+        there = np.isfinite(misses) & np.isfinite(known) & np.isfinite(later)
+        misses = np.where(there, misses, np.nan)
+        usable = np.flatnonzero(there.any(axis=(1, 2)))
+        ahead = np.arange(1, steps + 1)
+        for row in usable:
+            # A lesson needs both the follower's figure and the driver's to be out by then.
+            arrived = (origins[:row, None] + ahead <= origins[row]) & (needs[:row] <= latest[row])
+            seen = np.where(arrived[:, :, None], misses[:row], np.nan)
+            lessons = np.flatnonzero(np.isfinite(seen).any(axis=(1, 2)))
+            if not len(lessons) or np.ptp(origins[lessons]) < LEARN_YEARS * cycle:
+                continue
+            size = _learn(seen[lessons], later[lessons], link.sign, cycle)
+            table.loc[index[origins[row]]] = [
+                np.nanmean(np.abs(misses[row] - share))
+                for share in (0, size * known[row], size * later[row])
+            ]
+        size = _learn(misses[usable], later[usable], link.sign, cycle)
+    return table, size
+
+
 def run(
     link: Link,
     follower: Replay,
@@ -147,73 +217,27 @@ def run(
 
     The lags are days from the end of a period to its publication.
     """
-    index, frequency, origins = follower.history.index, follower.frequency, follower.origins
-    steps, cycle = STEPS[frequency], season.CYCLE[frequency]
-    step = pd.tseries.frequencies.to_offset(season.STEP[frequency])
-    areas = [area for area in follower.history.columns if area in driver.columns]
-    if not areas or not len(origins):
-        return Score(link, SHORT)
-    misses = follower.misses[:, :, [follower.history.columns.get_loc(area) for area in areas]]
-    known, later = np.full(misses.shape, np.nan), np.full(misses.shape, np.nan)
-    ends = driver.index + step + pd.Timedelta(days=driver_lag)
-    off = [pd.Timestamp(day) for day in DISRUPTED]
-    with warnings.catch_warnings():
-        warnings.simplefilter("ignore", RuntimeWarning)
-        for row, origin in enumerate(origins):
-            made = index[origin] + step + pd.Timedelta(days=follower_lag)
-            last = int(ends.searchsorted(made, side="right")) - 1
-            here = driver.index.get_indexer([index[origin]])[0]
-            if here < 0:
-                here = len(driver) if index[origin] > driver.index[-1] else -1
-            first = here - link.delay
-            if last < first or first < 0:
-                continue
-            level = _steady(driver[areas], last, frequency)
-            for ahead in range(steps):
-                at = first + ahead + 1
-                begins = index[origin] - link.delay * step
-                finish = index[origin] + (ahead + 1) * step
-                if begins <= off[1] and finish >= off[0]:
-                    misses[row, ahead] = np.nan
-                    continue
-                known[row, ahead] = level[min(at, last)] - level[first]
-                if at < len(level):
-                    later[row, ahead] = level[at] - level[first]
-        there = np.isfinite(misses) & np.isfinite(known) & np.isfinite(later)
-        misses = np.where(there, misses, np.nan)
-        usable = np.flatnonzero(there.any(axis=(1, 2)))
-        without, with_it, knowing, scored = [], [], [], []
-        ahead = np.arange(1, steps + 1)
-        for row in usable:
-            arrived = origins[:row, None] + ahead <= origins[row]
-            seen = np.where(arrived[:, :, None], misses[:row], np.nan)
-            lessons = np.flatnonzero(np.isfinite(seen).any(axis=(1, 2)))
-            if (
-                len(lessons) == 0
-                or origins[lessons[-1]] - origins[lessons[0]] < LEARN_YEARS * cycle
-            ):
-                continue
-            size = _learn(seen[lessons], later[lessons], link.sign)
-            without.append(np.nanmean(np.abs(misses[row])))
-            with_it.append(np.nanmean(np.abs(misses[row] - size * known[row])))
-            knowing.append(np.nanmean(np.abs(misses[row] - size * later[row])))
-            scored.append(origins[row])
-        if not scored or len(set(np.asarray(scored) // cycle)) < FEWEST_YEARS:
-            return Score(link, SHORT, dates=len(scored))
-        without, with_it, knowing = map(np.array, (without, with_it, knowing))
-        verdict = NO
-        if _clear(without, with_it):
-            verdict = HELPS
-        elif _clear(without, knowing):
-            verdict = EXPLAINS
-        return Score(
-            link,
-            verdict,
-            float(without.mean()),
-            float(with_it.mean()),
-            float(knowing.mean()),
-            _learn(misses[usable], later[usable], link.sign),
-            len(scored),
-            index[scored[0]],
-            index[scored[-1]],
-        )
+    table, size = by_date(link, follower, driver, follower_lag, driver_lag)
+    cycle = season.CYCLE[follower.frequency]
+    years = {follower.history.index.get_loc(day) // cycle for day in table.index}
+    if len(years) < FEWEST_YEARS:
+        return Score(link, SHORT, dates=len(table))
+    without = table["without"].to_numpy()
+    verdict = NO
+    if _clear(without, table["with_it"].to_numpy()):
+        verdict = HELPS
+    elif _clear(without, table["knowing"].to_numpy()):
+        verdict = EXPLAINS
+    average, law = table.mean(), table[table.index >= LAW]
+    return Score(
+        link,
+        verdict,
+        *(float(average[name]) for name in ("without", "with_it", "knowing")),
+        size=size,
+        dates=len(table),
+        law_dates=len(law),
+        law_without=float(law["without"].mean()),
+        law_knowing=float(law["knowing"].mean()),
+        since=table.index[0],
+        until=table.index[-1],
+    )

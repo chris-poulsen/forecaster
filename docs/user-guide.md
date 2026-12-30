@@ -68,6 +68,7 @@ happen next. The state you pick stays selected as you move between pages.
 | Forecasts | See the base forecast of every weekly, monthly or quarterly series with its latest figure, find one by name, topic or ID, and open its page |
 | Assumptions | See the events that could change a base forecast, with their size, sources, and the case for and against. Approve, decline or withdraw one, or correct an answer. Approving makes a new version of the forecast |
 | Event checks | See whether a kind of event, such as a hurricane, really moves a series. Each has a scorecard of eight checks and says who decided each one. Rare events show what they need before approval |
+| Series links | See whether one series helps to forecast another, such as unemployment claims and SNAP, and whether the 2025 SNAP law shows up in other series |
 | Your own numbers | Upload totals you count, such as meals served, and get a forecast. Nothing is stored ([how](#using-your-own-data)) |
 | How it works | Read how a forecast is made, with diagrams |
 

@@ -21,6 +21,7 @@ and Medicaid) and writes these tables in `workspace.forecaster`:
 | `source_approvals` | decision about a suggested data source. Written by the app and never rebuilt |
 | `assumption_decisions`, `assumption_answers` | approvals of assumptions, and answers people add to their questions. Written by the app and never rebuilt |
 | `event_scorecards` | the result of every event check, one row per pair, as JSON. Rebuilt by each load, after the forecasts |
+| `series_links` | the test of every link between two series, one row per link, as JSON. Rebuilt by each load |
 | `observations` | series, region and period, for every series in `series` |
 | `forecast_versions`, `forecast_cases`, `forecast_values`, `scenario_answers` | saved forecasts, and answers to suggested scenarios. Added to, never rebuilt ([saved forecasts](forecasts.md)) |
 
