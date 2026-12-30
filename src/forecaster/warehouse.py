@@ -16,7 +16,7 @@ from pathlib import Path
 
 import pandas as pd
 
-from forecaster import assumptions, scenarios, suggestions
+from forecaster import assumptions, links, scenarios, suggestions
 from forecaster.checks import grid
 from forecaster.events import fema, policy, rules
 from forecaster.forecasts import base
@@ -383,6 +383,32 @@ def event_scorecards(connection, folder: Path) -> tuple[Table, list[str]]:
     return Table("event_scorecards", path, columns, len(cards)), failed
 
 
+def series_links(connection, folder: Path) -> tuple[Table, list[str]]:
+    """Test every link between two stored series.
+
+    Returns the table to load and a line about each link that could not be tested.
+    """
+    failed: list[str] = []
+    scores = links.score_all(
+        lambda series: stored_history(connection, TARGETS[series]),
+        lambda link, error: failed.append(f"link {link}: {error}"),
+    )
+    path = folder / "series_links.csv"
+    links.as_table(scores).to_csv(path, index=False)
+    helped = sum(score.verdict == links.HELPS for score in scores)
+    report(f"Links between series: {len(scores)} tested, {helped} improved a forecast")
+    for score in scores:
+        report(
+            f"  {score.link.title}: {score.verdict}. Average miss {score.without:.2%} without, "
+            f"{score.with_it:.2%} with, {score.knowing:.2%} knowing the driver, "
+            f"{score.dates} dates. Since the SNAP law: {score.law_without:.2%} without, "
+            f"{score.law_knowing:.2%} knowing the driver, {score.law_dates} dates"
+        )
+    return Table(
+        "series_links", path, "link STRING, run_on DATE, score STRING", len(scores)
+    ), failed
+
+
 def hostname(value: str) -> str:
     """Accept a server hostname with or without ``https://`` and a trailing slash."""
     return value.strip().removeprefix("https://").strip("/")
@@ -442,6 +468,13 @@ def main() -> None:
                     load(cursor, [scorecards])
             except Exception as error:
                 unsaved.append(f"event checks: {error}")
+            try:
+                linked, untested = series_links(connection, Path(folder))
+                unsaved += untested
+                with connection.cursor() as cursor:
+                    load(cursor, [linked])
+            except Exception as error:
+                unsaved.append(f"links between series: {error}")
     for name, reason in collected.skipped.items():
         report(f"Skipped {name}: {reason}")
     problems = [f"{name}: {reason}" for name, reason in collected.failed.items()]

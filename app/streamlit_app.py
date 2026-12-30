@@ -31,6 +31,7 @@ import compare_view  # noqa: E402
 import forecasts_view  # noqa: E402
 import how_it_works  # noqa: E402
 import library_view  # noqa: E402
+import links_view  # noqa: E402
 import series_look  # noqa: E402
 import stories_view  # noqa: E402
 import suggestions_view  # noqa: E402
@@ -627,6 +628,31 @@ def checks_page() -> None:
     checks_view.show(cards, assumption_store(), LINKS["assumptions"])
 
 
+@st.cache_data(ttl=6 * 3600, show_spinner=False)
+def stored_links() -> pd.DataFrame:
+    """Return the link results from the last weekly load. Raises if there are none yet."""
+    with connect(databricks_settings()) as connection, connection.cursor() as cursor:
+        cursor.execute(f"SELECT link, run_on, score FROM {warehouse.SCHEMA}.series_links")
+        return pd.DataFrame(
+            [list(row) for row in cursor.fetchall()], columns=["link", "run_on", "score"]
+        )
+
+
+def links_page() -> None:
+    found = None
+    if databricks_settings():
+        try:
+            found = stored_links()
+        except Exception:
+            # The table does not exist until the first weekly load after it was added.
+            logging.exception("Could not load the links between series")
+            st.info(
+                "The latest results are not loaded yet, so these are older ones that cover fewer "
+                "series. The weekly data load adds the rest."
+            )
+    links_view.show(found)
+
+
 def forecast_page(state: str) -> None:
     loaded = load_or_explain()
     if loaded is None:
@@ -714,6 +740,7 @@ MENU = {
         Page("Forecast", "forecast", forecast_page, in_menu=False),
         Page("Assumptions", "assumptions", assumptions_page),
         Page("Event checks", "event-checks", checks_page, by_state=False),
+        Page("Series links", "series-links", links_page, by_state=False),
         Page("Your own numbers", "own-numbers", own_numbers_page, by_state=False),
         Page("How it works", "how-it-works", how_it_works_page, by_state=False),
     ],

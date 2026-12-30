@@ -222,6 +222,25 @@ def test_the_log_describes_each_series(capsys):
     assert expected in capsys.readouterr().out
 
 
+def test_links_are_saved_even_if_one_series_cannot_be_read(tmp_path, monkeypatch):
+    def stored(connection, target):
+        if target.series == "food_prices":
+            raise ValueError("no table")
+        days = pd.date_range("2000-01-01", periods=120, freq="MS").date
+        filled = {"snap_households", "employment"}
+        return pd.DataFrame(
+            [("LA", day, 100.0 + n) for n, day in enumerate(days) if target.series in filled],
+            columns=["region", "month", "value"],
+        )
+
+    monkeypatch.setattr(warehouse, "stored_history", stored)
+    table, failed = warehouse.series_links(None, tmp_path)
+
+    warehouse.check_header(table)
+    assert "link snap_households--food_prices: no table" in failed
+    assert table.rows == len(pd.read_csv(table.file)) == 1
+
+
 def test_event_scorecards_are_saved_even_if_one_series_cannot_be_read(tmp_path, monkeypatch):
     row = ["LA", "9", "DR", "2005-08-29", "Hurricane", "2005-08-29", "1", "Statewide"]
     declared = pd.DataFrame([row], columns=fema.COLUMNS)

@@ -1,0 +1,163 @@
+# Links between series: a driver, the series it moves, which way and how soon.
+# Every reason is written and committed before the link is tested.
+# "with" means that both move the same way, and "against" that they move in opposite ways.
+# The delay is in periods of the follower: months, or quarters for a quarterly one.
+
+[[links]]
+driver = "initial_claims"
+follower = "unemployment_rate"
+direction = "with"
+delay = 0
+makes_sense = true
+reason = "People who lose a job file a claim in the same weeks that they start to count as unemployed. Claims are published about a month sooner."
+against = "Many unemployed people never file, and how fast people find new jobs matters as much as how many lose one."
+
+[[links]]
+driver = "initial_claims"
+follower = "employment"
+direction = "against"
+delay = 0
+makes_sense = true
+reason = "Each lost job lowers the number of people working."
+against = "Hiring moves employment as much as layoffs do, and claims say nothing about hiring."
+
+[[links]]
+driver = "unemployment_rate"
+follower = "snap_households"
+direction = "with"
+delay = 2
+makes_sense = true
+reason = "Families turn to food benefits once savings and unemployment pay run low, usually some months after losing a job."
+against = "Rule changes have moved SNAP more than the job market has since 2020."
+
+[[links]]
+driver = "initial_claims"
+follower = "snap_households"
+direction = "with"
+delay = 3
+makes_sense = true
+reason = "New job losses lead to more applications for food benefits a few months later."
+against = "Rule changes have moved SNAP more than the job market has since 2020, and most claims end in a new job."
+seen = "An earlier test in this project found that claims helped to forecast SNAP before 2020, and not after."
+
+[[links]]
+driver = "unemployment_rate"
+follower = "medicaid_enrollment"
+direction = "with"
+delay = 3
+makes_sense = true
+reason = "People who lose a job often lose their health insurance with it, and some then qualify."
+against = "Pandemic rules kept people enrolled whatever happened to jobs, and these figures start only in 2017."
+
+[[links]]
+driver = "snap_households"
+follower = "medicaid_enrollment"
+direction = "with"
+delay = 1
+makes_sense = true
+reason = "Many states use one application and one office for both, so people who join or leave SNAP often do the same with Medicaid."
+against = "Each program has its own rules, and losing SNAP does not end Medicaid."
+
+[[links]]
+driver = "snap_households"
+follower = "food_prices"
+direction = "with"
+delay = 1
+makes_sense = true
+reason = "SNAP pays for a noticeable share of groceries, so fewer households mean less demand."
+against = "Most food prices are set nationally by farm, energy and labor costs."
+
+[[links]]
+driver = "snap_households"
+follower = "employment"
+direction = "against"
+delay = 3
+makes_sense = true
+reason = "Work rules are meant to push people from benefits into jobs, and people who find work leave SNAP."
+against = "Studies of work rules found little effect on work, and a weak job market raises SNAP rather than the other way around."
+
+[[links]]
+driver = "medicaid_enrollment"
+follower = "medicaid_benefits"
+direction = "with"
+delay = 0
+makes_sense = true
+reason = "More people enrolled means more care paid for."
+against = "People who come and go are often healthy, and most spending is on older and disabled people."
+
+[[links]]
+driver = "initial_claims"
+follower = "transfer_receipts"
+direction = "with"
+delay = 0
+makes_sense = true
+reason = "More claims mean more unemployment pay, which counts as a benefit."
+against = "Unemployment pay is a small part of all benefits outside a deep recession."
+
+[[links]]
+driver = "unemployment_rate"
+follower = "personal_income"
+direction = "against"
+delay = 0
+makes_sense = true
+reason = "Fewer people working means less pay."
+against = "Benefits rise when jobs are lost, and wages of those still working keep growing."
+
+[[links]]
+driver = "energy_prices"
+follower = "food_prices"
+direction = "with"
+delay = 3
+makes_sense = true
+reason = "Fuel and power are used to grow, process and deliver food, so their cost reaches shops after some months."
+against = "Energy is a small part of the price of food in a shop, and energy prices often reverse first."
+
+[[links]]
+driver = "rent_prices"
+follower = "snap_households"
+direction = "with"
+delay = 3
+makes_sense = false
+reason = "Higher rent leaves less money for food."
+against = "Rent rises almost every month whatever SNAP does, and income rules decide who qualifies far more than rent does."
+
+[[links]]
+driver = "energy_prices"
+follower = "medicaid_enrollment"
+direction = "with"
+delay = 3
+makes_sense = false
+reason = "Higher bills could strain family budgets."
+against = "Bills play no part in who qualifies for Medicaid."
+
+# Pairs that must not be linked, because one contains the other.
+
+[[overlaps]]
+driver = "snap_households"
+follower = "transfer_receipts"
+why = "Government benefits paid include SNAP benefits, so SNAP would partly explain itself."
+
+[[overlaps]]
+driver = "snap_households"
+follower = "personal_income"
+why = "Personal income includes SNAP benefits."
+
+[[overlaps]]
+driver = "medicaid_benefits"
+follower = "transfer_receipts"
+why = "Government benefits paid include Medicaid."
+
+[[overlaps]]
+driver = "medicaid_benefits"
+follower = "personal_income"
+why = "Personal income includes Medicaid."
+
+[[overlaps]]
+driver = "transfer_receipts"
+follower = "personal_income"
+why = "Personal income includes government benefits."
+
+[[overlaps]]
+driver = "unemployment_rate"
+follower = "employment"
+why = "The unemployment rate is worked out from the number of people employed."

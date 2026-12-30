@@ -7,6 +7,7 @@ page in the same pull request. The data table and the numbers in the text are re
 from html import escape
 
 import checks_view
+import links_view
 import pandas as pd
 import streamlit as st
 
@@ -14,6 +15,7 @@ from forecaster.backtest.monthly import MONTHS_AHEAD, RECENT
 from forecaster.backtest.snap import MODELS, PERIODS
 from forecaster.checks import CHECKS
 from forecaster.checks.score import CHANCE, CONSISTENT, FEWEST, KNOWN
+from forecaster.links.score import GAIN, PARTS
 from forecaster.method import METHODS, MOST_TESTS
 from forecaster.series import CATALOGUE
 from forecaster.targets import TARGETS
@@ -307,6 +309,19 @@ def error_table() -> pd.DataFrame:
     )
 
 
+def link_error_table() -> pd.DataFrame:
+    """Return how often the test of a link was right and wrong on made-up series."""
+    rates = links_view.error_rates().pivot(index="years", columns="size", values="helps")
+    return pd.DataFrame(
+        {
+            "Years of figures": rates.index,
+            "Not linked, but accepted": rates[0.0].map("{:.0%}".format),
+            "A half-size link, found": rates[0.5].map("{:.0%}".format),
+            "A full-size link, found": rates[1.0].map("{:.0%}".format),
+        }
+    )
+
+
 def data_table(hidden: frozenset[str] = frozenset()) -> pd.DataFrame:
     """Return every series in the database, with those used in a forecast first."""
     rows = []
@@ -499,6 +514,29 @@ def show(hidden: frozenset[str] = frozenset()) -> None:
         "**Two cautions.** AI already knows how many past events turned out, so its reasons are "
         "not a completely fair test. And the checks leave out figures from March 2020 to "
         "September 2021, because the pandemic would hide everything else."
+    )
+
+    st.header("How we test links between series")
+    st.html(status(True))
+    st.markdown(
+        "What happens to one series may show up later in another. More people losing jobs could "
+        "mean more people on SNAP some months on. **Series links** lists each link that we "
+        "tested.\n\n"
+        "- **AI** writes the reason, the direction and the delay before the link is tested. It "
+        "also rules out pairs where one series is part of the other.\n"
+        "- **Python** goes back to each past date and forecasts the second series twice, with "
+        "and without the first. It uses only figures that were out by then.\n"
+        f"- **A link passes** if it cuts the average miss by more than {GAIN:.0%}, and cuts it "
+        f"in each of {PARTS} stretches of time.\n\n"
+        "We also try each link as if the future of the first series were known. Nobody could do "
+        "that, but it tells us whether the two are really tied. If they are, then a law that "
+        "changes the first should reach the second.\n\n"
+        "**How often the test is wrong.** We ran it on made-up series where we knew the truth. "
+        "With a full-size link, a 10% rise in one series means a 10% rise in the other."
+    )
+    st.dataframe(link_error_table(), hide_index=True, height="content")
+    st.markdown(
+        "No forecast uses a link yet, and the settings were not changed after seeing real results."
     )
 
     st.header("How scenarios are made")

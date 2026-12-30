@@ -42,6 +42,7 @@ def test_the_menu_lists_every_page(app):
         "Forecasts",
         "Assumptions",
         "Event checks",
+        "Series links",
         "Your own numbers",
         "How it works",
     ]
@@ -286,3 +287,12 @@ def test_event_checks_show_a_scorecard_and_who_decided(app):
     [scorecard] = [one.value for one in app.markdown if "**Makes sense.**" in one.value]
     assert len(scorecard.splitlines()) == 8
     assert "Decided by Python, then AI." in scorecard
+
+
+def test_series_links_show_every_link_and_the_law(app):
+    visit(app, "series-links")
+
+    [table] = [one.value for one in app.dataframe if "If known" in one.value]
+    assert len(table) == 14
+    assert "Waiting" in set(table["Result"])
+    assert any("too little history to tell" in one.value for one in app.markdown)
