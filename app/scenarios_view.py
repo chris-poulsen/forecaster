@@ -1,6 +1,7 @@
 """The Scenarios part of a forecast's page: what-ifs suggested by AI, and a person's answers."""
 
 import logging
+from collections.abc import Collection
 from datetime import UTC, date, datetime
 
 import pandas as pd
@@ -189,8 +190,18 @@ def scenario_card(
         answer_form(store, forecast, scenario, outcomes)
 
 
-def show(state: str, target, outcomes: pd.DataFrame, store, forecast: Forecast) -> None:
-    """List the suggestions for one series, sized against its latest forecast."""
+def show(
+    state: str,
+    target,
+    outcomes: pd.DataFrame,
+    store,
+    forecast: Forecast,
+    covered: Collection[str] = (),
+) -> None:
+    """List the suggestions for one series, sized against its latest forecast.
+
+    Those in ``covered`` are already in the base case as an approved assumption.
+    """
     if not any(scenario.series == target.series for scenario in scenarios.load_all()):
         st.info(f"No scenario has been suggested for {target.noun} yet.")
         return
@@ -210,8 +221,8 @@ def show(state: str, target, outcomes: pd.DataFrame, store, forecast: Forecast) 
         return
     st.warning(
         "None of these is a prediction. AI suggested them, and past figures set their size. "
-        "The base case is the one we forecast. It assumes nothing changes beyond the usual time "
-        "of year."
+        "The base case is the one we forecast. It assumes nothing new happens, apart from any "
+        "assumption that a person approved."
     )
 
     labels: dict[str, str] = {}
@@ -224,6 +235,9 @@ def show(state: str, target, outcomes: pd.DataFrame, store, forecast: Forecast) 
     )
     rows, library = [], {}
     for scenario in suggested:
+        if scenario.id in covered:
+            st.info(f"Already in the base case, as an assumption: {scenario.title}.")
+            continue
         try:
             values = scenarios.apply(scenario, base, outcomes, forecast.data_to)
             direction = forecasts.direction(values, base)

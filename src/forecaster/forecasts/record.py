@@ -12,7 +12,8 @@ it replaces. ``store`` keeps them.
 from dataclasses import dataclass
 from datetime import date, datetime
 
-KINDS = ("base", "upside", "downside")
+KINDS = ("base", "without", "upside", "downside")
+"""``without`` is the base case before approved assumptions, saved only when there are any."""
 LETTERS = {"upside": "U", "downside": "D"}
 VALUE_COLUMNS = ("region", "month", "low", "mid", "high")
 """``mid`` is the estimate. ``low`` and ``high`` are empty until a method can give a range."""
@@ -69,7 +70,8 @@ class Case:
     forecast_ref: str
     kind: str
     rank: int
-    """0 for the base case. Upsides and downsides are each counted from 1."""
+    """0 for the base case, with and without assumptions. Upsides and downsides are each counted
+    from 1."""
     title: str
     description: str
     made_by: str
@@ -78,14 +80,15 @@ class Case:
     def __post_init__(self) -> None:
         if self.kind not in KINDS:
             raise ValueError(f"unknown kind of case {self.kind!r}")
-        if (self.kind == "base") != (self.rank == 0) or self.rank < 0:
-            raise ValueError("only the base case has rank 0")
+        if (self.kind in ("base", "without")) != (self.rank == 0) or self.rank < 0:
+            raise ValueError("only the base case has rank 0, and it always does")
         if not self.title.strip() or not self.description.strip():
             raise ValueError("a case needs a title and a description")
 
     @property
     def label(self) -> str:
-        return "Base" if self.kind == "base" else f"{LETTERS[self.kind]}{self.rank}"
+        names = {"base": "Base", "without": "Without assumptions"}
+        return names.get(self.kind) or f"{LETTERS[self.kind]}{self.rank}"
 
 
 @dataclass(frozen=True)

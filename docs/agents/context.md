@@ -11,7 +11,8 @@ Condensed map for agents. Code wins over this page; fix the page if they disagre
 - Real but not good enough to use: monthly SNAP backtest. "No change" beats every model since 2020.
 - Absent: market connectors, scheduled scenario suggestions, forecast scores, drivers in the base case, news, a forecast's own approval of the stories it uses.
 - Stories (decision 0006): four, approved 27 December 2026. AI drafts; approvals live in the `story_approvals` table, not in Git. No live forecast reads stories. Tested in `backtest/stories.py`: phases made SNAP forecasts worse.
-- Agreed but not built (decisions 0015 to 0017, `docs/forecast-ecosystem.md`): event checks, an assumptions list that can change the base, links between series. The research agent is a later phase; the page lists what must be left ready for it.
+- Agreed but not built (decisions 0015 to 0017, `docs/forecast-ecosystem.md`): event checks, scoring assumptions on their review date, links between series. The research agent is a later phase; the page lists what must be left ready for it.
+- Assumptions (decisions 0015 and 0017): two proposed, for Medicaid and SNAP. Approvals live in `assumption_decisions`, not in Git. Counts and amounts by state only.
 - Scenarios (decision 0008): five AI-drafted what-ifs (three SNAP, two unemployment). Past figures set the size, never AI. Answers live in the `scenario_answers` table. Not related to the synthetic `impact/scenario.py`.
 - Progress and next steps: `docs/projects/README.md`.
 
@@ -39,7 +40,8 @@ Condensed map for agents. Code wins over this page; fix the page if they disagre
 | `forecasts/record.py` | `Forecast`, `Case(kind, rank, label)`, `forecast_id`; see `docs/forecasts.md` |
 | `forecasts/book.py` | `save(store, values, ...)`, `add_scenario(store, number, values, title, description, made_by)`, `find`, `direction` |
 | `forecasts/store.py` | `FileStore(folder)`, `TableStore(connect, schema)`; append-only; the load creates the tables |
-| `forecasts/base.py` | `no_change(outcomes, read_at, seasonal)`, `update(store, outcomes, read_at, made_by, target=SNAP)`; `python -m forecaster.forecasts` |
+| `forecasts/base.py` | `update(store, outcomes, read_at, run_by, target, approved)`, `reapply(store, outcomes, run_by, target, approved)` (same figures, new approvals), `saved_values(store, forecast)` -> with, without, case; `python -m forecaster.forecasts` |
+| `assumptions/` | `load_all()`, `current(assumption, added)` -> answers, `active(assumptions, added, decisions, series, as_of)` -> `Approved`, `apply(chosen, values, outcomes, data_to)`, `status`, `overlapped`; `FileStore`, `TableStore`; one TOML file per proposal in `library/` |
 | `scenarios/scenario.py` | `Scenario`, `load_all()`, `effect(scenario, outcomes, data_to)`, `apply(scenario, base, outcomes, data_to, starts, strength)`; one TOML file per scenario in `scenarios/library/` |
 | `scenarios/answers.py` | `plan`, `put_away`, `is_waiting`, `carry_over(store, forecast, scenarios, outcomes)` (run by the load); answers go through `store.add_answer` |
 | `events/similarity.py` | `find_similar(target, candidates, limit)`; `SEVERITY_SCALE`, `OTHER_REGION_WEIGHT` |
@@ -96,6 +98,11 @@ key and value columns, `seen_at`, `removed`. It is append-only and cannot be reb
 - Tests make no network calls.
 
 ## Traps
+
+- Any edit to an assumption's TOML file ends its approval. A person's added answer does not, but needs
+  a new approval to count.
+- `Case.kind` can be `without`: the base case before assumptions. It has rank 0 and is not a scenario.
+- An assumption and a scenario about the same event must be linked with `overlaps`.
 
 - `transfer_receipts` includes SNAP benefits, so it cannot be used to explain SNAP.
 - In forecast tables and `targets`, `month` is the first day of the period, which may be a week or a

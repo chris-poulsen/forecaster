@@ -66,6 +66,7 @@ happen next. The state you pick stays selected as you move between pages.
 | Compare | See the chosen series for a state or all states together, each on its own scale or all as % change from the first date they share. Saved base cases appear for series that have one |
 | Data suggestions | Read the public sources an AI suggests, with why each is safe to use and might help, then approve or turn down each one. An approved source joins the library and loads with the next weekly load |
 | Forecasts | See the base forecast of every weekly, monthly or quarterly series with its latest figure, find one by name, topic or ID, and open its page |
+| Assumptions | See the events that could change a base forecast, with their size, sources, and the case for and against. Approve, decline or withdraw one, or correct an answer. Approving makes a new version of the forecast |
 | Your own numbers | Upload totals you count, such as meals served, and get a forecast. Nothing is stored ([how](#using-your-own-data)) |
 | How it works | Read how a forecast is made, with diagrams |
 

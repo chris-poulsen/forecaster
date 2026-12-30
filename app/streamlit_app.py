@@ -25,6 +25,7 @@ import fresh  # noqa: E402
 fresh.forget_changed_code([ROOT / "app", ROOT / "src"])
 
 import assess_view  # noqa: E402
+import assumptions_view  # noqa: E402
 import compare_view  # noqa: E402
 import forecasts_view  # noqa: E402
 import how_it_works  # noqa: E402
@@ -35,7 +36,7 @@ import suggestions_view  # noqa: E402
 import upload_view  # noqa: E402
 import workspace_view  # noqa: E402
 
-from forecaster import dashboard, suggestions, warehouse  # noqa: E402
+from forecaster import assumptions, dashboard, suggestions, warehouse  # noqa: E402
 from forecaster.events import policy, rules  # noqa: E402
 from forecaster.forecasts import store as forecast_store  # noqa: E402
 from forecaster.outcomes import claims, snap  # noqa: E402
@@ -569,6 +570,37 @@ def forecasts_page(state: str) -> None:
     source_note()
 
 
+def assumption_store() -> assumptions.FileStore | assumptions.TableStore:
+    settings = databricks_settings()
+    if settings:
+        return assumptions.TableStore(functools.partial(connect, settings), warehouse.SCHEMA)
+    return assumptions.FileStore(ROOT / "data" / "assumptions")
+
+
+def covered(series: str) -> set[str]:
+    """Return the scenarios that approved assumptions already hold, or none if unreadable."""
+    try:
+        approved = assumptions_view.approved_now(assumption_store(), series)
+    except Exception:
+        logging.exception("Could not read the approved assumptions")
+        return set()
+    return assumptions.overlapped(approved)
+
+
+def assumptions_page(state: str) -> None:
+    loaded = load_or_explain()
+    if loaded is None:
+        return
+
+    def histories(series: str) -> pd.DataFrame | None:
+        return (loaded[0] | (other_histories([series]) if series not in FEATURED else {})).get(
+            series
+        )
+
+    assumptions_view.show(state, histories, forecasts(), assumption_store(), LINKS["forecast"])
+    source_note()
+
+
 def forecast_page(state: str) -> None:
     loaded = load_or_explain()
     if loaded is None:
@@ -576,7 +608,7 @@ def forecast_page(state: str) -> None:
     target = workspace_view.opened()
     extra = target is not None and target.series not in FEATURED
     histories = loaded[0] | (other_histories([target.series]) if extra else {})
-    workspace_view.show_one(state, histories, forecasts(), LINKS["forecasts"])
+    workspace_view.show_one(state, histories, forecasts(), LINKS["forecasts"], covered)
     source_note()
 
 
@@ -654,6 +686,7 @@ MENU = {
     ("Forecast", "What could happen next?"): [
         Page("Forecasts", "forecasts", forecasts_page),
         Page("Forecast", "forecast", forecast_page, in_menu=False),
+        Page("Assumptions", "assumptions", assumptions_page),
         Page("Your own numbers", "own-numbers", own_numbers_page, by_state=False),
         Page("How it works", "how-it-works", how_it_works_page, by_state=False),
     ],

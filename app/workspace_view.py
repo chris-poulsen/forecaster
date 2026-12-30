@@ -5,6 +5,7 @@ series, so a link to it can be shared. Every entry in ``TARGETS`` gets a card an
 """
 
 import logging
+from collections.abc import Callable
 
 import backtest_view
 import forecasts_view
@@ -148,7 +149,14 @@ def opened() -> Target | None:
     return TARGETS.get(series)
 
 
-def show_one(state: str, histories: dict[str, pd.DataFrame], store, list_page) -> None:
+def show_one(
+    state: str,
+    histories: dict[str, pd.DataFrame],
+    store,
+    list_page,
+    covered: Callable[[str], set[str]] = lambda series: set(),
+) -> None:
+    """``covered`` names the scenarios of a series that approved assumptions already hold."""
     target = opened()
     st.page_link(list_page, label="All forecasts", icon=":material/arrow_back:")
     if target is None:
@@ -188,7 +196,7 @@ def show_one(state: str, histories: dict[str, pd.DataFrame], store, list_page) -
             "one. On local files, run `python -m forecaster.forecasts`."
         )
     elif part == SCENARIOS:
-        scenarios_view.show(state, target, outcomes, store, versions[-1])
+        scenarios_view.show(state, target, outcomes, store, versions[-1], covered(target.series))
     elif part == VERSIONS:
         versions_view.show(store, versions)
     else:

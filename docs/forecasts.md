@@ -133,6 +133,29 @@ force. The range for all states adds up the states' ranges, which on past dates 
 To rebuild one, read `snap_households_history` (or `observations_history`) up to its `data_read_at`
 ([query](operations.md#weekly-data-load)).
 
+### Assumptions
+
+An approved assumption changes the base case. [`assumptions/`](../src/forecaster/assumptions) holds the
+code, and each proposal is a file in its `library` folder. The reasons are in the
+[design](forecast-ecosystem.md#3-the-assumptions-list).
+
+1. **Size.** The number reached times the share affected, or else a percentage from past cases or
+   official estimates. It is taken as a share of the last figures before the start.
+2. **Timing.** The effect builds evenly from the start until the full effect. Only the part after the
+   latest known figure is added.
+3. **Range.** The ranges of several assumptions are added together, as if all could be wrong the same
+   way. The result is combined with the forecast's own range as if unrelated (the square root of the
+   sum of squares).
+4. **Save.** The version holds `Base` and a second case, `Without assumptions`.
+
+An approval keeps the exact answers it was given for. It stops counting if the proposal's file changes.
+Approving in the app adds the assumption to the latest saved forecast straight away, without new
+figures. The weekly load applies the same approvals. A scenario about the same event is not carried
+over, because the base case already has it.
+
+An even build-up and the same percentage in every state are simplifications. No assumption has been
+scored against what happened yet.
+
 ### A person's own plans
 
 For uploaded figures only (`src/forecaster/own_events.py`):

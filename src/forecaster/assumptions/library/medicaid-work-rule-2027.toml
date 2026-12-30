@@ -1,0 +1,59 @@
+title = "Medicaid work rule starts in 2027"
+series = "medicaid_enrollment"
+direction = "lower"
+summary = "From January 2027 most states must check that adults covered by the Medicaid expansion work, study or volunteer for 80 hours a month, or are exempt. Some will lose coverage."
+reason = "The rule is already law and has a start date. People can lose coverage by not meeting it or by not proving that they do. Enrollment figures arrive about four months late, so the first losses are not in them yet."
+against = "Many states have delayed cutting people off until after June 2027, some have asked for longer, and a court has limited enforcement in others. If delays spread, the fall comes later or is smaller. Some people who lose coverage also return within months."
+known_on = 2025-07-04
+starts = 2027-01-01
+drafted = 2026-12-30
+states = ["AK", "AR", "AZ", "CA", "CO", "CT", "DC", "DE", "GA", "HI", "IA", "ID", "IL", "IN", "KY", "LA", "MA", "MD", "ME", "MI", "MN", "MO", "MT", "NC", "ND", "NE", "NH", "NJ", "NM", "NV", "NY", "OH", "OK", "OR", "PA", "RI", "SD", "UT", "VA", "VT", "WA", "WI", "WV"]
+leaves_out = [
+    "The same percentage is used in every state it covers. States with fewer expansion adults, such as Georgia and Wisconsin, would see less.",
+    "Eligibility checks every six months also begin in 2027. Urban Institute expects them to add to the losses, and they are not in this size.",
+    "One source counts 44 states with the rule. We could name 43.",
+    "Nebraska, Montana and Iowa started in 2026, so a small part may already be in the figures.",
+]
+
+[[answers]]
+question = "reach"
+mid = 18400000
+text = "Adults who would be subject to the rule in 2028. The federal agency counts 20.4 million adults in the expansion, before exemptions."
+basis = "researched"
+known_on = 2026-03-31
+sources = [{ publisher = "Urban Institute", url = "https://westvirginiawatch.com/wp-content/uploads/2026/03/rwjf485284.pdf", published = 2026-03-31, passage = "Our analysis assumes that about 18.4 million people would be subject to work requirements in 2028." }]
+
+[[answers]]
+question = "share"
+low = 16
+mid = 27
+high = 38
+text = "Losses of 3 to 7 million out of 18.4 million. The middle is halfway between. The federal government's own estimate, about 15%, is near the low end."
+basis = "researched"
+known_on = 2026-12-11
+sources = [
+    { publisher = "Urban Institute", url = "https://westvirginiawatch.com/wp-content/uploads/2026/03/rwjf485284.pdf", published = 2026-03-31, passage = "We project coverage losses of between 3.0 and 7.0 million expansion enrollees because of work requirements alone" },
+    { publisher = "Federal Medicaid agency (CMS), as quoted by Medicaid Monitor", url = "https://medicaidmonitor.org/analysis/data-briefs/work-requirement-exposure-2026-12-11", published = 2026-12-11, passage = "a combined estimated disenrollment rate of approximately 15 percent of total adult group enrollment" },
+]
+
+[[answers]]
+question = "timing"
+mid = 24
+text = "One estimate that allows for delays has 1.1 million losses by the end of 2027 and 2.5 million by mid-2028. Of a 15% loss, that is about 35% and 80%. An even rise over 24 months gives 50% and 75%, so the first year here may fall too fast."
+basis = "researched"
+known_on = 2026-12-11
+sources = [{ publisher = "Medicaid Monitor", url = "https://medicaidmonitor.org/analysis/data-briefs/work-requirement-exposure-2026-12-11", published = 2026-12-11, passage = "about 1.1 million adults by the end of 2027 and 2.5 million by mid-2028" }]
+
+[[answers]]
+question = "states"
+text = "Yes. As of early December, 23 states and DC planned to pause cutting people off until after June 2027. Their fall would come later than in states that start in January."
+basis = "researched"
+known_on = 2026-12-08
+sources = [{ publisher = "Ballotpedia News", url = "https://news.ballotpedia.org/2026/12/08/most-states-subject-to-medicaid-work-requirements-plan-to-delay-enforcement/", published = 2026-12-08, passage = "As of Dec. 4, 23 states and the District of Columbia planned to use the pause." }]
+
+[[answers]]
+question = "wrong_if"
+day = 2028-01-15
+text = "By then figures to about September 2027 are out. If enrollment in the states with the rule has not fallen faster than in the others, the size is too large."
+basis = "judgment"
+known_on = 2026-12-30

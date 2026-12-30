@@ -19,6 +19,7 @@ and Medicaid) and writes these tables in `workspace.forecaster`:
 | `federal_rules` | federal nutrition rule or proposal, from the Federal Register |
 | `story_approvals` | decision about a story: who, when, and yes or no. Written by the app and never rebuilt |
 | `source_approvals` | decision about a suggested data source. Written by the app and never rebuilt |
+| `assumption_decisions`, `assumption_answers` | approvals of assumptions, and answers people add to their questions. Written by the app and never rebuilt |
 | `observations` | series, region and period, for every series in `series` |
 | `forecast_versions`, `forecast_cases`, `forecast_values`, `scenario_answers` | saved forecasts, and answers to suggested scenarios. Added to, never rebuilt ([saved forecasts](forecasts.md)) |
 
