@@ -113,7 +113,8 @@ def show(table: pd.DataFrame | None) -> None:
         st.caption(
             "The last three columns show how far past forecasts were off, on average, over the "
             "year ahead: without the link, with it, and if the first series' future had been "
-            "known. Lower is better. Waiting means that the figures have not been tested yet. Last run on "
+            "known. Lower is better. Waiting means that the figures have not been "
+            "tested yet. Last run on "
             f"{pd.Timestamp(table['run_on'].max()):%-d %B %Y}. No forecast uses a link yet."
         )
 
