@@ -220,6 +220,33 @@ def saving() -> str:
     )
 
 
+def assuming() -> str:
+    return flow(
+        [
+            step(
+                "An event is proposed",
+                "With reasons for it and against it.",
+                "A Medicaid work rule starts in January 2027",
+            ),
+            step(
+                "Questions are answered",
+                "How many people, what share, how fast. Each answer says what it rests on.",
+                "18.4 million people, 27% affected, over 24 months",
+            ),
+            step(
+                "A person decides",
+                "Nothing changes a forecast without this.",
+                drop="Decline: it stays on the list, unused",
+            ),
+            step(
+                "The forecast changes",
+                "It is saved with and without the assumption.",
+                result=True,
+            ),
+        ]
+    )
+
+
 def data_table(hidden: frozenset[str] = frozenset()) -> pd.DataFrame:
     """Return every series in the database, with those used in a forecast first."""
     rows = []
@@ -259,8 +286,8 @@ def show(hidden: frozenset[str] = frozenset()) -> None:
     st.info(
         "Forecasts are still very simple. Many, such as SNAP, are expected to stay where they are, "
         "because nothing else we tried was clearly better. Others add the usual rise and fall "
-        "with the time of year, or keep growing as they did over the last year. No event changes "
-        "a base forecast yet."
+        "with the time of year, or keep growing as they did over the last year. An event "
+        "changes a base forecast only after a person approves it as an assumption."
     )
 
     st.header("The big picture")
@@ -348,6 +375,29 @@ def show(hidden: frozenset[str] = frozenset()) -> None:
     st.markdown(
         "A forecast can also hold **what-if scenarios**. An upside (U1, U2) is higher than the "
         "base case and a downside (D1, D2) is lower. Neither word says whether that is good."
+    )
+
+    st.header("How an event gets into a forecast")
+    st.html(status(True))
+    st.markdown(
+        "Some events are known before the figures show them, such as a law with a start date. "
+        "**Assumptions** lists them, with who approved each one."
+    )
+    st.html(assuming())
+    st.markdown(
+        "- **AI** proposes the event, argues both sides and finds sources. It may not make up a "
+        "size.\n"
+        "- **Python** does all the arithmetic. The effect builds evenly, and only the part still "
+        "to come is added, because the rest is already in the figures.\n"
+        "- **A person** approves. That means they want it in the forecast, not that they checked "
+        "the numbers. Each answer is marked as measured from our data, researched with sources, "
+        "or judgment.\n\n"
+        "An assumption without a size cannot change a forecast. If an answer or the proposal "
+        "changes, it needs a new approval. The range gets wider, to allow for the size being "
+        "wrong.\n\n"
+        "**Planned:** checks for events that happen often enough to measure, a comparison on the "
+        "review date of whether the assumption helped, and a **Research with Claude** button that "
+        "looks for better answers."
     )
 
     st.header("How scenarios are made")

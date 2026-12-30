@@ -14,7 +14,13 @@ from forecaster.series import CATALOGUE
 from forecaster.targets import ALL_STATES, TARGETS, Target, actual, combine, weights
 
 ACTUAL_COLOR = "#8a8f98"
-KIND_NAMES = {"base": "Base case", "upside": "Upside (higher)", "downside": "Downside (lower)"}
+KIND_NAMES = {
+    "base": "Base case",
+    "without": "Base case before assumptions",
+    "upside": "Upside (higher)",
+    "downside": "Downside (lower)",
+}
+WITHOUT = "Without assumptions"
 HISTORY_YEARS = 3
 HOVER_DATES = {"week": "Week of %-d %b %Y", "month": "%b %Y", "quarter": "Q%q %Y"}
 MOST_SCENARIOS = 2
@@ -28,7 +34,7 @@ def read_forecasts(_store) -> list[Forecast]:
 
 @st.cache_data(ttl=600, show_spinner=False)
 def read_cases(_store, ref: str) -> list[Case]:
-    order = {"base": 0, "upside": 1, "downside": 2}
+    order = {kind: place for place, kind in enumerate(KIND_NAMES)}
     return sorted(_store.cases(ref), key=lambda case: (order[case.kind], case.rank))
 
 
@@ -139,7 +145,7 @@ def chart(
         line={"color": target.color, "width": 3},
         hovertemplate=number,
     )
-    for dash, (name, values) in zip(("dash", "dot"), scenarios.items(), strict=False):
+    for dash, (name, values) in zip(("dash", "dot", "dashdot"), scenarios.items(), strict=False):
         figure.add_scatter(
             x=values.index,
             y=values,
@@ -209,7 +215,7 @@ def show(state: str, target: Target, outcomes: pd.DataFrame, store, saved: list[
         if base.empty:
             st.info("This forecast has no figures for this state.")
             return
-        scenarios = [case for case in cases if case.kind != "base"]
+        scenarios = [case for case in cases if case.kind not in ("base", "without")]
 
         st.markdown(f"**{forecast.id} Base: {cases[0].title}**")
         chosen = []
@@ -223,6 +229,8 @@ def show(state: str, target: Target, outcomes: pd.DataFrame, store, saved: list[
                 key=f"scenarios_{forecast.number}",
             )
         shown = {f"What if {label}": lines[label] for label in chosen}
+        if WITHOUT in lines:
+            shown = {WITHOUT: lines[WITHOUT]} | shown
         bands = {
             label: band(stored[label], target, state, outcomes, forecast.data_to)
             for label in ["Base", *chosen]
@@ -233,6 +241,11 @@ def show(state: str, target: Target, outcomes: pd.DataFrame, store, saved: list[
             "The solid colored line is the base case, the likeliest path. Figures after "
             f"{target.period(forecast.data_to)} were not known when this forecast was made."
             + shading(bands, chosen, state, target)
+            + (
+                " It includes the assumptions people approved, and the dashed line leaves them out."
+                if WITHOUT in lines
+                else ""
+            )
         )
 
         # A block per case rather than a table, so long descriptions read well on a phone.
@@ -242,7 +255,7 @@ def show(state: str, target: Target, outcomes: pd.DataFrame, store, saved: list[
                 compared = f" · {against_base(lines[case.label], base, target)} on average"
             st.markdown(
                 f"**{forecast.id} {case.label}** · {KIND_NAMES[case.kind]}{compared}  \n"
-                f"**{case.title}.** {case.description}"
+                f"**{case.title}.** " + ("" if case.kind == "without" else case.description)
             )
         if not scenarios and has_suggestions(target):
             st.caption("No scenario is saved yet. Choose **Scenarios** above to see suggestions.")
@@ -257,7 +270,9 @@ def show(state: str, target: Target, outcomes: pd.DataFrame, store, saved: list[
                     {
                         "id": f"{forecast.id} {label}",
                         "series": target.series,
-                        "kind": "base case" if label == "Base" else "what if",
+                        "kind": {"Base": "base case", WITHOUT: "without assumptions"}.get(
+                            label, "what if"
+                        ),
                         "state": state,
                         target.frequency: values.index.date,
                         "value": values.to_numpy(),

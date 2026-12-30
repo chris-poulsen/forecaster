@@ -4,7 +4,7 @@ An answer is never changed or removed, only followed by another. A scenario that
 saved beside the base case, and carried over to each new one with the same settings.
 """
 
-from collections.abc import Iterable
+from collections.abc import Collection, Iterable
 from datetime import UTC, date, datetime
 
 import pandas as pd
@@ -99,13 +99,18 @@ def put_away(
 
 
 def carry_over(
-    store: book.Store, forecast: Forecast, scenarios: Iterable[Scenario], outcomes: pd.DataFrame
+    store: book.Store,
+    forecast: Forecast,
+    scenarios: Iterable[Scenario],
+    outcomes: pd.DataFrame,
+    covered: Collection[str] = (),
 ) -> list[str]:
     """Add every scenario still planned for to a new forecast, and say what happened to each.
 
     One the forecast already holds is passed over, so running this again adds nothing. One is left
     for review instead if it has changed, or if its start has passed. By then the figures show
-    whether it happened.
+    whether it happened. So is one in ``covered``, because an approved assumption about the same
+    event is already in the base case.
     """
     known, notes = by_id(scenarios), []
     held = {case.title for case in store.cases(forecast.ref)}
@@ -114,6 +119,9 @@ def carry_over(
         if answer.answer != "plan" or scenario is None or scenario.series != forecast.series:
             continue
         if scenario.title in held:
+            continue
+        if scenario.id in covered:
+            notes.append(f"{scenario.title}: not carried over, because the base case has it")
             continue
         starts = answer.starts
         if scenario.version != answer.version:

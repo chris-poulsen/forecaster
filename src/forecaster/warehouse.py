@@ -11,11 +11,12 @@ import os
 import tempfile
 from contextlib import nullcontext
 from dataclasses import asdict, dataclass
+from datetime import UTC, datetime
 from pathlib import Path
 
 import pandas as pd
 
-from forecaster import scenarios, suggestions
+from forecaster import assumptions, scenarios, suggestions
 from forecaster.events import fema, policy, rules
 from forecaster.forecasts import base
 from forecaster.forecasts import store as forecast_store
@@ -278,7 +279,7 @@ def load(cursor, tables: list[Table]) -> None:
     cursor.execute(f"CREATE VOLUME IF NOT EXISTS {SCHEMA}.staging")
     cursor.execute(store.CREATE.format(table=APPROVALS))
     cursor.execute(decisions.CREATE.format(table=SOURCE_APPROVALS))
-    for create in forecast_store.CREATE:
+    for create in (*forecast_store.CREATE, *assumptions.CREATE):
         cursor.execute(create.format(schema=SCHEMA))
 
     existing = set()
@@ -341,10 +342,19 @@ def save_base_case(connection, target: Target) -> str | None:
         return None
     read_at = forecast_store.as_time(outcomes["loaded_at"].max().to_pydatetime())
     forecasts = forecast_store.TableStore(lambda: nullcontext(connection), SCHEMA)
-    saved = base.update(forecasts, outcomes, read_at, run_by(), target)
+    stored = assumptions.TableStore(lambda: nullcontext(connection), SCHEMA)
+    approved = assumptions.active(
+        assumptions.load_all(),
+        stored.answers(),
+        stored.decisions(),
+        target.series,
+        datetime.now(UTC).date(),
+    )
+    saved = base.update(forecasts, outcomes, read_at, run_by(), target, approved)
     # Every time, so that a load that stopped halfway is finished by the next one.
     latest = saved or [f for f in forecasts.forecasts() if f.series == target.series][-1]
-    for note in scenarios.carry_over(forecasts, latest, scenarios.load_all(), outcomes):
+    covered = assumptions.overlapped(approved)
+    for note in scenarios.carry_over(forecasts, latest, scenarios.load_all(), outcomes, covered):
         report(f"  {note}")
     return saved.id if saved else None
 

@@ -18,8 +18,8 @@ def read_all_cases(_store) -> list[Case]:
 
 
 def case_labels(cases: list[Case]) -> str:
-    """Return the labels in the order Base, U1, U2, D1."""
-    order = {"base": 0, "upside": 1, "downside": 2}
+    """Return the labels in the order Base, Without assumptions, U1, U2, D1."""
+    order = {"base": 0, "without": 1, "upside": 2, "downside": 3}
     return ", ".join(c.label for c in sorted(cases, key=lambda c: (order[c.kind], c.rank)))
 
 

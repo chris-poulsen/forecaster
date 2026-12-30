@@ -40,6 +40,7 @@ def test_the_menu_lists_every_page(app):
         "Compare",
         "Data suggestions",
         "Forecasts",
+        "Assumptions",
         "Your own numbers",
         "How it works",
     ]

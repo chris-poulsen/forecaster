@@ -1,6 +1,6 @@
 # Design: base forecasts, events and assumptions
 
-**Status:** Agreed in December 2026. **Nothing on this page is built yet** unless it says so.
+**Status:** Agreed in December 2026. Steps 1 and 2 of the [build order](#9-build-order) are built. The rest is not, unless the page says so.
 [Project 14](projects/14-forecast-ecosystem.md) tracks progress. The short reasons are in decisions
 [15](decisions/0015-approved-assumptions-enter-the-base.md),
 [16](decisions/0016-two-routes-for-events.md) and
@@ -51,8 +51,8 @@ nothing, which is why the checks below exist.
 
 | Layer | What it adds | State |
 | --- | --- | --- |
-| Statistical | The [one method](forecasts.md#the-base-case) picks among simple ones, or "no change" | Built for four series |
-| Assumptions | The remaining effect of each approved assumption | Planned |
+| Statistical | The [one method](forecasts.md#the-base-case) picks among simple ones, or "no change" | Built for every suitable series |
+| Assumptions | The remaining effect of each approved assumption | Built for counts and amounts by state |
 | Links | Changes passed on from linked series | Planned |
 
 - It covers every weekly, monthly and quarterly series that has enough history. Yearly series are left
@@ -148,6 +148,10 @@ or a person decided. The full rules, their settings and their measured error rat
 
 ## 3. The assumptions list
 
+**Built**, except for these parts: checking results on the review date (the page only says that a
+review is due), proposing a new assumption in the app, sizes that differ by state, and assumptions
+about rates or regional prices. [Forecasts](forecasts.md#assumptions) describes how it works in code.
+
 One page answers "what does the base forecast assume, and who agreed to it?"
 
 | Field | Meaning |
@@ -206,7 +210,7 @@ flowchart LR
 - **Approve** means "I want this in the forecast". It does **not** mean the person checked the numbers.
   The basis of each answer shows what they rest on.
 - **Research with Claude** shows the estimated cost before it starts. Until the agent is built, this
-  choice is hidden, and unanswered questions are shown as a list for a person to fill in.
+  choice is shown but cannot be pressed, and unanswered questions are shown as a list for a person to fill in.
 - **Decline** keeps the proposal and the reason.
 
 ### Review and expiry
@@ -319,10 +323,10 @@ the passage supports it, how often it says "not found" when it should, and the c
 
 **What this phase must leave ready**
 
-- [ ] Questions with fixed answer types, saved apart from the assumption's text
-- [ ] A basis, sources and `known_on` on every answer
-- [ ] A "researching" status, and answers that can be added by something other than the app
-- [ ] An approval that names the exact version of the answers it was given for
+- [x] Questions with fixed answer types, saved apart from the assumption's text
+- [x] A basis, sources and `known_on` on every answer
+- [x] A "researching" status, and answers that can be added by something other than the app
+- [x] An approval that names the exact version of the answers it was given for
 
 ## 9. Build order
 

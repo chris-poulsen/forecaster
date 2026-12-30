@@ -86,8 +86,15 @@ def save(
     run_by: str,
     replaces: int | None = None,
     owner: str = "public",
+    without: tuple[pd.DataFrame, str, str] | None = None,
+    as_of: date | None = None,
 ) -> Forecast:
-    """Save a new forecast with its base case, and return it with its number."""
+    """Save a new forecast with its base case, and return it with its number.
+
+    ``without`` holds the values, title and description of the base case before approved
+    assumptions, which is saved too. ``as_of`` is the day the data was read unless something newer,
+    such as an approval, is in the forecast.
+    """
     values = check_values(values, frequency_of(series))
     now = datetime.now(UTC)
     forecast = Forecast(
@@ -95,7 +102,7 @@ def save(
         series=series,
         forecast_type=forecast_type,
         description=description,
-        as_of=data_read_at.date(),
+        as_of=as_of or data_read_at.date(),
         data_to=data_to,
         data_read_at=data_read_at,
         method=method,
@@ -108,6 +115,11 @@ def save(
     base = Case(
         uuid.uuid4().hex, forecast.ref, "base", 0, case_title, case_description, run_by, now
     )
+    if without:
+        plain, title, words = without
+        case = Case(uuid.uuid4().hex, forecast.ref, "without", 0, title, words, run_by, now)
+        store.add_values(case.ref, check_values(plain, frequency_of(series)))
+        store.add_case(case)
     store.add_values(base.ref, values)
     store.add_case(base)
     return replace(forecast, number=store.add_forecast(forecast))

@@ -23,14 +23,19 @@ a new series gets a forecast without more code. On local figures the method beat
 claims, personal income and, a little, government benefits. It matched it for SNAP and Medicaid
 benefits, and did worse for Medicaid enrollment, which has few years.
 
+**30 December 2026, the assumptions list.** An approval changes the base case and keeps the exact
+answers it was given for. The first two proposals show both ways to size one. The Medicaid work rule
+uses the number of people reached and the share affected, from published estimates. The SNAP fall uses an
+official projection and what followed the 1996 law. Both have wide ranges, and neither has been tested.
+
 ## Where it stands
 
 | Step | State |
 | --- | --- |
 | Design | Agreed |
 | A base forecast for every series | Built. Prices and employment are first tested by the weekly load |
-| The assumptions list | Next |
-| Event checks and scorecards | Not started |
+| The assumptions list | Built, with two proposals waiting for a decision |
+| Event checks and scorecards | Next |
 | Links between series | Not started |
 | Private copies for users | Not started |
 | Research agent | Later phase |

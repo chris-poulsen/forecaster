@@ -98,6 +98,7 @@ sequenceDiagram
 | `targets` | The list of forecast series and how each is worded, combined and drawn |
 | `forecasts` | Saves forecasts under [serial IDs](forecasts.md), with a base case and scenarios |
 | `scenarios` | Suggested what-ifs, sized by [past figures](forecasts.md#scenarios), and answers to them |
+| `assumptions` | Events a person can [approve into a base forecast](forecasts.md#assumptions), with their questions, answers and size |
 | `impact` | Seasonal baseline, impact estimate and scenario |
 | `backtest` | Replays past events, tests monthly forecasts with and without drivers, and scores probabilities |
 | `download`, `pull` | Save the public files to disk |
