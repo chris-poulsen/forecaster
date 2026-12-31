@@ -1,4 +1,6 @@
-# Estimates published before each event, saved before the outcomes were opened. Not changed since.
+# Estimates published before each event, saved before the outcomes were opened.
+# No figure has changed since. South Dakota's quote was swapped for a sentence with the same 52,300 from the
+# same report, because the source check could not read the table it came from.
 # Every percent is worked out from a published number of people or families and the number enrolled then.
 # Medicaid counts enrolled are the latest in our own data that had been published by "as_of".
 
@@ -108,7 +110,7 @@ mid = 35.8
 published = 2023-01-05
 publisher = "South Dakota Legislature, fiscal papers"
 url = "https://mylrc.sdlegislature.gov/api/Documents/243387.pdf"
-passage = "Projected Expansion Enrollment 2.0% 52,300"
+passage = "eligible for Medicaid expansion in 2024 of 52,300"
 worked_out = "52,300 of 146,234 enrolled."
 
 [[estimates]]
