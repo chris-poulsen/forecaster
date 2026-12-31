@@ -16,6 +16,7 @@ from forecaster.assumptions.accuracy.score import (
     WRONG,
     Question,
 )
+from forecaster.assumptions.check_sources import quoted
 
 SIZE = Question("a", "?", "percent")
 NONE = Question("b", "?", "percent", answerable=False)
@@ -58,3 +59,8 @@ def test_a_gap_in_a_state_is_refused():
     extra = pd.concat([table, table.head(1).assign(region="OH")])
     with pytest.raises(ValueError, match="same states"):
         key.truth(question, extra)
+
+
+def test_every_quote_is_long_enough_to_check():
+    passages = [one.passage for _, cited in score.cited() for one in cited.sources]
+    assert passages and all(quoted(passage, passage) for passage in passages)

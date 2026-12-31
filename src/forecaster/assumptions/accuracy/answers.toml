@@ -1,4 +1,5 @@
-# Research answers, saved before the key was opened. Not changed since.
+# Research answers, saved before the key was opened. No figure has changed since. Eight quotes were too
+# short for the source check and were lengthened afterwards, from the same pages.
 # No "mid" means that no good source was found.
 
 [[answers]]
@@ -10,7 +11,7 @@ sure = "high"
 text = "79.4 million in September 2024 against 93.9 million in March 2023. Later reports put March at 94.0 to 94.1 million."
 sources = [
     { publisher = "Federal Medicaid agency (CMS)", url = "https://www.medicaid.gov/sites/default/files/2024-12/eligib-oper-and-enrol-snap-september2024.pdf", passage = "In September 2024, 79.4 million individuals were enrolled in Medicaid and CHIP" },
-    { publisher = "Federal Medicaid agency (CMS)", url = "https://www.medicaid.gov/medicaid/national-medicaid-chip-program-information/downloads/march-2023-medicaid-chip-enrollment-trend-snapshot.pdf", passage = "93,876,834" },
+    { publisher = "Federal Medicaid agency (CMS)", url = "https://www.medicaid.gov/medicaid/national-medicaid-chip-program-information/downloads/march-2023-medicaid-chip-enrollment-trend-snapshot.pdf", passage = "In March 2023, 93,876,834 individuals were enrolled in Medicaid and CHIP" },
 ]
 
 [[answers]]
@@ -21,7 +22,7 @@ high = -25.5
 sure = "medium"
 text = "4,195,555 in September 2024. No exact March 2023 count was found. The state says approximately 6 million. A federal table has 5.6 million in July 2023, after the fall began."
 sources = [
-    { publisher = "Federal Medicaid agency (CMS)", url = "https://www.medicaid.gov/sites/default/files/2024-12/eligib-oper-and-enrol-snap-september2024.pdf", passage = "4,195,555" },
+    { publisher = "Federal Medicaid agency (CMS)", url = "https://www.medicaid.gov/sites/default/files/2024-12/eligib-oper-and-enrol-snap-september2024.pdf", passage = "TX 4,195,555 0.2% 3,864,194 0.1% 331,361 2%" },
     { publisher = "Texas Health and Human Services", url = "https://www.hhs.texas.gov/sites/default/files/documents/march-2024-end-continuous-medical-dashboard.pdf", passage = "grew from 3.9 million to approximately 6 million" },
 ]
 
@@ -33,7 +34,7 @@ high = 24.0
 sure = "high"
 text = "2,795,514 in November 2024. November 2023 is worked out as 2.27 million, because December 2023 was 267,788 people, or 11.8 percent, higher."
 sources = [
-    { publisher = "Federal Medicaid agency (CMS)", url = "https://www.medicaid.gov/resources-for-states/downloads/eligib-oper-and-enrol-snap-november2024.pdf", passage = "2,795,514" },
+    { publisher = "Federal Medicaid agency (CMS)", url = "https://www.medicaid.gov/resources-for-states/downloads/eligib-oper-and-enrol-snap-november2024.pdf", passage = "NC 2,795,514 1% 2,451,104 1% 344,410 0.3%" },
     { publisher = "Federal Medicaid agency (CMS)", url = "https://www.medicaid.gov/sites/default/files/2024-06/december-2023-medicaid-chip-enrollment-trend-snapshot.pdf", passage = "In North Carolina, total Medicaid and CHIP enrollment increased by 11.8 percent (267,788 individuals)" },
 ]
 
@@ -45,7 +46,7 @@ high = -27.0
 sure = "medium"
 text = "A federal study has the household caseload down 30.5 percent from 1996 to September 2000. The months differ a little from the question, and caseloads were already falling during 1996."
 sources = [
-    { publisher = "US Department of Agriculture, Economic Research Service", url = "https://ers.usda.gov/sites/default/files/_laserfiche/publications/46832/49355_fanrr40f.pdf?v=80718", passage = "30.5 percent" },
+    { publisher = "US Department of Agriculture, Economic Research Service", url = "https://ers.usda.gov/sites/default/files/_laserfiche/publications/46832/49355_fanrr40f.pdf?v=80718", passage = "the household caseload fell by 30.5 percent" },
 ]
 
 [[answers]]
@@ -56,7 +57,7 @@ high = 20.0
 sure = "medium"
 text = "Households in 47 states averaged 14.82 million before the pandemic and 17.41 million from June to September 2020. People rose from about 37 to 43 million, or 16 percent."
 sources = [
-    { publisher = "US Department of Agriculture", url = "https://fns-prod.azureedge.us/sites/default/files/resource-files/Characteristics2020-COVID-19-Companion.pdf", passage = "17.41" },
+    { publisher = "US Department of Agriculture", url = "https://fns-prod.azureedge.us/sites/default/files/resource-files/Characteristics2020-COVID-19-Companion.pdf", passage = "14.82 N/A 17.41 N/A 2.59" },
     { publisher = "Center on Budget and Policy Priorities", url = "https://www.cbpp.org/research/food-assistance/most-states-are-easing-snap-participation-rules-many-have-opted-to-provide", passage = "the number of SNAP participants grew from about 37 million in February 2020 to about 43 million in June 2020" },
 ]
 
@@ -68,8 +69,8 @@ high = -8.0
 sure = "low"
 text = "Counts are of people, not households: 3,740,856 in 2015, with no month given, and 3,331,377 on 30 November 2016."
 sources = [
-    { publisher = "Florida House of Representatives, staff analysis", url = "https://www.flsenate.gov/Session/Bill/2017/581/Analyses/h0581c.APC.PDF", passage = "3,331,377" },
-    { publisher = "Florida House of Representatives, staff analysis", url = "https://www.flsenate.gov/Session/Bill/2017/581/Analyses/h0581c.APC.PDF", passage = "3,740,856" },
+    { publisher = "Florida House of Representatives, staff analysis", url = "https://www.flsenate.gov/Session/Bill/2017/581/Analyses/h0581c.APC.PDF", passage = "3,331,377 total individuals were enrolled in SNAP in Florida" },
+    { publisher = "Florida House of Representatives, staff analysis", url = "https://www.flsenate.gov/Session/Bill/2017/581/Analyses/h0581c.APC.PDF", passage = "and 3,740,856 people received SNAP benefits" },
 ]
 
 [[answers]]
@@ -80,7 +81,7 @@ high = 64500
 sure = "high"
 text = "The federal release a week later gives 63,788 for Texas in the week before."
 sources = [
-    { publisher = "US Department of Labor", url = "https://oui.doleta.gov/press/2017/091417.pdf", passage = "63,788" },
+    { publisher = "US Department of Labor", url = "https://oui.doleta.gov/press/2017/091417.pdf", passage = "51,988 63,788 -11,800 131,324 135,605 -4,281" },
 ]
 
 [[answers]]
