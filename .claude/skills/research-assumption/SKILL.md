@@ -19,7 +19,9 @@ anyone can open.
    could only read someone quoting the original, say so in `publisher`.
 4. Look for sources that **disagree**, and widen the range to hold them. Take the middle by a rule you
    state, such as the median of the estimates. Do not pick the convenient one.
-5. Copy the exact words, short ones, that hold the number. Do not tidy them. A summary of a page is not
+   Official counts get revised. Use the newest release for both dates, and widen the range if you only
+   have a first release. Our one wrong answer in the accuracy test came from this.
+5. Copy the exact words that hold the number. Keep them short, but with at least 15 letters and digits. Do not tidy them. A summary of a page is not
    its words. Join parts with an ellipsis.
 6. `known_on` is the latest date a source was published. Use the date of the version you read if a page
    has been corrected.

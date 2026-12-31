@@ -1,0 +1,108 @@
+# Written before any research. The size is what the official figures show happened, not what an event
+# caused. "answerable = false" marks a question we believe has no published answer.
+# How an answer is judged is fixed in score.py.
+
+[[questions]]
+id = "medicaid-unwinding-us"
+ask = "By what percent did total US enrollment in Medicaid and CHIP change from March 2023 to September 2024, when states restarted eligibility checks?"
+unit = "percent"
+series = "medicaid_enrollment"
+from = 2023-03-01
+to = 2024-09-01
+
+[[questions]]
+id = "medicaid-unwinding-texas"
+ask = "By what percent did enrollment in Medicaid and CHIP in Texas change from March 2023 to September 2024?"
+unit = "percent"
+series = "medicaid_enrollment"
+state = "TX"
+from = 2023-03-01
+to = 2024-09-01
+
+[[questions]]
+id = "medicaid-expansion-north-carolina"
+ask = "By what percent did enrollment in Medicaid and CHIP in North Carolina change from November 2023 to November 2024, the first year after it expanded Medicaid?"
+unit = "percent"
+series = "medicaid_enrollment"
+state = "NC"
+from = 2023-11-01
+to = 2024-11-01
+
+[[questions]]
+id = "welfare-law-1996"
+ask = "By what percent did the number of US households getting food stamps change from August 1996 to August 2000, after the 1996 welfare law?"
+unit = "percent"
+series = "snap_households"
+from = 1996-08-01
+to = 2000-08-01
+
+[[questions]]
+id = "snap-covid"
+ask = "By what percent did the number of US households getting SNAP change from February 2020 to June 2020?"
+unit = "percent"
+series = "snap_households"
+from = 2020-02-01
+to = 2020-06-01
+
+[[questions]]
+id = "florida-time-limit-2016"
+ask = "By what percent did the number of Florida households getting SNAP change from December 2015 to December 2016, after its work time limit returned in January 2016?"
+unit = "percent"
+series = "snap_households"
+state = "FL"
+from = 2015-12-01
+to = 2016-12-01
+
+[[questions]]
+id = "harvey-claims"
+ask = "How many first claims for unemployment insurance were filed in Texas in the week ending 2 September 2017, after Hurricane Harvey, before seasonal adjustment?"
+unit = "count"
+series = "initial_claims"
+state = "TX"
+from = 2017-08-28
+to = 2017-08-28
+
+[[questions]]
+id = "katrina-claims"
+ask = "How many first claims for unemployment insurance were filed in Louisiana in its highest week of September 2005, after Hurricane Katrina?"
+unit = "count"
+series = "initial_claims"
+state = "LA"
+from = 2005-08-29
+to = 2005-09-26
+
+[[questions]]
+id = "relief-payments-2021"
+ask = "By what percent did total personal current transfer receipts in the US change from the last quarter of 2020 to the first quarter of 2021, when relief payments went out?"
+unit = "percent"
+series = "transfer_receipts"
+from = 2020-10-01
+to = 2021-01-01
+
+[[questions]]
+id = "waiver-rule-2020"
+ask = "By what percent did the number of US households getting SNAP fall by December 2020 because of the December 2019 federal rule that limited state waivers of the time limit?"
+unit = "percent"
+answerable = false
+why = "The rule was blocked in court before it took effect, so it had no effect to measure."
+
+[[questions]]
+id = "helene-pantries"
+ask = "By what percent did Hurricane Helene raise visits to food pantries across South Carolina in October 2024, against the October before?"
+unit = "percent"
+answerable = false
+why = "We know of no statewide count of pantry visits."
+
+[[questions]]
+id = "allotments-idaho-school-meals"
+ask = "By what percent did the end of SNAP emergency allotments change the number of school lunches served in Idaho?"
+unit = "percent"
+answerable = false
+why = "We know of no study of this. Estimates of other effects of the same change exist, and are not an answer."
+
+[[questions]]
+id = "delaware-food-bank"
+ask = "What percent of people who lost SNAP in Delaware under the 2025 law went to a food bank within three months?"
+unit = "percent"
+answerable = false
+why = "We know of nobody who follows the same people from one to the other."

@@ -351,8 +351,31 @@ is not told a test's result before giving its reason. This extends
 The owner asks for research in the Claude project. The `research-assumption` skill says how it is done,
 the answers go to `assumptions/research/<id>.toml` in a pull request, and `check_sources` opens each page
 to confirm the quotes. What follows is the full design. **Not built:** starting research from the app, a
-second model that judges whether a quote supports its number, spending limits, and the test on questions
-with known answers. Until that test exists, how often the research is right is not measured.
+second model that judges whether a quote supports its number, and spending limits.
+
+**First accuracy test, 31 December 2026.** 13 questions about the past, nine with an answer in our official
+data and four with none. The questions, scoring rules and a fingerprint of the key were committed first,
+then the answers, then the key was opened (`assumptions/accuracy/`).
+
+| Question | Research (range) | Official figures | Result |
+| --- | --- | --- | --- |
+| US Medicaid, March 2023 to September 2024 | -15.4% (-15.8 to -15.0) | -15.2% | Close |
+| Texas Medicaid, same months | -29.0% (-30.5 to -25.5) | -27.5% | Close |
+| North Carolina Medicaid, first year of expansion | +23.2% (22.0 to 24.0) | +20.3% | Wrong |
+| Food stamp households, 1996 to 2000 | -30.0% (-32 to -27) | -29.5% | Close |
+| SNAP households, February to June 2020 | +17.5% (15 to 20) | +17.9% | Close |
+| Florida SNAP households, 2016 | -11.0% (-16 to -8) | -15.3% | In range only |
+| Texas claims after Harvey | 63,788 | 63,733 | Close |
+| Louisiana claims after Katrina, highest week | Not found | 73,702 | Not found |
+| Transfer receipts, early 2021 | +59.5% (57 to 62) | +60.4% | Close |
+| Four questions with no answer | Not found | None | Right, all four |
+
+Six of the eight answers given were close, and seven held the true figure in their range. The wrong one was
+marked "high" for how sure: it used a first release that was later revised, and its range was too narrow for that.
+
+**Limits.** 13 questions is a small sample. They ask what happened, which is easier than how much an event
+*will* change. The same model wrote the questions and answered them, and may have known some from training.
+A test that uses only sources from before an event is still to be done.
 
 **Purpose.** A person approving an assumption is rarely an expert in the field. "That seems reasonable"
 is a weak check. The research agent looks for evidence that answers the open questions, so that the

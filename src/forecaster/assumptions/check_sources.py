@@ -16,6 +16,7 @@ from collections.abc import Callable, Iterable
 from dataclasses import dataclass
 from html.parser import HTMLParser
 
+from forecaster.assumptions.accuracy.score import Cited, cited
 from forecaster.assumptions.assumption import MONTHS, NUMBER, PERCENT, QUESTIONS, Answer, load_all
 
 FOUND, MISSING, CLOSED = "found", "NOT ON THE PAGE", "could not open"
@@ -107,7 +108,9 @@ def unquoted(answer: Answer) -> list[str]:
     return [name for name, value in figures.items() if value is not None and value not in shown]
 
 
-def check(answers: Iterable[tuple[str, Answer]], read: Callable[[str], str]) -> list[Result]:
+def check(
+    answers: Iterable[tuple[str, Answer | Cited]], read: Callable[[str], str]
+) -> list[Result]:
     """Check every source of the answers, each given with where it is used."""
     pages: dict[str, str | Exception] = {}
     results = []
@@ -142,7 +145,7 @@ def everything() -> list[tuple[str, Answer]]:
 
 def main() -> None:
     answers = everything()
-    results = check(answers, fetch)
+    results = check([*answers, *cited()], fetch)
     for one in results:
         print(f"{one.status}: {one.where}: {one.publisher} {one.url} {one.detail}".rstrip())
     for where, answer in answers:
