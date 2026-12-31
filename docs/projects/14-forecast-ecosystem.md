@@ -67,6 +67,12 @@ with no AI opens each source. The first run covered the Medicaid work rule. The 
 (27% to 28%), but now rests on four estimates, not two. 31 states have delayed enforcement, and the first
 draft said 23 and DC.
 
+**31 December 2026, SNAP assumption researched.** The size went from 9.3% (4.6% to 14.1%) to 7.2% (0% to
+14.1%), over 20 months instead of 24. On the budget office's figures the fall is already over, and
+Washington State expects a slower one, so the range now starts at zero. A separate rule proposed in
+November 2026 could remove 16.9% of households by fiscal 2029. It is not final, so it is left out and would
+need an assumption of its own.
+
 ## Where it stands
 
 | Step | State |

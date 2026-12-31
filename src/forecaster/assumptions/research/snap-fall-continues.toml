@@ -1,0 +1,50 @@
+# What research found, on the date below. A person still has to approve it in the app.
+researched = 2026-12-31T21:52:00Z
+
+[[answers]]
+question = "past_case"
+low = 0
+mid = 7.2
+high = 14.1
+text = "The middle is the median of three figures: 4.6% (the budget office's own fall from 2026 to 2028, 39.3 to 37.5 million people), 7.2% (Washington State's forecast from fiscal 2027 to 2029, 494,675 to 459,129 households) and 14.1% (what followed the 1996 welfare law from the same point, from our own SNAP figures). Low is zero, because SNAP was at 35.6 million people in September 2026, already under the budget office's level for 2028."
+basis = "researched"
+known_on = 2026-12-17
+sure = "low"
+disagree = "On the budget office's numbers the fall is already over. Washington State expects a slower one. In our test on past events, all three SNAP cuts were at least twice as large as estimated, so more than 14% is possible. Washington is one state, and its count includes households on state-funded food aid. This leaves out a separate rule proposed in November 2026, which USDA says would remove 16.9% of households by fiscal 2029. It is not final."
+would_change = "USDA figures for October to December 2026, a new budget office projection, or that rule becoming final."
+sources = [
+    { publisher = "Congressional Budget Office, table of average monthly participation", url = "https://cbo.gov/system/files/2026-01/51312-2026-02-snap.pdf", published = 2026-02-28, passage = "39.3 38.2 37.5 37.0" },
+    { publisher = "Washington State Caseload Forecast Council", url = "https://cfc.wa.gov/sites/default/files/Documents/ForecastNarratives.pdf", published = 2026-11-12, passage = "2027 494,675 -36,745 -6.9% ... 2029 459,129 -9,951 -2.1%" },
+    { publisher = "Center on Budget and Policy Priorities", url = "https://www.cbpp.org/research/food-assistance/snap-tracker-people-are-losing-food-assistance-as-the-harmful-2025", published = 2026-12-17, passage = "SNAP participation has fallen to 35.6 million people, its lowest point in 17 years" },
+    { publisher = "US Department of Agriculture, proposed rule", url = "https://public-inspection.federalregister.gov/2026-22936.pdf", published = 2026-11-10, passage = "approximately 16.9 percent of participating SNAP households" },
+]
+
+[[answers]]
+question = "timing"
+low = 17
+mid = 20
+high = 24
+text = "Forecasts put more of the fall in the first year. Washington State has 72% of its two-year fall in the first year, which fits an even fall over about 17 months. The budget office has 61%, which fits about 20. The 1996 figure covers 24."
+basis = "researched"
+known_on = 2026-11-12
+sure = "low"
+disagree = "Washington State also expects a short rise in early 2027, when work rules are relaxed for three months there. An even fall cannot show that."
+would_change = "Monthly falls getting larger again. They shrank from about 1.6% a month in late 2025 to about 0.7% by September 2026."
+sources = [
+    { publisher = "Washington State Caseload Forecast Council", url = "https://cfc.wa.gov/sites/default/files/Documents/ForecastNarratives.pdf", published = 2026-11-12, passage = "2028 469,080 -25,595 -5.2% ... 2029 459,129 -9,951 -2.1%" },
+    { publisher = "Congressional Budget Office, table of average monthly participation", url = "https://cbo.gov/system/files/2026-01/51312-2026-02-snap.pdf", published = 2026-02-28, passage = "39.3 38.2 37.5 37.0" },
+]
+
+[[answers]]
+question = "states"
+text = "Yes, and more than before. In the three months to September 2026, Nebraska and Kansas fell by about 17% and 16%, while Arizona, which had already lost the most, rose 6%. Nine of 53 states and territories rose. The same percentage everywhere will be wrong for many states."
+basis = "researched"
+known_on = 2026-12-28
+sure = "high"
+disagree = "Some blame states' payment error rates. One analysis found no clear pattern. The cost to states was put off to fiscal 2030, which eases that pressure."
+would_change = "Figures for October 2026 onwards."
+sources = [
+    { publisher = "Center on Budget and Policy Priorities", url = "https://www.cbpp.org/research/food-assistance/snap-tracker-people-are-losing-food-assistance-as-the-harmful-2025", published = 2026-12-17, passage = "Some states have had small increases in participation in recent months" },
+    { publisher = "American Enterprise Institute", url = "https://cosm.aei.org/putting-2026-snap-trends-into-historical-context/", published = 2026-12-28, passage = "there is not a clear pattern between states with the highest payment error rates" },
+    { publisher = "American Enterprise Institute", url = "https://cosm.aei.org/putting-2026-snap-trends-into-historical-context/", published = 2026-12-28, passage = "moving the cost share to FY2030 rather than FY2028" },
+]
