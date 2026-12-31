@@ -16,7 +16,7 @@ Condensed map for agents. Code wins over this page; fix the page if they disagre
 - Research (decision 0018): done in the Claude project with the `research-assumption` skill, when the owner asks. Answers are in `assumptions/research/`, stay out of an assumption's `version`, and wait for approval. `check_sources` runs on pull requests and needs the network. `assumptions/accuracy/` holds two sealed-key tests of research (`score.py`, `before.py`); do not edit their answers or estimates.
 - Event checks: 66 pairs of 6 kinds of event and 11 series, scored by the weekly load into `event_scorecards` and shown on **Event checks**. 36 tested locally, one passed (shutdowns and claims around Washington, DC). No forecast uses them.
 - Links between series: 14 with reasons, scored by the weekly load into `series_links` and shown on **Series links**. All 14 were in the first load on 30 December 2026, and none helped. No forecast uses them.
-- Scenarios (decision 0008): five AI-drafted what-ifs (three SNAP, two unemployment). Past figures set the size, never AI. Answers live in the `scenario_answers` table. Not related to the synthetic `impact/scenario.py`.
+- Scenarios (decision 0008): six AI-drafted what-ifs (four SNAP, two unemployment). Past figures or a quoted published estimate (decision 0019) set the size, never AI. Answers live in the `scenario_answers` table. Not related to the synthetic `impact/scenario.py`.
 - Progress and next steps: `docs/projects/README.md`.
 
 ## Map (`src/forecaster/`)

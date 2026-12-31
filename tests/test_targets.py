@@ -260,7 +260,7 @@ def test_every_forecast_is_listed_with_what_waits_for_an_answer(folder):
     # Nobody has approved the suggested series here, so they are not listed.
     assert len(app.subheader) == len(set(TARGETS) - set(SUGGESTED))
     texts = [text.value for text in app.markdown]
-    assert any("**F-0001**" in text and "3 what-ifs waiting" in text for text in texts)
+    assert any("**F-0001**" in text and "4 what-ifs waiting" in text for text in texts)
     assert any("**F-0002**" in text and "2 what-ifs waiting" in text for text in texts)
 
 

@@ -234,11 +234,16 @@ unemployment, the usual time-of-year swing is taken out first, measured only fro
 The range is the smallest and largest, or 0.5 to 1.5 times the middle for a single case. The result
 multiplies the base case once, from the start month, by the same percentage in every state.
 
+An event with no past case can use a published `[estimate]` instead ([decision 19](decisions/0019-scenarios-can-use-a-published-estimate.md)).
+It builds evenly over `months`, with the same 0.5 to 1.5 range. States listed as `untouched` do not
+change, and the others carry the whole effect. The source check looks for its quote.
+
 | SNAP scenario | Past cases | Effect after 24 months |
 | --- | --- | --- |
 | A recession begins | 1990, 2001, 2007 | +19% (7% to 31%) |
 | Another pandemic starts | COVID-19 | +25% |
 | The fall since the 2025 SNAP law continues | 1996 welfare law, read from the same number of months in, trend kept | -14% |
+| The proposed USDA eligibility rule takes effect | None. USDA's estimate, from October 2027 over 12 months | -16.9% (-8.5% to -25.4%), -15.5% by September 2028 |
 
 Unemployment has two: a recession (1990, 2001, 2007), about 47% above the base case after 24
 months, and a pandemic (COVID-19), which peaks at over four times the base case and is 46% above it
