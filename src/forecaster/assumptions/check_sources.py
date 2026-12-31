@@ -148,7 +148,8 @@ def check(
                 detail = ""
                 if status == MISSING:
                     near = nearest(source.passage, page)
-                    detail = f"{source.passage} [closest of {len(plain(page))} characters: {near}]"
+                    start = " ".join(page[:200].split())
+                    detail = f"{source.passage} [closest: {near}] [page starts: {start}]"
             results.append(Result(where, source.publisher, source.url, status, detail))
     return results
 
