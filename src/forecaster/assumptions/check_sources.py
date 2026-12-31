@@ -4,7 +4,8 @@ Run ``python -m forecaster.assumptions.check_sources``. GitHub runs it on every 
 changes an assumption or its research. It needs the network, so the tests use made-up pages.
 
 A quote that is not on its page fails the check. A page that will not open is only reported, because
-many sites turn robots away, and a person should look at those.
+many sites turn robots away. So is a scanned document, which is only a picture of its words. A
+person should look at those.
 """
 
 import io
@@ -57,7 +58,10 @@ def page_text(content: bytes, kind: str) -> str:
     if content.startswith(b"%PDF"):
         from pypdf import PdfReader
 
-        return " ".join(page.extract_text() for page in PdfReader(io.BytesIO(content)).pages)
+        text = " ".join(page.extract_text() for page in PdfReader(io.BytesIO(content)).pages)
+        if len(plain(text)) < SHORTEST:
+            raise ValueError("a scanned document with no words in it that a program can read")
+        return text
     text = content.decode("utf-8", errors="replace")
     if "html" in kind or "<html" in text[:2000].lower():
         parser = _Text()

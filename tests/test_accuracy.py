@@ -108,3 +108,17 @@ def test_the_published_result_before_events():
     assert sum(one.in_range for one in compared) == 3
     assert sum(one.miss_without for one in compared) / 9 == pytest.approx(19.5, abs=0.05)
     assert sum(one.miss_with for one in compared) / 9 == pytest.approx(12.9, abs=0.05)
+
+
+def test_a_scanned_document_is_reported_as_unreadable():
+    import io
+
+    from pypdf import PdfWriter
+
+    from forecaster.assumptions import check_sources
+
+    writer, file = PdfWriter(), io.BytesIO()
+    writer.add_blank_page(200, 200)
+    writer.write(file)
+    with pytest.raises(ValueError, match="scanned document"):
+        check_sources.page_text(file.getvalue(), "application/pdf")
