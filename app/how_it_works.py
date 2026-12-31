@@ -476,7 +476,8 @@ def show(hidden: frozenset[str] = frozenset()) -> None:
         "words. The new answers still wait for a person to approve them.\n\n"
         "**How often is research right?** In a first test on 13 questions about the past, it "
         "answered 8 of the 9 that had an answer. 6 were close, 1 was right only within its range, "
-        "and 1 was wrong. It correctly found no answer for the other 4. Judging a future event is harder, and we have not tested that yet.\n\n"
+        "and 1 was wrong. It correctly found no answer for the other 4. Judging a future event is "
+        "harder, and we have not tested that yet.\n\n"
         "**Planned:** a comparison on the review date of whether the assumption helped."
     )
 
