@@ -16,7 +16,7 @@ from collections.abc import Callable, Iterable
 from dataclasses import dataclass
 from html.parser import HTMLParser
 
-from forecaster.assumptions.accuracy.score import Cited, cited
+from forecaster.assumptions.accuracy.score import Cited, cited, cited_before
 from forecaster.assumptions.assumption import MONTHS, NUMBER, PERCENT, QUESTIONS, Answer, load_all
 
 FOUND, MISSING, CLOSED = "found", "NOT ON THE PAGE", "could not open"
@@ -145,7 +145,7 @@ def everything() -> list[tuple[str, Answer]]:
 
 def main() -> None:
     answers = everything()
-    results = check([*answers, *cited()], fetch)
+    results = check([*answers, *cited(), *cited_before()], fetch)
     for one in results:
         print(f"{one.status}: {one.where}: {one.publisher} {one.url} {one.detail}".rstrip())
     for where, answer in answers:

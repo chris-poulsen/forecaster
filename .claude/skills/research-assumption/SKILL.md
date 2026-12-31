@@ -21,6 +21,9 @@ anyone can open.
    state, such as the median of the estimates. Do not pick the convenient one.
    Official counts get revised. Use the newest release for both dates, and widen the range if you only
    have a first release. Our one wrong answer in the accuracy test came from this.
+   Look for other events that move the same figures at the same time, and name them. In the test on past
+   events, leaving one out did more harm than any wrong size. Published ranges were also too narrow: they
+   held the outcome in only 3 of 9, so say so when you report a range.
 5. Copy the exact words that hold the number. Keep them short, but with at least 15 letters and digits. Do not tidy them. A summary of a page is not
    its words. Join parts with an ellipsis.
 6. `known_on` is the latest date a source was published. Use the date of the version you read if a page

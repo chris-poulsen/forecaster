@@ -1,0 +1,38 @@
+{
+  "welfare-law-1996": {
+    "base": 10423533,
+    "actual": 7906032
+  },
+  "time-limit-2016": {
+    "base": 22415046,
+    "actual": 21204236
+  },
+  "snap-law-2025": {
+    "base": 22506871,
+    "actual": 19865355
+  },
+  "virginia-expansion-2019": {
+    "base": 1046885,
+    "actual": 1414239
+  },
+  "oklahoma-expansion-2021": {
+    "base": 868589,
+    "actual": 1217200
+  },
+  "missouri-expansion-2021": {
+    "base": 1074189,
+    "actual": 1411488
+  },
+  "unwinding-2023": {
+    "base": 97868814,
+    "actual": 80017528
+  },
+  "south-dakota-expansion-2023": {
+    "base": 149957,
+    "actual": 133438
+  },
+  "north-carolina-expansion-2023": {
+    "base": 2497961,
+    "actual": 2814193
+  }
+}
