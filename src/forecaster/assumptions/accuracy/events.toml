@@ -1,0 +1,85 @@
+# Past events for the second accuracy test, chosen before looking up any estimate.
+# An event is here if it had a start date that was public beforehand, was expected to move a series we
+# hold by several percent, and has figures on both sides. "as_of" is the last day a source may be from.
+# Left out: Louisiana's 2016 expansion (our Medicaid figures start in 2017), Georgia's 2023 program (too
+# small beside the unwinding), and storms and COVID (no estimate could exist beforehand).
+#
+# Known before the research, from the first test: how US Medicaid moved from March 2023 to September
+# 2024, and how North Carolina's did in its first year. The rules in before.py leave no room to use that.
+
+[[events]]
+id = "welfare-law-1996"
+event = "The August 1996 welfare law cut food stamp eligibility for many immigrants and set a time limit for adults without children."
+ask = "By what percent was it expected to change the number of people getting food stamps by August 1998?"
+series = "snap_households"
+as_of = 1996-08-31
+check = 1998-08-01
+
+[[events]]
+id = "time-limit-2016"
+event = "In January 2016 the three-month SNAP time limit returned in more than 20 states."
+ask = "By what percent was it expected to change the number of people getting SNAP in the US by December 2016?"
+series = "snap_households"
+as_of = 2015-12-31
+check = 2016-12-01
+
+[[events]]
+id = "snap-law-2025"
+event = "The July 2025 law widened SNAP work rules and cut eligibility for some immigrants."
+ask = "By what percent was it expected to change the number of people getting SNAP in the US by June 2026?"
+series = "snap_households"
+as_of = 2025-08-31
+check = 2026-06-01
+
+[[events]]
+id = "virginia-expansion-2019"
+event = "Virginia expanded Medicaid on 1 January 2019."
+ask = "By what percent was it expected to raise Medicaid and CHIP enrollment by December 2019?"
+series = "medicaid_enrollment"
+state = "VA"
+as_of = 2018-12-31
+check = 2019-12-01
+
+[[events]]
+id = "oklahoma-expansion-2021"
+event = "Oklahoma expanded Medicaid on 1 July 2021."
+ask = "By what percent was it expected to raise Medicaid and CHIP enrollment by June 2022?"
+series = "medicaid_enrollment"
+state = "OK"
+as_of = 2021-06-30
+check = 2022-06-01
+
+[[events]]
+id = "missouri-expansion-2021"
+event = "Missouri began enrolling people in its Medicaid expansion in October 2021."
+ask = "By what percent was it expected to raise Medicaid and CHIP enrollment by September 2022?"
+series = "medicaid_enrollment"
+state = "MO"
+as_of = 2021-09-30
+check = 2022-09-01
+
+[[events]]
+id = "unwinding-2023"
+event = "States could end Medicaid coverage again from April 2023, after three years when they could not."
+ask = "By what percent was it expected to change US Medicaid and CHIP enrollment by September 2024?"
+series = "medicaid_enrollment"
+as_of = 2023-03-31
+check = 2024-09-01
+
+[[events]]
+id = "south-dakota-expansion-2023"
+event = "South Dakota expanded Medicaid on 1 July 2023."
+ask = "By what percent was it expected to raise Medicaid and CHIP enrollment by June 2024?"
+series = "medicaid_enrollment"
+state = "SD"
+as_of = 2023-06-30
+check = 2024-06-01
+
+[[events]]
+id = "north-carolina-expansion-2023"
+event = "North Carolina expanded Medicaid on 1 December 2023."
+ask = "By what percent was it expected to raise Medicaid and CHIP enrollment by November 2024?"
+series = "medicaid_enrollment"
+state = "NC"
+as_of = 2023-11-30
+check = 2024-11-01

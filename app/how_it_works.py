@@ -476,8 +476,12 @@ def show(hidden: frozenset[str] = frozenset()) -> None:
         "words. The new answers still wait for a person to approve them.\n\n"
         "**How often is research right?** In a first test on 13 questions about the past, it "
         "answered 8 of the 9 that had an answer. 6 were close, 1 was right only within its range, "
-        "and 1 was wrong. It correctly found no answer for the other 4. Judging a future event is "
-        "harder, and we have not tested that yet.\n\n"
+        "and 1 was wrong. It correctly found no answer for the other 4.\n\n"
+        "**Do estimates made before an event help?** We went back to nine past events, such as "
+        "states expanding Medicaid, and used only what had been published beforehand. Adding "
+        "those estimates cut the average miss from 19.5% to 12.9%, and helped in 8 of 9. But the "
+        "true figure was inside the published range only 3 times, so treat a range as too narrow. "
+        "The one that got worse had a second event going on that we had not added.\n\n"
         "**Planned:** a comparison on the review date of whether the assumption helped."
     )
 

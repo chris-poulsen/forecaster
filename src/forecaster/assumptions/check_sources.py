@@ -4,9 +4,11 @@ Run ``python -m forecaster.assumptions.check_sources``. GitHub runs it on every 
 changes an assumption or its research. It needs the network, so the tests use made-up pages.
 
 A quote that is not on its page fails the check. A page that will not open is only reported, because
-many sites turn robots away, and a person should look at those.
+many sites turn robots away. So is a scanned document, which is only a picture of its words. A
+person should look at those.
 """
 
+import gzip
 import io
 import re
 import sys
@@ -16,7 +18,7 @@ from collections.abc import Callable, Iterable
 from dataclasses import dataclass
 from html.parser import HTMLParser
 
-from forecaster.assumptions.accuracy.score import Cited, cited
+from forecaster.assumptions.accuracy.score import Cited, cited, cited_before
 from forecaster.assumptions.assumption import MONTHS, NUMBER, PERCENT, QUESTIONS, Answer, load_all
 
 FOUND, MISSING, CLOSED = "found", "NOT ON THE PAGE", "could not open"
@@ -54,10 +56,17 @@ class _Text(HTMLParser):
 
 def page_text(content: bytes, kind: str) -> str:
     """Return the words of a web page or a PDF."""
+    # Some sites compress a file without being asked to.
+    if content.startswith(b"\x1f\x8b"):
+        with gzip.GzipFile(fileobj=io.BytesIO(content)) as packed:
+            content = packed.read(MOST_BYTES)
     if content.startswith(b"%PDF"):
         from pypdf import PdfReader
 
-        return " ".join(page.extract_text() for page in PdfReader(io.BytesIO(content)).pages)
+        text = " ".join(page.extract_text() for page in PdfReader(io.BytesIO(content)).pages)
+        if len(plain(text)) < SHORTEST:
+            raise ValueError("a scanned document with no words in it that a program can read")
+        return text
     text = content.decode("utf-8", errors="replace")
     if "html" in kind or "<html" in text[:2000].lower():
         parser = _Text()
@@ -83,6 +92,16 @@ def quoted(passage: str, text: str) -> bool:
     parts = [part for part in parts if part]
     page = plain(text)
     return bool(parts) and min(map(len, parts)) >= SHORTEST and all(p in page for p in parts)
+
+
+def nearest(passage: str, text: str) -> str:
+    """Return what the page says around the longest stretch it shares with a quote."""
+    quote, page = plain(passage), plain(text)
+    for size in range(len(quote), 0, -1):
+        for start in range(len(quote) - size + 1):
+            if (at := page.find(quote[start : start + size])) >= 0:
+                return page[max(0, at - 40) : at + size + 40]
+    return ""
 
 
 def fetch(url: str) -> str:
@@ -126,7 +145,10 @@ def check(
                 status, detail = CLOSED, f"{type(page).__name__}: {page}"[:120]
             else:
                 status = FOUND if quoted(source.passage, page) else MISSING
-                detail = "" if status == FOUND else source.passage
+                detail = ""
+                if status == MISSING:
+                    near = nearest(source.passage, page)
+                    detail = f"{source.passage} [closest: {near}]"
             results.append(Result(where, source.publisher, source.url, status, detail))
     return results
 
@@ -145,7 +167,7 @@ def everything() -> list[tuple[str, Answer]]:
 
 def main() -> None:
     answers = everything()
-    results = check([*answers, *cited()], fetch)
+    results = check([*answers, *cited(), *cited_before()], fetch)
     for one in results:
         print(f"{one.status}: {one.where}: {one.publisher} {one.url} {one.detail}".rstrip())
     for where, answer in answers:
