@@ -23,7 +23,9 @@ READ = datetime(2026, 12, 28, 12, tzinfo=UTC)
 NOW = datetime(2026, 12, 30, 12, tzinfo=UTC)
 TODAY = NOW.date()
 LIBRARY = {assumption.id: assumption for assumption in assumptions.load_all()}
-SNAP_FALL, MEDICAID = LIBRARY["snap-fall-continues"], LIBRARY["medicaid-work-rule-2027"]
+MEDICAID = LIBRARY["medicaid-work-rule-2027"]
+# As first proposed. Its research is from after NOW, when these tests decide.
+SNAP_FALL = replace(LIBRARY["snap-fall-continues"], findings=())
 ENROLLED = TARGETS["medicaid_enrollment"]
 
 
