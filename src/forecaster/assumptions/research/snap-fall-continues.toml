@@ -14,7 +14,7 @@ disagree = "On the budget office's numbers the fall is already over. Washington 
 would_change = "USDA figures for October to December 2026, a new budget office projection, or that rule becoming final."
 sources = [
     { publisher = "Congressional Budget Office, table of average monthly participation", url = "https://cbo.gov/system/files/2026-01/51312-2026-02-snap.pdf", published = 2026-02-28, passage = "39.3 38.2 37.5 37.0" },
-    { publisher = "Washington State Caseload Forecast Council", url = "https://cfc.wa.gov/sites/default/files/Documents/ForecastNarratives.pdf", published = 2026-11-12, passage = "494,675 -36,745 -6.9% ... 459,129 -9,951 -2.1%" },
+    { publisher = "Washington State Caseload Forecast Council", url = "https://cfc.wa.gov/sites/default/files/Documents/ForecastNarratives.pdf", published = 2026-11-12, passage = "2027 494,675 -36,745 -6.9% ... 2029 459,129 -9,951 -2.1%" },
     { publisher = "Center on Budget and Policy Priorities", url = "https://www.cbpp.org/research/food-assistance/snap-tracker-people-are-losing-food-assistance-as-the-harmful-2025", published = 2026-12-17, passage = "SNAP participation has fallen to 35.6 million people, its lowest point in 17 years" },
     { publisher = "US Department of Agriculture, proposed rule", url = "https://public-inspection.federalregister.gov/2026-22936.pdf", published = 2026-11-10, passage = "approximately 16.9 percent of participating SNAP households" },
 ]
@@ -31,7 +31,7 @@ sure = "low"
 disagree = "Washington State also expects a short rise in early 2027, when work rules are relaxed for three months there. An even fall cannot show that."
 would_change = "Monthly falls getting larger again. They shrank from about 1.6% a month in late 2025 to about 0.7% by September 2026."
 sources = [
-    { publisher = "Washington State Caseload Forecast Council", url = "https://cfc.wa.gov/sites/default/files/Documents/ForecastNarratives.pdf", published = 2026-11-12, passage = "469,080 -25,595 -5.2% ... 459,129 -9,951 -2.1%" },
+    { publisher = "Washington State Caseload Forecast Council", url = "https://cfc.wa.gov/sites/default/files/Documents/ForecastNarratives.pdf", published = 2026-11-12, passage = "2028 469,080 -25,595 -5.2% ... 2029 459,129 -9,951 -2.1%" },
     { publisher = "Congressional Budget Office, table of average monthly participation", url = "https://cbo.gov/system/files/2026-01/51312-2026-02-snap.pdf", published = 2026-02-28, passage = "39.3 38.2 37.5 37.0" },
 ]
 
