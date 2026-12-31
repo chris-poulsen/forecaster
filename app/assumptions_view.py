@@ -75,12 +75,16 @@ def size_text(assumption: Assumption, answers: dict[str, Answer], outcomes, data
     )
 
 
-def show_answers(answers: dict[str, Answer]) -> None:
+def show_answers(assumption: Assumption, answers: dict[str, Answer]) -> None:
+    findings = {finding.answer: finding for finding in assumption.findings}
+    missing = {one.question: one.looked for one in assumption.not_found}
     for name, question in QUESTIONS.items():
         answer = answers.get(name)
         st.markdown(f"**{question.text}**")
         if answer is None:
             st.caption(f"No answer yet. {question.helps}")
+            if name in missing:
+                st.caption(f"Research did not find one. {missing[name]}")
             continue
         figure = said(answer)
         st.markdown(f"{f'**{figure}.** ' if figure else ''}{answer.text}")
@@ -88,6 +92,11 @@ def show_answers(answers: dict[str, Answer]) -> None:
             f"{BASIS[answer.basis]}. Answered by {answer.answered_by}, "
             f"{answer.answered:%-d %b %Y}. Public by {answer.known_on:%-d %b %Y}."
         )
+        if finding := findings.get(answer):
+            st.caption(
+                f"**How sure:** {finding.sure}. **Where sources differ:** {finding.disagree} "
+                f"**What would change it:** {finding.would_change}"
+            )
         for source in answer.sources:
             st.caption(f"[{source.publisher}]({source.url}): “{source.passage}”")
 
@@ -262,13 +271,14 @@ def decision_form(forecast_store, store, assumption, answers, outcomes, standing
         on_click=decide,
         args=(*given, APPROVE),
     )
-    second.button(
-        "Research with Claude",
-        width="stretch",
-        disabled=True,
-        key=f"research_{assumption.id}",
-        help="Planned. Claude will look for sourced answers to the questions above.",
-    )
+    with second.popover("Research with Claude", width="stretch"):
+        st.markdown("Research runs in the Claude project, not in this app. Ask there:")
+        st.code(f"Research the assumption “{assumption.title}”", language=None, wrap_lines=True)
+        st.caption(
+            "Claude looks for sources and proposes answers in a pull request. Once it is merged, "
+            "they show here for you to approve. It uses the project owner's Claude plan, so there "
+            "is no charge for each question."
+        )
     third.button(
         "Withdraw" if standing else "Decline",
         width="stretch",
@@ -282,7 +292,7 @@ def decision_form(forecast_store, store, assumption, answers, outcomes, standing
         getattr(st, kind)(text)
     st.caption(
         "Approving means that you want this in the base forecast, not that you checked the "
-        "figures. Each answer says what it rests on. Research with Claude is not built yet. Names "
+        "figures. Each answer says what it rests on. Names "
         "are not checked."
     )
 
@@ -361,7 +371,7 @@ def card(state: str, assumption, added, decisions, histories, forecast_store, st
             "**What it leaves out**\n" + "\n".join(f"- {text}" for text in assumption.leaves_out)
         )
         with st.expander("The questions behind it, and what each answer rests on", expanded=True):
-            show_answers(answers)
+            show_answers(assumption, answers)
         answer_form(store, assumption)
         st.divider()
         decision_form(forecast_store, store, assumption, answers, outcomes, standing)

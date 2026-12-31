@@ -21,3 +21,4 @@ One short file per choice that would be costly to reverse or that someone will l
 | [0015](0015-approved-assumptions-enter-the-base.md) | Approved assumptions can change the base forecast | Accepted |
 | [0016](0016-two-routes-for-events.md) | Events reach a forecast by one of two routes | Accepted |
 | [0017](0017-answers-carry-their-basis.md) | Every answer says what it rests on | Accepted |
+| [0018](0018-research-runs-in-the-owners-project.md) | Research runs in the owner's Claude project | Accepted |

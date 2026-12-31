@@ -61,6 +61,12 @@ regional prices to state series had no dates, because their areas did not match
 While building it, two faults were fixed before the affected links had been scored: a slow driver could
 have taught the link from figures not yet out, and one slower than the link's delay was skipped.
 
+**31 December 2026, research brought forward.** Events and links added little, so approved assumptions
+matter most, and their weak point is size. Research now runs in the owner's Claude project, and a check
+with no AI opens each source. The first run covered the Medicaid work rule. The middle size barely moved
+(27% to 28%), but now rests on four estimates, not two. 31 states have delayed enforcement, and the first
+draft said 23 and DC.
+
 ## Where it stands
 
 | Step | State |
@@ -70,5 +76,5 @@ have taught the link from figures not yet out, and one slower than the link's de
 | The assumptions list | Built, with two proposals waiting for a decision |
 | Event checks and scorecards | Built. No forecast uses a result yet |
 | Links between series | Tested. None helped, so none is used, and the SNAP law reaches no other series that we hold |
-| Private copies for users | Not started |
-| Research agent | Later phase |
+| Private copies for users | Next |
+| Research agent | First version built. It runs when the owner asks, and its accuracy is not measured yet |

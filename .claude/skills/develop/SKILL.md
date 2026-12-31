@@ -12,6 +12,7 @@ description: Read before starting any development task in this repository, inclu
    - `add-data-source` for a new event, outcome or market source
    - `check-backtest` for any change that could move forecast accuracy
    - `record-decision` for a choice that is costly to reverse
+   - `research-assumption` to look for sourced answers, when a person asks
 4. Read the issue, and the [project page](../../../docs/projects/README.md) it belongs to. If
    there is no issue, say what "done" means before starting.
 

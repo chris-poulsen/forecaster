@@ -1,13 +1,14 @@
 """What an assumption is: an event, and a short list of questions with fixed answer types.
 
-Each proposal is one TOML file in ``library``, with first answers drafted by AI. A person, or later
-a research agent, can add answers in the same form, and the latest to each question counts. Nothing
-here enters a forecast until a person approves it (``decisions``).
+Each proposal is one TOML file in ``library``, with first answers drafted by AI. Research that a
+person asks for is a file of the same name in ``research``, and a person can add answers in the app.
+The latest answer to each question counts. Nothing here enters a forecast until a person approves it
+(``decisions``).
 """
 
 import hashlib
 import tomllib
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import UTC, date, datetime, time
 from pathlib import Path
 
@@ -16,7 +17,10 @@ from forecaster.states import STATES
 from forecaster.targets import TARGETS
 
 LIBRARY = Path(__file__).with_name("library")
+RESEARCH = Path(__file__).with_name("research")
 DRAFTED_BY = "Claude"
+RESEARCHED_BY = "Claude, by research"
+SURE = ("low", "medium", "high")
 BASES = ("measured", "researched", "judgment")
 """Measured from our own figures, researched with sources, or somebody's judgment."""
 
@@ -116,6 +120,39 @@ class Answer:
 
 
 @dataclass(frozen=True)
+class Finding:
+    """A researched answer, with what a person needs to judge it."""
+
+    answer: Answer
+    sure: str
+    disagree: str
+    """Where the sources differ."""
+    would_change: str
+    """What new fact would change the answer."""
+
+    def __post_init__(self) -> None:
+        if self.sure not in SURE:
+            raise ValueError(f"unknown {self.sure!r}: say low, medium or high")
+        if self.answer.basis != "researched":
+            raise ValueError("a finding must be researched")
+        if any(not source.url.startswith("https://") for source in self.answer.sources):
+            raise ValueError("a source needs an https link")
+
+
+@dataclass(frozen=True)
+class NotFound:
+    """A question that research could not answer. It is never filled with a guess."""
+
+    question: str
+    looked: str
+    """Where it looked, and what was missing."""
+
+    def __post_init__(self) -> None:
+        if self.question not in QUESTIONS or not self.looked.strip():
+            raise ValueError("name the question and say where you looked")
+
+
+@dataclass(frozen=True)
 class Assumption:
     id: str
     title: str
@@ -136,6 +173,9 @@ class Assumption:
     """Where it applies. Empty means everywhere."""
     overlaps: tuple[str, ...] = ()
     """Scenarios about the same event, which must not be added on top of it."""
+    # These stay out of ``version``, so research never ends an approval. It waits to be approved.
+    findings: tuple[Finding, ...] = field(default=(), repr=False)
+    not_found: tuple[NotFound, ...] = field(default=(), repr=False)
 
     def __post_init__(self) -> None:
         if self.series not in TARGETS:
@@ -155,20 +195,42 @@ class Assumption:
         return hashlib.sha256(repr(self).encode()).hexdigest()[:12]
 
 
-def load(path: Path) -> Assumption:
+def _answer(fields: dict, by: str, when: datetime) -> Answer:
+    sources = tuple(Source(**source) for source in fields.pop("sources", []))
+    return Answer(answered_by=by, answered=when, sources=sources, **fields)
+
+
+def load_research(path: Path) -> tuple[tuple[Finding, ...], tuple[NotFound, ...]]:
+    """Read what research found for one assumption, or nothing if there is no file."""
+    if not path.exists():
+        return (), ()
+    raw = tomllib.loads(path.read_text(encoding="utf-8"))
+    findings = tuple(
+        Finding(
+            sure=fields.pop("sure"),
+            disagree=fields.pop("disagree"),
+            would_change=fields.pop("would_change"),
+            answer=_answer(fields, RESEARCHED_BY, raw["researched"]),
+        )
+        for fields in raw.get("answers", [])
+    )
+    return findings, tuple(NotFound(**fields) for fields in raw.get("not_found", []))
+
+
+def load(path: Path, research: Path = RESEARCH) -> Assumption:
     raw = tomllib.loads(path.read_text(encoding="utf-8"))
     drafted = datetime.combine(raw["drafted"], time(), UTC)
-    proposed = tuple(
-        Answer(
-            answered_by=DRAFTED_BY,
-            answered=drafted,
-            sources=tuple(Source(**source) for source in answer.pop("sources", [])),
-            **answer,
-        )
-        for answer in raw.pop("answers")
-    )
+    proposed = tuple(_answer(fields, DRAFTED_BY, drafted) for fields in raw.pop("answers"))
+    findings, not_found = load_research(research / path.name)
     lists = {name: tuple(raw.pop(name, ())) for name in ("leaves_out", "states", "overlaps")}
-    return Assumption(id=path.stem, proposed=proposed, **lists, **raw)
+    return Assumption(
+        id=path.stem,
+        proposed=proposed,
+        findings=findings,
+        not_found=not_found,
+        **lists,
+        **raw,
+    )
 
 
 def load_all(folder: Path = LIBRARY) -> list[Assumption]:
