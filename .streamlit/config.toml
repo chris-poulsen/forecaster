@@ -1,18 +1,34 @@
 # No `base`, so the app follows the operating system's light or dark setting.
 [theme]
-baseRadius = "0.6rem"
+baseRadius = "0.7rem"
+font = "Geist, sans-serif"
+headingFont = "Geist, sans-serif"
+headingFontSizes = ["2rem", "1.6rem", "1.2rem", "1.05rem"]
+headingFontWeights = [600, 600, 600, 600]
+metricValueFontSize = "1.7rem"
 
+# Served from app/static, so that a visit tells no other site.
+[[theme.fontFaces]]
+family = "Geist"
+url = "app/static/Geist-Variable.woff2"
+weight = "100 900"
+
+# Color marks a series or a status, so actions are dark on light and light on dark.
 [theme.light]
-primaryColor = "#1a62b3"
+primaryColor = "#1f2633"
 backgroundColor = "#f6f7f9"
-secondaryBackgroundColor = "#ffffff"
+secondaryBackgroundColor = "#eef0f4"
 textColor = "#14181f"
+linkColor = "#1a62b3"
+borderColor = "#d9dee6"
 
 [theme.dark]
-primaryColor = "#4c9bf0"
+primaryColor = "#dfe4ec"
 backgroundColor = "#0f1218"
-secondaryBackgroundColor = "#191e27"
+secondaryBackgroundColor = "#222833"
 textColor = "#e6e9ee"
+linkColor = "#6cb0f7"
+borderColor = "#333b48"
 
 [client]
 toolbarMode = "minimal"
@@ -20,3 +36,4 @@ toolbarMode = "minimal"
 [server]
 # Megabytes. Uploads are small tables, held in memory.
 maxUploadSize = 5
+enableStaticServing = true

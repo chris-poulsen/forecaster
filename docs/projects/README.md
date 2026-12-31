@@ -6,7 +6,7 @@ What has been done, why, what happened and where each effort stands. For individ
 
 ## Status
 
-Last updated 30 December 2026.
+Last updated 31 December 2026.
 
 | Project | Status | Next step |
 | --- | --- | --- |
@@ -24,6 +24,7 @@ Last updated 30 December 2026.
 | [12. Many series and your own data](12-many-series.md) | In progress: library, compare, a page per forecast, one method, uploads, plans, tests of public data and Claude's assessment built | Try Claude's assessment with a real key |
 | [13. Suggested data sources](13-suggested-sources.md) | Built: three suggestions wait for approval | Run the weekly load, approve, and run it again |
 | [14. Base forecasts, events and assumptions](14-forecast-ecosystem.md) | In progress. Every suitable series has a base forecast, approved assumptions can change it, and events that repeat and links between series are tested | Private copies for users |
+| [15. Redesign](15-redesign.md) | Built, waiting for review | Use it, then design around the first people who are not the owner |
 
 ```mermaid
 flowchart LR
@@ -42,6 +43,7 @@ flowchart LR
     B --> M[13. Suggested sources]:::current
     K --> N[14. Base forecasts and assumptions]:::current
     H --> N
+    N --> O[15. Redesign]:::current
     classDef current stroke-width:3px
 ```
 

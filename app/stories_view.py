@@ -1,13 +1,19 @@
-"""The Stories page: each story's phases beside SNAP, its events and what to check."""
+"""Stories: each one's phases beside SNAP and its events, and their review by a person.
+
+Learn shows ``show``. Research shows ``reviews``.
+"""
 
 import logging
 from datetime import UTC, date, datetime
 
+import answers as decided
 import pandas as pd
 import plotly.graph_objects as go
+import shell
 import streamlit as st
 
 from forecaster import dashboard
+from forecaster.events import policy
 from forecaster.states import STATES
 from forecaster.stories import (
     Approval,
@@ -22,6 +28,7 @@ from forecaster.stories import (
 from forecaster.stories.store import FileStore, TableStore
 
 BLUE = "#257de0"
+PARAMETER = "story"
 ROW, LINE = 50, 300  # Heights in pixels of one story's bar and of the line above them.
 # One hue, stronger when a story is more serious. The table below names every phase.
 SHADES = {"escalating": 0.75, "sustained": 0.5, "emerging": 0.35, "easing": 0.25, "dormant": 0.08}
@@ -121,15 +128,18 @@ def phase_table(found: list[Phase], story: Story) -> pd.DataFrame:
 
 
 def event_table(story: Story) -> pd.DataFrame:
-    return pd.DataFrame(
+    replaced = dashboard.replacements(policy.load())
+    table = pd.DataFrame(
         {
             "Date": [event.starts for event in story.events],
             "Known": [event.known for event in story.events],
             "Event": [event.title for event in story.events],
+            "Status": [replaced.get(event.id, "") for event in story.events],
             "Sign": [SIGNS[event.signal] for event in story.events],
             "Source": [event.reports[0].url for event in story.events],
         }
     )
+    return table if any(table["Status"]) else table.drop(columns="Status")
 
 
 def dates(*names: str) -> dict:
@@ -190,11 +200,46 @@ def save(store: FileStore | TableStore, stories: dict[str, Story], approved: boo
         st.session_state["review_result"] = ("error", why_not_saved(error))
         return
     st.session_state.pop("approvals", None)
+    decided.clear()
+    shell.remember(reviewer)
     st.session_state["to_review"] = []
     st.session_state["review_note"] = ""
     names = ", ".join(story.title for story in picked)
     done = "Approved" if approved else "Approval undone"
     st.session_state["review_result"] = ("success", f"{done}: {names}.")
+
+
+def waiting(stories, approvals: list[Approval]) -> int:
+    """Count the stories that nobody has approved as they are now."""
+    now = datetime.now(UTC)
+    return sum(not is_approved(approvals, story, now) for story in stories)
+
+
+def in_order() -> tuple[dict[str, Story], dict[str, list[Phase]]]:
+    """Return every story and its phases, by title, with the earliest first."""
+    today = date.today()
+    stories = {story.title: story for story in load_all()}
+    found = {title: phases(story, today) for title, story in stories.items()}
+    stories = dict(sorted(stories.items(), key=lambda item: found[item[0]][0].starts))
+    return stories, {title: found[title] for title in stories}
+
+
+def reviews(store: FileStore | TableStore, page) -> None:
+    """Draw the review of every story. ``page`` is the one that shows a story in full."""
+    st.markdown("AI wrote these stories. Read one, then say whether its events make sense.")
+    stories, found = in_order()
+    review_card(stories, found, store)
+    st.subheader("Read them")
+    for title, story in stories.items():
+        shell.row(
+            f"story_{story.id}",
+            page,
+            title,
+            f"{found[title][-1].name.capitalize()} since {found[title][-1].starts:%-d %b %Y}. "
+            f"{len(story.events)} events.",
+            icon=":material/auto_stories:",
+            params={PARAMETER: story.id},
+        )
 
 
 def review_card(
@@ -231,7 +276,7 @@ def review_card(
         with st.form("review", border=False):
             st.multiselect("Stories", order, key="to_review", placeholder="Pick one or more")
             name, note = st.columns(2)
-            name.text_input("Your name", key="reviewer", max_chars=60)
+            shell.reviewer(name, "reviewer")
             note.text_input("Comment (optional)", key="review_note", max_chars=300)
             yes, no, _ = st.columns([1, 1, 3])
             yes.form_submit_button(
@@ -254,20 +299,24 @@ def review_card(
         )
 
 
-def show(
-    state: str, snap: pd.DataFrame, ledger: pd.DataFrame, store: FileStore | TableStore
-) -> None:
+def chosen(stories: dict[str, Story]) -> str:
+    """Ask which story to read. The address can name one, by its id."""
+    titles = {story.id: title for title, story in stories.items()}
+    named = st.query_params.get(PARAMETER)
+    if named in titles and named != st.session_state.get("story_named"):
+        st.session_state["story_shown"] = titles[named]
+    title = st.selectbox("Story to read", list(stories), key="story_shown")
+    st.query_params[PARAMETER] = st.session_state["story_named"] = stories[title].id
+    return title
+
+
+def show(state: str, snap: pd.DataFrame, ledger: pd.DataFrame) -> None:
     """Draw every story beside ``snap``, then one in full. ``ledger`` holds the FEMA events."""
-    today = date.today()
-    stories = {story.title: story for story in load_all()}
-    found = {title: phases(story, today) for title, story in stories.items()}
-    stories = dict(sorted(stories.items(), key=lambda item: found[item[0]][0].starts))
-    found = {title: found[title] for title in stories}
-    st.title("Stories")
-    st.caption("Related events over time beside SNAP, and the phases they move through")
-    st.warning(
-        "AI wrote these stories, mostly from official records. No forecast uses them, because a "
-        "first test found that they did not help."
+    stories, found = in_order()
+    st.markdown(
+        "Related events over time beside SNAP, and the phases they move through. AI wrote these "
+        "stories, mostly from official records. No forecast uses them, because a first test found "
+        "that they did not help."
     )
 
     with st.container(border=True, key="story_card"):
@@ -286,9 +335,7 @@ def show(
             "caused the other."
         )
 
-    review_card(stories, found, store)
-
-    title = st.selectbox("Story to read", list(stories))
+    title = chosen(stories)
     story = stories[title]
     st.header(title)
     st.markdown(story.summary)

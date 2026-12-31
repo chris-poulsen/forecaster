@@ -77,12 +77,11 @@ def clear() -> None:
 
 
 def show(read: Reader, compare_page, hidden: frozenset[str] = frozenset()) -> None:
-    st.title("Series library")
-    st.caption(
+    st.markdown(
         f"Find any series, then tick up to {library.MOST_COMPARED} to see side by side. "
         "All of it is public."
     )
-    query = st.text_input("Search", placeholder="Name, topic or source")
+    query = st.text_input("Search", placeholder="Name, topic or source", icon=":material/search:")
     counts = library.topics(hidden)
     picked_topics = st.pills(
         "Topic",

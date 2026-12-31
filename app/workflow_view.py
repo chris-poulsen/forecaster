@@ -1,0 +1,331 @@
+"""The page of one forecast: five steps from choosing it to using it, and what lies behind it.
+
+The number and its chart stay on the left while the step on the right changes. The address names
+the series and the step, so that either can be shared.
+"""
+
+import logging
+
+import assumptions_view
+import backtest_view
+import forecasts_view
+import pandas as pd
+import scenarios_view
+import shell
+import streamlit as st
+import versions_view
+from forecasts_view import MOST_SCENARIOS, WITHOUT, Opened, against_base
+from workspace_view import METHOD_TITLES, opened
+
+from forecaster import assumptions
+from forecaster.series import CATALOGUE, library
+from forecaster.targets import Target, place
+
+STEP = "step"
+CHOOSE, BASE, WEIGH, WHAT_IF, USE = "choose", "base", "weigh", "what-ifs", "use"
+RECORD, VERSIONS = "track-record", "versions"
+STEPS = {
+    CHOOSE: ("1. Choose", "Go back to every forecast"),
+    BASE: ("2. Start from the base", "What happens if nothing new comes along"),
+    WEIGH: ("3. Weigh changes", "Decide which known changes belong in the base forecast"),
+    WHAT_IF: ("4. Try what-ifs", "See what a big event could do. Trying one saves nothing"),
+    USE: ("5. Use it", "Compare, download or share it"),
+}
+BEHIND = {
+    RECORD: ("Track record", ":material/fact_check:", "How far off past forecasts were"),
+    VERSIONS: ("Versions", ":material/history:", "Every saved version, who ran it and why"),
+}
+SIMPLE = (
+    "The base case comes from a simple method, picked by testing it on past figures. It is a "
+    "starting point, not yet accurate enough to plan with."
+)
+
+
+def go(step: str) -> None:
+    st.query_params[STEP] = step
+
+
+def step_now() -> str:
+    named = st.query_params.get(STEP)
+    return named if named in STEPS | BEHIND and named != CHOOSE else BASE
+
+
+def stepper(now: str, list_page) -> None:
+    with st.container(key="steps", horizontal=True):
+        for step, (title, helps) in STEPS.items():
+            with st.container(key=shell.keyed("step", step, step == now), width="content"):
+                if step == CHOOSE:
+                    if st.button(title, help=helps, key="go_choose"):
+                        st.switch_page(list_page)
+                else:
+                    st.button(title, help=helps, key=f"go_{step}", on_click=go, args=(step,))
+        for step, (title, icon, helps) in BEHIND.items():
+            with st.container(key=shell.keyed("step", step, step == now), width="content"):
+                st.button(
+                    title,
+                    help=helps,
+                    icon=icon,
+                    key=f"go_{step}",
+                    on_click=go,
+                    args=(step,),
+                )
+
+
+def onward(step: str) -> None:
+    """Offer the next step at the end of this one."""
+    order = list(STEPS)
+    after = order[order.index(step) + 1]
+    st.button(
+        f"Next: {STEPS[after][0].split('. ')[1].lower()}",
+        icon=":material/arrow_forward:",
+        icon_position="right",
+        key="onward",
+        on_click=go,
+        args=(after,),
+    )
+
+
+def number(
+    target: Target,
+    happened: pd.Series,
+    values: pd.Series,
+    limits: pd.DataFrame,
+    over: str = "Expected",
+    at: pd.Timestamp | None = None,
+    against: tuple[str, float] | None = None,
+) -> None:
+    """Draw the figure this step gives, with what it is compared with and its range."""
+    at = values.index[-1] if at is None else at
+    if against is None and len(happened):
+        against = (f"in {target.period(happened.index[-1])}", happened.iloc[-1])
+    versus = ""
+    if against:
+        name, before = against
+        versus = f"{shell.moved(target, values[at], before)} {name}"
+    under = ""
+    if at in limits.index:
+        low, high = (shell.in_words(target, limits.loc[at, side]) for side in ("low", "high"))
+        under = f"Range: {low} to {high}, meant to hold 8 in 10 outcomes"
+    shell.headline(
+        f"{over} in {target.period(at)}", shell.in_words(target, values[at]), versus, under
+    )
+
+
+def draw(target: Target, *lines, **options) -> None:
+    figure = forecasts_view.chart(target, *lines, **options)
+    st.plotly_chart(figure, config={"displayModeBar": False}, key=f"chart_{target.series}")
+
+
+def pick_version(saved: list, target: Target):
+    by_number = {forecast.number: forecast for forecast in reversed(saved)}
+    chosen = st.selectbox(
+        "Version",
+        list(by_number),
+        format_func=lambda n: forecasts_view.described(by_number[n]),
+        key=f"version_of_{target.series}",
+        help="New figures or a decision make a new version. Earlier ones never change.",
+    )
+    return by_number[chosen]
+
+
+def base_step(shown: Opened, target: Target) -> None:
+    forecast = shown.forecast
+    st.subheader("Where things head if nothing new happens")
+    st.markdown(f"**{forecast.id} Base: {shown.cases[0].title}**  \n{shown.cases[0].description}")
+    st.markdown(f"**Method:** {METHOD_TITLES.get(forecast.method, forecast.method)}")
+    st.markdown(
+        f"**Figures up to:** {target.period(forecast.data_to)}. Later ones were not known when it "
+        "was made."
+    )
+    if WITHOUT in shown.lines:
+        change = against_base(shown.lines[WITHOUT], shown.base, target)
+        st.info(
+            "It includes the assumptions people approved. The dashed line leaves them out: "
+            f"{change} on average."
+        )
+    with st.expander("How to read the chart"):
+        st.markdown(target.assumes)
+        st.markdown(target.source_note)
+    onward(BASE)
+
+
+def use_step(shown: Opened, target: Target, state: str) -> list[str]:
+    """Draw what is in the forecast and the ways to take it away. Return the cases to compare."""
+    st.subheader("Ready to use")
+    names = {case.label: f"What if {case.label}: {case.title}" for case in shown.what_ifs}
+    chosen = []
+    if names:
+        chosen = st.multiselect(
+            "Compare with a what-if you planned for",
+            list(names),
+            format_func=names.get,
+            max_selections=MOST_SCENARIOS,
+            key=f"scenarios_{shown.forecast.number}",
+        )
+    else:
+        st.caption("No what-if is saved with it. Choose **Plan for it** in the step before.")
+    st.download_button(
+        "Download these figures",
+        forecasts_view.figures(shown, target, state).to_csv(index=False),
+        file_name=f"{shown.forecast.id}-{state}.csv",
+        mime="text/csv",
+        type="primary",
+        icon=":material/download:",
+        key=f"download_{target.series}",
+    )
+    link = shell.address()
+    if link:
+        st.markdown("**Link to this page**")
+        st.code(link, language=None, wrap_lines=True)
+        st.caption("It opens the latest version for the same state.")
+    st.markdown("**What is in it**")
+    forecasts_view.list_cases(shown, target)
+    st.caption(
+        "Upside means higher than the base case, and downside means lower. Neither word says "
+        "whether that is good."
+    )
+    st.caption(f"{shown.forecast.id}: {shown.forecast.description} Run by {shown.forecast.run_by}.")
+    return chosen
+
+
+def show(
+    state: str,
+    histories: dict[str, pd.DataFrame],
+    store,
+    assumption_store,
+    list_page,
+    research_page=None,
+) -> None:
+    target = opened()
+    if target is None:
+        st.info("Choose a forecast from the list first.")
+        st.page_link(list_page, label="All forecasts", icon=":material/arrow_back:")
+        return
+    now = step_now()
+    stepper(now, list_page)
+    covers = library.covers(CATALOGUE[target.series], state)
+    if covers:
+        st.caption(f"{place(state)}. {covers}.")
+    # The track record is read from files, so it works without saved forecasts.
+    if now == RECORD:
+        backtest_view.show(state, target)
+        return
+    try:
+        saved = forecasts_view.read_forecasts(store)
+    except Exception:
+        logging.exception("Could not load forecasts")
+        st.error(
+            "The forecasts could not be loaded. The weekly data load creates their tables, "
+            "so they may not exist yet."
+        )
+        return
+    versions = [forecast for forecast in saved if forecast.series == target.series]
+    outcomes = histories.get(target.series)
+    if not versions or outcomes is None:
+        st.info(
+            f"No forecast of the {target.noun} can be shown yet. The weekly data load saves "
+            "one. On local files, run `python -m forecaster.forecasts`."
+        )
+        return
+    if now == VERSIONS:
+        versions_view.show(store, versions)
+        return
+    draw_step(now, state, target, outcomes, store, assumption_store, versions, research_page)
+
+
+def covered(store, series: str) -> set[str]:
+    """Return the scenarios that approved assumptions already hold, or none if unreadable."""
+    try:
+        return assumptions.overlapped(assumptions_view.approved_now(store, series))
+    except Exception:
+        logging.exception("Could not read the approved assumptions")
+        return set()
+
+
+def draw_step(
+    now: str,
+    state: str,
+    target: Target,
+    outcomes: pd.DataFrame,
+    store,
+    assumption_store,
+    versions: list,
+    research_page,
+) -> None:
+    left, right = st.columns([3, 2], gap="medium")
+    happened = forecasts_view.history_of(target, state, outcomes)
+    # The step comes first, because what is chosen there decides what the chart shows.
+    with right, st.container(border=True, key="panel_card"):
+        forecast = pick_version(versions, target) if now in (BASE, USE) else versions[-1]
+        shown = forecasts_view.opened(state, target, outcomes, store, forecast)
+        if shown.base.empty:
+            st.info("This forecast has no figures for this state.")
+            return
+        note, picture = "", None
+        if now == BASE:
+            base_step(shown, target)
+        elif now == WEIGH:
+            picture = assumptions_view.weigh(
+                state, target, outcomes, store, assumption_store, forecast, research_page
+            )
+            onward(WEIGH)
+        elif now == WHAT_IF:
+            picture = scenarios_view.show(
+                state, target, outcomes, store, forecast, covered(assumption_store, target.series)
+            )
+            onward(WHAT_IF)
+        else:
+            compared = use_step(shown, target, state)
+    with left, st.container(border=True, key="stay_card"):
+        if now == WEIGH and picture:
+            number(
+                target,
+                happened,
+                picture.changed,
+                picture.limits,
+                "With this change, expected",
+                against=("without it", picture.before.iloc[-1]),
+            )
+            draw(
+                target,
+                happened,
+                picture.changed,
+                {"Without it": picture.before},
+                {"With it": picture.limits},
+                name="With this change",
+            )
+            note = (
+                "A preview, before anything is saved. It leaves out any other change that was "
+                "approved."
+            )
+        elif now == WHAT_IF and picture:
+            number(
+                target,
+                happened,
+                picture.values,
+                picture.limits,
+                "What if: expected",
+                at=picture.at,
+                against=("the base case", picture.expected[picture.at]),
+            )
+            draw(
+                target,
+                happened,
+                picture.expected,
+                {"What if": picture.values},
+                {"What if": picture.limits},
+                marked="What if",
+            )
+            note = "The dashed line and its shaded range are the what-if. Neither is saved yet."
+        else:
+            labels = compared if now == USE else []
+            lines = {f"What if {label}": shown.lines[label] for label in labels}
+            if WITHOUT in shown.lines:
+                lines = {WITHOUT: shown.lines[WITHOUT]} | lines
+            bands = {label: shown.limits[label] for label in ["Base", *labels]}
+            number(target, happened, shown.base, shown.limits["Base"])
+            draw(target, happened, shown.base, lines, bands)
+            note = "The solid colored line is the base case, the likeliest path."
+            note += forecasts_view.shading(bands, labels, state, target)
+        st.caption(note)
+        st.warning(SIMPLE, icon=":material/info:")

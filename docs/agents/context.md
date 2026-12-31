@@ -72,12 +72,29 @@ Condensed map for agents. Code wins over this page; fix the page if they disagre
 | `series/medicaid.py` | `fetch(path)`, `parse(table)`, `load(path)`; monthly since June 2017 |
 | `series/waivers.py` | `fetch(folder)`, `parse(text)`, `load(folder)`; `REPORTS` lists file names by fiscal quarter |
 | `warehouse.py` | `prepare`, `load`, `record_versions`, `load_observations`, `SCHEMA = "workspace.forecaster"`, `SMALLEST_SHARE = 0.9` |
-| `dashboard.py` | `total_series`, `change`, `event_ledger` (disasters only), `all_events` (those, story events, SNAP rule changes and federal rules, for the Events page), `events_by_period` |
+| `dashboard.py` | `total_series`, `change`, `event_ledger` (disasters only), `all_events` (those, story events, SNAP rule changes and federal rules, for the Events page), `events_by_period`, `replacements` (which rule dates were moved; use it wherever one is shown), `to_come` |
 
-Outside the package: `app/streamlit_app.py` (menu in `MENU`; Overview and Events pages), `app/library_view.py` (Series library page), `app/compare_view.py` (Compare page),
-`app/stories_view.py` (Stories page), `app/workspace_view.py` (Forecasts list, and one page per forecast at `/forecast?series=<id>`, which draws one of `app/forecasts_view.py`, `app/scenarios_view.py`, `app/backtest_view.py` or `app/versions_view.py`),
-`app/upload_view.py` (Your own numbers page, session only), `app/assess_view.py` (its Claude part, with the limits on use), `app/suggestions_view.py` (Data suggestions page), `app/series_look.py` (colors and icons), `app/how_it_works.py` (plain-language page; update it when the logic changes),
-`app/export_backtest.py` (writes `app/backtest/*.csv`), `.github/workflows/{tests,weekly-load}.yml`.
+Outside the package, in `app/`:
+
+| File | What it holds |
+| --- | --- |
+| `streamlit_app.py` | The menu (`MENU`: areas, their pages and addresses), the header, reading of data, and the Trends and Events pages |
+| `shell.py` | What every page shares: styles, `row`, `badge`, `headline`, `in_words`, `moved`, the state in the address, the remembered name. Containers get their look from their `key`, such as `card`, `row_` and `_isopen` |
+| `answers.py` | People's decisions, read once and kept. Call `clear()` after saving one |
+| `home_view.py` | Home: figures, what waits for a person (`waiting`), what is coming up |
+| `workflow_view.py` | One forecast at `/forecast?series=<id>&step=<step>`. Steps: `base`, `weigh`, `what-ifs`, `use`, and `track-record`, `versions` |
+| `workspace_view.py` | All forecasts |
+| `forecasts_view.py` | Reads and charts saved forecasts, for every page that shows one |
+| `assumptions_view.py` | `show` is Open questions in Research, `weigh` is the forecast step with the approval |
+| `scenarios_view.py`, `backtest_view.py`, `versions_view.py` | The what-ifs step, the track record and the versions |
+| `stories_view.py` | `show` is Stories in Learn, `reviews` is Story reviews in Research |
+| `compare_view.py`, `library_view.py`, `checks_view.py`, `links_view.py` | The other Learn pages |
+| `suggestions_view.py` | Data sources in Research |
+| `upload_view.py`, `assess_view.py` | Your own numbers, session only, and its Claude part with the limits on use |
+| `how_it_works.py` | Plain-language page. Update it when the logic changes |
+| `series_look.py`, `static/` | Icons of each series; the logo and the font |
+
+Also `app/export_backtest.py` (writes `app/backtest/*.csv`), `.github/workflows/{tests,weekly-load}.yml`.
 
 ## Data shapes
 
@@ -104,6 +121,7 @@ key and value columns, `seen_at`, `removed`. It is append-only and cannot be reb
 
 ## Traps
 
+- App tests run without a browser, so they do not see styles. After a change to `shell.STYLE`, look at a page in light, dark and at a phone's width.
 - Any edit to an assumption's TOML file ends its approval. A person's added answer does not, but needs
   a new approval to count.
 - `Case.kind` can be `without`: the base case before assumptions. It has rank 0 and is not a scenario.

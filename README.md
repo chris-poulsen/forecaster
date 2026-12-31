@@ -1,3 +1,5 @@
+<img src="app/static/logo.svg" alt="" width="72">
+
 # forecaster
 
 Estimates what upcoming public events, such as storms, shutdowns or policy changes, would mean for an organization's demand.

@@ -11,9 +11,9 @@ from forecaster.targets import TARGETS
 
 FOLDER = Path(__file__).with_name("links")
 VERDICTS = {
-    HELPS: "✅ Improves the forecast",
-    EXPLAINS: "🔎 Related, but no help in time",
-    NO: "❌ No clear help",
+    HELPS: "Improves the forecast",
+    EXPLAINS: "Related, but no help in time",
+    NO: "No clear help",
     SHORT: "Too little history",
 }
 MEANINGS = {
@@ -45,7 +45,7 @@ def verdict(link: Link, score: dict | None) -> str:
     if score is None:
         return "Waiting"
     if score["verdict"] == HELPS and not link.makes_sense:
-        return "❔ Unexplained match, not used"
+        return "Unexplained match, not used"
     return VERDICTS[score["verdict"]]
 
 
@@ -82,17 +82,23 @@ def law(links: list[Link], found: dict[str, dict]) -> str:
             lines.append(
                 f"- **{name}:** since the law, the average miss was {before:.1%} without SNAP and "
                 f"{after:.1%} knowing how far SNAP would fall, over {score['law_dates']} dates. "
-                f"Over all dates: {VERDICTS[score['verdict']][2:].lower()}."
+                f"Over all dates: {VERDICTS[score['verdict']].lower()}."
             )
     if waiting:
         lines.append(f"- **Waiting for figures:** {', '.join(waiting)}.")
     return "\n".join(lines)
 
 
+def pick() -> None:
+    """Open the link whose row was chosen."""
+    rows = st.session_state["links_table"].selection.rows
+    if rows:
+        st.session_state["link"] = load_all()[rows[0]].id
+
+
 def show(table: pd.DataFrame | None) -> None:
     """``table`` holds the latest results, or is None to show those kept with the app."""
-    st.title("Series links")
-    st.caption(
+    st.markdown(
         "Does what happens to one series help to forecast another? We replay the past to find out."
     )
     table = saved() if table is None else table
@@ -107,9 +113,16 @@ def show(table: pd.DataFrame | None) -> None:
     with st.container(border=True, key="links_card"):
         st.markdown(
             f"**{len(found)} of {len(links)}** links have been tested, and **{helped}** "
-            "improved a forecast."
+            "improved a forecast. Choose a row to see why."
         )
-        st.dataframe(results(links, found), hide_index=True, height="content")
+        st.dataframe(
+            results(links, found),
+            hide_index=True,
+            height="content",
+            on_select=pick,
+            selection_mode="single-row",
+            key="links_table",
+        )
         st.caption(
             "The last three columns show how far past forecasts were off, on average, over the "
             "year ahead: without the link, with it, and if the first series' future had been "
@@ -118,13 +131,7 @@ def show(table: pd.DataFrame | None) -> None:
             f"{pd.Timestamp(table['run_on'].max()):%-d %B %Y}. No forecast uses a link yet."
         )
 
-    st.header("Does the 2025 SNAP law carry through?")
-    st.markdown(
-        "The law cut the number of SNAP households. If SNAP moves another series, the law should "
-        "show there too.\n\n" + law(links, found)
-    )
-
-    st.header("Look at one link")
+    st.header("One link, explained")
     names = {link.id: link for link in sorted(links, key=lambda link: link.id not in found)}
     chosen = names[
         st.selectbox("Link", list(names), format_func=lambda key: names[key].title, key="link")
@@ -141,6 +148,12 @@ def show(table: pd.DataFrame | None) -> None:
     if chosen.seen:
         st.info(chosen.seen)
     st.caption("Claude wrote the reasons on 30 Dec 2026, before any link was tested.")
+
+    st.header("Does the 2025 SNAP law carry through?")
+    st.markdown(
+        "The law cut the number of SNAP households. If SNAP moves another series, the law should "
+        "show there too.\n\n" + law(links, found)
+    )
 
     st.header("Pairs we never link")
     st.markdown(

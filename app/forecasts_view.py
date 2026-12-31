@@ -1,15 +1,13 @@
-"""The Forecast part of a forecast's page: its base case, apart from any scenarios.
+"""Reads saved forecasts and draws them. Every page that shows a forecast uses this."""
 
-Compare and Scenarios also use the readers and charts here.
-"""
+from dataclasses import dataclass
 
 import pandas as pd
 import plotly.graph_objects as go
-import series_look
+import shell
 import streamlit as st
 
 from forecaster.forecasts.record import Case, Forecast
-from forecaster.scenarios import load_all
 from forecaster.series import CATALOGUE
 from forecaster.targets import ALL_STATES, TARGETS, Target, actual, combine, weights
 
@@ -89,7 +87,7 @@ def layout(figure: go.Figure, **yaxis) -> go.Figure:
         hovermode="x unified",
         plot_bgcolor="rgba(0,0,0,0)",
         paper_bgcolor="rgba(0,0,0,0)",
-        legend={"orientation": "h", "y": 1.14, "x": 1, "xanchor": "right"},
+        legend={"orientation": "h", "y": -0.12, "yanchor": "top", "x": 0, "xanchor": "left"},
         yaxis={"gridcolor": "rgba(128,128,128,0.18)", **yaxis},
         xaxis={"showgrid": False, "hoverformat": "%b %Y"},
     )
@@ -102,12 +100,17 @@ def chart(
     base: pd.Series,
     scenarios: dict[str, pd.Series],
     bands: dict[str, pd.DataFrame] | None = None,
+    name: str = "Base case",
+    marked: str | None = None,
 ) -> go.Figure:
     """Draw what happened in gray, and the forecast in the series' color.
 
-    The base case is the only solid forecast line. ``bands`` holds the low and high estimates of
-    the scenarios that have them.
+    ``base`` is the only solid forecast line, called ``name``. ``bands`` holds the low and high
+    estimates of the scenarios that have them. The last figure is written beside the scenario
+    ``marked``, or else beside the base case.
     """
+    ending = (scenarios[marked] if marked else base).iloc[[-1]]
+    ends = shell.in_words(target, ending.iloc[0])
     number = "%{y:.1f}%" if target.is_rate else "%{y:,.0f}"
     if target.is_average:
         number = "%{y:,.1f}"
@@ -140,16 +143,31 @@ def chart(
     figure.add_scatter(
         x=base.index,
         y=base,
-        name="Base case",
+        name=name,
         mode="lines",
         line={"color": target.color, "width": 3},
         hovertemplate=number,
     )
-    for dash, (name, values) in zip(("dash", "dot", "dashdot"), scenarios.items(), strict=False):
+    # The last figure is written beside its line, so that it needs no hovering.
+    figure.add_annotation(
+        x=ending.index[0],
+        y=ending.iloc[0] * (target.dollars or 1),
+        text=f"<b>{ends}</b>",
+        xanchor="left",
+        xshift=6,
+        showarrow=False,
+        font={"color": target.color},
+    )
+    if len(happened):
+        figure.add_vline(
+            x=happened.index[-1],
+            line={"color": "rgba(128,128,128,0.6)", "width": 1, "dash": "dot"},
+        )
+    for dash, (title, values) in zip(("dash", "dot", "dashdot"), scenarios.items(), strict=False):
         figure.add_scatter(
             x=values.index,
             y=values,
-            name=name,
+            name=title,
             mode="lines",
             line={"color": target.color, "width": 2, "dash": dash},
             hovertemplate=number,
@@ -161,6 +179,8 @@ def chart(
     far = target.dollars or target.is_average
     layout(figure, rangemode="normal" if far else "tozero", **scale)
     figure.update_xaxes(hoverformat=HOVER_DATES[target.frequency])
+    figure.update_layout(margin={"r": 88})
+    figure.update_xaxes(range=[(happened if len(happened) else base).index[0], base.index[-1]])
     return figure
 
 
@@ -186,110 +206,65 @@ def history_of(target: Target, state: str, outcomes: pd.DataFrame) -> pd.Series:
     return actual(outcomes, target, state).iloc[-HISTORY_YEARS * target.per_year :]
 
 
-def has_suggestions(target: Target) -> bool:
-    return any(scenario.series == target.series for scenario in load_all())
+@dataclass(frozen=True)
+class Opened:
+    """One saved version of a forecast, worked out for a state. Each part is by a case's label."""
+
+    forecast: Forecast
+    cases: list[Case]
+    lines: dict[str, pd.Series]
+    limits: dict[str, pd.DataFrame]
+
+    @property
+    def base(self) -> pd.Series:
+        return self.lines["Base"]
+
+    @property
+    def what_ifs(self) -> list[Case]:
+        return [case for case in self.cases if case.kind not in ("base", "without")]
 
 
-def show(state: str, target: Target, outcomes: pd.DataFrame, store, saved: list[Forecast]) -> None:
-    """Draw a chosen version, its chart, its cases and a download."""
-    st.warning(
-        "The base case comes from a simple method, picked by testing it on past figures. It is a "
-        "starting point, not yet accurate enough to plan with."
+def opened(state: str, target: Target, outcomes: pd.DataFrame, store, forecast) -> Opened:
+    cases = read_cases(store, forecast.ref)
+    given = (target, state, outcomes, forecast.data_to)
+    stored = {case.label: read_values(store, case.ref) for case in cases}
+    return Opened(
+        forecast,
+        cases,
+        {label: line(values, *given) for label, values in stored.items()},
+        {label: band(values, *given) for label, values in stored.items()},
     )
-    with series_look.card(target, "forecast"):
-        by_number = {forecast.number: forecast for forecast in reversed(saved)}
-        number = st.selectbox(
-            "Version",
-            list(by_number),
-            format_func=lambda n: described(by_number[n]),
-            key=f"version_of_{target.series}",
-        )
-        forecast = by_number[number]
-        cases = read_cases(store, forecast.ref)
-        stored = {case.label: read_values(store, case.ref) for case in cases}
-        lines = {
-            label: line(values, target, state, outcomes, forecast.data_to)
-            for label, values in stored.items()
-        }
-        base = lines["Base"]
-        if base.empty:
-            st.info("This forecast has no figures for this state.")
-            return
-        scenarios = [case for case in cases if case.kind not in ("base", "without")]
 
-        st.markdown(f"**{forecast.id} Base: {cases[0].title}**")
-        chosen = []
-        if scenarios:
-            names = {case.label: f"What if {case.label}: {case.title}" for case in scenarios}
-            chosen = st.multiselect(
-                "Compare with a scenario",
-                list(names),
-                format_func=names.get,
-                max_selections=MOST_SCENARIOS,
-                key=f"scenarios_{forecast.number}",
-            )
-        shown = {f"What if {label}": lines[label] for label in chosen}
-        if WITHOUT in lines:
-            shown = {WITHOUT: lines[WITHOUT]} | shown
-        bands = {
-            label: band(stored[label], target, state, outcomes, forecast.data_to)
-            for label in ["Base", *chosen]
-        }
-        figure = chart(target, history_of(target, state, outcomes), base, shown, bands)
-        st.plotly_chart(figure, config={"displayModeBar": False}, key=f"chart_{target.series}")
-        st.caption(
-            "The solid colored line is the base case, the likeliest path. Figures after "
-            f"{target.period(forecast.data_to)} were not known when this forecast was made."
-            + shading(bands, chosen, state, target)
-            + (
-                " It includes the assumptions people approved, and the dashed line leaves them out."
-                if WITHOUT in lines
-                else ""
-            )
-        )
 
-        # A block per case rather than a table, so long descriptions read well on a phone.
-        for case in cases:
-            compared = ""
-            if case.kind != "base":
-                compared = f" · {against_base(lines[case.label], base, target)} on average"
-            st.markdown(
-                f"**{forecast.id} {case.label}** · {KIND_NAMES[case.kind]}{compared}  \n"
-                f"**{case.title}.** " + ("" if case.kind == "without" else case.description)
-            )
-        if not scenarios and has_suggestions(target):
-            st.caption("No scenario is saved yet. Choose **Scenarios** above to see suggestions.")
-        limits = {
-            label: band(values, target, state, outcomes, forecast.data_to)
-            for label, values in stored.items()
-        }
-        st.download_button(
-            "Download these figures",
-            pd.concat(
-                pd.DataFrame(
-                    {
-                        "id": f"{forecast.id} {label}",
-                        "series": target.series,
-                        "kind": {"Base": "base case", WITHOUT: "without assumptions"}.get(
-                            label, "what if"
-                        ),
-                        "state": state,
-                        target.frequency: values.index.date,
-                        "value": values.to_numpy(),
-                        "unit": CATALOGUE[target.series].unit,
-                        "low": limits[label]["low"].reindex(values.index).to_numpy(),
-                        "high": limits[label]["high"].reindex(values.index).to_numpy(),
-                    }
-                )
-                for label, values in lines.items()
-            ).to_csv(index=False),
-            file_name=f"{forecast.id}-{state}.csv",
-            mime="text/csv",
-            key=f"download_{target.series}",
+def figures(shown: Opened, target: Target, state: str) -> pd.DataFrame:
+    """Return every case of a version as one table, to download."""
+    kinds = {"Base": "base case", WITHOUT: "without assumptions"}
+    return pd.concat(
+        pd.DataFrame(
+            {
+                "id": f"{shown.forecast.id} {label}",
+                "series": target.series,
+                "kind": kinds.get(label, "what if"),
+                "state": state,
+                target.frequency: values.index.date,
+                "value": values.to_numpy(),
+                "unit": CATALOGUE[target.series].unit,
+                "low": shown.limits[label]["low"].reindex(values.index).to_numpy(),
+                "high": shown.limits[label]["high"].reindex(values.index).to_numpy(),
+            }
         )
-        st.caption(f"{forecast.id}: {forecast.description} Run by {forecast.run_by}.")
-
-    st.caption(
-        "Upside means higher than the base case, and downside means lower. Neither word says "
-        "whether that is good."
+        for label, values in shown.lines.items()
     )
+
+
+def list_cases(shown: Opened, target: Target) -> None:
+    """Describe each case in a block rather than a table, so that it reads well on a phone."""
+    for case in shown.cases:
+        compared = ""
+        if case.kind != "base":
+            change = against_base(shown.lines[case.label], shown.base, target)
+            compared = f" · {change} on average"
+        st.markdown(
+            f"**{shown.forecast.id} {case.label}** · {KIND_NAMES[case.kind]}{compared}  \n"
+            f"**{case.title}.** " + ("" if case.kind == "without" else case.description)
+        )

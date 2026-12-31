@@ -235,11 +235,12 @@ def forecast_page():
     import pandas as pd
 
     sys.path.insert(0, str(Path.cwd() / "app"))
-    import forecasts_view
+    import streamlit as st
     import versions_view
+    import workflow_view
 
+    from forecaster import assumptions
     from forecaster.forecasts import FileStore
-    from forecaster.targets import SNAP
 
     months = pd.date_range("2025-01-01", "2026-09-01", freq="MS")
     snap = pd.DataFrame({"region": "PA", "month": months, "value": 100.0})
@@ -247,7 +248,10 @@ def forecast_page():
     if os.environ["TEST_PART"] == "versions":
         versions_view.show(store, store.forecasts())
     else:
-        forecasts_view.show("PA", SNAP, snap, store, store.forecasts())
+        st.query_params["series"] = "snap_households"
+        st.query_params["step"] = "use"
+        decisions = assumptions.FileStore(Path(os.environ["TEST_FORECASTS"]))
+        workflow_view.show("PA", {"snap_households": snap}, store, decisions, None)
 
 
 def page(folder: Path, monkeypatch, part: str = "forecast") -> AppTest:
@@ -271,7 +275,6 @@ def test_the_page_lists_ids_and_keeps_scenarios_off_until_chosen(tmp_path, monke
 
     assert app.multiselect[0].value == []
     cases = [text.value for text in app.markdown if text.value.startswith("**F-")]
-    assert cases.pop(0) == "**F-0002 Base: Nothing changes**"
     assert cases[0].startswith("**F-0002 Base** · Base case  \n**Nothing changes.**")
     assert cases[1].startswith("**F-0002 U1** · Upside (higher) · +10.0% against base")
     app.multiselect[0].select("U1").run()

@@ -81,6 +81,22 @@ def event_ledger(declarations: pd.DataFrame) -> pd.DataFrame:
     return ledger.sort_values("began", ascending=False, ignore_index=True)
 
 
+def replacements(changes: Iterable[policy.PolicyChange]) -> dict[str, str]:
+    """Say, by the id of each rule change that was replaced, what date holds now."""
+    changes = list(changes)
+    now = {change.replaces: change for change in changes if change.replaces}
+
+    def last(change: policy.PolicyChange) -> policy.PolicyChange:
+        # A date can be moved more than once.
+        return last(now[change.id]) if change.id in now else change
+
+    return {
+        change.id: f"Replaced, now {last(change).starts:%-d %b %Y}"
+        for change in changes
+        if change.id in now
+    }
+
+
 def all_events(
     declarations: pd.DataFrame,
     stories: Iterable[Story],
@@ -90,11 +106,11 @@ def all_events(
     """Return every event the project holds, newest first, with the stories each belongs to.
 
     ``declarations`` comes from ``event_ledger``. An event in several stories, or in a story and
-    the list of SNAP rule changes, is one row. One that was replaced before it began says so.
-    A federal rule that another event links to is left out, because that event describes it.
+    the list of SNAP rule changes, is one row. ``status`` says which were replaced before they
+    began. A federal rule that another event links to is left out, because that event describes it.
     """
     stories, changes = list(stories), list(changes)
-    replaced = {change.replaces: change.announced for change in changes if change.replaces}
+    replaced = replacements(changes)
     titles = {story.id: story.title for story in stories}
     single: dict[str, StoryEvent] = {change.id: from_policy(change) for change in changes}
     member_of: dict[str, list[str]] = {}
@@ -110,8 +126,8 @@ def all_events(
                 "began": pd.Timestamp(event.starts),
                 "known": pd.Timestamp(event.known),
                 "state": event.region,
-                "title": event.title
-                + (f" (replaced {replaced[key]:%-d %B %Y})" if key in replaced else ""),
+                "title": event.title,
+                "status": replaced.get(key, ""),
                 "type": event.category.capitalize(),
                 "source": event.reports[0].publisher,
                 "link": event.reports[0].url,
@@ -119,7 +135,7 @@ def all_events(
             }
             for key, event in single.items()
         ],
-        columns=["began", "known", "state", "title", "type", "source", "link", "story"],
+        columns=["began", "known", "state", "title", "status", "type", "source", "link", "story"],
     )
     links = {report.url.rstrip("/") for event in single.values() for report in event.reports}
     published = pd.DataFrame(
@@ -129,6 +145,7 @@ def all_events(
                 "known": pd.Timestamp(rule.published),
                 "state": ALL_STATES,
                 "title": f"{RULE_KINDS[rule.kind]}: {rule.title}",
+                "status": "",
                 "type": "Benefit rules",
                 "source": "Federal Register",
                 "link": rule.link,
@@ -145,6 +162,7 @@ def all_events(
     disasters = declarations.assign(
         known=declarations["declared"],
         type=DISASTERS.capitalize(),
+        status="",
         source="FEMA",
         link=FEMA_PAGE,
         story=[incidents.get(incident, []) for incident in declarations["incident"]],
@@ -156,6 +174,12 @@ def all_events(
     both = [part for part in (dated, published, disasters) if len(part)]
     ledger = pd.concat(both, ignore_index=True) if both else dated
     return ledger.sort_values("began", ascending=False, kind="stable", ignore_index=True)
+
+
+def to_come(events: pd.DataFrame, now: pd.Timestamp) -> pd.DataFrame:
+    """Return the events that have not begun, soonest first, without those that were replaced."""
+    ahead = events[(events["began"] > now) & (events["status"] == "")]
+    return ahead.sort_values("began", kind="stable")
 
 
 def events_by_period(

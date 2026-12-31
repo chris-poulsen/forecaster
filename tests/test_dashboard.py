@@ -104,10 +104,13 @@ def test_every_event_is_listed_once_with_its_stories():
 
     assert list(zip(ledger["title"], ledger["story"], strict=True)) == [
         ("Limit moved", []),
-        ("New limit (replaced 23 December 2026)", ["A", "B"]),
+        ("New limit", ["A", "B"]),
         ("Stands alone", []),
         ("Law signed", ["A"]),
         ("Hurricane Ian", ["B"]),
     ]
+    assert ledger["status"].tolist() == ["", "Replaced, now 1 Oct 2029", "", "", ""]
+    ahead = dashboard.to_come(ledger, pd.Timestamp("2026-12-31"))
+    assert ahead["title"].tolist() == ["Limit moved"]
     assert ledger["type"].iloc[-1] == "Disasters and weather"
     assert ledger["known"].iloc[-1] == pd.Timestamp("2022-09-29")

@@ -4,6 +4,7 @@ Keep it matching the code. When the way a forecast is made, tested or fed change
 page in the same pull request. The data table and the numbers in the text are read from the code.
 """
 
+import re
 from html import escape
 
 import checks_view
@@ -348,9 +349,44 @@ def data_table(hidden: frozenset[str] = frozenset()) -> pd.DataFrame:
     return table.sort_values("Used in forecasts?", key=lambda use: use.map(order), kind="stable")
 
 
+SECTIONS = (
+    "The big picture",
+    "How a forecast is made",
+    "Your own numbers",
+    "More detailed methods we tested",
+    "How forecasts are saved",
+    "How an event gets into a forecast",
+    "How we check that an event matters",
+    "How we test links between series",
+    "How scenarios are made",
+    "How we test it",
+    "How new data gets in",
+    "How new information earns its place",
+    "What information we have",
+    "What comes next",
+)
+"""Every heading of the page, in order, for the list beside it."""
+
+
+def anchor(title: str) -> str:
+    return re.sub(r"\W+", "-", title.lower()).strip("-")
+
+
+def section(title: str) -> None:
+    st.header(title, anchor=anchor(title))
+
+
 def show(hidden: frozenset[str] = frozenset()) -> None:
     st.html(STYLE)
-    st.title("How it works")
+    side, text = st.columns([1, 3], gap="large")
+    with side:
+        links = "".join(f'<a href="#{anchor(title)}">{title}</a>' for title in SECTIONS)
+        st.markdown(f'<div class="contents">{links}</div>', unsafe_allow_html=True)
+    with text:
+        explain(hidden)
+
+
+def explain(hidden: frozenset[str]) -> None:
     st.markdown(
         "Forecaster estimates where a number is heading by learning from how it moved before. "
         "Every weekly, monthly or quarterly series it holds has a **base forecast**: the "
@@ -365,10 +401,10 @@ def show(hidden: frozenset[str] = frozenset()) -> None:
         "changes a base forecast only after a person approves it as an assumption."
     )
 
-    st.header("The big picture")
+    section("The big picture")
     st.html(status(True) + overview())
 
-    st.header("How a forecast is made")
+    section("How a forecast is made")
     st.html(status(True))
     st.markdown(
         "Every series goes through the same four steps, and a new one gets a forecast on its own."
@@ -389,7 +425,7 @@ def show(hidden: frozenset[str] = frozenset()) -> None:
         "the latest week alone, so one unusual week can move the whole year."
     )
 
-    st.header("Your own numbers")
+    section("Your own numbers")
     st.html(status(True))
     st.markdown("An organization can forecast something it counts, without an account.")
     st.html(bringing())
@@ -421,7 +457,7 @@ def show(hidden: frozenset[str] = frozenset()) -> None:
         "Claude never makes the forecast. Nothing is sent unless you press the button."
     )
 
-    st.header("More detailed methods we tested")
+    section("More detailed methods we tested")
     st.html(status(True))
     st.markdown(
         "We also test methods that use other information, on past months only. They have not been "
@@ -439,7 +475,7 @@ def show(hidden: frozenset[str] = frozenset()) -> None:
     )
     st.html(correction())
 
-    st.header("How forecasts are saved")
+    section("How forecasts are saved")
     st.html(status(True))
     st.markdown(
         "Every forecast gets an ID, so you can say exactly which one you mean and check it later. "
@@ -452,11 +488,12 @@ def show(hidden: frozenset[str] = frozenset()) -> None:
         "base case and a downside (D1, D2) is lower. Neither word says whether that is good."
     )
 
-    st.header("How an event gets into a forecast")
+    section("How an event gets into a forecast")
     st.html(status(True))
     st.markdown(
         "Some events are known before the figures show them, such as a law with a start date. "
-        "**Assumptions** lists them, with who approved each one."
+        "**Open questions**, in Research, shows the evidence for each. A person approves "
+        "one in the **Weigh changes** step of its forecast."
     )
     st.html(assuming())
     st.markdown(
@@ -481,7 +518,7 @@ def show(hidden: frozenset[str] = frozenset()) -> None:
         "**Planned:** a comparison on the review date of whether the assumption helped."
     )
 
-    st.header("How we check that an event matters")
+    section("How we check that an event matters")
     st.html(status(True))
     st.markdown(
         "With enough events, every jump in a chart has one nearby. So a kind of event that "
@@ -510,7 +547,8 @@ def show(hidden: frozenset[str] = frozenset()) -> None:
     st.markdown(
         "**Why testing everything needs care.** The more pairs we test, the more pass by luck. So "
         "AI wrote a reason and a direction for every pair before that pair was tested, and said "
-        "which ones make no sense. **Event checks** shows how many lucky passes to expect."
+        "which ones make no sense. **Event checks**, in Learn, shows how "
+        "many lucky passes to expect."
     )
     st.markdown(
         "**Rare events** such as COVID-19 or a new law can never pass, because there are too few "
@@ -522,12 +560,12 @@ def show(hidden: frozenset[str] = frozenset()) -> None:
         "September 2021, because the pandemic would hide everything else."
     )
 
-    st.header("How we test links between series")
+    section("How we test links between series")
     st.html(status(True))
     st.markdown(
         "What happens to one series may show up later in another. More people losing jobs could "
-        "mean more people on SNAP some months on. **Series links** lists each link that we "
-        "tested.\n\n"
+        "mean more people on SNAP some months on. **Series links**, in Learn, lists each "
+        "link that we tested.\n\n"
         "- **AI** writes the reason, the direction and the delay before the link is tested. It "
         "also rules out pairs where one series is part of the other.\n"
         "- **Python** goes back to each past date and forecasts the second series twice, with "
@@ -545,9 +583,12 @@ def show(hidden: frozenset[str] = frozenset()) -> None:
         "No forecast uses a link yet, and the settings were not changed after seeing real results."
     )
 
-    st.header("How scenarios are made")
+    section("How scenarios are made")
     st.html(status(True))
-    st.markdown("A scenario shows what one event could do. It is not a prediction.")
+    st.markdown(
+        "A scenario shows what one event could do. It is not a prediction. The **Try what-ifs** "
+        "step of a forecast lets you change one and see the result before saving anything."
+    )
     st.html(what_ifs())
     st.markdown(
         "For a recession, we measure what followed the 1990, 2001 and 2007 recessions: how far "
@@ -560,7 +601,7 @@ def show(hidden: frozenset[str] = frozenset()) -> None:
         "AI suggestions are written during development and do not arrive on a schedule."
     )
 
-    st.header("How we test it")
+    section("How we test it")
     st.html(status(True))
     st.markdown(
         "A forecast is only worth trusting if it would have worked before. So we replay the past "
@@ -588,18 +629,18 @@ def show(hidden: frozenset[str] = frozenset()) -> None:
         "forecast."
     )
 
-    st.header("How new data gets in")
+    section("How new data gets in")
     st.html(status(True))
     st.markdown(
-        "AI can suggest a new source, but cannot add it alone. **Data suggestions** shows each "
-        "one with its answers to four questions. An approved source appears in the series "
-        "library, with figures after the next load. It is not used in a forecast until a test "
-        "shows that it helps. So far, suggestions are written during development and do not "
+        "AI can suggest a new source, but cannot add it alone. **Data sources**, in Research, "
+        "shows each one with its answers to four questions. An approved source appears in the "
+        "series library, with figures after the next load. It is not used in a forecast until a "
+        "test shows that it helps. So far, suggestions are written during development and do not "
         "arrive on a schedule."
     )
     st.html(suggesting())
 
-    st.header("How new information earns its place")
+    section("How new information earns its place")
     st.html(status(False))
     st.markdown(
         "Two numbers can move together by chance. To avoid being fooled, each new idea will have "
@@ -607,7 +648,7 @@ def show(hidden: frozenset[str] = frozenset()) -> None:
     )
     st.html(choosing())
 
-    st.header("What information we have")
+    section("What information we have")
     st.markdown(
         "All of it is public. Having a set of figures does not mean that the forecast uses it."
     )
@@ -618,7 +659,7 @@ def show(hidden: frozenset[str] = frozenset()) -> None:
         "SNAP forecasts yet."
     )
 
-    st.header("What comes next")
+    section("What comes next")
     st.html(status(False))
     st.markdown(
         "- **Rule changes.** Work out how many people each new SNAP rule could affect in each "
