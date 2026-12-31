@@ -54,7 +54,7 @@ section[data-testid="stSidebar"] {width:var(--rail) !important; min-width:var(--
 [data-testid="stSidebarContent"] {padding:0}
 [data-testid="stSidebarUserContent"] {padding:0.9rem 0.5rem 1rem}
 section[data-testid="stSidebar"] > div {overflow-x:hidden}
-.brand {display:grid; place-items:center; padding-bottom:0.5rem}
+.brand {display:grid; place-items:center; padding-bottom:1.5rem}
 .brand img {width:2.6rem; height:2.6rem}
 [class*="st-key-area_"] a, [class*="st-key-place_"] a {flex-direction:column; gap:0.2rem;
   align-items:center; justify-content:center; padding:0.55rem 0; min-height:3.6rem;
