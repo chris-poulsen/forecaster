@@ -1,5 +1,6 @@
 """Runs the app's pages without the network or Databricks."""
 
+import importlib
 from pathlib import Path
 
 import pandas as pd
@@ -147,6 +148,24 @@ def test_an_approved_suggestion_joins_the_library(app, figures, monkeypatch, tmp
     visit(app, "library")
     listed = set(app.dataframe[0].value.index)
     assert listed & set(SUGGESTED) == {"continued_claims"}
+
+
+def test_an_update_drops_what_the_old_code_kept(app, monkeypatch):
+    """A result kept from before could lack a column that the new code reads."""
+    calls = []
+
+    @st.cache_data
+    def kept():
+        return calls.append(1)
+
+    monkeypatch.syspath_prepend(str(APP.parent))
+    fresh = importlib.import_module("fresh")
+    for changed, expected in ((False, 1), (True, 2)):
+        kept()
+        monkeypatch.setattr(fresh, "forget_changed_code", lambda _, changed=changed: changed)
+        visit(app, "how-it-works")
+        kept()
+        assert len(calls) == expected
 
 
 def test_the_library_can_be_searched(app, figures):

@@ -126,7 +126,7 @@ On local data, approvals go to `data/story_approvals.csv`, which Git ignores.
 The app has no sign-in. Anyone who can open it can approve, and a reviewer's name is only what they
 type. **Do not drop `story_approvals` or `source_approvals`: they cannot be rebuilt.**
 
-After a merge the app picks up the new code by itself. If a page shows an error right after an
+After a merge the app picks up the new code by itself, and reads its data again. If a page shows an error right after an
 update, choose **Manage app**, the three dots, then **Reboot app**.
 
 The app caches data for six hours. If it says the data could not be loaded, its log has the reason.
