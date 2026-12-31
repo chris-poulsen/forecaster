@@ -67,3 +67,19 @@ def test_a_missing_quote_shows_the_closest_words_on_the_page():
     page = "Before that, about 53,200 people would be eligible in 2024."
     near = check_sources.nearest("52,300 people would be eligible", page)
     assert "53200peoplewouldbeeligible" in near
+
+
+def test_a_pdf_sent_as_text_is_decoded():
+    import base64
+    import io
+
+    from pypdf import PdfWriter
+
+    from forecaster.assumptions import check_sources
+
+    writer, file = PdfWriter(), io.BytesIO()
+    writer.add_blank_page(200, 200)
+    writer.write(file)
+    sent = b'{"file": "' + base64.b64encode(file.getvalue()) + b'"}'
+    with pytest.raises(ValueError, match="scanned document"):
+        check_sources.page_text(sent, "application/json")
