@@ -1,0 +1,123 @@
+# Research answers, saved before the key was opened. Not changed since.
+# No "mid" means that no good source was found.
+
+[[answers]]
+id = "medicaid-unwinding-us"
+low = -15.8
+mid = -15.4
+high = -15.0
+sure = "high"
+text = "79.4 million in September 2024 against 93.9 million in March 2023. Later reports put March at 94.0 to 94.1 million."
+sources = [
+    { publisher = "Federal Medicaid agency (CMS)", url = "https://www.medicaid.gov/sites/default/files/2024-12/eligib-oper-and-enrol-snap-september2024.pdf", passage = "In September 2024, 79.4 million individuals were enrolled in Medicaid and CHIP" },
+    { publisher = "Federal Medicaid agency (CMS)", url = "https://www.medicaid.gov/medicaid/national-medicaid-chip-program-information/downloads/march-2023-medicaid-chip-enrollment-trend-snapshot.pdf", passage = "93,876,834" },
+]
+
+[[answers]]
+id = "medicaid-unwinding-texas"
+low = -30.5
+mid = -29.0
+high = -25.5
+sure = "medium"
+text = "4,195,555 in September 2024. No exact March 2023 count was found. The state says approximately 6 million. A federal table has 5.6 million in July 2023, after the fall began."
+sources = [
+    { publisher = "Federal Medicaid agency (CMS)", url = "https://www.medicaid.gov/sites/default/files/2024-12/eligib-oper-and-enrol-snap-september2024.pdf", passage = "4,195,555" },
+    { publisher = "Texas Health and Human Services", url = "https://www.hhs.texas.gov/sites/default/files/documents/march-2024-end-continuous-medical-dashboard.pdf", passage = "grew from 3.9 million to approximately 6 million" },
+]
+
+[[answers]]
+id = "medicaid-expansion-north-carolina"
+low = 22.0
+mid = 23.2
+high = 24.0
+sure = "high"
+text = "2,795,514 in November 2024. November 2023 is worked out as 2.27 million, because December 2023 was 267,788 people, or 11.8 percent, higher."
+sources = [
+    { publisher = "Federal Medicaid agency (CMS)", url = "https://www.medicaid.gov/resources-for-states/downloads/eligib-oper-and-enrol-snap-november2024.pdf", passage = "2,795,514" },
+    { publisher = "Federal Medicaid agency (CMS)", url = "https://www.medicaid.gov/sites/default/files/2024-06/december-2023-medicaid-chip-enrollment-trend-snapshot.pdf", passage = "In North Carolina, total Medicaid and CHIP enrollment increased by 11.8 percent (267,788 individuals)" },
+]
+
+[[answers]]
+id = "welfare-law-1996"
+low = -32.0
+mid = -30.0
+high = -27.0
+sure = "medium"
+text = "A federal study has the household caseload down 30.5 percent from 1996 to September 2000. The months differ a little from the question, and caseloads were already falling during 1996."
+sources = [
+    { publisher = "US Department of Agriculture, Economic Research Service", url = "https://ers.usda.gov/sites/default/files/_laserfiche/publications/46832/49355_fanrr40f.pdf?v=80718", passage = "30.5 percent" },
+]
+
+[[answers]]
+id = "snap-covid"
+low = 15.0
+mid = 17.5
+high = 20.0
+sure = "medium"
+text = "Households in 47 states averaged 14.82 million before the pandemic and 17.41 million from June to September 2020. People rose from about 37 to 43 million, or 16 percent."
+sources = [
+    { publisher = "US Department of Agriculture", url = "https://fns-prod.azureedge.us/sites/default/files/resource-files/Characteristics2020-COVID-19-Companion.pdf", passage = "17.41" },
+    { publisher = "Center on Budget and Policy Priorities", url = "https://www.cbpp.org/research/food-assistance/most-states-are-easing-snap-participation-rules-many-have-opted-to-provide", passage = "the number of SNAP participants grew from about 37 million in February 2020 to about 43 million in June 2020" },
+]
+
+[[answers]]
+id = "florida-time-limit-2016"
+low = -16.0
+mid = -11.0
+high = -8.0
+sure = "low"
+text = "Counts are of people, not households: 3,740,856 in 2015, with no month given, and 3,331,377 on 30 November 2016."
+sources = [
+    { publisher = "Florida House of Representatives, staff analysis", url = "https://www.flsenate.gov/Session/Bill/2017/581/Analyses/h0581c.APC.PDF", passage = "3,331,377" },
+    { publisher = "Florida House of Representatives, staff analysis", url = "https://www.flsenate.gov/Session/Bill/2017/581/Analyses/h0581c.APC.PDF", passage = "3,740,856" },
+]
+
+[[answers]]
+id = "harvey-claims"
+low = 63000
+mid = 63788
+high = 64500
+sure = "high"
+text = "The federal release a week later gives 63,788 for Texas in the week before."
+sources = [
+    { publisher = "US Department of Labor", url = "https://oui.doleta.gov/press/2017/091417.pdf", passage = "63,788" },
+]
+
+[[answers]]
+id = "katrina-claims"
+text = "Only totals for several weeks, and one week that was not the highest, were found."
+looked = "Labor Department releases and audits, the Bureau of Labor Statistics, a Congressional Research Service report and news from 2005."
+
+[[answers]]
+id = "relief-payments-2021"
+low = 57.0
+mid = 59.5
+high = 62.0
+sure = "medium"
+text = "The federal release gives a rise of 548.0 percent at an annual rate, which is 59.5 percent in one quarter. Later revisions may differ."
+sources = [
+    { publisher = "Bureau of Economic Analysis", url = "https://www.bea.gov/sites/default/files/2021-06/spi0621.pdf", passage = "United States 59.7 6.1 -0.1 548.0 59.7 4.4 0.0 55.3" },
+]
+
+[[answers]]
+id = "waiver-rule-2020"
+text = "No effect to measure. A court blocked the rule before its start date of 1 April 2020, and struck it down in October 2020."
+looked = "The Federal Register notice and news of the ruling."
+sources = [
+    { publisher = "DCist", url = "https://dcist.com/story/20/10/19/judge-vacates-snap-rule-that-would-cut-off-benefits-for-thousands-of-dc-resident", passage = "had blocked the rule change from taking effect prior to Sunday's ruling vacating the rule entirely" },
+]
+
+[[answers]]
+id = "helene-pantries"
+text = "Local reports of higher need were found, but no statewide count of visits."
+looked = "News, state food bank releases and federal disaster pages."
+
+[[answers]]
+id = "allotments-idaho-school-meals"
+text = "Studies cover benefits, enrollment and food hardship, not school meals in Idaho."
+looked = "Published studies, and Idaho pages from food policy groups."
+
+[[answers]]
+id = "delaware-food-bank"
+text = "Nobody was found who follows the same people from losing SNAP to using a food bank."
+looked = "Food Bank of Delaware, state pages and news."

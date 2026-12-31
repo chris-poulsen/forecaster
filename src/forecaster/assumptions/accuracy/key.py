@@ -1,6 +1,6 @@
 """Work out the answers from official data already downloaded to ``data/``.
 
-Run ``python -m forecaster.assumptions.accuracy.key PATH``. It writes the key without showing it, and
+Run ``python -m forecaster.assumptions.accuracy.key PATH``. It writes the key without showing it and
 prints a fingerprint to save before the research starts. A later change to the key would then show.
 """
 

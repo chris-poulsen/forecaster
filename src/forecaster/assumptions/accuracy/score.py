@@ -33,6 +33,18 @@ class Question:
 
 
 @dataclass(frozen=True)
+class Quote:
+    publisher: str
+    url: str
+    passage: str
+
+
+@dataclass(frozen=True)
+class Cited:
+    sources: tuple[Quote, ...]
+
+
+@dataclass(frozen=True)
 class Scored:
     question: Question
     result: str
@@ -46,6 +58,16 @@ def load_questions(path: Path = QUESTIONS) -> list[Question]:
     return [
         Question(**{{"from": "start", "to": "end"}.get(k, k): v for k, v in r.items()})
         for r in rows
+    ]
+
+
+def cited(path: Path = ANSWERS) -> list[tuple[str, Cited]]:
+    """Return the quotes behind the test answers, for the source check."""
+    rows = tomllib.loads(path.read_text())["answers"]
+    return [
+        (f"accuracy test, {row['id']}", Cited(tuple(Quote(**one) for one in row["sources"])))
+        for row in rows
+        if row.get("sources")
     ]
 
 
