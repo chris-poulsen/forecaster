@@ -62,7 +62,8 @@ def current(
 ) -> dict[str, Answer]:
     """Return the latest answer to each question, or the latest as of ``by``."""
     found = {answer.question: answer for answer in assumption.proposed}
-    ours = [row.answer for row in added if row.assumption == assumption.id]
+    ours = [finding.answer for finding in assumption.findings]
+    ours += [row.answer for row in added if row.assumption == assumption.id]
     for answer in sorted(ours, key=lambda answer: answer.answered):
         if by is None or answer.answered <= by:
             found[answer.question] = answer

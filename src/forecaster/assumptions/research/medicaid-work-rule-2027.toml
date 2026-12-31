@@ -1,0 +1,49 @@
+# What research found, on the date below. A person still has to approve it in the app.
+researched = 2026-12-31T18:20:00Z
+
+[[answers]]
+question = "share"
+low = 16
+mid = 28
+high = 38
+text = "Of about 18.4 million people subject to the rule. Low and high are the Urban Institute's 3 and 7 million. The middle is about 5.2 million, the median of four estimates: 3.1 million (federal government), 5.0 (the middle of Urban's range), 5.3 (RAND) and 5.7 (Congressional Budget Office)."
+basis = "researched"
+known_on = 2026-08-11
+sure = "medium"
+disagree = "The federal estimate is far below the others. RAND and the budget office are for 2034, and the other two are for about 2028."
+would_change = "Coverage figures from the states that enforce the rule from January 2027, due from about May 2027."
+sources = [
+    { publisher = "Urban Institute, comment to the federal Medicaid agency", url = "https://www.urban.org/sites/default/files/2026-08/Comment_on_CMS-2454-IFC_Medicaid_Program_Community_Engagement_Requirement_for_Certain_Individuals.pdf", published = 2026-07-31, passage = "could reduce Medicaid expansion enrollment by 3 to 7 million in 2028" },
+    { publisher = "Urban Institute, quoting the federal rule", url = "https://www.urban.org/sites/default/files/2026-08/Comment_on_CMS-2454-IFC_Medicaid_Program_Community_Engagement_Requirement_for_Certain_Individuals.pdf", published = 2026-07-31, passage = "approximately 3.1 million in the first full year of implementation" },
+    { publisher = "Urban Institute, quoting the Congressional Budget Office", url = "https://www.urban.org/sites/default/files/2026-08/Comment_on_CMS-2454-IFC_Medicaid_Program_Community_Engagement_Requirement_for_Certain_Individuals.pdf", published = 2026-07-31, passage = "will reduce Medicaid enrollment by approximately 5.7 million in 2034" },
+    { publisher = "Urban Institute, quoting RAND", url = "https://www.urban.org/sites/default/files/2026-08/Comment_on_CMS-2454-IFC_Medicaid_Program_Community_Engagement_Requirement_for_Certain_Individuals.pdf", published = 2026-07-31, passage = "projected Medicaid enrollment will decline by 5.3 million by 2034" },
+]
+
+[[answers]]
+question = "timing"
+low = 18
+mid = 24
+high = 34
+text = "One brief that allows for the delays has 1.1 million losses by the end of 2027 and 2.5 million by mid-2028, on the federal loss rate. Against 3.1 million in a full year, that is about 35% and 80%. A steady rise over 24 months gives 50% and 75%. The first figure alone would suggest 34 months. The federal rule, written before the delays, was faster: 2.3 million in fiscal 2027."
+basis = "researched"
+known_on = 2026-12-22
+sure = "low"
+disagree = "The federal rule expected about three quarters of the losses by September 2027. The newer brief expects about a third by December 2027."
+would_change = "More states delaying past June 2027, or the court case ending."
+sources = [
+    { publisher = "Medicaid Monitor", url = "https://medicaidmonitor.org/analysis/data-briefs/work-requirement-exposure-2026-12-11", published = 2026-12-22, passage = "about 1.1 million adults by the end of 2027 and 2.5 million by mid-2028" },
+    { publisher = "Sellers Dorsey, summary of the federal rule", url = "https://www.sellersdorsey.com/wp-content/uploads/2026/06/Community-Engagement-Interim-Final-Rule_FINAL.pdf", published = 2026-06-30, passage = "projects that 2.3 million individuals will be disenrolled in FY2027" },
+]
+
+[[answers]]
+question = "states"
+text = "Yes. 31 states, counting DC, chose to hold off on cutting people until after June 2027. That is more than the 23 states and DC in the first draft. Nebraska, Montana and Iowa started in 2026."
+basis = "researched"
+known_on = 2026-12-14
+sure = "high"
+disagree = "Counts vary by one, depending on whether DC is counted as a state."
+would_change = "A state changing its mind, or a court order."
+sources = [
+    { publisher = "KFF", url = "https://www.kff.org/quick-insights/31-states-have-elected-to-delay-enforcing-medicaid-work-requirements-until-june-30-2027/", published = 2026-12-11, passage = "31 States Have Elected to Delay Enforcing Medicaid Work Requirements Through June 30, 2027" },
+    { publisher = "Georgetown University Center for Children and Families", url = "https://ccf.georgetown.edu/2026/11/24/which-states-are-seeking-a-much-needed-delay-of-medicaid-work-reporting-requirements/", published = 2026-12-14, passage = "Nebraska in May 2026, Montana in July 2026, and Iowa in December 2026" },
+]

@@ -14,6 +14,7 @@ from test_forecasts import SQLite
 
 from forecaster import assumptions, forecasts, scenarios
 from forecaster.assumptions import Answer, Decision, Source
+from forecaster.assumptions import assumption as module
 from forecaster.assumptions.decisions import Added
 from forecaster.forecasts import base
 from forecaster.targets import SNAP, TARGETS
@@ -364,7 +365,6 @@ def visit(assumption) -> AppTest:
 def test_approving_on_the_page_changes_the_forecast_and_withdrawing_undoes_it(folder):
     store = forecasts.FileStore(folder)
     app = visit(SNAP_FALL)
-    assert app.button(key=f"research_{SNAP_FALL.id}").disabled
 
     app.button(key=f"approve_{SNAP_FALL.id}").click().run()
     assert "name" in app.warning[0].value and len(store.forecasts()) == 2
@@ -409,3 +409,61 @@ def test_an_answer_can_be_added_and_a_bad_one_is_explained(folder):
     assert not app.exception and app.success
     assert assumptions.FileStore(folder).answers()[0].answer.mid == 12
     assert "A careful look" in " ".join(text.value for text in app.markdown)
+
+
+RESEARCHED = """
+researched = 2026-12-30T12:00:00Z
+[[answers]]
+question = "share"
+mid = 20
+text = "One in five."
+basis = "researched"
+known_on = 2026-12-01
+sure = "low"
+disagree = "Nothing found."
+would_change = "New figures."
+[[answers.sources]]
+publisher = "P"
+url = "https://example.org"
+published = 2026-12-01
+passage = "20 percent of them"
+[[not_found]]
+question = "timing"
+looked = "Two agencies. Neither gives a date."
+"""
+
+
+def test_research_waits_for_approval_and_does_not_end_one(tmp_path):
+    (tmp_path / f"{MEDICAID.id}.toml").write_text(RESEARCHED)
+    path = module.LIBRARY / f"{MEDICAID.id}.toml"
+    before = module.load(path, tmp_path / "none")
+    after = module.load(path, tmp_path)
+    early = decide(before, when=datetime(2026, 12, 30, 11, tzinfo=UTC))
+
+    assert after.version == before.version
+    assert assumptions.current(after, [])["share"].mid == 20
+    assert after.not_found[0].question == "timing"
+    (kept,) = assumptions.active([after], [], [early], after.series, date(2026, 12, 31))
+    assert kept.answers == assumptions.current(before, [])
+    status = assumptions.status(after, [], [early], date(2026, 12, 31))
+    assert status == "In the base, with new answers to approve"
+
+
+def test_a_persons_later_answer_counts_over_research():
+    answer = replace(MEDICAID.findings[0].answer, answered_by="Ana", answered=datetime.now(UTC))
+    added = [Added(MEDICAID.id, answer)]
+    assert assumptions.current(MEDICAID, added)["share"].answered_by == "Ana"
+
+
+def test_research_is_never_dated_ahead():
+    """An approval would not count answers from after it was given."""
+    times = [f.answer.answered for one in LIBRARY.values() for f in one.findings]
+    assert times and max(times) <= datetime.now(UTC)
+
+
+def test_the_page_shows_how_sure_research_is_and_what_to_ask(folder):
+    app = visit(MEDICAID)
+
+    captions = " ".join(one.value for one in app.caption)
+    assert "**How sure:** medium" in captions
+    assert any(MEDICAID.title in one.value for one in app.code)

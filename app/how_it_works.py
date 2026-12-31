@@ -470,9 +470,11 @@ def show(hidden: frozenset[str] = frozenset()) -> None:
         "An assumption without a size cannot change a forecast. If an answer or the proposal "
         "changes, it needs a new approval. The range gets wider, to allow for the size being "
         "wrong.\n\n"
-        "**Planned:** a comparison on the review "
-        "date of whether the assumption helped, and a **Research with Claude** button that "
-        "looks for better answers."
+        "**When the person is unsure,** the project's owner can ask Claude to research it. Claude "
+        "looks for original sources, widens the range where they differ, and says when it found "
+        "nothing. A separate check, with no AI, then opens each page and looks for the quoted "
+        "words. The new answers still wait for a person to approve them.\n\n"
+        "**Planned:** a comparison on the review date of whether the assumption helped."
     )
 
     st.header("How we check that an event matters")

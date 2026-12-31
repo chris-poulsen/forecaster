@@ -20,4 +20,4 @@ A person approving an assumption is rarely an expert in the field. A research ag
 - Assumptions take more effort to write than a sentence and a number.
 - Backtests can leave out findings that were not public at the time.
 
-Full design: [the research agent](../forecast-ecosystem.md#8-the-research-agent-later).
+Full design: [the research agent](../forecast-ecosystem.md#8-the-research-agent).

@@ -250,8 +250,8 @@ flowchart LR
 
 - **Approve** means "I want this in the forecast". It does **not** mean the person checked the numbers.
   The basis of each answer shows what they rest on.
-- **Research with Claude** shows the estimated cost before it starts. Until the agent is built, this
-  choice is shown but cannot be pressed, and unanswered questions are shown as a list for a person to fill in.
+- **Research with Claude** shows what to ask for in the Claude project. A choice in the app that starts
+  it, with its cost shown first, is not built.
 - **Decline** keeps the proposal and the reason.
 
 ### Review and expiry
@@ -345,9 +345,14 @@ is not told a test's result before giving its reason. This extends
 - Loading a series gives it a base forecast. Using it to forecast **another** series needs a link with a
   reason, because every extra series tested adds a chance of a lucky match.
 
-## 8. The research agent (later)
+## 8. The research agent
 
-**Not part of this phase.** It is described here so that what we build now leaves room for it.
+**First version built, December 2026** ([decision 0018](decisions/0018-research-runs-in-the-owners-project.md)).
+The owner asks for research in the Claude project. The `research-assumption` skill says how it is done,
+the answers go to `assumptions/research/<id>.toml` in a pull request, and `check_sources` opens each page
+to confirm the quotes. What follows is the full design. **Not built:** starting research from the app, a
+second model that judges whether a quote supports its number, spending limits, and the test on questions
+with known answers. Until that test exists, how often the research is right is not measured.
 
 **Purpose.** A person approving an assumption is rarely an expert in the field. "That seems reasonable"
 is a weak check. The research agent looks for evidence that answers the open questions, so that the
@@ -382,7 +387,7 @@ therefore keeps `known_on`. A backtest may use only findings that were public by
 size drawn from what happened later can inform a **future** event but not test that same past one. The
 model itself also knows how past events ended, so its reasons about them are not a fair test.
 
-**How it would run**
+**How it would run from the app**
 
 - Research can take minutes. The app writes a request, a background job does the work, and the
   assumption shows "researching" until the answers arrive. The page does not wait.
