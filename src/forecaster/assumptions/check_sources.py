@@ -8,7 +8,7 @@ many sites turn robots away. So is a scanned document, which is only a picture o
 person should look at those.
 """
 
-import base64
+import gzip
 import io
 import re
 import sys
@@ -56,10 +56,10 @@ class _Text(HTMLParser):
 
 def page_text(content: bytes, kind: str) -> str:
     """Return the words of a web page or a PDF."""
-    # Some sites send a PDF as base64 text, which always starts this way.
-    if encoded := re.search(rb"JVBERi[A-Za-z0-9+/]{100,}", content):
-        whole = encoded[0][: len(encoded[0]) // 4 * 4]
-        content = base64.b64decode(whole)
+    # Some sites compress a file without being asked to.
+    if content.startswith(b"\x1f\x8b"):
+        with gzip.GzipFile(fileobj=io.BytesIO(content)) as packed:
+            content = packed.read(MOST_BYTES)
     if content.startswith(b"%PDF"):
         from pypdf import PdfReader
 
@@ -148,8 +148,7 @@ def check(
                 detail = ""
                 if status == MISSING:
                     near = nearest(source.passage, page)
-                    start = " ".join(page[:200].split())
-                    detail = f"{source.passage} [closest: {near}] [page starts: {start}]"
+                    detail = f"{source.passage} [closest: {near}]"
             results.append(Result(where, source.publisher, source.url, status, detail))
     return results
 
