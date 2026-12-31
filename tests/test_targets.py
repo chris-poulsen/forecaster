@@ -186,8 +186,10 @@ def workspace():
 
     sys.path.insert(0, str(Path.cwd() / "app"))
     import streamlit as st
+    import workflow_view
     import workspace_view
 
+    from forecaster import assumptions
     from forecaster.forecasts import FileStore
     from forecaster.series.catalogue import SUGGESTED
     from forecaster.targets import TARGETS
@@ -206,7 +208,9 @@ def workspace():
         default=True,
     )
     one = st.Page(
-        lambda: workspace_view.show_one(state, histories, store, listed),
+        lambda: workflow_view.show(
+            state, histories, store, assumptions.FileStore(folder / "assumptions"), listed
+        ),
         title="One",
         url_path="one",
     )
@@ -238,8 +242,8 @@ def visit(path: str = "", **address) -> AppTest:
 
 
 def show(app: AppTest, part: str) -> AppTest:
-    """Choose a part of a forecast's page."""
-    app.segmented_control[0].set_value(part).run()
+    """Choose a step of a forecast's page, or what lies behind it."""
+    next(button for button in app.button if button.label == part).click().run()
     assert not app.exception
     return app
 
@@ -256,8 +260,8 @@ def test_every_forecast_is_listed_with_what_waits_for_an_answer(folder):
     # Nobody has approved the suggested series here, so they are not listed.
     assert len(app.subheader) == len(set(TARGETS) - set(SUGGESTED))
     texts = [text.value for text in app.markdown]
-    assert any("**F-0001**" in text and "3 scenarios waiting" in text for text in texts)
-    assert any("**F-0002**" in text and "2 scenarios waiting" in text for text in texts)
+    assert any("**F-0001**" in text and "3 what-ifs waiting" in text for text in texts)
+    assert any("**F-0002**" in text and "2 what-ifs waiting" in text for text in texts)
 
 
 @pytest.mark.parametrize("query", ["unemployment rate", "f-0002"])
@@ -271,10 +275,10 @@ def test_a_forecast_is_found_by_name_or_id(folder, query):
 def test_the_address_opens_one_forecast_with_all_its_parts(folder):
     app = visit("one", series="unemployment_rate")
 
-    assert app.title[0].value == ":material/work: Unemployment rate"
     assert any(text.value.startswith("**F-0002 Base") for text in app.markdown)
-    show(app, "Scenarios")
-    assert len(app.dataframe[0].value) == 2
+    show(app, "4. Try what-ifs")
+    assert len(app.radio[0].options) == 2
+    assert app.query_params["step"] == "what-ifs"
     show(app, "Track record")
     assert "Average error" in [title.value for title in app.subheader]
     show(app, "Versions")

@@ -633,9 +633,9 @@ def explain(hidden: frozenset[str]) -> None:
     st.html(status(True))
     st.markdown(
         "AI can suggest a new source, but cannot add it alone. **Data sources**, in Research, "
-        "shows each one with its answers to four questions. An approved source appears in the series "
-        "library, with figures after the next load. It is not used in a forecast until a test "
-        "shows that it helps. So far, suggestions are written during development and do not "
+        "shows each one with its answers to four questions. An approved source appears in the "
+        "series library, with figures after the next load. It is not used in a forecast until a "
+        "test shows that it helps. So far, suggestions are written during development and do not "
         "arrive on a schedule."
     )
     st.html(suggesting())

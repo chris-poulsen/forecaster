@@ -10,6 +10,7 @@ import pandas as pd
 import pytest
 import streamlit as st
 from streamlit.testing.v1 import AppTest
+from streamlit.util import calc_hash
 from test_forecasts import SQLite
 
 from forecaster import assumptions, forecasts, scenarios
@@ -324,22 +325,23 @@ def page():
 
     from forecaster import assumptions
     from forecaster.forecasts import FileStore
+    from forecaster.targets import TARGETS
 
     folder = Path(os.environ["TEST_FOLDER"])
     figures = pd.read_csv(folder / "figures.csv", parse_dates=["month"])
-    other = st.Page(lambda: st.write("other"), title="Other", url_path="other")
-    main = st.Page(
-        lambda: assumptions_view.show(
-            os.environ.get("TEST_STATE", "US"),
-            lambda series: figures,
-            FileStore(folder),
-            assumptions.FileStore(folder),
-            other,
-        ),
-        title="Main",
-        default=True,
+    saved, store = FileStore(folder), assumptions.FileStore(folder)
+
+    def weigh():
+        target = TARGETS[st.query_params["series"]]
+        latest = [one for one in saved.forecasts() if one.series == target.series][-1]
+        state = os.environ.get("TEST_STATE", "US")
+        assumptions_view.weigh(state, target, figures, saved, store, latest, questions)
+
+    forecast = st.Page(weigh, title="Forecast", url_path="forecast")
+    questions = st.Page(
+        lambda: assumptions_view.show(store, questions, forecast), title="Questions", default=True
     )
-    st.navigation([main, other]).run()
+    st.navigation([questions, forecast]).run()
 
 
 @pytest.fixture
@@ -355,16 +357,27 @@ def folder(tmp_path, monkeypatch):
     return tmp_path
 
 
-def visit(assumption) -> AppTest:
-    app = AppTest.from_function(page, default_timeout=30).run()
-    app.selectbox(key="assumption_shown").set_value(assumption.id).run()
+def visit(path: str = "", **address) -> AppTest:
+    app = AppTest.from_function(page, default_timeout=30)
+    app._page_hash = calc_hash(path)
+    for name, value in address.items():
+        app.query_params[name] = value
+    app.run()
     assert not app.exception
     return app
 
 
+def weigh(assumption) -> AppTest:
+    return visit("forecast", series=assumption.series)
+
+
+def badges(app: AppTest) -> str:
+    return " ".join(one.value for one in app.markdown if "-badge[" in one.value)
+
+
 def test_approving_on_the_page_changes_the_forecast_and_withdrawing_undoes_it(folder):
     store = forecasts.FileStore(folder)
-    app = visit(SNAP_FALL)
+    app = weigh(SNAP_FALL)
 
     app.button(key=f"approve_{SNAP_FALL.id}").click().run()
     assert "name" in app.warning[0].value and len(store.forecasts()) == 2
@@ -373,7 +386,7 @@ def test_approving_on_the_page_changes_the_forecast_and_withdrawing_undoes_it(fo
     app.button(key=f"approve_{SNAP_FALL.id}").click().run()
     assert not app.exception
     assert "F-0003" in app.success[0].value
-    assert app.dataframe[0].value["Status"].tolist().count("In the base") == 1
+    assert "In the base" in badges(app)
     assert app.button(key=f"approve_{SNAP_FALL.id}").disabled
     values, plain, _ = base.saved_values(store, store.forecasts()[-1])
     assert values["mid"].sum() < plain["mid"].sum()
@@ -384,19 +397,18 @@ def test_approving_on_the_page_changes_the_forecast_and_withdrawing_undoes_it(fo
 
 
 def test_declining_changes_no_forecast(folder):
-    app = visit(MEDICAID)
+    app = weigh(MEDICAID)
     app.text_input(key=f"decider_{MEDICAID.id}").set_value("Ana")
     app.text_input(key=f"why_{MEDICAID.id}").set_value("Too soon")
     app.button(key=f"decline_{MEDICAID.id}").click().run()
 
-    assert "Declined" in app.dataframe[0].value["Status"].tolist()
+    assert "Declined" in badges(app)
     assert "Too soon" in " ".join(text.value for text in app.caption)
     assert len(forecasts.FileStore(folder).forecasts()) == 2
 
 
 def test_an_answer_can_be_added_and_a_bad_one_is_explained(folder):
-    app = visit(MEDICAID)
-    app.selectbox(key=f"question_{MEDICAID.id}").set_value("share").run()
+    app = visit(assumption=MEDICAID.id, question=f"{MEDICAID.id}.share")
     save = next(button for button in app.button if button.label == "Save answer")
     save.click().run()
     assert "name" in app.warning[0].value
@@ -462,8 +474,16 @@ def test_research_is_never_dated_ahead():
 
 
 def test_the_page_shows_how_sure_research_is_and_what_to_ask(folder):
-    app = visit(MEDICAID)
+    app = visit(question=f"{MEDICAID.id}.share")
 
-    captions = " ".join(one.value for one in app.caption)
-    assert "**How sure:** medium" in captions
+    assert "Medium certainty" in badges(app)
     assert any(MEDICAID.title in one.value for one in app.code)
+
+
+def test_the_least_certain_question_comes_first(folder):
+    import assumptions_view
+
+    listed = assumptions_view.open_questions(list(LIBRARY.values()), [])
+
+    ranks = [one.rank for one in listed]
+    assert ranks == sorted(ranks) and len(set(ranks)) > 2

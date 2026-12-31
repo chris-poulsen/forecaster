@@ -28,26 +28,6 @@ def visit(app: AppTest, path: str) -> AppTest:
     return app
 
 
-def test_the_menu_lists_every_page(app):
-    visit(app, "how-it-works")
-
-    links = [link.proto.label for link in app.sidebar.get("page_link")]
-    assert links == [
-        "Overview",
-        "Stories",
-        "Events",
-        "Series library",
-        "Compare",
-        "Data suggestions",
-        "Forecasts",
-        "Assumptions",
-        "Event checks",
-        "Series links",
-        "Your own numbers",
-        "How it works",
-    ]
-
-
 def few_observations() -> pd.DataFrame:
     """Two years of monthly figures for one count and one index."""
     months = pd.date_range("2025-01-01", periods=24, freq="MS")
@@ -85,6 +65,60 @@ def figures(monkeypatch):
     st.cache_data.clear()
 
 
+PAGES = {
+    "home": "Home",
+    "overview": "Trends",
+    "compare": "Compare",
+    "stories": "Stories",
+    "events": "Events",
+    "event-checks": "Event checks",
+    "series-links": "Series links",
+    "library": "Series library",
+    "assumptions": "Open questions",
+    "story-reviews": "Story reviews",
+    "suggestions": "Data sources",
+    "forecasts": "All forecasts",
+    "own-numbers": "Your own numbers",
+    "how-it-works": "How it works",
+}
+
+
+@pytest.mark.parametrize("path", PAGES)
+def test_every_page_opens_under_its_own_title(app, figures, path):
+    visit(app, "" if path == "home" else path)
+
+    assert app.title[0].value == PAGES[path]
+    areas = [link.proto.label for link in app.sidebar.get("page_link")]
+    assert areas == ["Home", "Learn", "Research", "Forecast"]
+
+
+def test_the_pages_of_an_area_are_one_click_apart(app, figures):
+    visit(app, "event-checks")
+
+    links = [link.proto.label for link in app.main.get("page_link")]
+    assert links[1:9] == [
+        "Trends",
+        "Compare",
+        "Stories",
+        "Events",
+        "Connections",
+        "Series library",
+        "Event checks",
+        "Series links",
+    ]
+
+
+def test_the_state_is_kept_in_the_address(app, figures):
+    app.query_params["state"] = "OH"
+    visit(app, "forecasts")
+    assert app.selectbox(key="state").value == "OH"
+
+    app.selectbox(key="state").set_value("PA").run()
+    assert app.query_params["state"] == "PA"
+    app.selectbox(key="state").set_value("US").run()
+    assert "state" not in app.query_params
+
+
 def test_the_library_lists_every_series(app, figures):
     visit(app, "library")
 
@@ -100,7 +134,7 @@ def test_an_approved_suggestion_joins_the_library(app, figures, monkeypatch, tmp
         suggestions.FileStore, "__init__", lambda self, _: setattr(self, "path", store.path)
     )
     visit(app, "suggestions")
-    assert app.title[0].value == "Data suggestions"
+    assert app.title[0].value == "Data sources"
 
     app.button(key="yes_continued_claims").click().run()
     assert app.warning[0].value == "Type your name first."
@@ -165,12 +199,12 @@ def test_how_it_works_lists_what_the_forecast_uses(app):
 
 def test_the_chosen_state_survives_a_visit_to_a_page_without_it(app, figures):
     visit(app, "compare")
-    app.sidebar.selectbox[0].set_value("PA").run()
+    app.selectbox(key="state").set_value("PA").run()
     visit(app, "how-it-works")
-    assert not app.sidebar.selectbox
+    assert not app.selectbox
     visit(app, "compare")
 
-    assert app.sidebar.selectbox[0].value == "PA"
+    assert app.selectbox(key="state").value == "PA"
 
 
 def stories_page():
@@ -182,13 +216,22 @@ def stories_page():
 
     sys.path.insert(0, str(Path.cwd() / "app"))
     import stories_view
+    import streamlit as st
 
     from forecaster.stories.store import FileStore
 
     months = pd.date_range("2018-01-01", "2024-12-01", freq="MS")
     snap = pd.DataFrame({"region": "PA", "month": months, "value": 100.0})
     ledger = pd.DataFrame({"incident": ["2020030901", "1"]})
-    stories_view.show("PA", snap, ledger, FileStore(Path(os.environ["TEST_APPROVALS"])))
+
+    def read():
+        stories_view.show("PA", snap, ledger)
+
+    def review():
+        stories_view.reviews(FileStore(Path(os.environ["TEST_APPROVALS"])), shown)
+
+    shown = st.Page(read, title="Stories", url_path="read")
+    st.navigation([st.Page(review, title="Reviews", default=True), shown]).run()
 
 
 @pytest.fixture
@@ -204,10 +247,21 @@ def reviews(app: AppTest) -> dict[str, str]:
 
 
 def test_a_story_shows_its_phases_and_declarations(stories):
+    visit(stories, "read")
     stories.selectbox[0].set_value("COVID-19").run()
 
-    assert stories.dataframe[1].value["Phase"].iloc[-1] == "Dormant"
+    assert stories.query_params["story"] == "covid-19"
+    assert stories.dataframe[0].value["Phase"].iloc[-1] == "Dormant"
     assert stories.caption[-1].value.startswith("1 FEMA declaration")
+
+
+def test_a_replaced_date_says_so_in_its_story(stories):
+    stories.query_params["story"] = "snap-law-2025"
+    visit(stories, "read")
+
+    table = stories.dataframe[1].value
+    replaced = table[pd.to_datetime(table["Date"]) == "2027-10-01"]
+    assert replaced["Status"].tolist() == ["Replaced, now 1 Oct 2029"]
 
 
 def test_several_stories_can_be_approved_and_undone(stories):

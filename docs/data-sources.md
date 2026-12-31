@@ -79,7 +79,7 @@ weekly into `federal_rules`. Its documents are federal government works, and no 
 ## Suggested sources
 
 An agent can suggest a source, and nothing is downloaded from it until a person approves it on the
-app's **Data suggestions** page ([decision 13](decisions/0013-a-person-approves-suggested-sources.md)).
+app's **Data sources** page, in Research ([decision 13](decisions/0013-a-person-approves-suggested-sources.md)).
 Each suggestion is one file in `src/forecaster/suggestions/library/`, which records the four checks.
 Its status is kept in the app, not here.
 

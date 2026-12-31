@@ -54,35 +54,63 @@ streamlit run app/streamlit_app.py
 Without Databricks credentials the app reads the files in `data/`. With them it reads the stored
 tables (see [Operations](operations.md)).
 
-The menu has two groups. **Analyze** is about what happened, and **Forecast** is about what could
-happen next. The state you pick stays selected as you move between pages.
+The menu on the left has four places, which follow the work: **Home**, **Learn**, **Research** and
+**Forecast**. On a phone it is along the bottom. The bar at the top stays in view and holds the state,
+and the dates where a page has them. Both choices are kept from page to page. The state is also in the
+address, so a link opens on the same one.
+
+**Home** shows the four main figures, every decision that waits for a person, and dated events still to
+come. Choose any of them to go straight to where it is dealt with.
+
+**Learn** is about what happened, and why.
 
 | Page | What you can do there |
 | --- | --- |
-| Overview | Chart SNAP households, the unemployment rate or unemployment claims, change the dates, smooth the line, and hover over the orange markers to see which disasters began then |
-| Stories | See every story's phases beside SNAP households, then read one: what caused each phase, how it could affect SNAP, and what the AI was unsure about. There are four, all drafted by AI. Under **Review** you can approve one or several, or undo an approval. No forecast uses them, because a first test found that they did not help |
-| Events | Filter and search every event the project holds: disasters, federal nutrition rules, SNAP rule changes and the events behind each story. Dates still to come are at the top |
+| Trends | Chart SNAP households, the unemployment rate or unemployment claims, change the dates and smooth the line. Choose a story to shade when it was under way, or turn on **Disasters** to mark when they began |
+| Compare | See up to six series for a state or all states together, each on its own scale or all as % change from the first date they share. Saved base cases appear for series that have one |
+| Stories | See every story's phases beside SNAP households, then read one: what caused each phase, how it could affect SNAP, and what the AI was unsure about. There are four, all drafted by AI. No forecast uses them, because a first test found that they did not help |
+| Events | Filter and search every event the project holds: disasters, federal nutrition rules, SNAP rule changes and the events behind each story. Dates still to come are at the top. **Status** says when a date was replaced, and by which |
+| Connections: Event checks | See whether a kind of event, such as a hurricane, really moves a series. Choose a cell for its scorecard of eight checks, with who decided each one. Rare events show what they need before approval |
+| Connections: Series links | See whether one series helps to forecast another, such as unemployment claims and SNAP, and whether the 2025 SNAP law shows up in other series |
 | Series library | Search every series the project loads by name, topic or source, see its last three years and how late it is published, and tick up to six to compare |
-| Compare | See the chosen series for a state or all states together, each on its own scale or all as % change from the first date they share. Saved base cases appear for series that have one |
-| Data suggestions | Read the public sources an AI suggests, with why each is safe to use and might help, then approve or turn down each one. An approved source joins the library and loads with the next weekly load |
-| Forecasts | See the base forecast of every weekly, monthly or quarterly series with its latest figure, find one by name, topic or ID, and open its page |
-| Assumptions | See the events that could change a base forecast, with their size, sources, and the case for and against. Approve, decline or withdraw one, or correct an answer. Approving makes a new version of the forecast |
-| Event checks | See whether a kind of event, such as a hurricane, really moves a series. Each has a scorecard of eight checks and says who decided each one. Rare events show what they need before approval |
-| Series links | See whether one series helps to forecast another, such as unemployment claims and SNAP, and whether the 2025 SNAP law shows up in other series |
-| Your own numbers | Upload totals you count, such as meals served, and get a forecast. Nothing is stored ([how](#using-your-own-data)) |
-| How it works | Read how a forecast is made, with diagrams |
 
-The app follows your device's light or dark setting.
+**Research** is about making the weak spots stronger.
 
-Each forecast has a page of its own with four parts. Its address names the series, so you can share
-or bookmark a link to it.
-
-| Part | What you can do there |
+| Page | What you can do there |
 | --- | --- |
-| Forecast | Pick a version by its ID, see its base case and range beside what happened, compare up to two saved scenarios and their ranges, and download the figures ([IDs explained](forecasts.md)) |
-| Scenarios | See what-ifs suggested by AI, such as a recession, with their size beside the base case. Change the start or strength, then plan for one or put it away with a reason |
-| Track record | For SNAP and the unemployment rate, see how forecasts did on past months: errors by period and by year, and forecasts against what happened. For SNAP, the last table shows whether stories helped, over all states. It does not predict future months |
-| Versions | List every saved version with its description, date and who ran it, search them, and open one for details |
+| Open questions | See what the forecasts rest on, least certain first. Each question has its answer, sources, where they differ, and words to copy when you want Claude to look again in the project. You can also add or correct an answer |
+| Story reviews | Approve one or several stories, or undo an approval |
+| Data sources | Read the public sources an AI suggests, with why each is safe to use and might help, then approve or decline each one. An approved source joins the library and loads with the next weekly load |
+
+**Forecast** is about what could happen next.
+
+| Page | What you can do there |
+| --- | --- |
+| All forecasts | See the base forecast of every weekly, monthly or quarterly series with its latest figure, find one by name, topic or ID, and open it |
+| Your own numbers | Upload totals you count, such as meals served, and get a forecast. Nothing is stored ([how](#using-your-own-data)) |
+
+**How it works**, at the top right, explains how a forecast is made, with diagrams. The app follows your
+device's light or dark setting.
+
+### Prepare a forecast
+
+A forecast has five steps. The number and its chart stay beside the step you are on, and the address
+names both, so you can share a link to a step.
+
+| Step | What you can do there |
+| --- | --- |
+| 1. Choose | Go back to every forecast |
+| 2. Start from the base | See the likeliest path if nothing new happens, its range, and the method behind it. Pick an earlier version by its ID ([IDs explained](forecasts.md)) |
+| 3. Weigh changes | See what a known change, such as a new law, would do to the number, with the case for and against. Approve, decline or withdraw it. Approving makes a new version of the forecast |
+| 4. Try what-ifs | See what a big event suggested by AI, such as a recession, could do. Change its start or strength. Nothing is saved until you plan for it or put it away with a reason |
+| 5. Use it | Compare up to two what-ifs you planned for, download the figures or copy a link |
+
+Two more buttons show what lies behind it.
+
+| Button | What it shows |
+| --- | --- |
+| Track record | For SNAP and the unemployment rate, how forecasts did on past months: errors by period and by year, and forecasts against what happened. For SNAP, the last table shows whether stories helped, over all states. It does not predict future months |
+| Versions | Every saved version with its description, date and who ran it. Search them, and choose one for details |
 
 To see several forecasts together, use **Compare**.
 

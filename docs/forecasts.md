@@ -1,7 +1,7 @@
 # Saved forecasts
 
 Every forecast that is saved gets a serial ID, so that it can be named, found again and checked
-against what happened. In the app, open a forecast from **Forecasts**. **Versions** on its page
+against what happened. In the app, open a forecast from **Forecast**. **Versions** on its page
 lists every one saved.
 
 ## IDs
@@ -216,7 +216,7 @@ or Medicaid benefits at either of two dates.
 AI drafts suggestions as files in
 [`src/forecaster/scenarios/library/`](../src/forecaster/scenarios/library/): the idea, why to
 consider it, which past cases set its size and what it leaves out. A person answers each on the
-**Scenarios** part of a forecast's page.
+**Try what-ifs** step of a forecast.
 
 | Answer | Effect |
 | --- | --- |

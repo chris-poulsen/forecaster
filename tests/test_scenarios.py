@@ -207,7 +207,10 @@ def press(app: AppTest, label: str) -> AppTest:
 
 
 def statuses(app: AppTest) -> dict[str, str]:
-    return app.dataframe[0].value.set_index("Scenario")["Status"].to_dict()
+    """Return what is said under each scenario, after its direction."""
+    offered = app.radio[0]
+    captions = [text.split(" · ", 1)[1] for text in offered.proto.captions]
+    return dict(zip(offered.options, captions, strict=True))
 
 
 def test_the_page_records_each_kind_of_answer(page):
@@ -220,7 +223,7 @@ def test_the_page_records_each_kind_of_answer(page):
     assert not page.exception
     assert page.success[0].value.startswith("Saved as F-0001 U1")
 
-    page.selectbox[0].set_value("recession").run()
+    page.radio[0].set_value("recession").run()
     press(page, "I don't expect this")
     assert not page.exception
     assert statuses(page)[SNAP_LAW.title].startswith("Planning for it, Sam")

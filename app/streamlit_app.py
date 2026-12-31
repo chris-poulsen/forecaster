@@ -328,7 +328,7 @@ def chart(series: pd.Series, events: pd.DataFrame, measure: Measure, name: str) 
         # See-through, so the card behind shows in both light and dark mode.
         plot_bgcolor="rgba(0,0,0,0)",
         paper_bgcolor="rgba(0,0,0,0)",
-        legend={"orientation": "h", "y": 1.12, "x": 1, "xanchor": "right"},
+        legend={"orientation": "h", "y": -0.12, "yanchor": "top", "x": 0, "xanchor": "left"},
         yaxis={
             "rangemode": "tozero",
             "gridcolor": "rgba(128,128,128,0.18)",
@@ -540,9 +540,11 @@ def events_page(state: str) -> None:
                     "Date", format="D MMM YYYY", help="When it happened or takes effect"
                 ),
                 "state": "State",
-                "title": st.column_config.TextColumn("Event", width="large"),
+                "title": st.column_config.TextColumn("Event", width=360),
                 "status": st.column_config.TextColumn(
-                    "Status", help="Whether a later rule replaced this date before it came"
+                    "Status",
+                    width=185,
+                    help="Whether a later rule replaced this date before it came",
                 ),
                 "type": "Type",
                 "story": st.column_config.ListColumn("Story"),
@@ -823,12 +825,15 @@ def state_picker() -> None:
 def area_links(kind: str, current: Area | None) -> None:
     for area in MENU:
         with st.container(key=shell.keyed(kind, area.title, area is current)):
-            st.page_link(LINKS[area.pages[0].path], label=area.title, icon=area.icon)
+            st.page_link(
+                LINKS[area.pages[0].path], label=area.title, icon=area.icon, width="stretch"
+            )
 
 
 def header(page: Page) -> None:
     """Draw the bar that stays in view: what this is, and the choices that apply to it."""
     target = workspace_view.opened() if page.path == "forecast" else None
+    st.set_page_config(page_title=f"{target.name if target else page.title} · Forecaster")
     with st.container(key="bar", horizontal=True, vertical_alignment="center"):
         with st.container(key=f"heading_{target.series if target else 'page'}", width="stretch"):
             st.title(f"{target.icon} {target.name}" if target else page.title, anchor=False)
@@ -893,7 +898,6 @@ def main() -> None:
     opened = st.navigation(list(LINKS.values()), position="hidden")
     page = next(pages[path] for path, link in LINKS.items() if link == opened)
     area = next((area for area in MENU if page in area.pages), None)
-    st.set_page_config(page_title=f"{page.title} · Forecaster")
     if page.by_state:
         shell.sync_state()
     with st.sidebar:

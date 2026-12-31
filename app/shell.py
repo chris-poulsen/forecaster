@@ -22,15 +22,16 @@ NAME = "your_name"
 STATE = "state"
 WRITTEN = "state_in_address"
 
-# Streamlit has no settings for these. Its own names for parts of the page can change when it is
-# upgraded, so tests/browser/check_layout.js looks at the result in a real browser.
+# Streamlit has no settings for these. Its own names for parts of the page can change, and no test
+# sees the result, so open a few pages in a browser after upgrading it. Check a phone's width too.
 STYLE = """
 <style>
 :root {--card:#ffffff; --line:#e1e5eb; --soft:#eaedf2; --muted:#566070; --ink:#14181f;
   --bar:rgba(255,255,255,0.94); --lift:0 4px 16px rgba(20,24,31,0.10); --rail:5.75rem;
   --gap:max(2rem, calc((100vw - var(--rail) - 80rem) / 2))}
 @media (prefers-color-scheme: dark) {:root {--card:#191e27; --line:#2b323e; --soft:#262d39;
-  --muted:#a3adbb; --ink:#e6e9ee; --bar:rgba(15,18,24,0.94); --lift:0 4px 18px rgba(0,0,0,0.5)}}
+  --muted:#a3adbb; --ink:#e6e9ee; --bar:rgba(15,18,24,0.94); --lift:0 4px 18px rgba(0,0,0,0.5)}
+  [data-testid^="stBaseButton-primary"], [data-testid^="stBaseButton-primary"] * {color:#14181f}}
 
 /* Streamlit's own top bar is empty here. Keep only the sign that a page is working. */
 [data-testid="stHeader"] {height:0; min-height:0; background:none}
@@ -102,6 +103,9 @@ section[data-testid="stSidebar"] > div {overflow-x:hidden}
 [class*="st-key-row_"] a[data-testid="stPageLink-NavLink"],
 [class*="st-key-tile_"] a[data-testid="stPageLink-NavLink"] {position:static; background:none
   !important; padding:0; min-height:0}
+[class*="st-key-row_"] [data-testid="stElementContainer"]:has(a[data-testid="stPageLink-NavLink"]),
+[class*="st-key-tile_"] [data-testid="stElementContainer"]:has(a[data-testid="stPageLink-NavLink"])
+  {position:static}
 [class*="st-key-row_"] a[data-testid="stPageLink-NavLink"]::after,
 [class*="st-key-tile_"] a[data-testid="stPageLink-NavLink"]::after {content:""; position:absolute;
   inset:0; border-radius:0.8rem; z-index:2}
@@ -150,6 +154,17 @@ h2, h3, h4 {scroll-margin-top:5rem; text-wrap:balance}
   .headline {font-size:2.1rem}
   .versus {display:block; margin-left:0}
   .st-key-help p {display:none}
+  .st-key-bar > * {min-width:0}
+  .st-key-bar > [data-testid="stLayoutWrapper"]:first-child {flex:1 1 7rem}
+  .st-key-bar > .st-key-range {order:5; flex:1 1 100%}
+  .st-key-bar > .st-key-state {flex:0 0 9rem !important}
+  .st-key-state > * {width:9rem !important}
+  .st-key-help a {padding:0.25rem}
+  .st-key-places > * {flex:1 1 0; min-width:0; width:auto}
+  [class*="st-key-row_"] {flex-wrap:wrap; row-gap:0.5rem}
+  [class*="st-key-row_"] > [data-testid="stLayoutWrapper"]:first-child {flex:1 1 100%}
+  [class*="st-key-tile_"] a p {white-space:normal; text-align:left; line-height:1.3}
+  .st-key-pairs [data-testid="stMetricValue"] {font-size:1.3rem}
   .st-key-pairs [data-testid="stHorizontalBlock"] {flex-wrap:wrap}
   .st-key-pairs [data-testid="stColumn"] {flex:1 1 calc(50% - 0.5rem) !important;
     min-width:calc(50% - 0.5rem) !important}
@@ -316,6 +331,7 @@ def series_styles() -> str:
         f'[class*="st-key-tile_home_{target.series}"] a [data-testid="stIconMaterial"], '
         f'[class*="st-key-heading_{target.series}"] h1 span[role="img"] '
         f"{{color:{target.color}}}"
-        for target in TARGETS.values()
+        # A longer id can contain a shorter one, so it comes later and wins.
+        for target in sorted(TARGETS.values(), key=lambda target: len(target.series))
     )
     return f"<style>\n{rules}\n</style>"

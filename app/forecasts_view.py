@@ -87,7 +87,7 @@ def layout(figure: go.Figure, **yaxis) -> go.Figure:
         hovermode="x unified",
         plot_bgcolor="rgba(0,0,0,0)",
         paper_bgcolor="rgba(0,0,0,0)",
-        legend={"orientation": "h", "y": 1.14, "x": 1, "xanchor": "right"},
+        legend={"orientation": "h", "y": -0.12, "yanchor": "top", "x": 0, "xanchor": "left"},
         yaxis={"gridcolor": "rgba(128,128,128,0.18)", **yaxis},
         xaxis={"showgrid": False, "hoverformat": "%b %Y"},
     )

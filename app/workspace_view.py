@@ -74,7 +74,7 @@ def tile(target: Target, state: str, outcomes, versions: list[Forecast], answers
             lines = [f"**{forecast.id}** · {METHOD_TITLES.get(forecast.method, forecast.method)}"]
             count = waiting(target, answers) if answers is not None else 0
             if count:
-                lines.append(f"{count} scenario{'s' * (count > 1)} waiting")
+                lines.append(f"{count} what-if{'s' * (count > 1)} waiting")
             st.markdown("  \n".join(lines))
         else:
             st.markdown("Not saved yet")
