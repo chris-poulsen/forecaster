@@ -375,7 +375,41 @@ marked "high" for how sure: it used a first release that was later revised, and 
 
 **Limits.** 13 questions is a small sample. They ask what happened, which is easier than how much an event
 *will* change. The same model wrote the questions and answered them, and may have known some from training.
-A test that uses only sources from before an event is still to be done.
+The next test uses only sources from before an event.
+
+**Second accuracy test, 31 December 2026: before the event.** Nine past events with a start date known
+beforehand. For each, the base forecast saw only figures published by then, and the estimate is the median
+of what sources had published by then, with no judgment added. The events, rules and a fingerprint of the
+outcomes were committed before the estimates were looked up (`assumptions/accuracy/before.py`).
+
+| Event, and how long after | Estimate | Change needed | Miss without | Miss with |
+| --- | --- | --- | --- | --- |
+| 1996 welfare law, SNAP, 2 years | -5.9% | -24.2% | 31.8% | 24.1% |
+| Time limit returns, SNAP, 1 year | -2.2% | -5.4% | 5.7% | 3.4% |
+| 2025 law, SNAP, 10 months | -5.8% | -11.7% | 13.3% | 6.7% |
+| Virginia expands Medicaid, 1 year | +35.8% | +35.1% | 26.0% | 0.5% |
+| Oklahoma expands Medicaid, 1 year | +23.0% | +40.1% | 28.6% | 12.2% |
+| Missouri expands Medicaid, 1 year | +25.6% | +31.4% | 23.9% | 4.4% |
+| Medicaid unwinding, 18 months | -17.4% | -18.2% | 22.3% | 1.0% |
+| South Dakota expands Medicaid, 1 year | +35.8% | -11.0% | 12.4% | 52.6% |
+| North Carolina expands Medicaid, 1 year | +25.1% | +12.7% | 11.2% | 11.0% |
+
+"Change needed" is what would have made the base forecast exactly right, so it holds everything that
+happened, not only the event. The average miss fell from 19.5% to 12.9%, and eight of nine forecasts got
+better, North Carolina's only just. What it teaches:
+
+- **Published estimates help**, which supports letting approved assumptions into the base forecast.
+- **Ranges are far too narrow.** They held the outcome in 3 of 9. The range of published figures is not the
+  range of what could happen.
+- **All three SNAP cuts were at least twice as large as estimated.** Three is few, and the economy was also
+  growing after 1996.
+- **Overlapping events matter.** South Dakota expanded while the unwinding was removing people everywhere.
+  Adding one without the other made the forecast much worse.
+
+**Limits.** Nine events, picked by the same model that did the research. It already knew how two of them
+turned out from the first test, and probably others from training. Fixed rules limit what that could change, but not
+which sources were found. The figures are today's, including later revisions. Four of the events also fell
+in years when COVID rules kept people on Medicaid or were ending.
 
 **Purpose.** A person approving an assumption is rarely an expert in the field. "That seems reasonable"
 is a weak check. The research agent looks for evidence that answers the open questions, so that the

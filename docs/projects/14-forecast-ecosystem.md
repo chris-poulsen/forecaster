@@ -77,4 +77,4 @@ draft said 23 and DC.
 | Event checks and scorecards | Built. No forecast uses a result yet |
 | Links between series | Tested. None helped, so none is used, and the SNAP law reaches no other series that we hold |
 | Private copies for users | Next |
-| Research agent | First version built. It runs when the owner asks, and got 6 of 8 past sizes close in a first test |
+| Research agent | First version built. It runs when the owner asks, and got 6 of 8 past sizes close in a first test. Estimates published before nine past events cut the average miss from 19.5% to 12.9% |

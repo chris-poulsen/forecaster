@@ -61,6 +61,19 @@ def load_questions(path: Path = QUESTIONS) -> list[Question]:
     ]
 
 
+def cited_before(path: Path = HERE / "estimates.toml") -> list[tuple[str, Cited]]:
+    """Return the quotes behind the estimates made before past events, for the source check."""
+    fields = ("publisher", "url", "passage")
+    return [
+        (
+            f"before the event, {row['id']}",
+            Cited(tuple(Quote(*(one[name] for name in fields)) for one in row["sources"])),
+        )
+        for row in tomllib.loads(path.read_text())["estimates"]
+        if row.get("sources")
+    ]
+
+
 def cited(path: Path = ANSWERS) -> list[tuple[str, Cited]]:
     """Return the quotes behind the test answers, for the source check."""
     rows = tomllib.loads(path.read_text())["answers"]
