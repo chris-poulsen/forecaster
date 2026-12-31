@@ -44,7 +44,11 @@ def _together(_stores: dict) -> dict:
 
 
 def everything(stores: dict) -> dict:
-    return _together(stores)
+    found = _together(stores)
+    if len(found) < len(stores):
+        # Try again on the next visit, rather than keep a list with a part missing.
+        _together.clear()
+    return found
 
 
 def clear() -> None:
