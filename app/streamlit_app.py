@@ -22,7 +22,9 @@ sys.path.insert(0, str(ROOT / "src"))
 import fresh  # noqa: E402
 
 # This has to run before the imports below.
-fresh.forget_changed_code([ROOT / "app", ROOT / "src"])
+if fresh.forget_changed_code([ROOT / "app", ROOT / "src"]):
+    # What the old code kept may lack something that the new code reads.
+    st.cache_data.clear()
 
 import assess_view  # noqa: E402
 import assumptions_view  # noqa: E402

@@ -47,7 +47,12 @@ Learned: Streamlit has no setting for a header that stays in view, a narrow icon
 can be chosen. These rest on styles that name parts of Streamlit's page, so an upgrade can break them,
 and no automatic test would notice.
 
+**31 December 2026, merged ([PR 106](https://github.com/chris-poulsen/forecaster/pull/106)).** On the
+live app, Streamlit's own buttons sat under the new header, and a result kept from the old version could
+stop Home and Events after the update. Neither showed on a local copy started afresh. The buttons now
+have a strip of their own, and an update clears what was kept.
+
 ## Where it stands
 
-Built and waiting for review. Left for later: sign-in or limits on who can approve, a design for people
+Built and merged. Left for later: sign-in or limits on who can approve, a design for people
 other than the owner, and a faster separate web app if Streamlit becomes the limit.

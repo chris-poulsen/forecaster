@@ -35,6 +35,11 @@ STYLE = """
 
 /* Streamlit's own top bar is empty here. Keep only the sign that a page is working. */
 [data-testid="stHeader"] {height:0; min-height:0; background:none}
+/* When hosted, that bar has the owner's buttons, so it gets a strip of its own above the page. */
+.stApp:has([data-testid="stToolbarActionButton"]) [data-testid="stHeader"] {height:2.5rem;
+  background:var(--card)}
+.stApp:has([data-testid="stToolbarActionButton"]) [data-testid="stMain"]
+  {border-top:2.5rem solid var(--card)}
 [data-testid="stStatusWidget"] {position:fixed; right:1rem; bottom:1rem; z-index:1000}
 [data-testid="stElementContainer"]:has(style) {display:none}
 .stMainBlockContainer {padding:0 var(--gap) 4rem; max-width:none}
