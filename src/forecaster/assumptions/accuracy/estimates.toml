@@ -1,0 +1,125 @@
+# Estimates published before each event, saved before the outcomes were opened. Not changed since.
+# Every percent is worked out from a published number of people or families and the number enrolled then.
+# Medicaid counts enrolled are the latest in our own data that had been published by "as_of".
+
+[[estimates]]
+id = "welfare-law-1996"
+note = "The second source counts only one part of the law, the time limit for adults without children."
+[[estimates.sources]]
+mid = -8.0
+published = 1996-07-26
+publisher = "Urban Institute"
+url = "https://www.urban.org/sites/default/files/publication/67221/406622-Potential-Effects-of-Congressional-Welfare-Reform-Legislation-on-Family-Incomes.pdf"
+passage = "eliminates 850,000 families from the program"
+worked_out = "850,000 of 10.6 million households."
+[[estimates.sources]]
+mid = -3.8
+published = 1996-08-13
+publisher = "Center on Budget and Policy Priorities, quoting the Congressional Budget Office"
+url = "https://www.cbpp.org/sites/default/files/archive/WECNF813.HTM"
+passage = "CBO estimates this provision will deny food stamp benefits to an average of one million people a month"
+worked_out = "1 million of about 26.6 million people, the average in fiscal 1995."
+
+[[estimates]]
+id = "time-limit-2016"
+note = "A later version of the source, from 2016, gives 500,000 to 1 million. It is too late to use."
+[[estimates.sources]]
+mid = -2.2
+published = 2015-01-07
+publisher = "Center on Budget and Policy Priorities"
+url = "https://www.cbpp.org/1-million-people-facing-cutoff-of-snap-benefits-next-year/"
+passage = "Roughly 1 million of the nation's poorest people will be cut off SNAP (formerly food stamps) over the course of 2016"
+worked_out = "1 million of about 46 million people."
+
+[[estimates]]
+id = "snap-law-2025"
+note = "An average over ten years, for the work rules. Other parts of the law were counted apart and overlap."
+[[estimates.sources]]
+mid = -5.8
+published = 2025-08-11
+publisher = "Congressional Budget Office"
+url = "https://www.cbo.gov/system/files/2025-08/61367-SNAP.pdf"
+passage = "roughly 2.4 million people in an average month over the 2025-2034 period"
+worked_out = "2.4 million of about 41.7 million people."
+
+[[estimates]]
+id = "virginia-expansion-2019"
+note = "The state raised its own projection from 300,000 to 375,000 before the start."
+[[estimates.sources]]
+low = 28.7
+mid = 35.8
+high = 35.8
+published = 2018-11-20
+publisher = "WWBT, quoting a legislative analyst"
+url = "https://www.12onyourside.com/2018/11/20/virginias-medicaid-expansion-drawing-thousands-more-enrollees-than-initially-projected/?outputType=amp"
+passage = "They now expect that number to reach 375,000"
+worked_out = "300,000 and 375,000 of 1,046,885 enrolled."
+
+[[estimates]]
+id = "oklahoma-expansion-2021"
+[[estimates.sources]]
+mid = 23.0
+published = 2021-04-14
+publisher = "Oklahoma Health Care Authority"
+url = "https://oklahoma.gov/ohca/about/newsroom/2021/april/medicaid-expansion-population-applications-open-june-1.html"
+passage = "Medicaid expansion will provide approximately 200,000 more Oklahomans with health care coverage"
+worked_out = "200,000 of 868,589 enrolled."
+
+[[estimates]]
+id = "missouri-expansion-2021"
+[[estimates.sources]]
+mid = 25.6
+published = 2021-02-04
+publisher = "Missouri HealthNet Oversight Committee, minutes"
+url = "https://dss.mo.gov/mhd/oversight/pdf/02042021-minutes.pdf"
+passage = "we do anticipate that approximately 275,000 will be enrolled by the end of FY22"
+worked_out = "275,000 of 1,074,189 enrolled."
+
+[[estimates]]
+id = "unwinding-2023"
+[[estimates.sources]]
+low = -13.0
+mid = -9.0
+high = -5.0
+published = 2022-05-10
+publisher = "KFF"
+url = "https://www.kff.org/medicaid/press-release/kff-analysts-find-that-between-5-3-million-and-14-2-million-people-could-lose-medicaid-coverage-following-the-end-of-the-public-health-emergency-and-continuous-enrollment-requirement-with-an-unknown/"
+passage = "Between 5.3 million and 14.2 million low-income people could lose Medicaid coverage"
+worked_out = "The source's own 5 and 13 percent. The middle is halfway."
+[[estimates.sources]]
+mid = -17.4
+published = 2022-08-19
+publisher = "US Department of Health and Human Services"
+url = "https://www.aspe.hhs.gov/sites/default/files/documents/a892859839a80f8c3b9a1df1fcb79844/aspe-end-mcaid-continuous-coverage.pdf"
+passage = "we currently project that 17.4 percent of Medicaid and Children's Health Insurance Program (CHIP) enrollees"
+worked_out = "The source's own percent."
+[[estimates.sources]]
+mid = -19.5
+published = 2022-12-07
+publisher = "Fierce Healthcare, quoting the Urban Institute"
+url = "https://fiercehealthcare.com/payers/urban-18m-could-lose-medicaid-coverage-after-covid-19-emergency-expires-likely-next-year"
+passage = "18 million people will drop off Medicaid over the next 14 months"
+worked_out = "18 million of 92.2 million enrolled."
+
+[[estimates]]
+id = "south-dakota-expansion-2023"
+[[estimates.sources]]
+mid = 35.8
+published = 2023-01-05
+publisher = "South Dakota Legislature, fiscal papers"
+url = "https://mylrc.sdlegislature.gov/api/Documents/243387.pdf"
+passage = "Projected Expansion Enrollment 2.0% 52,300"
+worked_out = "52,300 of 146,234 enrolled."
+
+[[estimates]]
+id = "north-carolina-expansion-2023"
+note = "About 300,000 were to be moved in on the first day. No figure for the first year was found."
+[[estimates.sources]]
+low = 12.5
+mid = 25.1
+high = 25.1
+published = 2023-09-25
+publisher = "North Carolina Department of Health and Human Services"
+url = "https://www.ncdhhs.gov/news/press-releases/2023/09/25/nc-medicaid-expansion-will-launch-dec-1-2023"
+passage = "More than 600,000 people in North Carolina will get the health care coverage they have been waiting for"
+worked_out = "300,000 and 600,000 of 2,392,688 enrolled."
