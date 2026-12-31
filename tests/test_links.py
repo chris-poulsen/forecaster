@@ -7,6 +7,7 @@ import pytest
 from forecaster import links
 from forecaster.links import grid, made_up, score
 from forecaster.links.link import load_all, overlaps
+from forecaster.series import CATALOGUE
 
 AREAS = ["AL", "GA", "ME", "VT", "OH", "TX"]
 LINK = made_up.LINK
@@ -137,6 +138,41 @@ def test_every_link_is_scored_and_one_that_fails_does_not_stop_the_rest():
     assert any(link.startswith("energy_prices") for link in failed)
     assert {"snap_households--food_prices"} <= set(table["link"])
     assert "NaN" not in "".join(table["score"])
+
+
+def test_a_regional_driver_is_tested_on_each_state_of_its_region():
+    follower, driver = pair(1.5)
+    regional = driver[["AL", "ME"]].set_axis(["south", "northeast"], axis=1)
+
+    by_state = grid.to_states(regional, follower.columns)
+
+    assert list(by_state) == ["AL", "GA", "ME", "VT", "TX"]
+    assert by_state["GA"].equals(driver["AL"].rename("GA"))
+
+
+def test_every_link_finds_areas_that_its_two_series_share():
+    """A link between a region and a state once had no dates, and looked like a short history."""
+    days = pd.date_range("1985-01-01", periods=480, freq="MS")
+
+    def read(series):
+        area = CATALOGUE[series].area
+        areas = AREAS if area == "state" else ["south", "northeast"]
+        rng = np.random.default_rng(len(series))
+        return pd.DataFrame(
+            [
+                (a, day, value)
+                for a in areas
+                for day, value in zip(
+                    days, np.exp(5 + rng.normal(0, 0.01, len(days)).cumsum()), strict=True
+                )
+            ],
+            columns=["region", "month", "value"],
+        ).assign(weight=1.0)
+
+    found = grid.score_all(read, lambda link, error: pytest.fail(f"{link}: {error}"))
+
+    empty = [one.link.id for one in found if not one.dates]
+    assert len(found) == 14 and not empty
 
 
 def test_a_rate_is_averaged_over_a_region_by_its_labor_force():

@@ -5,7 +5,7 @@ The weekly load does this for all the series it holds. To do it on local files, 
 """
 
 import json
-from collections.abc import Callable, Sequence
+from collections.abc import Callable, Iterable, Sequence
 from dataclasses import asdict
 from datetime import UTC, date, datetime
 
@@ -39,6 +39,18 @@ def wide(series: str, outcomes: pd.DataFrame, by_region: bool) -> pd.DataFrame:
     return method.prepare(table, CATALOGUE[series].frequency)
 
 
+def to_states(regional: pd.DataFrame, states: Iterable[str]) -> pd.DataFrame:
+    """Give each state its region's figures, for a driver published only by region."""
+    return pd.DataFrame(
+        {
+            state: regional[REGION_OF[state]]
+            for state in states
+            if REGION_OF.get(state) in regional.columns
+        },
+        index=regional.index,
+    )
+
+
 def score_all(
     read: Callable[[str], pd.DataFrame], failed: Callable[[str, Exception], None]
 ) -> list[Score]:
@@ -61,6 +73,8 @@ def score_all(
                 history = wide(follower.id, figures[follower.id], by_region)
                 replays[follower.id] = replay(history, follower.frequency)
             moved = wide(driver.id, figures[driver.id], by_region)
+            if driver.area != "state" and not by_region:
+                moved = to_states(moved, replays[follower.id].history.columns)
             moved = to_frequency(moved, driver.frequency, follower.frequency)
             scores.append(
                 run(link, replays[follower.id], moved, follower.lag_days, driver.lag_days)

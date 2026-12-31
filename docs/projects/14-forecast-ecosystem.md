@@ -49,7 +49,14 @@ reasons before any was tested. Local figures allow four. None improved a forecas
 the driver's future was known. SNAP and Medicaid enrollment have too few years together. Claims cut
 the miss for SNAP a little on dates up to 2019 (5.00% to 4.94%) and raised it since. An
 [earlier backtest](07-forecast-snap.md) also found that claims helped until 2019 and not after. Whether
-the 2025 SNAP law reaches food prices or employment waits for the weekly load, which has those figures.
+the 2025 SNAP law reaches food prices or employment waited for the weekly load, which has those figures.
+
+**30 December 2026, the first load of all 14 links.** None improved a forecast. The 2025 SNAP law does not
+carry through to anything we hold: knowing how far SNAP would fall left the misses for food prices (1.59%)
+and employment (0.94%) as they were, over about 130 dates. For Medicaid enrollment there are too few years.
+The closest was energy prices and food prices, which cut the miss from 1.62% to 1.59%. Two links from
+regional prices to state series had no dates, because their areas did not match
+([#95](https://github.com/chris-poulsen/forecaster/issues/95)). That is fixed, and the next load tests them.
 
 While building it, two faults were fixed before the affected links had been scored: a slow driver could
 have taught the link from figures not yet out, and one slower than the link's delay was skipped.
@@ -62,6 +69,6 @@ have taught the link from figures not yet out, and one slower than the link's de
 | A base forecast for every series | Built. Prices and employment are first tested by the weekly load |
 | The assumptions list | Built, with two proposals waiting for a decision |
 | Event checks and scorecards | Built. No forecast uses a result yet |
-| Links between series | Test built. No link has helped so far, and ten wait for the weekly load |
+| Links between series | Tested. None helped, so none is used, and the SNAP law reaches no other series that we hold |
 | Private copies for users | Not started |
 | Research agent | Later phase |
