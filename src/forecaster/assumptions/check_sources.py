@@ -89,6 +89,16 @@ def quoted(passage: str, text: str) -> bool:
     return bool(parts) and min(map(len, parts)) >= SHORTEST and all(p in page for p in parts)
 
 
+def nearest(passage: str, text: str) -> str:
+    """Return what the page says around the longest stretch it shares with a quote."""
+    quote, page = plain(passage), plain(text)
+    for size in range(len(quote), 0, -1):
+        for start in range(len(quote) - size + 1):
+            if (at := page.find(quote[start : start + size])) >= 0:
+                return page[max(0, at - 40) : at + size + 40]
+    return ""
+
+
 def fetch(url: str) -> str:
     if not url.startswith("https://"):
         raise ValueError("only https links are opened")
@@ -130,7 +140,10 @@ def check(
                 status, detail = CLOSED, f"{type(page).__name__}: {page}"[:120]
             else:
                 status = FOUND if quoted(source.passage, page) else MISSING
-                detail = "" if status == FOUND else source.passage
+                detail = ""
+                if status == MISSING:
+                    near = nearest(source.passage, page)
+                    detail = f"{source.passage} [closest of {len(plain(page))} characters: {near}]"
             results.append(Result(where, source.publisher, source.url, status, detail))
     return results
 

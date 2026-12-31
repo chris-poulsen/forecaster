@@ -59,3 +59,11 @@ def test_a_worked_out_figure_is_named():
 def test_only_https_is_opened():
     with pytest.raises(ValueError, match="https"):
         check_sources.fetch("file:///etc/passwd")
+
+
+def test_a_missing_quote_shows_the_closest_words_on_the_page():
+    from forecaster.assumptions import check_sources
+
+    page = "Before that, about 53,200 people would be eligible in 2024."
+    near = check_sources.nearest("52,300 people would be eligible", page)
+    assert "53200peoplewouldbeeligible" in near
