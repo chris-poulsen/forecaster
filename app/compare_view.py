@@ -156,9 +156,8 @@ def remember() -> None:
     st.session_state[CHOSEN] = list(st.session_state[BOX])
 
 
-def show(state: str, read: Reader, store, ranges: dict[str, int | None], default: str) -> None:
-    st.title("Compare series")
-    st.caption(place(state))
+def show(state: str, read: Reader, store, months: int | None) -> None:
+    """``months`` is how far back to show, or None for everything."""
     # The box is filled from the list each time, because Streamlit forgets boxes on other pages.
     st.session_state[BOX] = list(chosen())
     picked = st.multiselect(
@@ -173,23 +172,16 @@ def show(state: str, read: Reader, store, ranges: dict[str, int | None], default
     if not picked:
         st.info("Choose at least one series.")
         return
-    with st.container(horizontal=True):
-        view = (
-            st.segmented_control(
-                "View",
-                [SEPARATE, TOGETHER],
-                default=SEPARATE,
-                key="compare_view",
-                label_visibility="collapsed",
-            )
-            or SEPARATE
+    view = (
+        st.segmented_control(
+            "View",
+            [SEPARATE, TOGETHER],
+            default=SEPARATE,
+            key="compare_view",
+            label_visibility="collapsed",
         )
-        months = ranges[
-            st.segmented_control(
-                "Date range", list(ranges), label_visibility="collapsed", key="range"
-            )
-            or default
-        ]
+        or SEPARATE
+    )
     try:
         observations = read(tuple(library.needed(picked)), None)
     except Exception:
@@ -223,7 +215,7 @@ def show(state: str, read: Reader, store, ranges: dict[str, int | None], default
     if ahead:
         st.caption(
             "Thick lines are saved base cases. They come from simple methods, and are not yet "
-            "accurate enough to plan with. Open one from the **Forecasts** page for the details."
+            "accurate enough to plan with. Open one from **Forecast** for the details."
         )
     st.caption(sources(list(happened), observations))
 

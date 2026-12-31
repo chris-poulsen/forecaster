@@ -29,13 +29,15 @@ import assumptions_view  # noqa: E402
 import checks_view  # noqa: E402
 import compare_view  # noqa: E402
 import forecasts_view  # noqa: E402
+import home_view  # noqa: E402
 import how_it_works  # noqa: E402
 import library_view  # noqa: E402
 import links_view  # noqa: E402
-import series_look  # noqa: E402
+import shell  # noqa: E402
 import stories_view  # noqa: E402
 import suggestions_view  # noqa: E402
 import upload_view  # noqa: E402
+import workflow_view  # noqa: E402
 import workspace_view  # noqa: E402
 
 from forecaster import assumptions, dashboard, suggestions, warehouse  # noqa: E402
@@ -55,6 +57,7 @@ from forecaster.targets import (  # noqa: E402
     Target,
     actual,
     history,
+    place,
 )
 
 SECRETS = ("DATABRICKS_HOST", "DATABRICKS_HTTP_PATH", "DATABRICKS_TOKEN")
@@ -114,22 +117,6 @@ MEASURES = {
     ),
 }
 ORANGE = "#d9581a"
-# Streamlit has no setting for filled cards or taller menu links, so these are styled here.
-# The media query follows the same OS setting as the themes in .streamlit/config.toml.
-STYLE = """
-<style>
-:root {--card:#ffffff}
-@media (prefers-color-scheme: dark) {:root {--card:#191e27}}
-[data-testid="stPageLink"] a {min-height:2.75rem; padding:0.25rem 0.75rem}
-.st-key-claims_card, .st-key-events_card, .st-key-data_card, .st-key-story_card,
-.st-key-phases_card,
-.st-key-channels_card, .st-key-uncertain_card, .st-key-story_events_card, .st-key-review_card,
-[class*="st-key-compare_card_"], .st-key-versions_card, .st-key-version_card,
-.st-key-suggestions_card, [class*="st-key-card_own_"], [class*="st-key-source_card_"],
-[data-testid="stMetric"] {background:var(--card)}
-.stMainBlockContainer {padding-top:3rem}
-</style>
-"""
 
 
 def databricks_settings() -> dict | None:
@@ -352,36 +339,38 @@ def chart(series: pd.Series, events: pd.DataFrame, measure: Measure, name: str) 
     return figure
 
 
-def percent(value: float | None) -> str:
-    return "No comparison" if value is None else f"{value:+.1%}"
-
-
-def moved(series: pd.Series, back: pd.DateOffset, target: Target | None) -> str:
-    """Say how the latest value changed: in points for a rate, in percent for a count."""
-    if target is None or not target.is_rate:
-        return percent(dashboard.change(series, back))
-    earlier = series.index[-1] - back
-    if earlier not in series.index:
-        return "No comparison"
-    return f"{series.iloc[-1] - series[earlier]:+.1f} points"
-
-
-def page_heading(state: str, caption: str) -> str:
-    """Draw the state's name beside the date ranges, and return the chosen range."""
-    title, picker = st.columns([3, 2], vertical_alignment="bottom")
-    title.title(STATES.get(state, "All states"))
-    title.caption(caption)
-    return (
-        picker.segmented_control(
-            "Date range", list(RANGES), label_visibility="collapsed", key="range"
-        )
-        or DEFAULT_RANGE
-    )
-
-
 def events_since(ledger: pd.DataFrame, state: str, start: pd.Timestamp | None) -> pd.DataFrame:
     events = ledger if state == dashboard.ALL_STATES else ledger[ledger["state"] == state]
     return events if start is None else events[events["began"] >= start]
+
+
+def sentence(measure: Measure, series: pd.Series, state: str) -> str:
+    """Say where a measure stands and how it moved in a year, in one line."""
+    latest, weekly = series.index[-1], measure.period == "week"
+    target = measure.target or TARGETS[CLAIMS.series]
+    when = f"the week of {latest:%-d %B %Y}" if weekly else f"{latest:%B %Y}"
+    figure = shell.in_words(target, series.iloc[-1])
+    unit = "" if target.is_rate else f" {measure.unit}"
+    text = f"{place(state)}: **{figure}{unit}** in {when}"
+    before = series.get(latest - (pd.DateOffset(weeks=52) if weekly else pd.DateOffset(years=1)))
+    if before:
+        text += f", {shell.moved(target, series.iloc[-1], before)} a year earlier"
+    return text + "."
+
+
+def story_on_chart(figure: go.Figure, title: str, start: pd.Timestamp, end: pd.Timestamp) -> None:
+    """Shade a story's phases behind the line, stronger when they are more serious."""
+    _, found = stories_view.in_order()
+    starts = [pd.Timestamp(phase.starts) for phase in found[title]]
+    for phase, begins, ends in zip(found[title], starts, [*starts[1:], end], strict=True):
+        if ends > start and begins < end:
+            figure.add_vrect(
+                x0=max(begins, start),
+                x1=min(ends, end),
+                fillcolor=forecasts_view.shade(ORANGE, stories_view.SHADES[phase.name] * 0.45),
+                line_width=0,
+                layer="below",
+            )
 
 
 def overview(state: str) -> None:
@@ -389,56 +378,69 @@ def overview(state: str) -> None:
     if loaded is None:
         return
     tables, ledger = loaded
-    chosen = page_heading(
-        state, "Food need and unemployment alongside federal disaster declarations"
-    )
-
     offered = [name for name, measure in MEASURES.items() if measure.table in tables]
     name = (
         st.segmented_control("Measure", offered, default=offered[0], label_visibility="collapsed")
         or offered[0]
     )
     measure = MEASURES[name]
-    target = measure.target
-    if target:
-        series = actual(tables[measure.table], target, state)
+    if measure.target:
+        series = actual(tables[measure.table], measure.target, state)
     else:
         series = dashboard.total_series(tables[measure.table], state, measure.period)
     if series.empty:
         st.info(f"No {measure.unit} data for this state.")
         return
     latest = series.index[-1]
-    months = RANGES[chosen]
+    months = months_shown()
     start = series.index[0] if months is None else latest - pd.DateOffset(months=months)
+    start = max(start, series.index[0])
     events = events_since(ledger, state, start)
 
-    weekly = measure.period == "week"
-    label = f"Week of {latest:%-d %b %Y}" if weekly else f"{latest:%B %Y}"
-    year = pd.DateOffset(weeks=52) if weekly else pd.DateOffset(years=1)
-    tiles = st.columns(4)
-    latest_text = target.format(series.iloc[-1]) if target else f"{series.iloc[-1]:,.0f}"
-    tiles[0].metric(label, latest_text, border=True)
-    tiles[1].metric(
-        f"Against the {measure.period} before",
-        moved(series, measure.step, target),
-        border=True,
+    st.subheader(sentence(measure, series, state), anchor=False)
+    stories, found = stories_view.in_order()
+    title = st.pills(
+        "Show a story behind the line",
+        list(stories),
+        key="story_on_chart",
+        help="Shades when it was under way, stronger when it was more serious.",
     )
-    tiles[2].metric("Against a year earlier", moved(series, year, target), border=True)
-    tiles[3].metric("Events in this range", f"{len(events):,}", border=True)
-
-    with st.container(border=True, key="claims_card"):
-        heading, toggle = st.columns([3, 1], vertical_alignment="center")
-        heading.subheader(measure.heading)
+    wide, side = st.columns([3, 1], gap="medium") if title else (st.container(), None)
+    with wide, st.container(border=True, key="claims_card"):
+        heading, options = st.columns([1, 1], vertical_alignment="center")
+        heading.markdown(f"**{measure.heading}**")
         average = f"{measure.window}-{measure.period} average"
-        smooth = toggle.toggle(average)
+        with options.container(horizontal=True, horizontal_alignment="right"):
+            smooth = st.toggle(average)
+            # With every state together the dots run into a solid band.
+            dots = st.toggle(
+                "Disasters",
+                value=state != dashboard.ALL_STATES,
+                key=f"dots_{'all' if state == dashboard.ALL_STATES else 'one'}",
+                help=f"{len(events):,} FEMA declarations began in these dates.",
+            )
         shown = series.rolling(measure.window, min_periods=1).mean() if smooth else series
         line = average.capitalize() if smooth else measure.unit.capitalize()
-        st.plotly_chart(
-            chart(shown[shown.index >= start], events, measure, line),
-            config={"displayModeBar": False},
+        figure = chart(
+            shown[shown.index >= start], events if dots else events.iloc[:0], measure, line
         )
+        if title:
+            story_on_chart(figure, title, start, latest)
+        st.plotly_chart(figure, config={"displayModeBar": False})
         st.caption(measure.note)
-
+    if side:
+        with side, st.container(border=True, key="story_side_card"):
+            st.markdown(f"**{title}**")
+            now = found[title][-1]
+            shell.badge(now.name.capitalize(), "off", help=stories_view.MEANINGS[now.name])
+            st.markdown(stories[title].summary)
+            st.caption("Moving together does not prove that one caused the other.")
+            st.page_link(
+                LINKS["stories"],
+                label="Read the story",
+                icon=":material/arrow_forward:",
+                query_params={stories_view.PARAMETER: stories[title].id},
+            )
     source_note()
 
 
@@ -460,21 +462,26 @@ def every_event(declarations: pd.DataFrame, federal: list[rules.Rule]) -> pd.Dat
     return dashboard.all_events(declarations, load_stories(), policy.load(), federal)
 
 
+def known_events(ledger: pd.DataFrame) -> tuple[pd.DataFrame, bool]:
+    """Return every event, and whether the federal rules are among them."""
+    try:
+        return every_event(ledger, federal_rules()), True
+    except Exception:
+        # The table does not exist until the first weekly load after it was added.
+        logging.exception("Could not load the federal rules")
+        return every_event(ledger, []), False
+
+
 def events_page(state: str) -> None:
     loaded = load_or_explain()
     if loaded is None:
         return
-    chosen = page_heading(state, "Disasters, rule changes and other dated events, newest first")
-    months = RANGES[chosen]
+    st.markdown("Disasters, rule changes and other dated events, newest first.")
+    months = months_shown()
     start = None if months is None else pd.Timestamp.now() - pd.DateOffset(months=months)
-    try:
-        federal = federal_rules()
-    except Exception:
-        # The table does not exist until the first weekly load after it was added.
-        logging.exception("Could not load the federal rules")
-        federal = []
+    events, complete = known_events(loaded[1])
+    if not complete:
         st.info("Federal rules are not loaded yet. The weekly data load adds them.")
-    events = every_event(loaded[1], federal)
     if state != dashboard.ALL_STATES:
         # A national event affects every state.
         events = events[events["state"].isin([state, dashboard.ALL_STATES])]
@@ -482,7 +489,6 @@ def events_page(state: str) -> None:
         events = events[events["began"] >= start]
 
     with st.container(border=True, key="events_card"):
-        st.subheader("Events ledger")
         types = events["type"].value_counts()
         picked = st.pills(
             "Type",
@@ -491,7 +497,11 @@ def events_page(state: str) -> None:
             format_func=lambda kind: f"{kind} {types[kind]:,}",
         )
         left, right = st.columns(2)
-        query = left.text_input("Search events", placeholder="Such as flood or work time limit")
+        query = left.text_input(
+            "Search events",
+            placeholder="Such as flood or work time limit",
+            icon=":material/search:",
+        )
         query = query.strip().lower()
         member_of = sorted({name for names in events["story"] if names for name in names})
         story = right.selectbox(
@@ -504,7 +514,7 @@ def events_page(state: str) -> None:
         if query:
             text = events["title"] + " " + events["type"] + " " + events["state"]
             events = events[text.str.lower().str.contains(query, regex=False)]
-        ahead = int((events["began"] > pd.Timestamp.now()).sum())
+        ahead = len(dashboard.to_come(events, pd.Timestamp.now()))
         st.caption(
             f"{len(events):,} events"
             + (f", {ahead} of them still to come" if ahead else "")
@@ -514,13 +524,26 @@ def events_page(state: str) -> None:
         st.dataframe(
             events,
             hide_index=True,
-            column_order=["began", "state", "title", "type", "story", "known", "source", "link"],
+            column_order=[
+                "began",
+                "state",
+                "title",
+                "status",
+                "type",
+                "story",
+                "known",
+                "source",
+                "link",
+            ],
             column_config={
                 "began": st.column_config.DateColumn(
                     "Date", format="D MMM YYYY", help="When it happened or takes effect"
                 ),
                 "state": "State",
                 "title": st.column_config.TextColumn("Event", width="large"),
+                "status": st.column_config.TextColumn(
+                    "Status", help="Whether a later rule replaced this date before it came"
+                ),
                 "type": "Type",
                 "story": st.column_config.ListColumn("Story"),
                 "known": st.column_config.DateColumn(
@@ -539,8 +562,12 @@ def stories_page(state: str) -> None:
     if loaded is None:
         return
     tables, ledger = loaded
-    stories_view.show(state, tables["snap_households"], ledger, approval_store())
+    stories_view.show(state, tables["snap_households"], ledger)
     source_note()
+
+
+def reviews_page() -> None:
+    stories_view.reviews(approval_store(), LINKS["stories"])
 
 
 # Enough for the small charts, and for a change over a year.
@@ -579,27 +606,25 @@ def assumption_store() -> assumptions.FileStore | assumptions.TableStore:
     return assumptions.FileStore(ROOT / "data" / "assumptions")
 
 
-def covered(series: str) -> set[str]:
-    """Return the scenarios that approved assumptions already hold, or none if unreadable."""
-    try:
-        approved = assumptions_view.approved_now(assumption_store(), series)
-    except Exception:
-        logging.exception("Could not read the approved assumptions")
-        return set()
-    return assumptions.overlapped(approved)
+def assumptions_page() -> None:
+    assumptions_view.show(assumption_store(), LINKS["assumptions"], LINKS["forecast"])
 
 
-def assumptions_page(state: str) -> None:
+def decision_stores() -> dict:
+    return {
+        "scenarios": forecasts(),
+        "assumptions": assumption_store(),
+        "sources": source_store(),
+        "stories": approval_store(),
+    }
+
+
+def home_page(state: str) -> None:
     loaded = load_or_explain()
     if loaded is None:
         return
-
-    def histories(series: str) -> pd.DataFrame | None:
-        return (loaded[0] | (other_histories([series]) if series not in FEATURED else {})).get(
-            series
-        )
-
-    assumptions_view.show(state, histories, forecasts(), assumption_store(), LINKS["forecast"])
+    events, _ = known_events(loaded[1])
+    home_view.show(state, loaded[0], events, decision_stores(), LINKS, hidden_series())
     source_note()
 
 
@@ -660,7 +685,9 @@ def forecast_page(state: str) -> None:
     target = workspace_view.opened()
     extra = target is not None and target.series not in FEATURED
     histories = loaded[0] | (other_histories([target.series]) if extra else {})
-    workspace_view.show_one(state, histories, forecasts(), LINKS["forecasts"], covered)
+    workflow_view.show(
+        state, histories, forecasts(), assumption_store(), LINKS["forecasts"], LINKS["assumptions"]
+    )
     source_note()
 
 
@@ -690,7 +717,7 @@ def own_numbers_page() -> None:
 
 
 def compare_page(state: str) -> None:
-    compare_view.show(state, read_observations, forecasts(), RANGES, DEFAULT_RANGE)
+    compare_view.show(state, read_observations, forecasts(), months_shown())
     source_note()
 
 
@@ -715,81 +742,170 @@ def source_note() -> None:
     )
 
 
+def months_shown() -> int | None:
+    """Return the length of the date range chosen in the header, or None for everything."""
+    return RANGES[st.session_state.get("range") or DEFAULT_RANGE]
+
+
 @dataclass(frozen=True)
 class Page:
     title: str
     path: str
     show: Callable
     by_state: bool = True
-    in_menu: bool = True
+    ranged: bool = False
+    """Whether the header offers a date range."""
+    tab: str = ""
+    """The tab it is under, when that differs from its title. Pages can share one."""
+    in_tabs: bool = True
     """False for a page reached only from another one."""
 
 
-# The menu. Add a page here only once it works, so that no entry leads to an empty page.
-MENU = {
-    ("Analyze", "What happened, and why?"): [
-        Page("Overview", "overview", overview),
-        Page("Stories", "stories", stories_page),
-        Page("Events", "events", events_page),
-        Page("Series library", "library", library_page, by_state=False),
-        Page("Compare", "compare", compare_page),
-        Page("Data suggestions", "suggestions", suggestions_page, by_state=False),
-    ],
-    ("Forecast", "What could happen next?"): [
-        Page("Forecasts", "forecasts", forecasts_page),
-        Page("Forecast", "forecast", forecast_page, in_menu=False),
-        Page("Assumptions", "assumptions", assumptions_page),
-        Page("Event checks", "event-checks", checks_page, by_state=False),
-        Page("Series links", "series-links", links_page, by_state=False),
-        Page("Your own numbers", "own-numbers", own_numbers_page, by_state=False),
-        Page("How it works", "how-it-works", how_it_works_page, by_state=False),
-    ],
-}
+@dataclass(frozen=True)
+class Area:
+    title: str
+    icon: str
+    pages: tuple[Page, ...]
 
-# The menu's pages by their address, for a page that opens another. Filled on each visit.
+
+# The menu. Add a page here only once it works, so that no entry leads to an empty page.
+MENU = (
+    Area("Home", ":material/home:", (Page("Home", "home", home_page),)),
+    Area(
+        "Learn",
+        ":material/monitoring:",
+        (
+            Page("Trends", "overview", overview, ranged=True),
+            Page("Compare", "compare", compare_page, ranged=True),
+            Page("Stories", "stories", stories_page),
+            Page("Events", "events", events_page, ranged=True),
+            Page("Event checks", "event-checks", checks_page, by_state=False, tab="Connections"),
+            Page("Series links", "series-links", links_page, by_state=False, tab="Connections"),
+            Page("Series library", "library", library_page, by_state=False),
+        ),
+    ),
+    Area(
+        "Research",
+        ":material/travel_explore:",
+        (
+            Page("Open questions", "assumptions", assumptions_page, by_state=False),
+            Page("Story reviews", "story-reviews", reviews_page, by_state=False),
+            Page("Data sources", "suggestions", suggestions_page, by_state=False),
+        ),
+    ),
+    Area(
+        "Forecast",
+        ":material/trending_up:",
+        (
+            Page("All forecasts", "forecasts", forecasts_page),
+            Page("Your own numbers", "own-numbers", own_numbers_page, by_state=False),
+            Page("One forecast", "forecast", forecast_page, in_tabs=False),
+        ),
+    ),
+)
+HELP = Page("How it works", "how-it-works", how_it_works_page, by_state=False)
+
+# Every page by its address, for a page that opens another. Filled on each visit.
 LINKS = {}
 
 
-def state_picker() -> str:
-    return st.selectbox(
+def state_picker() -> None:
+    st.selectbox(
         "State",
         [dashboard.ALL_STATES, *sorted(STATES, key=STATES.get)],
         format_func=lambda code: STATES.get(code, "All states"),
         key="state",
+        label_visibility="collapsed",
+        width=190,
     )
 
 
+def area_links(kind: str, current: Area | None) -> None:
+    for area in MENU:
+        with st.container(key=shell.keyed(kind, area.title, area is current)):
+            st.page_link(LINKS[area.pages[0].path], label=area.title, icon=area.icon)
+
+
+def header(page: Page) -> None:
+    """Draw the bar that stays in view: what this is, and the choices that apply to it."""
+    target = workspace_view.opened() if page.path == "forecast" else None
+    with st.container(key="bar", horizontal=True, vertical_alignment="center"):
+        with st.container(key=f"heading_{target.series if target else 'page'}", width="stretch"):
+            st.title(f"{target.icon} {target.name}" if target else page.title, anchor=False)
+        if page.ranged:
+            st.segmented_control(
+                "Date range",
+                list(RANGES),
+                label_visibility="collapsed",
+                key="range",
+                width="content",
+            )
+        if page.by_state:
+            state_picker()
+        if page is not HELP:
+            with st.container(key="help", width="content"):
+                st.page_link(LINKS[HELP.path], label="How it works", icon=":material/help:")
+
+
+def tabs(area: Area, page: Page) -> None:
+    """Draw the pages of an area, and under them those that share the open tab."""
+    shown = [one for one in area.pages if one.in_tabs]
+    if page not in shown or len(shown) == 1:
+        return
+    first = {one.tab or one.title: one for one in reversed(shown)}
+    with st.container(key="tabs", horizontal=True):
+        for name in dict.fromkeys(one.tab or one.title for one in shown):
+            with st.container(
+                key=shell.keyed("tab", name, name == (page.tab or page.title)), width="content"
+            ):
+                st.page_link(LINKS[first[name].path], label=name)
+    if page.tab:
+        with st.container(key="more", horizontal=True):
+            for one in (one for one in shown if one.tab == page.tab):
+                with st.container(
+                    key=shell.keyed("tab", f"sub {one.title}", one is page), width="content"
+                ):
+                    st.page_link(LINKS[one.path], label=one.title)
+
+
 def main() -> None:
-    st.set_page_config(page_title="Forecaster", layout="wide")
-    st.markdown(STYLE + series_look.STYLE, unsafe_allow_html=True)
+    st.set_page_config(page_title="Forecaster", page_icon=str(shell.ICON), layout="wide")
+    st.markdown(shell.STYLE + shell.series_styles(), unsafe_allow_html=True)
     # Streamlit forgets a widget that is not drawn, so keep these choices on every page.
     for choice, first in (
         ("state", dashboard.ALL_STATES),
         ("range", DEFAULT_RANGE),
+        (shell.NAME, ""),
     ):
-        st.session_state[choice] = st.session_state.get(choice, first)
+        st.session_state[choice] = st.session_state.get(choice) or first
 
     def body(page: Page) -> Callable:
-        # The state is read when the page runs, after the menu has been drawn.
+        # The state is read when the page runs, after the header has been drawn.
         return lambda: page.show(st.session_state["state"]) if page.by_state else page.show()
 
-    pages = [page for group in MENU.values() for page in group]
-    links = {
-        page: st.Page(body(page), title=page.title, url_path=page.path, default=page is pages[0])
-        for page in pages
-    }
-    LINKS.update({page.path: link for page, link in links.items()})
-    current = st.navigation(list(links.values()), position="hidden")
+    pages = {page.path: page for area in MENU for page in area.pages} | {HELP.path: HELP}
+    LINKS.update(
+        {
+            path: st.Page(body(page), title=page.title, url_path=path, default=path == "home")
+            for path, page in pages.items()
+        }
+    )
+    opened = st.navigation(list(LINKS.values()), position="hidden")
+    page = next(pages[path] for path, link in LINKS.items() if link == opened)
+    area = next((area for area in MENU if page in area.pages), None)
+    st.set_page_config(page_title=f"{page.title} · Forecaster")
+    if page.by_state:
+        shell.sync_state()
     with st.sidebar:
-        st.markdown("### Forecaster")
-        for (heading, question), group in MENU.items():
-            st.markdown(f"**{heading}**  \n:small[{question}]")
-            for page in group:
-                if page.in_menu:
-                    st.page_link(links[page])
-        if any(page.by_state and links[page] == current for page in pages):
-            state_picker()
-    current.run()
+        shell.brand()
+        area_links("area", area)
+    header(page)
+    if area:
+        tabs(area, page)
+    opened.run()
+    # The same links along the bottom of a phone, where the side menu does not fit.
+    with st.container(key="places", horizontal=True):
+        area_links("place", area)
 
 
 main()

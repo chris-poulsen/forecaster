@@ -104,7 +104,7 @@ def test_every_event_is_listed_once_with_its_stories():
 
     assert list(zip(ledger["title"], ledger["story"], strict=True)) == [
         ("Limit moved", []),
-        ("New limit (replaced 23 December 2026)", ["A", "B"]),
+        ("New limit", ["A", "B"]),
         ("Stands alone", []),
         ("Law signed", ["A"]),
         ("Hurricane Ian", ["B"]),

@@ -184,7 +184,7 @@ def show(state: str, target: Target) -> None:
     if not all(file.exists() for file in files):
         st.info(
             f"There is no state by state track record for {target.noun} yet. The method was "
-            "still tested on past figures. **Forecast** says how it did."
+            "still tested on past figures. **Start from the base** says how it did."
         )
         return
     errors, paths = load(folder(target), max(file.stat().st_mtime for file in files))

@@ -1,4 +1,4 @@
-"""The Versions part of a forecast's page: every saved version, who ran it and why."""
+"""The Versions view of a forecast's page: every saved version, who ran it and why."""
 
 import logging
 
@@ -43,6 +43,13 @@ def versions(forecasts: list[Forecast], cases: list[Case]) -> pd.DataFrame:
     )
 
 
+def pick(listed: list[str]) -> None:
+    """Open the version whose row was chosen."""
+    rows = st.session_state["versions_table"].selection.rows
+    if rows:
+        st.session_state["version_shown"] = listed[rows[0]]
+
+
 def show(store, forecasts: list[Forecast]) -> None:
     """List the versions of one series."""
     try:
@@ -51,16 +58,22 @@ def show(store, forecasts: list[Forecast]) -> None:
         logging.exception("Could not load forecast versions")
         st.error("The versions could not be loaded. Please try again in a few minutes.")
         return
-    st.caption("A version never changes, and new figures make a new one.")
+    st.caption(
+        "A version never changes, and new figures make a new one. Choose a row for its details."
+    )
     table = versions(forecasts, cases)
     with st.container(border=True, key="versions_card"):
         query = st.text_input("Search versions", placeholder="ID, description or name")
         if query.strip():
             text = table["ID"] + " " + table["Description"] + " " + table["Run by"]
             table = table[text.str.lower().str.contains(query.strip().lower(), regex=False)]
+        listed = list(table["ID"])
         st.dataframe(
             table,
             hide_index=True,
+            on_select=lambda: pick(listed),
+            selection_mode="single-row",
+            key="versions_table",
             # Who, when and why come first, so they show without scrolling sideways.
             column_order=[
                 "ID",
@@ -82,7 +95,7 @@ def show(store, forecasts: list[Forecast]) -> None:
     if not by_id:
         return
     with st.container(border=True, key="version_card"):
-        forecast = by_id[st.selectbox("Details of a version", list(by_id))]
+        forecast = by_id[st.selectbox("Details of a version", list(by_id), key="version_shown")]
         replaces = forecast_id(forecast.replaces) if forecast.replaces else "nothing"
         st.markdown(
             f"**{forecast.id}** · {forecast.description}  \n"

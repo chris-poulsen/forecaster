@@ -33,7 +33,11 @@ VERDICTS = {
     UNEXPLAINED: ("Unexplained match, not used", ":material/help:"),
     FAILED: ("Not used", ":material/block:"),
 }
-RESULTS = {True: "✅", False: "❌", None: "➖"}
+RESULTS = {
+    True: ":green[:material/check_circle:]",
+    False: ":red[:material/cancel:]",
+    None: ":gray[:material/remove:]",
+}
 
 
 def saved() -> pd.DataFrame:
@@ -79,9 +83,9 @@ def mark(card: dict | None) -> str:
     if card is None:
         return "Waiting"
     if card["verdict"] == PASSED:
-        return "✅ Passed"
+        return "Passed"
     if card["verdict"] == UNEXPLAINED:
-        return "❔ Unexplained"
+        return "Unexplained"
     if len(card["cases"]) < FEWEST:
         return "Too few cases"
     return f"{sum(bool(check['passed']) for check in card['checks'])} of 8"
@@ -186,7 +190,7 @@ def show_one_offs(store, page) -> None:
             st.markdown(listed(checks, one_off.NAMES, RESULTS))
             st.page_link(
                 page,
-                label="Open this assumption",
+                label="See its evidence",
                 icon=":material/arrow_forward:",
                 query_params={"assumption": assumption.id},
             )
@@ -194,8 +198,7 @@ def show_one_offs(store, page) -> None:
 
 def show(table: pd.DataFrame | None, store, assumptions_page) -> None:
     """``table`` holds the latest scorecards, or is None to show those kept with the app."""
-    st.title("Event checks")
-    st.caption(
+    st.markdown(
         "Does a kind of event really move a series? Each pair has to pass eight checks. "
         "**How it works** explains them."
     )
@@ -212,9 +215,17 @@ def show(table: pd.DataFrame | None, store, assumptions_page) -> None:
         st.markdown(
             f"**{len(found)} of {len(links)}** pairs have been tested, and **{passed}** passed. "
             f"{enough} had the {FEWEST} or more past cases that a full test needs. If no event "
-            f"had any effect, we would still expect {luck} to pass by luck."
+            f"had any effect, we would still expect {luck} to pass by luck. "
+            "Choose a cell to see why."
         )
-        st.dataframe(grid(links, found), hide_index=True, height="content")
+        st.dataframe(
+            grid(links, found),
+            hide_index=True,
+            height="content",
+            on_select=pick,
+            selection_mode="single-cell",
+            key="checks_grid",
+        )
         st.caption(
             f"A number is how many checks the pair passed. It needs all 8. "
             f"Waiting means that its figures have not been tested yet. Last run on "
@@ -243,6 +254,20 @@ def show(table: pd.DataFrame | None, store, assumptions_page) -> None:
     st.query_params[PARAMETER] = chosen
     show_link(links[chosen], found[chosen])
     show_one_offs(store, assumptions_page)
+
+
+def pick() -> None:
+    """Open the pair whose cell was chosen."""
+    cells = st.session_state["checks_grid"].selection.cells
+    if not cells:
+        return
+    row, column = cells[0]
+    kind = next((kind for kind, name in KINDS.items() if name == column), None)
+    listed_series = {link.series for link in load_all()}
+    series = [name for name in TARGETS if name in listed_series][row]
+    if kind and any(link.series == series and link.events == kind for link in load_all()):
+        st.session_state["check_event"] = kind
+        st.session_state[f"check_series_{kind}"] = series
 
 
 def rank(card: dict) -> tuple:

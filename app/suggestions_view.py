@@ -1,26 +1,33 @@
-"""The Data suggestions page: sources an AI suggested, and a person's yes or no to each."""
+"""The Data sources page of Research: sources an AI suggested, and a person's yes or no to each."""
 
 import logging
 from collections.abc import Callable
 from datetime import UTC, datetime
 
+import answers as decided
+import shell
 import streamlit as st
 
 from forecaster import suggestions
 from forecaster.suggestions import Decision, Suggestion
 from forecaster.targets import TARGETS
 
+WAITING = "Waiting for your answer"
 PUBLISHED = {"week": "Weekly", "month": "Monthly"}
 
 
 def status(suggestion: Suggestion, decision: Decision | None) -> str:
     if decision is None:
-        return "Waiting for your answer"
+        return WAITING
     if decision.version != suggestion.version:
         return "Changed since the last answer, so it needs another"
-    said = "Approved" if decision.approved else "Turned down"
+    said = "Approved" if decision.approved else "Declined"
     note = f": {decision.comment}" if decision.comment else ""
     return f"{said} by {decision.reviewer}, {decision.decided:%-d %b %Y}{note}"
+
+
+def is_waiting(suggestion: Suggestion, decision: Decision | None) -> bool:
+    return decision is None or decision.version != suggestion.version
 
 
 def record(store, suggestion: Suggestion, approved: bool, changed: Callable) -> None:
@@ -47,7 +54,9 @@ def record(store, suggestion: Suggestion, approved: bool, changed: Callable) -> 
         form[result] = ("error", "This could not be saved. The app's log gives the reason.")
         return
     changed()
-    done = "Approved. It loads with the next weekly load." if approved else "Turned down."
+    decided.clear()
+    shell.remember(reviewer)
+    done = "Approved. It loads with the next weekly load." if approved else "Declined."
     form[result] = ("success", done)
 
 
@@ -55,7 +64,10 @@ def card(store, suggestion: Suggestion, decision: Decision | None, changed: Call
     series = suggestion.series
     with st.container(border=True, key=f"source_card_{series.id}"):
         st.subheader(series.name)
-        st.caption(status(suggestion, decision))
+        said = status(suggestion, decision)
+        shell.badge(said.split(" by ")[0].split(",")[0])
+        if decision:
+            st.caption(said)
         st.markdown(suggestion.why)
         st.markdown(
             f"- **Public:** an open file from {series.source}, with no key or sign-in. "
@@ -73,12 +85,12 @@ def card(store, suggestion: Suggestion, decision: Decision | None, changed: Call
             f"{suggestion.drafted:%-d %B %Y}."
         )
         left, right = st.columns(2)
-        left.text_input("Your name", key=f"reviewer_{series.id}")
+        shell.reviewer(left, f"reviewer_{series.id}")
         right.text_input("Comment (optional)", key=f"comment_{series.id}")
         with st.container(horizontal=True):
             for text, approved, kind in (
                 ("Approve", True, "primary"),
-                ("Turn down", False, "secondary"),
+                ("Decline", False, "secondary"),
             ):
                 st.button(
                     text,
@@ -95,8 +107,7 @@ def card(store, suggestion: Suggestion, decision: Decision | None, changed: Call
 
 def show(store, changed: Callable) -> None:
     """``changed`` is called after a decision, so that other pages list the right series."""
-    st.title("Data suggestions")
-    st.caption(
+    st.markdown(
         "Public sources an AI thinks are worth adding. Nothing is downloaded from one until a "
         "person approves it."
     )
@@ -111,10 +122,10 @@ def show(store, changed: Callable) -> None:
         return
     found = suggestions.load_all()
     # Those still waiting come first.
-    found.sort(key=lambda s: s.id in last and last[s.id].version == s.version)
+    found.sort(key=lambda s: not is_waiting(s, last.get(s.id)))
     for suggestion in found:
         card(store, suggestion, last.get(suggestion.id), changed)
     st.caption(
-        "Turning down an approved source stops further loads and takes it off the lists. Figures "
+        "Declining an approved source stops further loads and takes it off the lists. Figures "
         "already stored stay in the database. The app has no sign-in, so names are not checked."
     )

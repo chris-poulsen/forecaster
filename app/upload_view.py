@@ -459,8 +459,7 @@ def show(
     ``hidden`` holds the series nobody has approved yet. Without ``claude`` everything but the
     assessment works.
     """
-    st.title("Your own numbers")
-    st.caption("Forecast something you count, such as meals served each week")
+    st.markdown("Forecast something you count, such as meals served each week.")
     st.info(
         "Upload totals only, never records about people. Your file is read on the app's server "
         "and held in memory while this page is open. We do not store it"

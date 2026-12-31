@@ -1,17 +1,19 @@
-"""The Assumptions page: what the base forecasts assume, what it rests on and who approved it."""
+"""What the base forecasts assume: its open questions, and the decision about each assumption.
+
+The Open questions page in Research shows the evidence, with the least certain answer first. A
+forecast's **Weigh changes** step is where a person approves an assumption or declines it.
+"""
 
 import logging
-from collections.abc import Callable
+from dataclasses import dataclass
 from datetime import UTC, date, datetime
 
+import answers as decided
 import pandas as pd
-import series_look
+import shell
 import streamlit as st
 from forecasts_view import (
-    WITHOUT,
     band,
-    chart,
-    history_of,
     line,
     read_cases,
     read_forecasts,
@@ -20,13 +22,21 @@ from versions_view import read_all_cases
 
 from forecaster import assumptions, scenarios
 from forecaster.assumptions import Answer, Approved, Assumption, Decision, Source
-from forecaster.assumptions.assumption import DAY, MONTHS, NUMBER, PERCENT, QUESTIONS
+from forecaster.assumptions.assumption import (
+    DAY,
+    MONTHS,
+    NUMBER,
+    PERCENT,
+    QUESTIONS,
+    Finding,
+)
 from forecaster.assumptions.decisions import APPROVE, DECLINE, WITHDRAW, Added, approval
 from forecaster.assumptions.effect import full_effect, level_before
 from forecaster.forecasts import base
 from forecaster.targets import TARGETS
 
 PARAMETER = "assumption"
+QUESTION = "question"
 BASIS = {
     "measured": "Measured from our data",
     "researched": "Researched, with sources",
@@ -41,9 +51,7 @@ def today() -> date:
 
 def approved_now(store, series: str) -> list[Approved]:
     """Return the assumptions that belong in a series' base forecast today."""
-    return assumptions.active(
-        assumptions.load_all(), store.answers(), store.decisions(), series, today()
-    )
+    return assumptions.active(assumptions.load_all(), *decided.assumptions(store), series, today())
 
 
 def said(answer: Answer) -> str:
@@ -73,32 +81,6 @@ def size_text(assumption: Assumption, answers: dict[str, Answer], outcomes, data
         f"(from {size['low']:.1%} to {size['high']:.1%}). It builds evenly over "
         f"{answers['timing'].mid:g} months from {assumption.starts:%B %Y}."
     )
-
-
-def show_answers(assumption: Assumption, answers: dict[str, Answer]) -> None:
-    findings = {finding.answer: finding for finding in assumption.findings}
-    missing = {one.question: one.looked for one in assumption.not_found}
-    for name, question in QUESTIONS.items():
-        answer = answers.get(name)
-        st.markdown(f"**{question.text}**")
-        if answer is None:
-            st.caption(f"No answer yet. {question.helps}")
-            if name in missing:
-                st.caption(f"Research did not find one. {missing[name]}")
-            continue
-        figure = said(answer)
-        st.markdown(f"{f'**{figure}.** ' if figure else ''}{answer.text}")
-        st.caption(
-            f"{BASIS[answer.basis]}. Answered by {answer.answered_by}, "
-            f"{answer.answered:%-d %b %Y}. Public by {answer.known_on:%-d %b %Y}."
-        )
-        if finding := findings.get(answer):
-            st.caption(
-                f"**How sure:** {finding.sure}. **Where sources differ:** {finding.disagree} "
-                f"**What would change it:** {finding.would_change}"
-            )
-        for source in answer.sources:
-            st.caption(f"[{source.publisher}]({source.url}): “{source.passage}”")
 
 
 def answer_from_form(assumption: Assumption, name: str) -> Answer:
@@ -148,20 +130,16 @@ def save_answer(store, assumption: Assumption, name: str) -> None:
         logging.exception("Could not save the answer")
         st.session_state[result] = ("error", "This could not be saved. The app's log says why.")
         return
+    decided.clear()
+    shell.remember(st.session_state[f"answerer_{assumption.id}"].strip())
     st.session_state[result] = (
         "success",
         "Saved. It changes a forecast only after someone approves the assumption.",
     )
 
 
-def answer_form(store, assumption: Assumption) -> None:
-    with st.expander("Add or correct an answer"):
-        name = st.selectbox(
-            "Question",
-            list(QUESTIONS),
-            format_func=lambda key: QUESTIONS[key].text,
-            key=f"question_{assumption.id}",
-        )
+def answer_form(store, assumption: Assumption, name: str) -> None:
+    with st.expander("Add or correct an answer", icon=":material/edit:"):
         question = QUESTIONS[name]
         st.caption(question.helps)
 
@@ -185,7 +163,7 @@ def answer_form(store, assumption: Assumption) -> None:
         right.text_input("Link", key=key("url"))
         left.date_input("Published", max_value=today(), key=key("published"))
         right.text_input("The exact words that support it", key=key("passage"))
-        st.text_input("Your name", key=f"answerer_{assumption.id}")
+        shell.reviewer(st, f"answerer_{assumption.id}")
         st.button("Save answer", on_click=save_answer, args=(store, assumption, name))
 
 
@@ -236,6 +214,8 @@ def decide(forecast_store, store, assumption: Assumption, code: str, outcomes, c
         logging.exception("Could not save the decision")
         form[result] = ("error", "This could not be saved. The app's log says why.")
         return
+    decided.clear()
+    shell.remember(reviewer)
     if choice == DECLINE:
         form[result] = ("success", "Declined. It stays on this list with your comment.")
         return
@@ -253,151 +233,245 @@ def decide(forecast_store, store, assumption: Assumption, code: str, outcomes, c
     form[result] = ("success", f"{DONE[choice]}. {done}")
 
 
-def decision_form(forecast_store, store, assumption, answers, outcomes, standing) -> None:
-    code = assumptions.answers_code(answers)
-    st.markdown("**Your decision**")
-    left, right = st.columns(2)
-    left.text_input("Your name", key=f"decider_{assumption.id}")
-    right.text_input("Comment (optional)", key=f"why_{assumption.id}")
-    given = (forecast_store, store, assumption, code, outcomes)
-    first, second, third = st.columns(3)
-    unchanged = standing is not None and standing.decision.answers == code
-    first.button(
-        "Approve",
-        type="primary",
-        width="stretch",
-        disabled=unchanged,
-        key=f"approve_{assumption.id}",
-        on_click=decide,
-        args=(*given, APPROVE),
-    )
-    with second.popover("Research with Claude", width="stretch"):
-        st.markdown("Research runs in the Claude project, not in this app. Ask there:")
-        st.code(f"Research the assumption “{assumption.title}”", language=None, wrap_lines=True)
-        st.caption(
-            "Claude looks for sources and proposes answers in a pull request. Once it is merged, "
-            "they show here for you to approve. It uses the project owner's Claude plan, so there "
-            "is no charge for each question."
-        )
-    third.button(
-        "Withdraw" if standing else "Decline",
-        width="stretch",
-        key=f"decline_{assumption.id}",
-        on_click=decide,
-        args=(*given, WITHDRAW if standing else DECLINE),
-    )
+def result_of(assumption: Assumption) -> None:
+    """Show what the last save did, once."""
     result = st.session_state.pop(f"assumption_result_{assumption.id}", None)
     if result:
         kind, text = result
         getattr(st, kind)(text)
+
+
+def decision_form(forecast_store, store, assumption, answers, outcomes, standing) -> None:
+    code = assumptions.answers_code(answers)
+    left, right = st.columns(2)
+    shell.reviewer(left, f"decider_{assumption.id}")
+    right.text_input("Comment (optional)", key=f"why_{assumption.id}")
+    given = (forecast_store, store, assumption, code, outcomes)
+    unchanged = standing is not None and standing.decision.answers == code
+    with st.container(horizontal=True):
+        st.button(
+            "Approve",
+            type="primary",
+            disabled=unchanged,
+            key=f"approve_{assumption.id}",
+            on_click=decide,
+            args=(*given, APPROVE),
+        )
+        st.button(
+            "Withdraw" if standing else "Decline",
+            key=f"decline_{assumption.id}",
+            on_click=decide,
+            args=(*given, WITHDRAW if standing else DECLINE),
+        )
+    result_of(assumption)
     st.caption(
         "Approving means that you want this in the base forecast, not that you checked the "
-        "figures. Each answer says what it rests on. Names "
-        "are not checked."
+        "figures. Names are not checked."
     )
 
 
-def compare(state: str, assumption: Assumption, answers, outcomes, forecast_store) -> None:
-    """Draw the latest base forecast with only this assumption, and with none."""
-    target = TARGETS[assumption.series]
-    saved = [f for f in read_forecasts(forecast_store) if f.series == assumption.series]
-    if not saved:
-        st.info("This series has no saved forecast yet, so there is nothing to compare with.")
-        return
-    forecast = saved[-1]
-    _, plain, _ = base.saved_values(forecast_store, forecast)
+@dataclass(frozen=True)
+class Preview:
+    """The latest base forecast with only one assumption, and with none."""
+
+    changed: pd.Series
+    before: pd.Series
+    limits: pd.DataFrame
+
+
+def preview(state: str, assumption, answers, outcomes, forecast_store, forecast) -> Preview | None:
+    """Return both forecasts for a state, or nothing where the assumption has no effect."""
     if assumption.states and state != "US" and state not in assumption.states:
-        st.info("This does not apply to the chosen state.")
-        return
+        return None
+    target = TARGETS[assumption.series]
+    _, plain, _ = base.saved_values(forecast_store, forecast)
     values = assumptions.apply([(assumption, answers)], plain, outcomes, forecast.data_to)
     given = (target, state, outcomes, forecast.data_to)
-    changed, before = line(values, *given), line(plain, *given)
-    if before.empty:
-        st.info("The latest forecast has no figures for this state.")
-        return
-    limits = band(values, *given)
-    st.plotly_chart(
-        chart(
-            target,
-            history_of(target, state, outcomes),
-            changed,
-            {WITHOUT: before},
-            {"Base": limits},
-        ),
-        config={"displayModeBar": False},
-        key=f"assumption_chart_{assumption.id}",
-    )
-    at = changed.index[-1]
-    st.markdown(
-        f"By {target.period(at)}: about **{target.approximately(changed[at])}** with it, against "
-        f"{target.approximately(before[at])} without "
-        f"(**{changed[at] / before[at] - 1:+.1%}**)."
-    )
-    st.caption(
-        "The solid line is the base forecast with only this assumption added, and the dashed line "
-        "has none. The shaded area allows for the forecast being wrong and for the size being "
-        "wrong."
-    )
+    before = line(plain, *given)
+    return None if before.empty else Preview(line(values, *given), before, band(values, *given))
 
 
-def card(state: str, assumption, added, decisions, histories, forecast_store, store, page) -> None:
-    target = TARGETS[assumption.series]
+def weigh(
+    state: str, target, outcomes, forecast_store, store, forecast, research_page
+) -> Preview | None:
+    """Draw the decision on a series' assumptions. Return what the chosen one would change."""
+    try:
+        added, decisions = decided.assumptions(store)
+    except Exception:
+        logging.exception("Could not read the assumptions")
+        st.error(
+            "The assumptions could not be loaded. The weekly data load creates their tables, so "
+            "they may not exist yet."
+        )
+        return None
+    found = {one.id: one for one in assumptions.load_all() if one.series == target.series}
+    if not found:
+        st.subheader("Nothing to weigh yet")
+        st.markdown(
+            f"Nobody has proposed an event that would change the {target.name} forecast, so it "
+            "rests on past figures alone."
+        )
+        return None
+    chosen = next(iter(found))
+    if len(found) > 1:
+        chosen = (
+            st.pills(
+                "Assumption",
+                list(found),
+                default=chosen,
+                format_func=lambda key: found[key].title,
+                key=f"weigh_{target.series}",
+            )
+            or chosen
+        )
+    assumption = found[chosen]
     answers = assumptions.current(assumption, added)
     standing = approval(assumption, added, decisions)
     last = assumptions.latest(decisions).get(assumption.id)
-    outcomes = histories(assumption.series)
-    with series_look.card(target, "assumption"):
-        st.subheader(assumption.title)
-        note = assumptions.status(assumption, added, decisions, today())
-        if last:
-            note += f" · {last.reviewer}, {last.decided:%-d %b %Y}"
-            note += f": {last.comment}" if last.comment else ""
-        st.caption(f"{target.name} · {note}")
-        st.markdown(assumption.summary)
-        if outcomes is None or outcomes.empty:
-            st.info("The figures for this series could not be read, so it cannot be sized.")
-        elif not assumptions.sized(answers):
-            st.warning("This has no size yet, so it cannot change a forecast.")
-        else:
+    st.subheader(assumption.title)
+    shell.badge(assumptions.status(assumption, added, decisions, today()))
+    if last:
+        note = f"{last.reviewer}, {last.decided:%-d %b %Y}"
+        st.caption(note + (f": {last.comment}" if last.comment else ""))
+    st.markdown(assumption.summary)
+    shown = None
+    if not assumptions.sized(answers):
+        st.warning("This has no size yet, so it cannot change a forecast.")
+    else:
+        try:
             data_to = pd.to_datetime(outcomes["month"]).max().date()
-            try:
-                st.markdown(size_text(assumption, answers, outcomes, data_to))
-                compare(state, assumption, answers, outcomes, forecast_store)
-            except ValueError as reason:
-                st.warning(f"This cannot be sized: {reason}.")
-        st.markdown(f"**Why it could be right.** {assumption.reason}")
-        st.markdown(f"**Why it could be wrong.** {assumption.against}")
-        st.markdown(
-            "**What it leaves out**\n" + "\n".join(f"- {text}" for text in assumption.leaves_out)
-        )
-        with st.expander("The questions behind it, and what each answer rests on", expanded=True):
-            show_answers(assumption, answers)
-        answer_form(store, assumption)
-        st.divider()
-        decision_form(forecast_store, store, assumption, answers, outcomes, standing)
+            st.markdown(size_text(assumption, answers, outcomes, data_to))
+            shown = preview(state, assumption, answers, outcomes, forecast_store, forecast)
+            if shown is None:
+                st.info("This does not change the forecast for the chosen state.")
+        except ValueError as reason:
+            st.warning(f"This cannot be sized: {reason}.")
+    st.markdown(f"**For:** {assumption.reason}")
+    st.markdown(f"**Against:** {assumption.against}")
+    with st.expander("What it leaves out"):
+        st.markdown("\n".join(f"- {text}" for text in assumption.leaves_out))
+    if research_page:
         st.page_link(
-            page,
-            label=f"Open the {target.name} forecast",
+            research_page,
+            label="See the evidence behind it",
+            icon=":material/search:",
+            query_params={PARAMETER: assumption.id},
+        )
+    decision_form(forecast_store, store, assumption, answers, outcomes, standing)
+    return shown
+
+
+@dataclass(frozen=True)
+class Open:
+    """One question about an assumption, with how far to trust its answer."""
+
+    assumption: Assumption
+    question: str
+    answer: Answer | None
+    finding: Finding | None
+    label: tuple[str, str]
+    rank: int
+
+
+SURE = {
+    "low": ("Low certainty", 0),
+    "medium": ("Medium certainty", 2),
+    "high": ("High certainty", 5),
+}
+
+
+def certainty(answer: Answer | None, finding: Finding | None) -> tuple[tuple[str, str], int]:
+    """Return a badge for an answer, and its place in a list that starts with the least certain."""
+    if answer is None:
+        return ("No answer yet", "low"), -1
+    if finding:
+        text, rank = SURE[finding.sure]
+        return (text, finding.sure), rank
+    if answer.basis == "judgment":
+        return ("Judgment", "off"), 1
+    return (("Measured", "good"), 4) if answer.basis == "measured" else (("Researched", "off"), 3)
+
+
+def open_questions(found: list[Assumption], added: list[Added]) -> list[Open]:
+    """Return every question of these assumptions, least certain first."""
+    listed = []
+    for assumption in found:
+        answers = assumptions.current(assumption, added)
+        findings = {finding.answer: finding for finding in assumption.findings}
+        looked = {one.question for one in assumption.not_found}
+        for name in QUESTIONS:
+            answer = answers.get(name)
+            # A question without an answer matters only while the size is missing.
+            if answer is None and assumptions.sized(answers) and name not in looked:
+                continue
+            finding = findings.get(answer) if answer else None
+            label, rank = certainty(answer, finding)
+            listed.append(Open(assumption, name, answer, finding, label, rank))
+    return sorted(listed, key=lambda one: one.rank)
+
+
+def evidence(one: Open, store, forecast_page, status: str) -> None:
+    """Draw one question: its answer, what that rests on, and how to look again."""
+    assumption, answer, question = one.assumption, one.answer, QUESTIONS[one.question]
+    with st.container(border=True, key="question_card"):
+        st.caption(f"{assumption.title} · {TARGETS[assumption.series].name}")
+        st.subheader(question.text)
+        if answer is None:
+            st.markdown("No answer yet.")
+            st.caption(question.helps)
+            for missing in assumption.not_found:
+                if missing.question == one.question:
+                    st.markdown(f"**Research did not find one.** {missing.looked}")
+        else:
+            figure = said(answer)
+            if figure:
+                st.markdown(f"## {figure}")
+            shell.badge(*one.label, help=question.helps)
+            st.markdown(answer.text)
+            if one.finding:
+                st.markdown(f"**Where sources differ:** {one.finding.disagree}")
+                st.markdown(f"**What would change it:** {one.finding.would_change}")
+            for source in answer.sources:
+                st.markdown(f"[{source.publisher}]({source.url}): “{source.passage}”")
+            st.caption(
+                f"{BASIS[answer.basis]}. Answered by {answer.answered_by}, "
+                f"{answer.answered:%-d %b %Y}. Public by {answer.known_on:%-d %b %Y}."
+            )
+        with st.container(key="ask_claude", border=True):
+            st.markdown("**Want Claude to look again?**")
+            st.caption("This runs in the Claude project, not in this app. Ask there:")
+            st.code(f"Research the assumption “{assumption.title}”", language=None, wrap_lines=True)
+            st.caption(
+                "Claude proposes answers in a pull request. Once it is merged, they show here. "
+                "It uses the project owner's Claude plan, so there is no charge for each question."
+            )
+        answer_form(store, assumption, one.question)
+        result_of(assumption)
+        with st.expander("About this assumption", icon=":material/info:"):
+            shell.badge(status)
+            st.markdown(assumption.summary)
+            st.markdown(f"**For:** {assumption.reason}")
+            st.markdown(f"**Against:** {assumption.against}")
+            st.markdown(
+                "**What it leaves out**\n"
+                + "\n".join(f"- {text}" for text in assumption.leaves_out)
+            )
+        st.page_link(
+            forecast_page,
+            label="Decide in the forecast",
             icon=":material/arrow_forward:",
-            query_params={"series": target.series},
+            query_params={"series": assumption.series, "step": "weigh"},
         )
 
 
-def show(
-    state: str,
-    histories: Callable[[str], pd.DataFrame | None],
-    forecast_store,
-    store,
-    forecast_page,
-) -> None:
-    """``histories`` returns the figures of a series, and ``forecast_page`` shows its forecast."""
-    st.title("Assumptions")
-    st.caption(
-        "Events that could move a base forecast, and who approved them. Nothing here changes a "
-        "forecast until a person approves it."
+def show(store, page, forecast_page) -> None:
+    """List the open questions beside the chosen one. ``page`` is this page, for its own links."""
+    st.markdown(
+        "Where the forecasts rest on something uncertain, least certain first. Nothing here "
+        "changes a forecast until a person approves it."
     )
     try:
-        added, decisions = store.answers(), store.decisions()
+        added, decisions = decided.assumptions(store)
     except Exception:
         logging.exception("Could not read the assumptions")
         st.error(
@@ -406,28 +480,34 @@ def show(
         )
         return
     found = {assumption.id: assumption for assumption in assumptions.load_all()}
-    last = assumptions.latest(decisions)
-    with st.container(border=True, key="assumptions_card"):
-        st.dataframe(
-            pd.DataFrame(
-                {
-                    "Assumption": one.title,
-                    "Status": assumptions.status(one, added, decisions, today()),
-                    "Changes": f"{TARGETS[one.series].name}, {one.direction}",
-                    "Starts": one.starts,
-                    "Decided by": last[one.id].reviewer if one.id in last else "",
-                }
-                for one in found.values()
-            ),
-            hide_index=True,
-            column_config={"Starts": st.column_config.DateColumn(format="MMM YYYY")},
-        )
     named = st.query_params.get(PARAMETER)
-    chosen = st.selectbox(
-        "Assumption to look at",
-        list(found),
-        index=list(found).index(named) if named in found else 0,
-        format_func=lambda key: found[key].title,
-        key="assumption_shown",
-    )
-    card(state, found[chosen], added, decisions, histories, forecast_store, store, forecast_page)
+    listed = open_questions([found[named]] if named in found else list(found.values()), added)
+    asked = st.query_params.get(QUESTION)
+    chosen = next((one for one in listed if key_of(one) == asked), listed[0])
+    left, right = st.columns([2, 3], gap="medium")
+    with left:
+        if named in found:
+            st.page_link(page, label="Show every question", icon=":material/arrow_back:")
+        for one in listed:
+            figure = said(one.answer) if one.answer else ""
+            params = {QUESTION: key_of(one)} | ({PARAMETER: named} if named in found else {})
+            shell.row(
+                f"question_{key_of(one)}",
+                page,
+                QUESTIONS[one.question].text,
+                f"{one.assumption.title}{f' · {figure}' if figure else ''}",
+                label=one.label,
+                params=params,
+                on=one is chosen,
+            )
+    with right:
+        evidence(
+            chosen,
+            store,
+            forecast_page,
+            assumptions.status(chosen.assumption, added, decisions, today()),
+        )
+
+
+def key_of(one: Open) -> str:
+    return f"{one.assumption.id}.{one.question}"
