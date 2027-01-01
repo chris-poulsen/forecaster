@@ -46,6 +46,8 @@ The event backtest forecasts each event using only data published before the wee
 
 ## Documentation
 
+The app has a **Take a tour** button, and [the tour](docs/tour.md) can also be read on its own.
+
 Start with the [user guide](docs/user-guide.md). Architecture, data sources, project history and past decisions are in [`docs/`](docs/README.md). Planned work is in [Issues](https://github.com/chris-poulsen/forecaster/issues).
 
 ## Known limits

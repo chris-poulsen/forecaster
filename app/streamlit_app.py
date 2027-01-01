@@ -38,6 +38,7 @@ import links_view  # noqa: E402
 import shell  # noqa: E402
 import stories_view  # noqa: E402
 import suggestions_view  # noqa: E402
+import tour  # noqa: E402
 import upload_view  # noqa: E402
 import workflow_view  # noqa: E402
 import workspace_view  # noqa: E402
@@ -726,7 +727,12 @@ def compare_page(state: str) -> None:
 
 
 def how_it_works_page() -> None:
-    how_it_works.show(hidden_series())
+    try:
+        saved = len(forecasts_view.read_forecasts(forecasts()))
+    except Exception:
+        logging.exception("Could not count the saved forecasts")
+        saved = 0
+    how_it_works.show(hidden_series(), saved)
 
 
 def load_or_explain() -> tuple[dict[str, pd.DataFrame], pd.DataFrame] | None:
@@ -849,6 +855,9 @@ def header(page: Page) -> None:
             )
         if page.by_state:
             state_picker()
+        if not tour.running():
+            with st.container(key="start_tour", width="content"):
+                tour.button()
         if page is not HELP:
             with st.container(key="help", width="content"):
                 st.page_link(LINKS[HELP.path], label="How it works", icon=":material/help:")
@@ -898,6 +907,7 @@ def main() -> None:
         }
     )
     opened = st.navigation(list(LINKS.values()), position="hidden")
+    tour.follow(LINKS)
     page = next(pages[path] for path, link in LINKS.items() if link == opened)
     area = next((area for area in MENU if page in area.pages), None)
     if page.by_state:
@@ -909,6 +919,7 @@ def main() -> None:
     if area:
         tabs(area, page)
     opened.run()
+    tour.show(page.path)
     # The same links along the bottom of a phone, where the side menu does not fit.
     with st.container(key="places", horizontal=True):
         area_links("place", area)

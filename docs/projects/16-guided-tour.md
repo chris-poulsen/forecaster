@@ -20,6 +20,10 @@ changes.
 **1 January 2027, design.** Streamlit 1.69 has no built-in tour that we found. A third-party component
 cannot move between pages. A trial of our own card worked on desktop and phone.
 
+**1 January 2027, built.** Nine stops, the **Take a tour** button, [a text version](../tour.md), an
+**Under the hood** section on How it works, and tests that fail when a stop loses what it points at or a
+new page has no decision. All stops were walked through in a browser on desktop, phone and dark mode.
+
 ## Where it stands
 
-Designed, waiting for discussion. Not built.
+Built, waiting for review. Next: try it on the hosted app.

@@ -25,7 +25,7 @@ Last updated 1 January 2027.
 | [13. Suggested data sources](13-suggested-sources.md) | Built: three suggestions wait for approval | Run the weekly load, approve, and run it again |
 | [14. Base forecasts, events and assumptions](14-forecast-ecosystem.md) | In progress. Every suitable series has a base forecast, approved assumptions can change it, and events that repeat and links between series are tested | Private copies for users |
 | [15. Redesign](15-redesign.md) | Built and merged | Use it, then design around the first people who are not the owner |
-| [16. Guided tour](16-guided-tour.md) | Designed, not built | Agree the stops and the ending |
+| [16. Guided tour](16-guided-tour.md) | Built, waiting for review | Try it on the hosted app |
 
 ```mermaid
 flowchart LR

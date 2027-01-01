@@ -158,13 +158,15 @@ h2, h3, h4 {scroll-margin-top:5rem; text-wrap:balance}
   .st-key-steps {flex-wrap:nowrap; overflow-x:auto; scrollbar-width:none}
   .headline {font-size:2.1rem}
   .versus {display:block; margin-left:0}
-  .st-key-help p {display:none}
+  .st-key-help p, .st-key-start_tour p {display:none}
   .st-key-bar > * {min-width:0}
   .st-key-bar > [data-testid="stLayoutWrapper"]:first-child {flex:1 1 7rem}
   .st-key-bar > .st-key-range {order:5; flex:1 1 100%}
   .st-key-bar > .st-key-state {flex:0 0 9rem !important}
   .st-key-state > * {width:9rem !important}
   .st-key-help a {padding:0.25rem}
+  .st-key-bar {gap:0.5rem}
+  .st-key-start_tour button {padding:0.25rem; min-width:2rem; border:0; background:none}
   .st-key-places > * {flex:1 1 0; min-width:0; width:auto}
   [class*="st-key-row_"] {flex-wrap:wrap; row-gap:0.5rem}
   [class*="st-key-row_"] > [data-testid="stLayoutWrapper"]:first-child {flex:1 1 100%}
