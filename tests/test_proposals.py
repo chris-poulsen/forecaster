@@ -133,7 +133,7 @@ def test_a_change_is_sent_from_a_copy_and_waits_for_approval(folder):  # noqa: F
     assert "made_from" not in asdict(saved.proposals()[0])
     choices = app.session_state["copy_of_snap_households"].choices
     assert choices[-1].assumption == saved.proposals()[0].id and not choices[-1].included
-    show(app, "3. Weigh changes")
+    show(app, "3. Known changes")
     assert "Made-up closure" in app.pills[0].options
 
 

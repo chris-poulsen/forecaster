@@ -26,6 +26,7 @@ Last updated 1 January 2027.
 | [14. Base forecasts, events and assumptions](14-forecast-ecosystem.md) | In progress. Every suitable series has a base forecast, approved assumptions can change it, and events that repeat and links between series are tested. People can change their own copy and propose a change for everyone | Score assumptions on their review date |
 | [15. Redesign](15-redesign.md) | Built and merged | Use it, then design around the first people who are not the owner |
 | [16. Guided tour](16-guided-tour.md) | Built, waiting for review | Try it on the hosted app |
+| [17. Plain language and explained forecasts](17-plain-language.md) | Built, waiting for review | Read the hosted app as a first-time visitor |
 
 ```mermaid
 flowchart LR
@@ -46,6 +47,7 @@ flowchart LR
     H --> N
     N --> O[15. Redesign]:::current
     O --> P[16. Guided tour]
+    O --> Q[17. Plain language]
     classDef current stroke-width:3px
 ```
 

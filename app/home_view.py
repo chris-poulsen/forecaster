@@ -89,7 +89,8 @@ def waiting(found: dict, links: dict, today: date, hidden: frozenset[str]) -> li
                     {
                         "name": f"what_ifs_{target.series}",
                         "page": links["forecast"],
-                        "title": f"{counted(count, 'what-if', 'what-ifs')} for {target.name}",
+                        "title": counted(count, "what-if scenario", "what-if scenarios")
+                        + f" for {target.name}",
                         "detail": "Plan for each one, or put it away.",
                         "icon": ":material/alt_route:",
                         "label": ("Waiting", None),
@@ -103,8 +104,8 @@ def waiting(found: dict, links: dict, today: date, hidden: frozenset[str]) -> li
                 {
                     "name": "stories",
                     "page": links["story-reviews"],
-                    "title": f"{counted(count, 'story', 'stories')} to review",
-                    "detail": "Say whether the events and phases make sense.",
+                    "title": f"{counted(count, 'event timeline', 'event timelines')} to review",
+                    "detail": "Say whether each list of related events makes sense.",
                     "icon": ":material/auto_stories:",
                     "label": ("Waiting", None),
                 }
@@ -146,7 +147,10 @@ def show(
     if not tour.running():
         with st.container(horizontal=True, vertical_alignment="center"):
             tour.button(key="tour_home", type="primary", width="content")
-            st.caption("New here? See what this app does in about three minutes.")
+            st.caption(
+                "New here? This app forecasts public figures, such as how many households "
+                "get food assistance. The tour takes about three minutes."
+            )
     with st.container(key="pairs"):
         for column, target in zip(st.columns(len(FEATURED)), FEATURED.values(), strict=True):
             with column:
@@ -156,7 +160,7 @@ def show(
     found = decided.everything(stores)
     with left:
         rows = waiting(found, links, datetime.now(UTC).date(), hidden)
-        st.subheader("Waiting for you", anchor=False)
+        st.subheader("Decisions waiting for a person", anchor=False)
         complete = decided.complete(found, stores)
         if not complete:
             st.caption("Some decisions could not be read, so this list may be short.")
@@ -165,7 +169,7 @@ def show(
         for one in rows:
             shell.row(**one)
     with right:
-        st.subheader("Coming up", anchor=False)
+        st.subheader("Upcoming events that may matter", anchor=False)
         ahead = coming(events, state, pd.Timestamp.now())
         with st.container(border=True, key="coming_card"):
             if ahead.empty:

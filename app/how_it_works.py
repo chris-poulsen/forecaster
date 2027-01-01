@@ -128,7 +128,7 @@ def what_ifs() -> str:
             step("3. Answer", "You plan for it or put it away, and can say why."),
             step(
                 "4. Compare",
-                "What you plan for sits beside the base case, and moves to each new one.",
+                "What you plan for sits beside the main forecast, and moves to each new one.",
                 result=True,
             ),
         ]
@@ -237,7 +237,7 @@ def saving() -> str:
     return flow(
         [
             step("New figures arrive", "The weekly load finds a change in a series."),
-            step("Base case", "The likeliest path, with a range.", "F-0042 Base"),
+            step("Main forecast", "The likeliest path, with a range.", "F-0042 Base"),
             step("Keep it", "It gets the next number and is never changed.", result=True),
         ]
     )
@@ -440,7 +440,7 @@ def show(hidden: frozenset[str] = frozenset(), saved: int = 0) -> None:
 def explain(hidden: frozenset[str]) -> None:
     st.markdown(
         "Forecaster estimates where a number is heading by learning from how it moved before. "
-        "Every weekly, monthly or quarterly series it holds has a **base forecast**: the "
+        "Every figure it tracks weekly, monthly or every three months has a **main forecast**: the "
         "likeliest path if nothing unusual happens. That includes how many households receive "
         "SNAP, the food assistance program once called food stamps, as well as unemployment, "
         "income, benefits and prices. Each is built the same way."
@@ -449,7 +449,7 @@ def explain(hidden: frozenset[str]) -> None:
         "Forecasts are still very simple. Many, such as SNAP, are expected to stay where they are, "
         "because nothing else we tried was clearly better. Others add the usual rise and fall "
         "with the time of year, or keep growing as they did over the last year. An event "
-        "changes a base forecast only after a person approves it as an assumption."
+        "changes a main forecast only after a person approves it as an assumption."
     )
 
     section("The big picture")
@@ -458,7 +458,7 @@ def explain(hidden: frozenset[str]) -> None:
     section("How a forecast is made")
     st.html(status(True))
     st.markdown(
-        "Every series goes through the same four steps, and a new one gets a forecast on its own."
+        "Every figure goes through the same four steps, and a new one gets a forecast on its own."
     )
     st.html(picking())
     st.markdown(
@@ -474,6 +474,13 @@ def explain(hidden: frozenset[str]) -> None:
         "such as population, and rules, such as work-rule waivers, are not forecast. Claims "
         "jump around from week to week, and their forecast starts from "
         "the latest week alone, so one unusual week can move the whole year."
+    )
+
+    st.markdown(
+        "**Why a forecast line rises and falls.** Numbers on a forecast chart mark the larger "
+        "moves and say why. A move is either the usual swing with the time of year, last year's "
+        "pattern repeated, or something a person added, such as an assumption, a what-if or a "
+        "plan. We never name an outside event as the cause unless someone added it."
     )
 
     section("Your own numbers")
@@ -536,7 +543,7 @@ def explain(hidden: frozenset[str]) -> None:
     st.html(saving())
     st.markdown(
         "A forecast can also hold **what-if scenarios**. An upside (U1, U2) is higher than the "
-        "base case and a downside (D1, D2) is lower. Neither word says whether that is good."
+        "main forecast and a downside (D1, D2) is lower. Neither word says whether that is good."
     )
 
     section("How an event gets into a forecast")
@@ -544,7 +551,7 @@ def explain(hidden: frozenset[str]) -> None:
     st.markdown(
         "Some events are known before the figures show them, such as a law with a start date. "
         "**Open questions**, in Research, shows the evidence for each. A person approves "
-        "one in the **Weigh changes** step of its forecast."
+        "one in the **Known changes** step of its forecast."
     )
     st.html(assuming())
     st.markdown(
@@ -585,8 +592,9 @@ def explain(hidden: frozenset[str]) -> None:
     st.markdown(
         "With enough events, every jump in a chart has one nearby. So a kind of event that "
         "repeats, such as a hurricane, has to pass eight checks. We test every kind against every "
-        "series, because a storm could move one and not another. **Event checks** shows the whole "
-        "grid, with a scorecard for each pair. For now this only tells us which events matter. "
+        "series, because a storm could move one and not another. **What affects what** shows the "
+        "whole "
+        "grid, with a scorecard for each pairing. For now this only tells us which events matter. "
         "No forecast uses the results yet."
     )
     st.html(judging())
@@ -609,7 +617,7 @@ def explain(hidden: frozenset[str]) -> None:
     st.markdown(
         "**Why testing everything needs care.** The more pairs we test, the more pass by luck. So "
         "AI wrote a reason and a direction for every pair before that pair was tested, and said "
-        "which ones make no sense. **Event checks**, in Learn, shows how "
+        "which ones make no sense. **What affects what**, in Learn, shows how "
         "many lucky passes to expect."
     )
     st.markdown(
@@ -626,7 +634,7 @@ def explain(hidden: frozenset[str]) -> None:
     st.html(status(True))
     st.markdown(
         "What happens to one series may show up later in another. More people losing jobs could "
-        "mean more people on SNAP some months on. **Series links**, in Learn, lists each "
+        "mean more people on SNAP some months on. **What affects what**, in Learn, lists each "
         "link that we tested.\n\n"
         "- **AI** writes the reason, the direction and the delay before the link is tested. It "
         "also rules out pairs where one series is part of the other.\n"
@@ -687,19 +695,19 @@ def explain(hidden: frozenset[str]) -> None:
     )
 
     st.markdown(
-        "**We tested stories this way too.** We gave the forecast the phases of four stories, such "
-        "as COVID-19, using only what was public on each date. They made it worse. COVID-19 "
-        "brought one sudden rise in SNAP, and the forecast wrongly expected another each time "
-        "the story was active. For now, stories help to explain the past and are not used to "
-        "forecast."
+        "**We tested event timelines this way too.** A timeline is the list of related events "
+        "of one major disruption. We gave the forecast how serious four of them were, such as "
+        "COVID-19, using only what was public on each date. They made it worse. COVID-19 brought "
+        "one sudden rise in SNAP, and the forecast wrongly expected another each time it was "
+        "active. For now, timelines help to explain the past and are not used to forecast."
     )
 
     section("How new data gets in")
     st.html(status(True))
     st.markdown(
-        "AI can suggest a new source, but cannot add it alone. **Data sources**, in Research, "
+        "AI can suggest a new source, but cannot add it alone. **New data sources**, in Research, "
         "shows each one with its answers to four questions. An approved source appears in the "
-        "series library, with figures after the next load. It is not used in a forecast until a "
+        "data library, with figures after the next load. It is not used in a forecast until a "
         "test shows that it helps. So far, suggestions are written during development and do not "
         "arrive on a schedule."
     )
@@ -730,8 +738,9 @@ def explain(hidden: frozenset[str]) -> None:
         "- **Rule changes.** Work out how many people each new SNAP rule could affect in each "
         "state. Every method missed the fall that began in 2025, and rule changes are a likely "
         "reason.\n"
-        "- **Better use of stories.** A first test did not improve the forecast. Next, use the "
-        "dates that rules start and how many people they reach, not only a story's phase.\n"
+        "- **Better use of event timelines.** A first test did not improve the forecast. Next, "
+        "use the dates that rules start and how many people they reach, not only how serious "
+        "an event is.\n"
         "- **Questions before answers.** Have the AI ask what you expect when it has to assume "
         "something.\n"
         "- **More scenarios.** Have AI suggest new ones as news arrives, and let you describe "

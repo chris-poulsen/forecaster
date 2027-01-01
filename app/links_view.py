@@ -17,10 +17,10 @@ VERDICTS = {
     SHORT: "Too little history",
 }
 MEANINGS = {
-    HELPS: "Using the first series would have made past forecasts of the second clearly better.",
-    EXPLAINS: "The two are tied, but only if you already knew what the first series would do "
+    HELPS: "Using the first figure would have made past forecasts of the second clearly better.",
+    EXPLAINS: "The two are tied, but only if you already knew what the first one would do "
     "next. It could help if we had a good forecast of the first one, or a law that sets its path.",
-    NO: "Even knowing what the first series would do next, the forecast did not get clearly "
+    NO: "Even knowing what the first figure would do next, the forecast did not get clearly "
     "better.",
     SHORT: "There are too few past dates to test this fairly.",
 }
@@ -56,7 +56,7 @@ def results(links: list[Link], found: dict[str, dict]) -> pd.DataFrame:
         rows.append(
             {
                 "Result": verdict(link, found.get(link.id)),
-                "This series": TARGETS[link.driver].name,
+                "This figure": TARGETS[link.driver].name,
                 "Might move this one": TARGETS[link.follower].name,
                 "Without": percent(score.get("without")),
                 "With": percent(score.get("with_it")),
@@ -99,7 +99,8 @@ def pick() -> None:
 def show(table: pd.DataFrame | None) -> None:
     """``table`` holds the latest results, or is None to show those kept with the app."""
     st.markdown(
-        "Does what happens to one series help to forecast another? We replay the past to find out."
+        "For example, if more people lose their jobs, does that tell us how many households will "
+        "need SNAP later? We replay the past to find out. Each such pairing is called a link."
     )
     table = saved() if table is None else table
     links = load_all()
@@ -125,13 +126,13 @@ def show(table: pd.DataFrame | None) -> None:
         )
         st.caption(
             "The last three columns show how far past forecasts were off, on average, over the "
-            "year ahead: without the link, with it, and if the first series' future had been "
+            "year ahead: without the link, with it, and if the first figure's future had been "
             "known. Lower is better. Waiting means that the figures have not been "
             "tested yet. Last run on "
             f"{pd.Timestamp(table['run_on'].max()):%-d %B %Y}. No forecast uses a link yet."
         )
 
-    st.header("One link, explained")
+    st.header("One pairing in detail")
     names = {link.id: link for link in sorted(links, key=lambda link: link.id not in found)}
     chosen = names[
         st.selectbox("Link", list(names), format_func=lambda key: names[key].title, key="link")
@@ -149,16 +150,16 @@ def show(table: pd.DataFrame | None) -> None:
         st.info(chosen.seen)
     st.caption("Claude wrote the reasons on 30 Dec 2026, before any link was tested.")
 
-    st.header("Does the 2025 SNAP law carry through?")
+    st.header("Did the 2025 SNAP law change other figures too?")
     st.markdown(
         "The law cut the number of SNAP households. If SNAP moves another series, the law should "
         "show there too.\n\n" + law(links, found)
     )
 
-    st.header("Pairs we never link")
+    st.header("Figures we never pair, because one includes the other")
     st.markdown(
         "One of these is part of the other, so a link would only show a "
-        "series explaining itself.\n\n"
+        "figure explaining itself.\n\n"
         + "\n".join(
             f"- **{TARGETS[driver].name} and {TARGETS[follower].name}.** {why}"
             for (driver, follower), why in overlaps().items()

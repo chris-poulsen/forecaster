@@ -14,9 +14,9 @@ Address: `home?tour=home`. Drawn by [`app/home_view.py`](../app/home_view.py).
 
 ## 2. Events beside the figures
 
-Each bar is a story that AI drafted from related events, mostly from official records. Darker means more serious. No forecast uses them, because a first test found that they did not help.
+Each bar is a major event, such as COVID-19, with a timeline that AI drafted from related events. Darker means more serious. No forecast uses them, because a first test found that they did not help.
 
-**Try it:** Pick a story in **Story to read**, below the chart.
+**Try it:** Pick one in **Read about one event**, below the chart.
 
 Address: `stories?tour=stories`. Drawn by [`app/stories_view.py`](../app/stories_view.py).
 
@@ -30,7 +30,7 @@ Address: `compare?tour=compare`. Drawn by [`app/compare_view.py`](../app/compare
 
 ## 4. Does an event really matter?
 
-Each kind of event is tested against each series. A pair must pass every check before it counts, and most do not. We show those too.
+Each kind of event is tested against each figure. A pairing must pass every check before it counts, and most do not. We show those too.
 
 **Try it:** Choose a cell to open its scorecard.
 
@@ -46,7 +46,7 @@ Address: `assumptions?tour=research`. Drawn by [`app/assumptions_view.py`](../ap
 
 ## 6. A forecast with its range
 
-Where households receiving SNAP head if nothing new happens, and how wide the range of outcomes is. Every version is saved under its own ID and never changed.
+Where households receiving SNAP head if nothing new happens, and how wide the range of outcomes is. Where the line rises or falls, numbers say why. Every version is kept.
 
 **Try it:** Open **Track record** to see how far off past forecasts were.
 
@@ -54,7 +54,7 @@ Address: `forecast?series=snap_households&tour=forecast`. Drawn by [`app/workflo
 
 ## 7. What if something big happens?
 
-The dashed line adds a big event to the forecast. AI suggested the events, and past figures or a published estimate set their size.
+The dashed line adds a big event to the forecast. AI suggested the events, and past figures or a published estimate set their size. Numbers on the chart mark what moves it.
 
 **Try it:** Pick another what-if, or change its **Strength**.
 

@@ -52,11 +52,11 @@ STOPS = (
         "stories",
         "story_card",
         "Events beside the figures",
-        "Each bar is a story that AI drafted from related events, mostly from official records. "
-        "Darker means more serious. No forecast uses them, because a first test found that they "
-        "did not help.",
+        "Each bar is a major event, such as COVID-19, with a timeline that AI drafted from "
+        "related events. Darker means more serious. No forecast uses them, because a first test "
+        "found that they did not help.",
         "app/stories_view.py",
-        try_it="Pick a story in **Story to read**, below the chart.",
+        try_it="Pick one in **Read about one event**, below the chart.",
         control="story_shown",
     ),
     Stop(
@@ -75,8 +75,8 @@ STOPS = (
         "event-checks",
         "event_checks_card",
         "Does an event really matter?",
-        "Each kind of event is tested against each series. A pair must pass every check before it "
-        "counts, and most do not. We show those too.",
+        "Each kind of event is tested against each figure. A pairing must pass every check "
+        "before it counts, and most do not. We show those too.",
         "app/checks_view.py",
         try_it="Choose a cell to open its scorecard.",
         control="checks_grid",
@@ -97,7 +97,7 @@ STOPS = (
         "stay_card",
         "A forecast with its range",
         "Where households receiving SNAP head if nothing new happens, and how wide the range of "
-        "outcomes is. Every version is saved under its own ID and never changed.",
+        "outcomes is. Where the line rises or falls, numbers say why. Every version is kept.",
         "app/workflow_view.py",
         try_it="Open **Track record** to see how far off past forecasts were.",
         control="go_track-record",
@@ -109,7 +109,7 @@ STOPS = (
         "stay_card",
         "What if something big happens?",
         "The dashed line adds a big event to the forecast. AI suggested the events, and past "
-        "figures or a published estimate set their size.",
+        "figures or a published estimate set their size. Numbers on the chart mark what moves it.",
         "app/scenarios_view.py",
         try_it="Pick another what-if, or change its **Strength**.",
         control="scenario_of_snap_households",
@@ -139,9 +139,9 @@ STOPS = (
 )
 
 SKIPPED = {
-    "overview": "Compare and Stories show the same figures with more to see.",
-    "events": "A long table. Stories shows events in a more visual way.",
-    "series-links": "None of the links helped, and Event checks already shows how we test.",
+    "overview": "Compare and Event timelines show the same figures with more to see.",
+    "events": "A long table. Event timelines shows events in a more visual way.",
+    "series-links": "None of the links helped, and the events page already shows how we test.",
     "library": "A list for finding a series, reached from Compare.",
     "story-reviews": "Its actions save approvals.",
     "suggestions": "Its actions save approvals.",

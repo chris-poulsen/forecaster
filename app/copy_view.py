@@ -9,6 +9,7 @@ from dataclasses import replace
 from datetime import UTC, date, datetime, timedelta
 
 import answers as decided
+import bend_notes
 import pandas as pd
 import shell
 import streamlit as st
@@ -185,7 +186,7 @@ def send(store, target: Target, change: OwnChange, slot: str) -> None:
     decided.clear()
     shell.remember(form[f"propose_name_{slot}"].strip())
     form["copy_notes"] = [
-        f"Sent: {plain_text(sent.title)}. It now waits under Weigh changes, where anyone can "
+        f"Sent: {plain_text(sent.title)}. It now waits under Known changes, where anyone can "
         "approve or decline it. It is on your copy as a shared assumption too, switched off, so "
         "that it does not count twice."
     ]
@@ -262,7 +263,7 @@ def show(
     state: str, target: Target, outcomes: pd.DataFrame, store, decision_store, forecast
 ) -> Preview | None:
     """Draw the choices. Return the copy and the shared forecast, to chart side by side."""
-    st.subheader("Your copy of this forecast")
+    st.subheader(f"Your own copy of the {target.name} forecast")
     st.caption(
         "Change anything here to see what it does. Only you see it, the shared forecast stays as "
         "it is, and nothing is stored in the app unless you propose a change."
@@ -308,7 +309,19 @@ def show(
 
     values = own_copy.forecast(copy, known, plain, outcomes, forecast.data_to)
     given = (target, state, outcomes, forecast.data_to)
-    picture = Preview(line(values, *given), line(shared, *given), band(values, *given))
+    changed, before = line(values, *given), line(shared, *given)
+    begun = [
+        (known[choice.assumption][0].starts, known[choice.assumption][0].title)
+        for choice in copy.choices
+        if choice.included
+    ] + [(change.starts, change.title) for change in copy.own]
+    # Each is listed with where it begins. How far each one alone moves the line is not split out.
+    notes = tuple(
+        note
+        for starts, title in begun
+        for note in bend_notes.added(changed, changed, starts, title)
+    )
+    picture = Preview(changed, before, band(values, *given), notes)
     with st.container(horizontal=True):
         st.download_button(
             "Save your copy",

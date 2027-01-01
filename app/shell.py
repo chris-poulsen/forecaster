@@ -157,10 +157,10 @@ h2, h3, h4 {scroll-margin-top:5rem; text-wrap:balance}
   .st-key-tabs {flex-wrap:nowrap; overflow-x:auto; scrollbar-width:none}
   .st-key-steps {flex-wrap:nowrap; overflow-x:auto; scrollbar-width:none}
   .headline {font-size:2.1rem}
-  .versus {display:block; margin-left:0}
+  .versus {display:block; margin-left:0; white-space:normal}
   .st-key-help p, .st-key-start_tour p {display:none}
   .st-key-bar > * {min-width:0}
-  .st-key-bar > [data-testid="stLayoutWrapper"]:first-child {flex:1 1 7rem}
+  .st-key-bar > [data-testid="stLayoutWrapper"]:first-child {flex:1 1 100%}
   .st-key-bar > .st-key-range {order:5; flex:1 1 100%}
   .st-key-bar > .st-key-state {flex:0 0 9rem !important}
   .st-key-state > * {width:9rem !important}

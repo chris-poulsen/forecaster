@@ -10,12 +10,13 @@ from collections.abc import Callable
 from datetime import UTC, date, datetime
 
 import assess_view
+import bend_notes
 import pandas as pd
 import plotly.graph_objects as go
 import streamlit as st
 from forecasts_view import ACTUAL_COLOR, layout, shade
 
-from forecaster import causes, own_data
+from forecaster import bends, causes, own_data
 from forecaster.method import METHODS
 from forecaster.own_data import AVERAGE, TOTAL, Plan, Problem, Version
 from forecaster.own_events import GUESS
@@ -76,7 +77,20 @@ def public_figures(read: Callable, state: str | None, series: list[str]) -> dict
         raise Problem("The public data could not be read. Try again in a few minutes.") from None
 
 
-def chart(version: Version, latest: pd.Series) -> go.Figure:
+def notes_for(version: Version) -> list:
+    """Label the rises and falls of a forecast of uploaded figures, and the coming plans."""
+    values = version.values["mid"]
+    plain = values if version.without is None else version.without
+    notes = bends.moves(plain, version.figures, version.frequency, version.method)
+    for event in version.events:
+        at = bend_notes.starting(values, event.start)
+        if at is not None and event.start >= values.index[0].date():
+            detail = f"Begins {event.start:%-d %b %Y}."
+            notes.append(bends.Note(at, None, bends.PLAN, event.kind, detail))
+    return bend_notes.ordered(notes)
+
+
+def chart(version: Version, latest: pd.Series, notes: list = ()) -> go.Figure:
     """Draw what happened, with this version's forecast. ``latest`` may go past its start."""
     figure = go.Figure(
         go.Scatter(
@@ -116,6 +130,7 @@ def chart(version: Version, latest: pd.Series) -> go.Figure:
         line={"color": COLOR, "width": 3},
         hovertemplate="%{y:,.4~g}",
     )
+    bend_notes.mark(figure, notes, values["mid"])
     figure = layout(figure, rangemode="tozero", tickformat="~s")
     if version.frequency == "week":
         figure.update_xaxes(hoverformat="Week of %-d %b %Y")
@@ -140,7 +155,7 @@ def choose(table: pd.DataFrame, plan: Plan | None, read: Callable) -> None:
     dates, numbers = own_data.columns(table)
     turn = st.session_state.get(TURN, 0)
     with st.container(border=True, key="card_own_columns"):
-        st.subheader("Check what we found")
+        st.subheader("Check how we read your spreadsheet")
         left, right = st.columns(2)
         date_column = left.selectbox("Dates are in", dates, key=f"own_dates_{turn}")
         number_column = right.selectbox("Numbers are in", numbers, key=f"own_numbers_{turn}")
@@ -218,7 +233,7 @@ def show_effects(version: Version) -> None:
     """Say what each kind of plan is expected to do, and how that is known."""
     if not version.effects:
         return
-    st.markdown("**Your plans**")
+    st.markdown("**How your plans change the numbers**")
     for effect in version.effects:
         what = f"{effect.kind}{' (coming)' if effect.basis == GUESS else ''}"
         st.markdown(f"- **{what}:** {effect.describe()}")
@@ -268,7 +283,7 @@ def try_causes(plan: Plan, read: Callable, state: str | None, series: list[str])
 def choose_causes(plan: Plan, read: Callable, hidden: frozenset[str]) -> None:
     """Pick public series to test against these figures, and forecast again."""
     last, offered = plan.versions[-1], causes.offered(hidden)
-    st.subheader("Public data")
+    st.subheader("Could public data improve your forecast?")
     st.markdown(
         "Pick public figures that could drive yours. Each is tested on your past, using only what "
         "had been published by then. **Most will not help**, and one that does not is left out."
@@ -303,7 +318,7 @@ def choose_causes(plan: Plan, read: Callable, hidden: frozenset[str]) -> None:
 def assess_figures(
     plan: Plan, read: Callable, hidden: frozenset[str], claude: assess_view.Claude
 ) -> None:
-    st.subheader("Ask Claude")
+    st.subheader("Ask Claude to check your figures")
     st.markdown(
         "Claude can look for odd figures, read your plans from a flyer, and suggest which public "
         "data is worth testing. It does not make the forecast."
@@ -321,7 +336,7 @@ def assess_figures(
 
 def edit_plans(plan: Plan, read: Callable) -> None:
     """Add, change or remove past and coming plans, and forecast again with them."""
-    st.subheader("Your plans")
+    st.subheader("Plans that change your numbers")
     st.markdown(
         "Add things you did or will do that change your numbers, such as a campaign or a closure. "
         "**Past dates matter most**, because they show how much each kind changes your numbers. "
@@ -398,7 +413,9 @@ def show_plan(plan: Plan) -> None:
     ranged = values["low"].notna().all()
     with st.container(border=True, key="card_own_forecast"):
         st.markdown(f"**{TITLES.get(version.method, 'Forecast')}**")
-        st.plotly_chart(chart(version, latest), config={"displayModeBar": False})
+        notes = notes_for(version)
+        st.plotly_chart(chart(version, latest, notes), config={"displayModeBar": False})
+        bend_notes.key(notes, values["mid"])
         st.caption(
             "The solid colored line is the forecast."
             + (" The dotted line leaves out your plans." if version.without is not None else "")
@@ -464,7 +481,10 @@ def show(
 
 
 def page(read: Callable, hidden: frozenset[str], claude: assess_view.Claude | None) -> None:
-    st.markdown("Forecast something you count, such as meals served each week.")
+    st.markdown(
+        "Upload a spreadsheet of something you count, such as meals served each week, and see "
+        "where it may be heading."
+    )
     st.info(
         "Upload totals only, never records about people. Your file is read on the app's server "
         "and held in memory while this page is open. We do not store it"
@@ -479,7 +499,7 @@ def page(read: Callable, hidden: frozenset[str], claude: assess_view.Claude | No
         choose_causes(plan, read, hidden)
         if st.session_state.get(EXAMPLE):
             return
-        st.subheader("Add newer figures")
+        st.subheader("Add newer figures to this forecast")
     uploaded = st.file_uploader(
         "A spreadsheet with your full history, or a forecast saved from this page"
         if not plan

@@ -49,7 +49,7 @@ def table(found: list[Series], latest: dict, picked: list[str]) -> pd.DataFrame:
     rows = {
         series.id: {
             "Compare": series.id in picked,
-            "Series": series.name,
+            "Figure": series.name,
             "Topic": series.category.capitalize(),
             "Last 3 years": latest[series.id][1] if series.id in latest else None,
             "Latest": latest[series.id][0] if series.id in latest else pd.NaT,
@@ -80,8 +80,8 @@ def clear() -> None:
 
 def show(read: Reader, compare_page, hidden: frozenset[str] = frozenset()) -> None:
     st.markdown(
-        f"Find any series, then tick up to {library.MOST_COMPARED} to see side by side. "
-        "All of it is public."
+        "Each row is a public figure tracked over time, such as rent prices. Tick up to "
+        f"{library.MOST_COMPARED} to compare them side by side."
     )
     query = st.text_input("Search", placeholder="Name, topic or source", icon=":material/search:")
     counts = library.topics(hidden)
@@ -95,7 +95,7 @@ def show(read: Reader, compare_page, hidden: frozenset[str] = frozenset()) -> No
     picked = chosen()
     with st.container(horizontal=True, vertical_alignment="center"):
         if st.button(
-            f"Compare {len(picked)} series" if picked else "Compare",
+            f"Compare the {len(picked)} ticked" if picked else "Compare",
             type="primary",
             disabled=not picked,
         ):
@@ -115,7 +115,7 @@ def show(read: Reader, compare_page, hidden: frozenset[str] = frozenset()) -> No
 
     found = library.search(query, picked_topics, hidden)
     if not found:
-        st.info("No series match. Try fewer words or another topic.")
+        st.info("Nothing matches. Try fewer words or another topic.")
         return
     ids = [series.id for series in found]
     # A new key whenever the rows or ticks change, so that ticks never land on the wrong row.
@@ -132,14 +132,14 @@ def show(read: Reader, compare_page, hidden: frozenset[str] = frozenset()) -> No
             disabled=[column for column in rows.columns if column != "Compare"],
             column_config={
                 "Compare": st.column_config.CheckboxColumn(width=115),
-                "Series": st.column_config.TextColumn(width=340),
+                "Figure": st.column_config.TextColumn(width=340),
                 "Last 3 years": st.column_config.LineChartColumn(width="small"),
                 "Latest": st.column_config.DateColumn(format="MMM YYYY"),
                 "Terms": st.column_config.LinkColumn(display_text="Read"),
             },
         )
         st.caption(
-            f"{len(ids)} of {len(library.shown(hidden))} series. Small charts show all areas "
+            f"Showing {len(ids)} of {len(library.shown(hidden))}. Small charts show all areas "
             "together, each on its own scale. Published after is a cautious allowance, counted "
             "from the end of the week, month, quarter or year."
         )

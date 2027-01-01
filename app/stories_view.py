@@ -186,7 +186,7 @@ def save(store: FileStore | TableStore, stories: dict[str, Story], approved: boo
     picked = [stories[title] for title in st.session_state["to_review"]]
     reviewer = st.session_state["reviewer"].strip()
     if not picked or not reviewer:
-        st.session_state["review_result"] = ("warning", "Pick a story and type your name first.")
+        st.session_state["review_result"] = ("warning", "Pick a timeline and type your name first.")
         return
     now = datetime.now(UTC)
     note = st.session_state["review_note"].strip()
@@ -226,10 +226,14 @@ def in_order() -> tuple[dict[str, Story], dict[str, list[Phase]]]:
 
 def reviews(store: FileStore | TableStore, page) -> None:
     """Draw the review of every story. ``page`` is the one that shows a story in full."""
-    st.markdown("AI wrote these stories. Read one, then say whether its events make sense.")
+    st.markdown(
+        "An event timeline lists the related events of one major disruption, such as COVID-19, "
+        "and how serious it was over time. AI wrote these. Read one, then say whether its events "
+        "make sense."
+    )
     stories, found = in_order()
     review_card(stories, found, store)
-    st.subheader("Read them")
+    st.subheader("Read each timeline")
     for title, story in stories.items():
         shell.row(
             f"story_{story.id}",
@@ -248,10 +252,10 @@ def review_card(
     """List every story with its approval, and let a reviewer decide on several at once."""
     now = datetime.now(UTC)
     with st.container(border=True, key="review_card"):
-        st.subheader("Review")
+        st.subheader("Approve or undo a timeline")
         approvals = read_approvals(store)
         if approvals is None:
-            st.info("Approvals are not available right now. You can still read the stories.")
+            st.info("Approvals are not available right now. You can still read the timelines.")
             return
         # Waiting before approved, and stories still under way before those that are over.
         order = sorted(
@@ -265,7 +269,7 @@ def review_card(
         st.dataframe(
             pd.DataFrame(
                 {
-                    "Story": order,
+                    "Event timeline": order,
                     "Phase now": [found[title][-1].name.capitalize() for title in order],
                     "Review": [decision(approvals, stories[title], now) for title in order],
                 }
@@ -274,7 +278,9 @@ def review_card(
             height="content",
         )
         with st.form("review", border=False):
-            st.multiselect("Stories", order, key="to_review", placeholder="Pick one or more")
+            st.multiselect(
+                "Event timelines", order, key="to_review", placeholder="Pick one or more"
+            )
             name, note = st.columns(2)
             shell.reviewer(name, "reviewer")
             note.text_input("Comment (optional)", key="review_note", max_chars=300)
@@ -293,8 +299,9 @@ def review_card(
             kind, message = st.session_state.pop("review_result")
             getattr(st, kind)(message)
         st.caption(
-            "Approve a story if its events and phases make sense. That does not mean it improves a "
-            "forecast. A change of phase asks for a new review. Anyone who can open this app can "
+            "Approve a timeline if its events and phases make sense. That does not mean it "
+            "improves a forecast. A change of phase asks for a new review. Anyone who can open "
+            "this app can "
             "approve, and names are not checked."
         )
 
@@ -305,7 +312,7 @@ def chosen(stories: dict[str, Story]) -> str:
     named = st.query_params.get(PARAMETER)
     if named in titles and named != st.session_state.get("story_named"):
         st.session_state["story_shown"] = titles[named]
-    title = st.selectbox("Story to read", list(stories), key="story_shown")
+    title = st.selectbox("Read about one event", list(stories), key="story_shown")
     st.query_params[PARAMETER] = st.session_state["story_named"] = stories[title].id
     return title
 
@@ -314,13 +321,17 @@ def show(state: str, snap: pd.DataFrame, ledger: pd.DataFrame) -> None:
     """Draw every story beside ``snap``, then one in full. ``ledger`` holds the FEMA events."""
     stories, found = in_order()
     st.markdown(
-        "Related events over time beside SNAP, and the phases they move through. AI wrote these "
-        "stories, mostly from official records. No forecast uses them, because a first test found "
-        "that they did not help."
+        "SNAP is the food assistance program once called food stamps. Each bar under the chart "
+        "is a major event, such as COVID-19, with its timeline of related events. AI wrote the "
+        "timelines, mostly from official records. No forecast uses them yet, because a first "
+        "test found that they did not help."
     )
 
     with st.container(border=True, key="story_card"):
-        st.subheader(f"SNAP households in {STATES.get(state, 'all states')}, and every story")
+        st.subheader(
+            f"SNAP households in {STATES.get(state, 'all states')}, "
+            "beside major events that may affect them"
+        )
         households = dashboard.total_series(snap, state, "month")
         first = min(story_phases[0].starts for story_phases in found.values())
         households = households[households.index >= pd.Timestamp(first) - pd.DateOffset(years=1)]
@@ -330,8 +341,9 @@ def show(state: str, snap: pd.DataFrame, ledger: pd.DataFrame) -> None:
             st.plotly_chart(stories_chart(households, found), config={"displayModeBar": False})
         shades = ", ".join(f"**{name}** ({MEANINGS[name].lower()})" for name in MEANINGS)
         st.caption(
-            f"The bars show the phases, stronger when more serious: {shades}. Phases are "
-            "national. The scale does not start at zero. Moving together does not prove that one "
+            f"Each bar shows how serious an event was, darker when more serious: {shades}. "
+            "These are national. The scale does not start at zero. Moving together does not "
+            "prove that one "
             "caused the other."
         )
 
@@ -341,7 +353,7 @@ def show(state: str, snap: pd.DataFrame, ledger: pd.DataFrame) -> None:
     st.markdown(story.summary)
 
     with st.container(border=True, key="phases_card"):
-        st.subheader("Phases")
+        st.subheader(f"{title}: how serious it was over time")
         st.dataframe(
             phase_table(found[title], story),
             hide_index=True,
@@ -356,7 +368,7 @@ def show(state: str, snap: pd.DataFrame, ledger: pd.DataFrame) -> None:
         )
 
     with st.container(border=True, key="channels_card"):
-        st.subheader("How it could affect SNAP")
+        st.subheader(f"{title}: how it could affect SNAP households")
         for channel in story.channels:
             first, last = channel.lag_months
             st.markdown(
@@ -366,11 +378,11 @@ def show(state: str, snap: pd.DataFrame, ledger: pd.DataFrame) -> None:
         st.caption("Expectations written down before testing. None has been tested.")
 
     with st.container(border=True, key="uncertain_card"):
-        st.subheader("What the AI was unsure about")
+        st.subheader(f"{title}: what the AI was unsure about")
         st.markdown("\n".join(f"- {point}" for point in story.uncertain))
 
     with st.container(border=True, key="story_events_card"):
-        st.subheader(f"Events ({len(story.events)})")
+        st.subheader(f"{title}: the {len(story.events)} events in its timeline")
         st.dataframe(
             event_table(story),
             hide_index=True,
@@ -385,5 +397,5 @@ def show(state: str, snap: pd.DataFrame, ledger: pd.DataFrame) -> None:
         if declarations:
             st.caption(
                 f"{declarations} FEMA declarations, one for each state or territory, also belong "
-                "to this story."
+                "to this timeline."
             )

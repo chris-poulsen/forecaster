@@ -260,8 +260,8 @@ def test_every_forecast_is_listed_with_what_waits_for_an_answer(folder):
     # Nobody has approved the suggested series here, so they are not listed.
     assert len(app.subheader) == len(set(TARGETS) - set(SUGGESTED))
     texts = [text.value for text in app.markdown]
-    assert any("**F-0001**" in text and "4 what-ifs waiting" in text for text in texts)
-    assert any("**F-0002**" in text and "2 what-ifs waiting" in text for text in texts)
+    assert any("**F-0001**" in text and "4 what-if scenarios to answer" in text for text in texts)
+    assert any("**F-0002**" in text and "2 what-if scenarios to answer" in text for text in texts)
 
 
 @pytest.mark.parametrize("query", ["unemployment rate", "f-0002"])
@@ -275,12 +275,12 @@ def test_a_forecast_is_found_by_name_or_id(folder, query):
 def test_the_address_opens_one_forecast_with_all_its_parts(folder):
     app = visit("one", series="unemployment_rate")
 
-    assert any(text.value.startswith("**F-0002 Base") for text in app.markdown)
+    assert any(text.value.startswith("**Main forecast, saved as F-0002") for text in app.markdown)
     show(app, "4. Try what-ifs")
     assert len(app.radio[0].options) == 2
     assert app.query_params["step"] == "what-ifs"
     show(app, "Track record")
-    assert "Average error" in [title.value for title in app.subheader]
+    assert any("how far off past forecasts" in title.value for title in app.subheader)
     show(app, "Versions")
     assert app.dataframe[0].value["ID"].tolist() == ["F-0002"]
 
@@ -293,7 +293,7 @@ def test_a_regional_price_has_a_page_for_a_state(folder, monkeypatch):
     app = visit("one", series="food_prices")
 
     assert "Northeast" in app.caption[0].value
-    assert any(text.value.startswith("**F-0003 Base") for text in app.markdown)
+    assert any(text.value.startswith("**Main forecast, saved as F-0003") for text in app.markdown)
     assert "no state by state track record" in show(app, "Track record").info[0].value
     app = visit()
     app.text_input[0].set_value("prices").run()
@@ -315,4 +315,6 @@ def test_a_forecast_not_saved_yet_still_has_a_card_and_a_page(folder):
     )
     app = visit("one", series="snap_households")
     assert "No forecast of the households" in app.info[0].value
-    assert "Average error" in [title.value for title in show(app, "Track record").subheader]
+    assert any(
+        "how far off past forecasts" in title.value for title in show(app, "Track record").subheader
+    )

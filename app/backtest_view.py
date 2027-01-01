@@ -47,9 +47,9 @@ GRID = "rgba(128,128,128,0.18)"
 # Column in stories.csv, and its name on screen.
 STORY_COLUMNS = {
     "unchanged": "No change",
-    "no change and stories": "No change, with stories",
+    "no change and stories": "No change, with events",
     "past growth": "Past growth",
-    "past growth and stories": "Past growth, with stories",
+    "past growth and stories": "Past growth, with events",
 }
 
 
@@ -89,9 +89,10 @@ def stories_card() -> None:
     errors = pd.read_csv(DATA / "stories.csv", index_col="span")
     since = errors.loc["2021 on"]
     with st.container(border=True, key="stories_card"):
-        st.subheader("Did stories help?")
+        st.subheader("Did adding major events make the SNAP forecast better?")
         st.markdown(
-            "**Not so far.** For forecasts made since 2021, adding the four stories raised the "
+            "**Not so far.** For forecasts made since 2021, adding the four event timelines "
+            "raised the "
             f"error of the past growth model from {since['past growth']:.1%} to "
             f"{since['past growth and stories']:.1%}. Assuming that nothing changes was off by "
             f"{since['unchanged']:.1%}."
@@ -101,8 +102,8 @@ def stories_card() -> None:
         table.index.name = "Forecasts made"
         st.dataframe(table.style.format("{:.1%}"))
         st.caption(
-            "Average error over all states. A story such as COVID-19 brought one sudden rise, and "
-            "the model wrongly expected it to repeat. The stories were chosen in December 2026, "
+            "Average error over all states. An event such as COVID-19 brought one sudden rise, and "
+            "the model wrongly expected it to repeat. The events were chosen in December 2026, "
             "knowing how they turned out."
         )
 
@@ -178,13 +179,15 @@ def folder(target: Target) -> Path:
 
 
 def show(state: str, target: Target) -> None:
-    st.caption("Testing forecasts on past data, up to six months ahead")
+    st.caption(
+        f"{target.name}: how well would we have forecast it in the past, up to six months ahead?"
+    )
     region = EVERY_STATE if state == ALL_STATES else state
     files = [folder(target) / "errors.csv", folder(target) / "paths.csv"]
     if not all(file.exists() for file in files):
         st.info(
             f"There is no state by state track record for {target.noun} yet. The method was "
-            "still tested on past figures. **Start from the base** says how it did."
+            "still tested on past figures. **Main forecast** says how it did."
         )
         return
     errors, paths = load(folder(target), max(file.stat().st_mtime for file in files))
@@ -204,7 +207,7 @@ def show(state: str, target: Target) -> None:
     st.markdown(f"**{verdict(overall, first_year)}**")
 
     with series_look.card(target, "errors"):
-        st.subheader("Average error")
+        st.subheader(f"{target.name}: how far off past forecasts were")
         st.caption("How far off the forecasts were, in percent. Lower is better.")
         table = periods.rename(columns=NAMES).rename(index={"All": "All years"})
         table.index.name = "Forecasts made"
@@ -227,7 +230,7 @@ def show(state: str, target: Target) -> None:
     )
 
     with series_look.card(target, "paths"):
-        st.subheader("Forecasts against what happened")
+        st.subheader(f"{target.name}: past forecasts and what really happened")
         figure = paths_chart(paths, model)
         if target.is_rate:
             figure.update_traces(hovertemplate="%{y:.1f}%")
@@ -241,7 +244,7 @@ def show(state: str, target: Target) -> None:
         )
 
     with series_look.card(target, "years"):
-        st.subheader("Error by year")
+        st.subheader(f"{target.name}: how far off forecasts were each year")
         shown = list(dict.fromkeys([model, *(m for m in SIMPLE if m in methods)]))
         st.plotly_chart(
             years_chart(pivot(errors, "year"), shown),

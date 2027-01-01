@@ -96,7 +96,7 @@ def hover(unit: str) -> str:
 def one(series: str, happened: pd.Series, ahead: pd.Series, color: str, span) -> go.Figure:
     unit = CATALOGUE[series].unit
     figure = go.Figure()
-    for values, name, width in ((happened, "What happened", 2), (ahead, "Base case", 4)):
+    for values, name, width in ((happened, "What happened", 2), (ahead, "Forecast", 4)):
         if not values.empty:
             figure.add_scatter(
                 x=values.index,
@@ -141,7 +141,7 @@ def together(changes: dict[str, pd.Series], ahead: dict[str, pd.Series], styles)
             figure.add_scatter(
                 x=ahead[series].index,
                 y=ahead[series],
-                name=f"{title}, base case",
+                name=f"{title}, forecast",
                 legendgroup=series,
                 mode="lines",
                 line={"color": color, "width": 4, "dash": dash},
@@ -204,16 +204,16 @@ def show(state: str, read: Reader, store, months: int | None) -> None:
     # The box is filled from the list each time, because Streamlit forgets boxes on other pages.
     st.session_state[BOX] = list(chosen())
     picked = st.multiselect(
-        "Series",
+        "Figures to compare",
         [series.id for series in library.search()],
         format_func=lambda series: CATALOGUE[series].title,
         max_selections=library.MOST_COMPARED,
         key=BOX,
         on_change=remember,
-        placeholder="Type to search, or use the Series library",
+        placeholder="Type to search, or use the Data library",
     )
     if not picked:
-        st.info("Choose at least one series, or one of the suggested sets.")
+        st.info("Choose at least one set of figures, or one of the suggestions.")
         return
     # The choice of view and the charts share a box, so that the tour can outline them together.
     charts = st.container(key="compare_charts")
@@ -260,8 +260,8 @@ def show(state: str, read: Reader, store, months: int | None) -> None:
             draw_separately(state, happened, ahead, styles)
     if ahead:
         st.caption(
-            "Thick lines are saved base cases. They come from simple methods, and are not yet "
-            "accurate enough to plan with. Open one from **Forecast** for the details."
+            "Thick lines are saved forecasts. They come from simple methods, and are not yet "
+            "accurate enough to plan with. Open one from **Forecast** to see why it moves."
         )
     st.caption(sources(list(happened), observations))
 

@@ -1,7 +1,7 @@
-"""What the base forecasts assume: its open questions, and the decision about each assumption.
+"""What the main forecasts assume: its open questions, and the decision about each assumption.
 
 The Open questions page in Research shows the evidence, with the least certain answer first. A
-forecast's **Weigh changes** step is where a person approves an assumption or declines it.
+forecast's **Known changes** step is where a person approves an assumption or declines it.
 """
 
 import logging
@@ -9,6 +9,7 @@ from dataclasses import dataclass
 from datetime import UTC, date, datetime
 
 import answers as decided
+import bend_notes
 import pandas as pd
 import shell
 import streamlit as st
@@ -32,6 +33,7 @@ from forecaster.assumptions.assumption import (
 )
 from forecaster.assumptions.decisions import APPROVE, DECLINE, WITHDRAW, Added, approval
 from forecaster.assumptions.effect import full_effect, level_before
+from forecaster.bends import Note
 from forecaster.forecasts import base
 from forecaster.targets import TARGETS
 
@@ -50,7 +52,7 @@ def today() -> date:
 
 
 def approved_now(store, series: str) -> list[Approved]:
-    """Return the assumptions that belong in a series' base forecast today."""
+    """Return the assumptions that belong in a series' main forecast today."""
     return assumptions.active(decided.listed(store), *decided.assumptions(store), series, today())
 
 
@@ -76,7 +78,7 @@ def size_text(assumption: Assumption, answers: dict[str, Answer], outcomes, data
     size = full_effect(answers, level_before(assumption, outcomes, data_to).sum())
     where = "in the states it covers" if assumption.states else "in every state"
     return (
-        f"At its full effect it makes the series about "
+        f"At its full effect it makes the figure about "
         f"**{size['mid']:.1%} {assumption.direction}** {where} "
         f"(from {size['low']:.1%} to {size['high']:.1%}). It builds evenly over "
         f"{answers['timing'].mid:g} months from {assumption.starts:%B %Y}."
@@ -168,13 +170,13 @@ def answer_form(store, assumption: Assumption, name: str) -> None:
 
 
 def remake(forecast_store, store, assumption: Assumption, outcomes, reviewer: str) -> str:
-    """Make the series' base forecast again, and say what happened."""
+    """Make the series' main forecast again, and say what happened."""
     target = TARGETS[assumption.series]
     approved = approved_now(store, assumption.series)
     try:
         saved = base.reapply(forecast_store, outcomes, reviewer, target, approved)
         if saved is None:
-            return "The base forecast did not change."
+            return "The main forecast did not change."
         scenarios.carry_over(
             forecast_store,
             saved,
@@ -182,7 +184,7 @@ def remake(forecast_store, store, assumption: Assumption, outcomes, reviewer: st
             outcomes,
             assumptions.overlapped(approved),
         )
-        return f"The new base forecast is {saved.id}."
+        return f"The new main forecast is {saved.id}."
     finally:
         read_forecasts.clear()
         read_cases.clear()
@@ -265,18 +267,20 @@ def decision_form(forecast_store, store, assumption, answers, outcomes, standing
         )
     result_of(assumption)
     st.caption(
-        "Approving means that you want this in the base forecast, not that you checked the "
+        "Approving means that you want this in the main forecast, not that you checked the "
         "figures. Names are not checked."
     )
 
 
 @dataclass(frozen=True)
 class Preview:
-    """The latest base forecast with only one assumption, and with none."""
+    """The latest main forecast with only one assumption, and with none."""
 
     changed: pd.Series
     before: pd.Series
     limits: pd.DataFrame
+    notes: tuple[Note, ...] = ()
+    """What was added to ``before``, to mark on the chart."""
 
 
 def preview(state: str, assumption, answers, outcomes, forecast_store, forecast) -> Preview | None:
@@ -288,7 +292,15 @@ def preview(state: str, assumption, answers, outcomes, forecast_store, forecast)
     values = assumptions.apply([(assumption, answers)], plain, outcomes, forecast.data_to)
     given = (target, state, outcomes, forecast.data_to)
     before = line(plain, *given)
-    return None if before.empty else Preview(line(values, *given), before, band(values, *given))
+    if before.empty:
+        return None
+    changed = line(values, *given)
+    return Preview(
+        changed,
+        before,
+        band(values, *given),
+        bend_notes.added(changed, before, assumption.starts, assumption.title),
+    )
 
 
 def weigh(
@@ -307,7 +319,7 @@ def weigh(
         return None
     found = {one.id: one for one in every if one.series == target.series}
     if not found:
-        st.subheader("Nothing to weigh yet")
+        st.subheader(f"No known change to {target.name} yet")
         st.markdown(
             f"Nobody has proposed an event that would change the {target.name} forecast, so it "
             "rests on past figures alone."
@@ -468,8 +480,9 @@ def evidence(one: Open, store, forecast_page, status: str) -> None:
 def show(store, page, forecast_page) -> None:
     """List the open questions beside the chosen one. ``page`` is this page, for its own links."""
     st.markdown(
-        "Where the forecasts rest on something uncertain, least certain first. Nothing here "
-        "changes a forecast until a person approves it."
+        "A forecast sometimes has to assume something, such as how many people a new rule will "
+        "affect. These are the open questions, least certain first. Nothing here changes a "
+        "forecast until a person approves it."
     )
     try:
         added, decisions = decided.assumptions(store)

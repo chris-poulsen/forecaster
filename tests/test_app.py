@@ -67,20 +67,20 @@ def figures(monkeypatch):
 
 
 PAGES = {
-    "home": "Home",
-    "overview": "Trends",
-    "compare": "Compare",
-    "stories": "Stories",
-    "events": "Events",
-    "event-checks": "Event checks",
-    "series-links": "Series links",
-    "library": "Series library",
-    "assumptions": "Open questions",
-    "story-reviews": "Story reviews",
-    "suggestions": "Data sources",
-    "forecasts": "All forecasts",
-    "own-numbers": "Your own numbers",
-    "how-it-works": "How it works",
+    "home": "Where things stand today",
+    "overview": "SNAP and unemployment: how they have changed",
+    "compare": "Compare public figures side by side",
+    "stories": "Major events that may affect SNAP",
+    "events": "Disasters, rule changes and other dated events",
+    "event-checks": "Which kinds of events really change the figures?",
+    "series-links": "Does one figure help forecast another?",
+    "library": "All the public figures we collect",
+    "assumptions": "Open questions behind the forecasts",
+    "story-reviews": "Check the event timelines that AI wrote",
+    "suggestions": "New public data that AI suggests adding",
+    "forecasts": "Forecasts of public figures",
+    "own-numbers": "Forecast your own numbers",
+    "how-it-works": "How the forecasts are made",
 }
 
 
@@ -100,12 +100,12 @@ def test_the_pages_of_an_area_are_one_click_apart(app, figures):
     assert links[1:9] == [
         "Trends",
         "Compare",
-        "Stories",
+        "Event timelines",
+        "All events",
+        "What affects what",
+        "Data library",
         "Events",
-        "Connections",
-        "Series library",
-        "Event checks",
-        "Series links",
+        "Other figures",
     ]
 
 
@@ -123,7 +123,7 @@ def test_the_state_is_kept_in_the_address(app, figures):
 def test_the_library_lists_every_series(app, figures):
     visit(app, "library")
 
-    assert app.title[0].value == "Series library"
+    assert app.title[0].value == PAGES["library"]
     table = app.dataframe[0].value
     assert len(table) == len(CATALOGUE) - len(SUGGESTED)
     assert table.loc["medicaid_enrollment", "Latest"] == pd.Timestamp("2026-12-01")
@@ -135,7 +135,7 @@ def test_an_approved_suggestion_joins_the_library(app, figures, monkeypatch, tmp
         suggestions.FileStore, "__init__", lambda self, _: setattr(self, "path", store.path)
     )
     visit(app, "suggestions")
-    assert app.title[0].value == "Data sources"
+    assert app.title[0].value == PAGES["suggestions"]
 
     app.button(key="yes_continued_claims").click().run()
     assert app.warning[0].value == "Type your name first."
@@ -176,7 +176,7 @@ def test_the_library_can_be_searched(app, figures):
 
     app.text_input[0].set_value("nothing like this").run()
     assert not app.exception
-    assert app.info[0].value.startswith("No series match")
+    assert app.info[0].value.startswith("Nothing matches")
 
 
 def test_chosen_series_are_compared_and_stay_chosen(app, figures):
@@ -219,7 +219,7 @@ def test_an_emptied_comparison_stays_empty(app, figures):
     visit(app, "compare")
 
     assert app.multiselect[0].value == []
-    assert app.info[0].value.startswith("Choose at least one series")
+    assert app.info[0].value.startswith("Choose at least one set")
 
 
 def test_suggested_sets_need_no_approval(monkeypatch):
@@ -234,7 +234,7 @@ def test_suggested_sets_need_no_approval(monkeypatch):
 def test_how_it_works_lists_what_the_forecast_uses(app):
     visit(app, "how-it-works")
 
-    assert app.title[0].value == "How it works"
+    assert app.title[0].value == PAGES["how-it-works"]
     used = app.dataframe[-1].value.set_index("Data")["Used in forecasts?"]
     assert used["Households receiving SNAP"] == "Forecast target"
     assert used["Initial unemployment claims"] == "Forecast target"
@@ -289,7 +289,7 @@ def stories(tmp_path, monkeypatch) -> AppTest:
 
 
 def reviews(app: AppTest) -> dict[str, str]:
-    return app.dataframe[0].value.set_index("Story")["Review"].to_dict()
+    return app.dataframe[0].value.set_index("Event timeline")["Review"].to_dict()
 
 
 def test_a_story_shows_its_phases_and_declarations(stories):
@@ -378,7 +378,7 @@ def test_track_record_compares_forecasts_with_and_without_stories():
 
     assert not app.exception
     table = next(d.value for d in app.dataframe if "All since 2021" in d.value.index)
-    assert {"Past growth", "Past growth, with stories"} <= set(table.columns)
+    assert {"Past growth", "Past growth, with events"} <= set(table.columns)
 
 
 def test_event_checks_show_a_scorecard_and_who_decided(app):

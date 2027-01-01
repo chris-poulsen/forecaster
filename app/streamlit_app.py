@@ -403,10 +403,10 @@ def overview(state: str) -> None:
     st.subheader(sentence(measure, series, state), anchor=False)
     stories, found = stories_view.in_order()
     title = st.pills(
-        "Show a story behind the line",
+        "Shade a major event behind the line",
         list(stories),
         key="story_on_chart",
-        help="Shades when it was under way, stronger when it was more serious.",
+        help="Shades when the event was under way, darker when it was more serious.",
     )
     wide, side = st.columns([3, 1], gap="medium") if title else (st.container(), None)
     with wide, st.container(border=True, key="claims_card"):
@@ -440,7 +440,7 @@ def overview(state: str) -> None:
             st.caption("Moving together does not prove that one caused the other.")
             st.page_link(
                 LINKS["stories"],
-                label="Read the story",
+                label="Read its timeline",
                 icon=":material/arrow_forward:",
                 query_params={stories_view.PARAMETER: stories[title].id},
             )
@@ -508,7 +508,7 @@ def events_page(state: str) -> None:
         query = query.strip().lower()
         member_of = sorted({name for names in events["story"] if names for name in names})
         story = right.selectbox(
-            "Story", member_of, index=None, placeholder="Any, or none", key="event_story"
+            "Part of a major event", member_of, index=None, placeholder="Any", key="event_story"
         )
         if picked:
             events = events[events["type"].isin(picked)]
@@ -521,7 +521,7 @@ def events_page(state: str) -> None:
         st.caption(
             f"{len(events):,} events"
             + (f", {ahead} of them still to come" if ahead else "")
-            + ". US means the whole country. A blank story means the event stands alone. "
+            + ". US means the whole country. A blank event timeline means the event stands alone. "
             "Rules show the date first published, which a court or a later rule can change."
         )
         st.dataframe(
@@ -550,7 +550,7 @@ def events_page(state: str) -> None:
                     help="Whether a later rule replaced this date before it came",
                 ),
                 "type": "Type",
-                "story": st.column_config.ListColumn("Story"),
+                "story": st.column_config.ListColumn("Event timeline"),
                 "known": st.column_config.DateColumn(
                     "Public from", format="D MMM YYYY", help="When people could first know of it"
                 ),
@@ -760,6 +760,7 @@ def months_shown() -> int | None:
 @dataclass(frozen=True)
 class Page:
     title: str
+    """The short name on its tab."""
     path: str
     show: Callable
     by_state: bool = True
@@ -769,6 +770,8 @@ class Page:
     """The tab it is under, when that differs from its title. Pages can share one."""
     in_tabs: bool = True
     """False for a page reached only from another one."""
+    heading: str = ""
+    """The title at the top of the page. It has to make sense to someone who starts here."""
 
 
 @dataclass(frozen=True)
@@ -780,40 +783,122 @@ class Area:
 
 # The menu. Add a page here only once it works, so that no entry leads to an empty page.
 MENU = (
-    Area("Home", ":material/home:", (Page("Home", "home", home_page),)),
+    Area(
+        "Home",
+        ":material/home:",
+        (Page("Home", "home", home_page, heading="Where things stand today"),),
+    ),
     Area(
         "Learn",
         ":material/monitoring:",
         (
-            Page("Trends", "overview", overview, ranged=True),
-            Page("Compare", "compare", compare_page, ranged=True),
-            Page("Stories", "stories", stories_page),
-            Page("Events", "events", events_page, ranged=True),
-            Page("Event checks", "event-checks", checks_page, by_state=False, tab="Connections"),
-            Page("Series links", "series-links", links_page, by_state=False, tab="Connections"),
-            Page("Series library", "library", library_page, by_state=False),
+            Page(
+                "Trends",
+                "overview",
+                overview,
+                ranged=True,
+                heading="SNAP and unemployment: how they have changed",
+            ),
+            Page(
+                "Compare",
+                "compare",
+                compare_page,
+                ranged=True,
+                heading="Compare public figures side by side",
+            ),
+            Page(
+                "Event timelines",
+                "stories",
+                stories_page,
+                heading="Major events that may affect SNAP",
+            ),
+            Page(
+                "All events",
+                "events",
+                events_page,
+                ranged=True,
+                heading="Disasters, rule changes and other dated events",
+            ),
+            Page(
+                "Events",
+                "event-checks",
+                checks_page,
+                by_state=False,
+                tab="What affects what",
+                heading="Which kinds of events really change the figures?",
+            ),
+            Page(
+                "Other figures",
+                "series-links",
+                links_page,
+                by_state=False,
+                tab="What affects what",
+                heading="Does one figure help forecast another?",
+            ),
+            Page(
+                "Data library",
+                "library",
+                library_page,
+                by_state=False,
+                heading="All the public figures we collect",
+            ),
         ),
     ),
     Area(
         "Research",
         ":material/travel_explore:",
         (
-            Page("Open questions", "assumptions", assumptions_page, by_state=False),
-            Page("Story reviews", "story-reviews", reviews_page, by_state=False),
-            Page("Data sources", "suggestions", suggestions_page, by_state=False),
+            Page(
+                "Open questions",
+                "assumptions",
+                assumptions_page,
+                by_state=False,
+                heading="Open questions behind the forecasts",
+            ),
+            Page(
+                "Timeline reviews",
+                "story-reviews",
+                reviews_page,
+                by_state=False,
+                heading="Check the event timelines that AI wrote",
+            ),
+            Page(
+                "New data sources",
+                "suggestions",
+                suggestions_page,
+                by_state=False,
+                heading="New public data that AI suggests adding",
+            ),
         ),
     ),
     Area(
         "Forecast",
         ":material/trending_up:",
         (
-            Page("All forecasts", "forecasts", forecasts_page),
-            Page("Your own numbers", "own-numbers", own_numbers_page, by_state=False),
+            Page(
+                "All forecasts",
+                "forecasts",
+                forecasts_page,
+                heading="Forecasts of public figures",
+            ),
+            Page(
+                "Your own numbers",
+                "own-numbers",
+                own_numbers_page,
+                by_state=False,
+                heading="Forecast your own numbers",
+            ),
             Page("One forecast", "forecast", forecast_page, in_tabs=False),
         ),
     ),
 )
-HELP = Page("How it works", "how-it-works", how_it_works_page, by_state=False)
+HELP = Page(
+    "How it works",
+    "how-it-works",
+    how_it_works_page,
+    by_state=False,
+    heading="How the forecasts are made",
+)
 
 # Every page by its address, for a page that opens another. Filled on each visit.
 LINKS = {}
@@ -844,7 +929,10 @@ def header(page: Page) -> None:
     st.set_page_config(page_title=f"{target.name if target else page.title} · Forecaster")
     with st.container(key="bar", horizontal=True, vertical_alignment="center"):
         with st.container(key=f"heading_{target.series if target else 'page'}", width="stretch"):
-            st.title(f"{target.icon} {target.name}" if target else page.title, anchor=False)
+            st.title(
+                f"{target.icon} {target.name} forecast" if target else page.heading or page.title,
+                anchor=False,
+            )
         if page.ranged:
             st.segmented_control(
                 "Date range",

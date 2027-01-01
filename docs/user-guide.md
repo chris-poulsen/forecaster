@@ -16,7 +16,7 @@ record of similar past events says what it would do.
 | Explore that data in the app | Works |
 | See how past SNAP and unemployment forecasts did, in the app | Works, not accurate enough to plan with |
 | Run a forecast and backtest on made-up data | Works, as a demonstration only |
-| See saved forecasts of SNAP, the unemployment rate, unemployment claims and personal income, and their IDs, in the app | Works, for base cases from simple methods, with a range |
+| See saved forecasts of SNAP, the unemployment rate, unemployment claims and personal income, and their IDs, in the app | Works, for main forecasts from simple methods, with a range |
 | Forecast your own numbers from a spreadsheet, in the app | Works, from past figures and your plans |
 | Forecast a real upcoming event | Not built yet |
 | Get live probabilities from a prediction market | Not built yet |
@@ -69,27 +69,27 @@ come. Choose any of them to go straight to where it is dealt with.
 
 | Page | What you can do there |
 | --- | --- |
-| Trends | Chart SNAP households, the unemployment rate or unemployment claims, change the dates and smooth the line. Choose a story to shade when it was under way, or turn on **Disasters** to mark when they began |
-| Compare | Starts with a suggested set of series, with three more sets to try, or choose your own. See up to six series for a state or all states together, each on its own scale or all as % change from the first date they share. Saved base cases appear for series that have one |
-| Stories | See every story's phases beside SNAP households, then read one: what caused each phase, how it could affect SNAP, and what the AI was unsure about. There are four, all drafted by AI. No forecast uses them, because a first test found that they did not help |
-| Events | Filter and search every event the project holds: disasters, federal nutrition rules, SNAP rule changes and the events behind each story. Dates still to come are at the top. **Status** says when a date was replaced, and by which |
-| Connections: Event checks | See whether a kind of event, such as a hurricane, really moves a series. Choose a cell for its scorecard of eight checks, with who decided each one. Rare events show what they need before approval |
-| Connections: Series links | See whether one series helps to forecast another, such as unemployment claims and SNAP, and whether the 2025 SNAP law shows up in other series |
-| Series library | Search every series the project loads by name, topic or source, see its last three years and how late it is published, and tick up to six to compare |
+| Trends | Chart SNAP households, the unemployment rate or unemployment claims, change the dates and smooth the line. Choose a major event to shade when it was under way, or turn on **Disasters** to mark when they began |
+| Compare | Starts with a suggested set of series, with three more sets to try, or choose your own. See up to six series for a state or all states together, each on its own scale or all as % change from the first date they share. Saved forecasts appear for figures that have one |
+| Event timelines | See how serious each major event was, beside SNAP households, then read one: what caused each phase, how it could affect SNAP, and what the AI was unsure about. There are four, all drafted by AI. No forecast uses them, because a first test found that they did not help |
+| All events | Filter and search every event the project holds: disasters, federal nutrition rules, SNAP rule changes and the events behind each timeline. Dates still to come are at the top. **Status** says when a date was replaced, and by which |
+| What affects what: Events | See whether a kind of event, such as a hurricane, really moves a series. Choose a cell for its scorecard of eight checks, with who decided each one. Rare events show what they need before approval |
+| What affects what: Other figures | See whether one series helps to forecast another, such as unemployment claims and SNAP, and whether the 2025 SNAP law shows up in other series |
+| Data library | Search every series the project loads by name, topic or source, see its last three years and how late it is published, and tick up to six to compare |
 
 **Research** is about making the weak spots stronger.
 
 | Page | What you can do there |
 | --- | --- |
 | Open questions | See what the forecasts rest on, least certain first. Each question has its answer, sources, where they differ, and words to copy when you want Claude to look again in the project. You can also add or correct an answer |
-| Story reviews | Approve one or several stories, or undo an approval |
-| Data sources | Read the public sources an AI suggests, with why each is safe to use and might help, then approve or decline each one. An approved source joins the library and loads with the next weekly load |
+| Timeline reviews | Approve one or several event timelines, or undo an approval |
+| New data sources | Read the public sources an AI suggests, with why each is safe to use and might help, then approve or decline each one. An approved source joins the library and loads with the next weekly load |
 
 **Forecast** is about what could happen next.
 
 | Page | What you can do there |
 | --- | --- |
-| All forecasts | See the base forecast of every weekly, monthly or quarterly series with its latest figure, find one by name, topic or ID, and open it |
+| All forecasts | See the main forecast of every weekly, monthly or quarterly series with its latest figure, find one by name, topic or ID, and open it |
 | Your own numbers | Upload totals you count, such as meals served, and get a forecast. Nothing is stored ([how](#using-your-own-data)) |
 
 **How it works**, at the top right, explains how a forecast is made, with diagrams. The app follows your
@@ -103,17 +103,21 @@ names both, so you can share a link to a step.
 | Step | What you can do there |
 | --- | --- |
 | 1. Choose | Go back to every forecast |
-| 2. Start from the base | See the likeliest path if nothing new happens, its range, and the method behind it. Pick an earlier version by its ID ([IDs explained](forecasts.md)) |
-| 3. Weigh changes | See what a known change, such as a new law, would do to the number, with the case for and against. Approve, decline or withdraw it. Approving makes a new version of the forecast |
+| 2. Main forecast | See the likeliest path if nothing new happens, its range, and the method behind it. Pick an earlier version by its ID ([IDs explained](forecasts.md)) |
+| 3. Known changes | See what a known change, such as a new law, would do to the number, with the case for and against. Approve, decline or withdraw it. Approving makes a new version of the forecast |
 | 4. Try what-ifs | See what a big event suggested by AI, such as a recession, could do. Change its start or strength. Nothing is saved until you plan for it or put it away with a reason |
 | 5. Use it | Compare up to two what-ifs you planned for, download the figures or copy a link |
+
+Numbers on a forecast line mark its larger rises and falls, and a key under the chart says why: the
+usual swing with the time of year, last year's pattern repeated, or something a person added. A flat
+forecast says that it is flat.
 
 Three more buttons sit beside the steps.
 
 | Button | What it shows |
 | --- | --- |
-| Your copy | Change the forecast for yourself: switch shared assumptions on or off, resize them, or add a change of your own. The shared forecast stays as it is. Nothing is stored, so save your copy to a file and open it here next time. You can also propose one of your changes for everyone. The page shows what will be shared, and it then waits under **Weigh changes** for someone to approve it |
-| Track record | For SNAP and the unemployment rate, how forecasts did on past months: errors by period and by year, and forecasts against what happened. For SNAP, the last table shows whether stories helped, over all states. It does not predict future months |
+| Your copy | Change the forecast for yourself: switch shared assumptions on or off, resize them, or add a change of your own. The shared forecast stays as it is. Nothing is stored, so save your copy to a file and open it here next time. You can also propose one of your changes for everyone. The page shows what will be shared, and it then waits under **Known changes** for someone to approve it |
+| Track record | For SNAP and the unemployment rate, how forecasts did on past months: errors by period and by year, and forecasts against what happened. For SNAP, the last table shows whether event timelines helped, over all states. It does not predict future months |
 | Versions | Every saved version with its description, date and who ran it. Search them, and choose one for details |
 
 To see several forecasts together, use **Compare**.
@@ -124,7 +128,7 @@ To see several forecasts together, use **Compare**.
   February 2019 is missing on purpose.
 - **Unemployment claims** are weekly and states revise them. The pandemic years are far outside
   the normal range.
-- **Events** come from disaster declarations, the SNAP rule list and the stories. A disaster's severity reflects how many counties were
+- **Events** come from disaster declarations, the SNAP rule list and the event timelines. A disaster's severity reflects how many counties were
   designated, not how much damage was done.
 - A marker shows that an event began then. It does not show that the event caused a change.
 
