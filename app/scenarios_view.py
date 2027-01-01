@@ -9,6 +9,7 @@ import answers as decided
 import pandas as pd
 import shell
 import streamlit as st
+import what_if_colors
 from forecasts_view import (
     band,
     line,
@@ -24,7 +25,6 @@ from forecaster.targets import ALL_STATES, TARGETS
 
 STRENGTHS = {0.5: "Half as large", 1.0: "Same as past events", 1.5: "1.5 times as large"}
 ESTIMATED = STRENGTHS | {1.0: "Same as the estimate"}
-MOVES = {"upside": "Raises the forecast", "downside": "Lowers the forecast"}
 SAID = {
     "plan": "Planning for it",
     "not expected": "Not expected",
@@ -194,10 +194,28 @@ class WhatIf:
     begins: date
     likely: str
     """How likely the event is, in a few words."""
+    color: str
+
+    @property
+    def label(self) -> str:
+        """Its name in the chart's legend. The chance is first, as a phone can cut off the end."""
+        return f"{self.likely[0].upper()}{self.likely[1:]}: {self.title}"
+
+    @property
+    def known(self) -> bool:
+        return "%" in self.likely
+
+
+def effect(target, values: pd.Series, plain: pd.Series) -> str:
+    """Say how far a what-if moves the forecast, where it is furthest from it or at the end."""
+    at = (values - plain).abs().idxmax() if target.is_rate else values.index[-1]
+    if abs(values[at] / plain[at] - 1) < 0.0005:
+        return "No effect here"
+    return f"{shell.moved(target, values[at], plain[at])} the main forecast in {target.period(at)}"
 
 
 def choices(
-    target, state: str, scenario: Scenario, forecast: Forecast, base, outcomes, likely: str
+    target, state: str, scenario: Scenario, forecast: Forecast, base, outcomes, usual: WhatIf
 ) -> WhatIf:
     """Ask when a scenario starts and how strong it is, and return what that gives."""
     begins = scenarios.first_month(scenario, forecast.data_to)
@@ -225,7 +243,16 @@ def choices(
     what_if, expected = line(values, *given), line(base, *given)
     # A rate can rise and fall back, so it is read where it is furthest from the base case.
     at = (what_if - expected).abs().idxmax() if target.is_rate else what_if.index[-1]
-    return WhatIf(what_if, expected, band(values, *given), at, scenario.title, begins, likely)
+    return WhatIf(
+        what_if,
+        expected,
+        band(values, *given),
+        at,
+        scenario.title,
+        begins,
+        usual.likely,
+        usual.color,
+    )
 
 
 def show(
@@ -235,11 +262,11 @@ def show(
     store,
     forecast: Forecast,
     covered: Collection[str] = (),
-) -> WhatIf | None:
+) -> tuple[WhatIf, list[WhatIf]] | None:
     """Draw the suggestions for one series, sized against its latest forecast.
 
-    Return the chosen one to chart. Those in ``covered`` are already in the base case as an
-    approved assumption.
+    Return the chosen one, and all of them in order, to chart. Those in ``covered`` are already
+    in the base case as an approved assumption.
     """
     st.subheader(f"{target.name}: what if something big happens?")
     if not any(scenario.series == target.series for scenario in scenarios.load_all()):
@@ -272,14 +299,17 @@ def show(
         (scenario for scenario in scenarios.load_all() if scenario.series == target.series),
         key=lambda scenario: (scenario.continues_from is None, -len(scenario.cases)),
     )
-    library, notes, known = {}, {}, scenarios.load_likelihoods()
+    given = (target, state, outcomes, forecast.data_to)
+    plain = line(base, *given)
+    colors = what_if_colors.of(target)
+    library, notes, drawn, known = {}, {}, {}, scenarios.load_likelihoods()
     for scenario in suggested:
         if scenario.id in covered:
             st.info(f"Already in the main forecast, as an assumption: {scenario.title}.")
             continue
         try:
             values = scenarios.apply(scenario, base, outcomes, forecast.data_to)
-            direction = forecasts.direction(values, base)
+            usual = line(values, *given)
         except (KeyError, ValueError):
             logging.exception("Could not size %s", scenario.id)
             st.info(f"The figures are too short to size: {scenario.title}.")
@@ -293,9 +323,22 @@ def show(
             else "Chance not yet researched"
         )
         answered = f" · {said}{saved}" if said else ""
-        notes[scenario.id] = f"{likely} · {MOVES[direction]}{answered}"
+        notes[scenario.id] = f"{likely} · {effect(target, usual, plain)}{answered}"
+        drawn[scenario.id] = WhatIf(
+            usual,
+            plain,
+            band(values, *given),
+            usual.index[-1],
+            scenario.title,
+            scenarios.first_month(scenario, forecast.data_to),
+            known[scenario.id].short if scenario.id in known else "chance not yet researched",
+            colors.get(scenario.id, target.color),
+        )
     if not library:
         return None
+    what_if_colors.style_choices(
+        f"scenario_of_{target.series}", [drawn[name].color for name in library]
+    )
     chosen = st.radio(
         "Scenario",
         list(library),
@@ -315,8 +358,9 @@ def show(
         forecast,
         base,
         outcomes,
-        found.short if found else "chance not yet researched",
+        drawn[chosen],
     )
+    drawn[chosen] = shown
     if scenario.estimate and state in scenario.estimate.untouched:
         st.info("This event would not affect this state, so its forecast stays the same.")
     elif state != ALL_STATES:
@@ -332,4 +376,4 @@ def show(
     if result:
         kind, text = result
         getattr(st, kind)(text)
-    return shown
+    return shown, list(drawn.values())

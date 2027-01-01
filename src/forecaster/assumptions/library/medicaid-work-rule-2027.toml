@@ -1,12 +1,14 @@
 title = "Medicaid work rule starts in 2027"
 series = "medicaid_enrollment"
 direction = "lower"
-summary = "From January 2027 most states must check that adults covered by the Medicaid expansion work, study or volunteer for 80 hours a month, or are exempt. Some will lose coverage."
-reason = "The rule is already law and has a start date. People can lose coverage by not meeting it or by not proving that they do. Enrollment figures arrive about four months late, so the first losses are not in them yet."
-against = "Many states have delayed cutting people off until after June 2027, some have asked for longer, and a court has limited enforcement in others. If delays spread, the fall comes later or is smaller. Some people who lose coverage also return within months."
+summary = "From January 2027, most states must check that adults covered by the Medicaid expansion work, study or volunteer for 80 hours a month, unless they are exempt. Some of these adults will lose coverage."
+reason = "The rule is already law and has a start date. People can lose coverage because they do not meet the rule, or because they do not prove that they do. Enrollment figures arrive about four months late, so they do not show the first losses yet."
+against = "Many states will not remove people until after June 2027, and some have asked for more time. A court has limited enforcement in others. More delays would make the fall later or smaller. Some people who lose coverage also return within months."
 known_on = 2025-07-04
 starts = 2027-01-01
 drafted = 2026-12-30
+# Only the words changed, so an earlier decision still stands.
+reworded = ["9da975beb20f", "cb5ff521e44e"]
 states = ["AK", "AR", "AZ", "CA", "CO", "CT", "DC", "DE", "GA", "HI", "IA", "ID", "IL", "IN", "KY", "LA", "MA", "MD", "ME", "MI", "MN", "MO", "MT", "NC", "ND", "NE", "NH", "NJ", "NM", "NV", "NY", "OH", "OK", "OR", "PA", "RI", "SD", "UT", "VA", "VT", "WA", "WI", "WV"]
 leaves_out = [
     "The same percentage is used in every state it covers. States with fewer expansion adults, such as Georgia and Wisconsin, would see less.",

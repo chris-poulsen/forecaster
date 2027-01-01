@@ -66,13 +66,16 @@ def tile(target: Target, state: str, outcomes, versions: list[Forecast], page) -
                 st.caption(f"{covers}.")
         if versions:
             forecast = versions[-1]
-            lines = [f"**{forecast.id}** · {METHOD_TITLES.get(forecast.method, forecast.method)}"]
+            lines = [
+                f"Latest forecast: **{forecast.id}**. "
+                f"Method: {METHOD_TITLES.get(forecast.method, forecast.method).lower()}."
+            ]
             count = what_ifs(target)
             if count:
-                lines.append(f"{count} what-if scenario{'s' * (count > 1)}")
+                lines.append(f"It has {count} what-if scenario{'s' * (count > 1)}.")
             st.markdown("  \n".join(lines))
         else:
-            st.markdown("Not saved yet")
+            st.markdown("No forecast saved yet.")
         st.page_link(
             page,
             label=f"Open {target.name}",
@@ -93,7 +96,7 @@ def show_list(
     ``hidden`` holds the suggested series that nobody has approved.
     """
     st.markdown(
-        "Choose a figure to see where it may be heading. Figures are for "
+        "Choose a figure to see its forecast. These figures are for "
         f"{place(state).replace('All', 'all')}."
     )
     try:

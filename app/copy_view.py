@@ -77,7 +77,7 @@ def shared_choices(copy: Copy, known: dict, turn: int) -> tuple[Choice, ...]:
         if included:
             left, right = st.columns(2)
             percent = left.number_input(
-                f"Full effect, % {assumption.direction}",
+                f"Full effect (% {assumption.direction})",
                 0.0,
                 100.0,
                 float(round(choice.percent, 1)),
@@ -85,7 +85,7 @@ def shared_choices(copy: Copy, known: dict, turn: int) -> tuple[Choice, ...]:
                 key=f"copy_percent_{key}",
             )
             months = right.number_input(
-                "Months to get there",
+                "Months to reach full effect",
                 1.0,
                 120.0,
                 float(choice.months),
@@ -130,7 +130,7 @@ def own_changes(target: Target, copy: Copy, periods: pd.Series, turn: int) -> No
             "Direction", [HIGHER, LOWER], format_func=str.capitalize, key=f"own_direction_{turn}"
         )
         right.number_input(
-            "Full effect, %",
+            "Full effect (%)",
             0.0,
             100.0,
             5.0,
@@ -146,7 +146,13 @@ def own_changes(target: Target, copy: Copy, periods: pd.Series, turn: int) -> No
             key=f"own_starts_{turn}",
         )
         right.number_input(
-            "Months to get there", 1.0, 120.0, 6.0, 1.0, format="%g", key=f"own_months_{turn}"
+            "Months to reach full effect",
+            1.0,
+            120.0,
+            6.0,
+            1.0,
+            format="%g",
+            key=f"own_months_{turn}",
         )
         st.button("Add it", key=f"own_add_{turn}", on_click=add, args=(target, copy, turn))
 
@@ -265,8 +271,8 @@ def show(
     """Draw the choices. Return the copy and the shared forecast, to chart side by side."""
     st.subheader(f"Your own copy of the {target.name} forecast")
     st.caption(
-        "Change anything here to see what it does. Only you see it, the shared forecast stays as "
-        "it is, and nothing is stored in the app unless you propose a change."
+        "Change the forecast here to test your own view. Only you can see your copy, and the "
+        "shared forecast does not change. The app stores nothing unless you propose a change."
     )
     try:
         added, _ = decided.assumptions(decision_store)
@@ -298,9 +304,9 @@ def show(
 
     for note in st.session_state.pop("copy_notes", []):
         st.info(note)
-    st.markdown("**Shared assumptions**")
+    st.markdown("**Changes proposed for everyone**")
     if not known:
-        st.caption("Nobody has proposed one for this forecast yet.")
+        st.caption("Nobody has proposed a change to this forecast yet.")
     copy = replace(copy, choices=shared_choices(copy, known, turn))
     st.markdown("**Your own changes**")
     own_changes(target, copy, plain["month"], turn)

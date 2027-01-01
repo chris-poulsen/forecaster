@@ -130,7 +130,7 @@ def update(
         elif previous.method == result.method.id and same_values(plain, plain_before, ["mid"]):
             added = plain_before["low"].isna().all() and plain["low"].notna().any()
             if added and data_to == previous.data_to:
-                reason = "Adds a range, from how far off past forecasts were."
+                reason = "Adds a range, based on the errors of past forecasts."
     return book.save(
         store,
         series=target.series,

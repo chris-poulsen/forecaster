@@ -1,5 +1,6 @@
 """More than one forecast series. All figures here are synthetic."""
 
+import json
 from datetime import UTC, date, datetime
 from pathlib import Path
 
@@ -275,12 +276,18 @@ def test_a_forecast_is_found_by_name_or_id(folder, query):
 def test_the_address_opens_one_forecast_with_all_its_parts(folder):
     app = visit("one", series="unemployment_rate")
 
-    assert any(text.value.startswith("**Main forecast, saved as F-0002") for text in app.markdown)
+    assert any("Saved as F-0002" in text.value for text in app.caption)
     show(app, "4. Try what-ifs")
     assert len(app.radio[0].options) == 2
     assert app.query_params["step"] == "what-ifs"
+    # Every what-if is on the chart at once, in a color of its own, with its chance beside it.
+    figure = json.loads(app.get("plotly_chart")[0].proto.spec)
+    drawn = [one["line"] for one in figure["data"] if "chance: " in one.get("name", "")]
+    assert len({line["color"] for line in drawn}) == len(drawn) == 2
+    assert sorted(line["width"] for line in drawn) == [2, 4]
+    assert sum("% chance" in note["text"] for note in figure["layout"]["annotations"]) == 2
     show(app, "Track record")
-    assert any("how far off past forecasts" in title.value for title in app.subheader)
+    assert any("average error of past forecasts" in title.value for title in app.subheader)
     show(app, "Versions")
     assert app.dataframe[0].value["ID"].tolist() == ["F-0002"]
 
@@ -293,8 +300,8 @@ def test_a_regional_price_has_a_page_for_a_state(folder, monkeypatch):
     app = visit("one", series="food_prices")
 
     assert "Northeast" in app.caption[0].value
-    assert any(text.value.startswith("**Main forecast, saved as F-0003") for text in app.markdown)
-    assert "no state by state track record" in show(app, "Track record").info[0].value
+    assert any("Saved as F-0003" in text.value for text in app.caption)
+    assert "state by state yet" in show(app, "Track record").info[0].value
     app = visit()
     app.text_input[0].set_value("prices").run()
     assert len(app.subheader) == 3
@@ -310,11 +317,12 @@ def test_a_forecast_not_saved_yet_still_has_a_card_and_a_page(folder):
     for file in folder.glob("forecast_*.csv"):
         file.unlink()
 
-    assert [text.value for text in visit().markdown].count("Not saved yet") == len(
+    assert [text.value for text in visit().markdown].count("No forecast saved yet.") == len(
         set(TARGETS) - set(SUGGESTED)
     )
     app = visit("one", series="snap_households")
     assert "No forecast of the households" in app.info[0].value
     assert any(
-        "how far off past forecasts" in title.value for title in show(app, "Track record").subheader
+        "average error of past forecasts" in title.value
+        for title in show(app, "Track record").subheader
     )

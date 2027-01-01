@@ -149,10 +149,10 @@ def status(
             return "Approved, but needs a size"
         review = approved.answers.get("wrong_if")
         if review and review.day <= today:
-            return "In the base, review due"
+            return "In the main forecast, review due"
         if answers_code(answers) != approved.decision.answers:
-            return "In the base, with new answers to approve"
-        return "In the base"
+            return "In the main forecast, with new answers to approve"
+        return "In the main forecast"
     if last and last.version != assumption.version:
         return "Changed since the last decision"
     if last and last.decision == DECLINE:

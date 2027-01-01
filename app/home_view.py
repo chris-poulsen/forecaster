@@ -16,7 +16,7 @@ from forecaster.targets import FEATURED, TARGETS, Target, actual
 
 SPARK_YEARS = 3
 MOST_EVENTS = 6
-WAITING = ("Waiting", "Changed", "Needs", "Approved, but", "In the base, ")
+WAITING = ("Waiting", "Changed", "Needs", "Approved, but", "In the main forecast, ")
 """How the status of an assumption starts when it needs a person."""
 
 
@@ -27,7 +27,7 @@ def tile(target: Target, state: str, outcomes: pd.DataFrame | None, page) -> Non
             page, label=target.name, icon=target.icon, query_params={"series": target.series}
         )
         if series.empty:
-            st.caption("No figures here yet.")
+            st.caption("No figures for this state yet.")
             return
         when = target.period(series.index[-1])
         st.metric(
@@ -59,7 +59,8 @@ def waiting(found: dict, links: dict, today: date, hidden: frozenset[str]) -> li
                     "name": f"weigh_{one.id}",
                     "page": links["assumptions" if size else "forecast"],
                     "title": one.title,
-                    "detail": f"Would change: {TARGETS[one.series].name}",
+                    "detail": "Decide whether this should be in the "
+                    f"{TARGETS[one.series].name} forecast.",
                     "icon": ":material/balance:",
                     "label": (status, None),
                     "params": {"assumption": one.id}
@@ -75,7 +76,7 @@ def waiting(found: dict, links: dict, today: date, hidden: frozenset[str]) -> li
                     "name": "stories",
                     "page": links["story-reviews"],
                     "title": f"{counted(count, 'event timeline', 'event timelines')} to review",
-                    "detail": "Say whether each list of related events makes sense.",
+                    "detail": "Check that the events in each timeline belong together.",
                     "icon": ":material/auto_stories:",
                     "label": ("Waiting", None),
                 }
@@ -91,7 +92,7 @@ def waiting(found: dict, links: dict, today: date, hidden: frozenset[str]) -> li
                     "name": "sources",
                     "page": links["suggestions"],
                     "title": f"{counted(count, 'data source', 'data sources')} to approve",
-                    "detail": "Nothing is downloaded until a person approves it.",
+                    "detail": "We download a source only after a person approves it.",
                     "icon": ":material/database:",
                     "label": ("Waiting", None),
                 }
@@ -133,9 +134,9 @@ def show(
         st.subheader("Decisions waiting for a person", anchor=False)
         complete = decided.complete(found, stores)
         if not complete:
-            st.caption("Some decisions could not be read, so this list may be short.")
+            st.caption("Some decisions could not be loaded, so this list may be incomplete.")
         if not rows and complete:
-            st.markdown("Nothing needs a decision right now.")
+            st.markdown("No decisions are waiting.")
         for one in rows:
             shell.row(**one)
     with right:
@@ -143,7 +144,7 @@ def show(
         ahead = coming(events, state, pd.Timestamp.now())
         with st.container(border=True, key="coming_card"):
             if ahead.empty:
-                st.markdown("No dated event is known yet.")
+                st.markdown("We do not know of any upcoming events for this state.")
             for event in ahead.itertuples():
                 st.markdown(f"**{event.began:%-d %b %Y}**  \n{event.title}")
             st.page_link(links["events"], label="See every event", icon=":material/arrow_forward:")

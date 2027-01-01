@@ -59,6 +59,7 @@ def added(
     starts,
     title: str,
     kind: str = bends.ASSUMPTION,
+    color: str | None = None,
 ) -> tuple[Note, ...]:
     """Note where something a person added begins, and how far it has moved the line by the end.
 
@@ -80,7 +81,7 @@ def added(
             detail += (
                 f" It leaves the forecast {abs(share):.1%} {way} by {changed.index[-1]:%b %Y}."
             )
-    return (Note(at, None, kind, title, detail),)
+    return (Note(at, None, kind, title, detail, color),)
 
 
 def mark(figure: go.Figure, notes: Sequence[Note], line: pd.Series, scale: float = 1) -> None:
@@ -101,7 +102,7 @@ def mark(figure: go.Figure, notes: Sequence[Note], line: pd.Series, scale: float
             "opacity": 1,
             "size": [20 + 6 * (len(group) - 1) for group in at.values()],
             "symbol": [LOOKS[group[0][1].kind][0] for group in at.values()],
-            "color": [LOOKS[group[0][1].kind][1] for group in at.values()],
+            "color": [group[0][1].color or LOOKS[group[0][1].kind][1] for group in at.values()],
             "line": {"color": "white", "width": 1.5},
         },
         text=[",".join(str(number) for number, _ in group) for group in at.values()],
@@ -123,10 +124,7 @@ def key(notes: Sequence[Note], line: pd.Series) -> None:
     if not notes:
         level = line.abs().mean() if len(line) else 0
         if len(line) and line.max() - line.min() < bends.LEAST_MOVE * level:
-            st.caption(
-                "This forecast is nearly flat. Nothing in it, such as the time of year, moves it "
-                "enough to mark."
-            )
+            st.caption("This forecast is nearly flat, so there are no rises or falls to explain.")
         return
     st.markdown("**Why the line moves**")
     st.markdown(

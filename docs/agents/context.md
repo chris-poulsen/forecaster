@@ -17,7 +17,7 @@ Condensed map for agents. Code wins over this page; fix the page if they disagre
 - Event checks: 66 pairs of 6 kinds of event and 11 series, scored by the weekly load into `event_scorecards` and shown on **Event checks**. 36 tested locally, one passed (shutdowns and claims around Washington, DC). No forecast uses them.
 - Links between series: 14 with reasons, scored by the weekly load into `series_links` and shown on **Series links**. All 14 were in the first load on 30 December 2026, and none helped. No forecast uses them.
 - Scenarios (decision 0008): six AI-drafted what-ifs (four SNAP, two unemployment). Past figures or a quoted published estimate (decision 0019) set the size, never AI. Answers live in the `scenario_answers` table. Not related to the synthetic `impact/scenario.py`.
-- Likelihoods (decision 0021): one researched chance per what-if event, shown on every line that is not the base case. Never changes a forecast. Every scenario needs one (tested). Answers are optional.
+- Likelihoods (decision 0021): one researched chance per what-if event, shown on every line that is not the base case. Never changes a forecast. Every scenario needs one (tested). Answers are optional. A forecast has at most five what-ifs, each drawn apart in its own color (`app/what_if_colors.py`).
 - Guided tour (`docs/guided-tour.md`): stops are in `app/tour.py`, written to `docs/tour.md` by `python app/export_tour.py`. `tests/test_tour.py` fails if a stop's `key` is gone or a new page is neither a stop nor in `SKIPPED`. A stop never asks a visitor to save or approve.
 - Progress and next steps: `docs/projects/README.md`.
 
@@ -91,6 +91,7 @@ Outside the package, in `app/`:
 | `workspace_view.py` | All forecasts |
 | `forecasts_view.py` | Reads and charts saved forecasts, for every page that shows one |
 | `assumptions_view.py` | `show` is Open questions in Research, `weigh` is the forecast step with the approval |
+| `what_if_colors.py` | One fixed color per what-if, checked for color blindness. Five at most |
 | `scenarios_view.py`, `backtest_view.py`, `versions_view.py` | The what-ifs step, the track record and the versions |
 | `stories_view.py` | `show` is Stories in Learn, `reviews` is Story reviews in Research |
 | `compare_view.py`, `library_view.py`, `checks_view.py`, `links_view.py` | The other Learn pages |

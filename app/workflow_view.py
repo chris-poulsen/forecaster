@@ -16,10 +16,12 @@ import scenarios_view
 import shell
 import streamlit as st
 import versions_view
-from forecasts_view import MOST_SCENARIOS, WITHOUT, Opened, against_base
-from workspace_view import METHOD_TITLES, opened
+import what_if_colors
+from forecasts_view import WITHOUT, Opened, against_base
+from workspace_view import opened
 
 from forecaster import assumptions, bends
+from forecaster.method import METHODS
 from forecaster.series import CATALOGUE, library
 from forecaster.targets import Target, actual, place
 
@@ -38,9 +40,10 @@ BEHIND = {
     RECORD: ("Track record", ":material/fact_check:", "How far off past forecasts were"),
     VERSIONS: ("Versions", ":material/history:", "Every saved version, who ran it and why"),
 }
+METHODS_BY_ID = {method.id: method for method in METHODS}
 SIMPLE = (
-    "The main forecast comes from a simple method, picked by testing it on past figures. It is a "
-    "starting point, not yet accurate enough to plan with."
+    "Do not use this forecast for planning yet. It comes from a simple method that is not accurate "
+    "enough."
 )
 
 
@@ -93,10 +96,10 @@ def number(
     happened: pd.Series,
     values: pd.Series,
     limits: pd.DataFrame,
-    over: str = "Expected",
+    over: str = "",
     at: pd.Timestamp | None = None,
     against: tuple[str, float] | None = None,
-    range_is: str = "meant to hold 8 in 10 outcomes",
+    range_is: str = "designed to cover 8 in 10 outcomes",
 ) -> None:
     """Draw the figure this step gives, with what it is compared with and its range."""
     at = values.index[-1] if at is None else at
@@ -110,6 +113,7 @@ def number(
     if at in limits.index:
         low, high = (shell.in_words(target, limits.loc[at, side]) for side in ("low", "high"))
         under = f"Range: {low} to {high}, {range_is}"
+    over = over or f"Main forecast: {target.name}"
     shell.headline(
         f"{over} in {target.period(at)}", shell.in_words(target, values[at]), versus, under
     )
@@ -148,7 +152,7 @@ def approved_notes(shown: Opened, target: Target, assumption_store) -> tuple:
     return bend_notes.added(shown.base, plain, first, "Approved assumptions")
 
 
-def compared_notes(shown: Opened, labels: list[str]) -> tuple:
+def compared_notes(shown: Opened, labels: list[str], colors: dict[str, str]) -> tuple:
     """Note where each what-if chosen for comparison leaves the base case."""
     notes = []
     for case in shown.what_ifs:
@@ -163,6 +167,7 @@ def compared_notes(shown: Opened, labels: list[str]) -> tuple:
                         f"{case.title} ({case.label}"
                         f"{scenarios_view.chance(shown.forecast.series, case.title)})",
                         f"Its effect on the forecast begins in {apart.idxmax():%b %Y}.",
+                        colors[case.label],
                     )
                 )
     return tuple(notes)
@@ -182,25 +187,20 @@ def pick_version(saved: list, target: Target):
 
 def base_step(shown: Opened, target: Target) -> None:
     forecast = shown.forecast
-    st.subheader(f"{target.name}: where it is headed if nothing new happens")
-    st.markdown(
-        f"**Main forecast, saved as {forecast.id}: {shown.cases[0].title}**  \n"
-        f"{shown.cases[0].description}"
-    )
-    st.markdown(f"**Method:** {METHOD_TITLES.get(forecast.method, forecast.method)}")
-    st.markdown(
-        f"**Figures up to:** {target.period(forecast.data_to)}. Later ones were not known when it "
-        "was made."
-    )
+    st.subheader(f"{target.name}: the forecast if nothing new happens")
+    method = METHODS_BY_ID.get(forecast.method)
+    st.markdown(method.explained if method else shown.cases[0].description)
+    st.markdown(target.assumes)
+    st.markdown(f"It uses figures up to {target.period(forecast.data_to)}.")
     if WITHOUT in shown.lines:
         change = against_base(shown.lines[WITHOUT], shown.base, target)
         st.info(
-            "It includes the assumptions people approved. The dashed line leaves them out: "
-            f"{change} on average."
+            "This forecast includes the changes that people approved. The dashed line shows the "
+            f"forecast without them. On average, that line is {change}."
         )
-    with st.expander("How to read the chart"):
-        st.markdown(target.assumes)
-        st.markdown(target.source_note)
+    with st.expander("How accurate is it?"):
+        st.markdown(shown.cases[0].description)
+    st.caption(f"Saved as {forecast.id}. {target.source_note}")
     onward(BASE)
 
 
@@ -214,15 +214,16 @@ def use_step(shown: Opened, target: Target, state: str) -> list[str]:
     chosen = []
     if names:
         chosen = st.multiselect(
-            "Compare with a what-if you planned for",
+            "Compare with what-ifs you planned for",
             list(names),
             format_func=names.get,
-            max_selections=MOST_SCENARIOS,
+            max_selections=what_if_colors.MOST,
             key=f"scenarios_{shown.forecast.number}",
         )
     else:
         st.caption(
-            "No what-if is saved with it. To keep one, choose **Plan for it** in the step before."
+            "This forecast has no saved what-ifs. To save one, go to **Try what-ifs** and choose "
+            "**Plan for it**."
         )
     st.download_button(
         "Download these figures",
@@ -237,12 +238,12 @@ def use_step(shown: Opened, target: Target, state: str) -> list[str]:
     if link:
         st.markdown("**Link to this page**")
         st.code(link, language=None, wrap_lines=True)
-        st.caption("It opens the latest version for the same state.")
-    st.markdown("**What is in it**")
+        st.caption("This link opens the latest version of the forecast for the same state.")
+    st.markdown("**What the download includes**")
     forecasts_view.list_cases(shown, target)
     st.caption(
-        "Upside means higher than the main forecast, and downside means lower. Neither word says "
-        "whether that is good."
+        "An upside is higher than the main forecast and a downside is lower. The words do not mean "
+        "good or bad."
     )
     st.caption(f"{shown.forecast.id}: {shown.forecast.description} Run by {shown.forecast.run_by}.")
     return chosen
@@ -357,21 +358,21 @@ def draw_step(
                 happened,
                 picture.changed,
                 picture.limits,
-                "With this change, expected",
-                against=("without it", picture.before.iloc[-1]),
+                f"With this change: {target.name}",
+                against=("without this change", picture.before.iloc[-1]),
             )
             draw(
                 target,
                 happened,
                 picture.changed,
-                {"Without it": picture.before},
+                {"Without this change": picture.before},
                 {"With it": picture.limits},
                 name="With this change",
                 notes=swings + picture.notes,
             )
             note = (
-                "A preview, before anything is saved. It leaves out any other change that was "
-                "approved."
+                "This is a preview, and nothing is saved yet. It shows this change alone, without "
+                "any other approved changes."
             )
         elif now == COPY and picture:
             number(
@@ -379,11 +380,11 @@ def draw_step(
                 happened,
                 picture.changed,
                 picture.limits,
-                "On your copy, expected",
+                f"Your copy: {target.name}",
                 against=("the shared forecast", picture.before.iloc[-1]),
-                range_is="as in the shared forecast"
+                range_is="the same as the shared forecast"
                 if picture.changed.equals(picture.before)
-                else "moved by your changes",
+                else "adjusted for your changes",
             )
             draw(
                 target,
@@ -396,7 +397,8 @@ def draw_step(
             )
             note = "The solid line is your copy. The dashed line is the shared forecast."
         elif now == WHAT_IF and picture:
-            named = f"What-if ({picture.likely})"
+            picture, every = picture
+            named = picture.label
             number(
                 target,
                 happened,
@@ -411,9 +413,11 @@ def draw_step(
                 target,
                 happened,
                 picture.expected,
-                {named: picture.values},
+                {one.label: one.values for one in every},
                 {named: picture.limits},
-                marked=named,
+                colors={one.label: one.color for one in every},
+                ends={one.label: one.likely for one in every if one.known},
+                picked=named,
                 notes=swings
                 + approved_notes(shown, target, assumption_store)
                 + bend_notes.added(
@@ -422,11 +426,14 @@ def draw_step(
                     picture.begins,
                     f"{picture.title} (what-if, {picture.likely})",
                     bends.WHAT_IF,
+                    picture.color,
                 ),
             )
             note = (
-                "The dashed line shows the forecast if this event happens. The shaded area "
-                "shows the range if the effect is smaller or larger."
+                "Each dashed line shows the forecast if that one event happens. Their effects are "
+                "not added together. The thicker dashed line is the what-if you chose, and its "
+                "shaded area shows a smaller or larger effect. The vertical axis does not start at "
+                "zero."
             )
         else:
             labels = compared if now == USE else []
@@ -434,15 +441,26 @@ def draw_step(
                 case.label: scenarios_view.chance(target.series, case.title)
                 for case in shown.what_ifs
             }
-            lines = {f"What-if {label}{chances[label]}": shown.lines[label] for label in labels}
+            titles = {label: f"What-if {label}{chances[label]}" for label in labels}
+            lines = {titles[label]: shown.lines[label] for label in labels}
+            colors = what_if_colors.for_cases(target, shown.what_ifs)
             if WITHOUT in shown.lines:
                 lines = {WITHOUT: shown.lines[WITHOUT]} | lines
-            bands = {label: shown.limits[label] for label in ["Base", *labels]}
+            bands = {"Base": shown.limits["Base"]}
             number(target, happened, shown.base, shown.limits["Base"])
             notes = swings + approved_notes(shown, target, assumption_store)
-            notes += compared_notes(shown, labels)
-            draw(target, happened, shown.base, lines, bands, notes=notes)
+            notes += compared_notes(shown, labels, colors)
+            draw(
+                target,
+                happened,
+                shown.base,
+                lines,
+                bands,
+                notes=notes,
+                colors={titles[label]: colors[label] for label in labels},
+                ends={titles[label]: label for label in labels},
+            )
             note = "The solid colored line is the main forecast. It assumes nothing new happens."
-            note += forecasts_view.shading(bands, labels, state, target)
+            note += forecasts_view.shading(bands, labels)
         st.caption(note)
         st.warning(SIMPLE, icon=":material/info:")

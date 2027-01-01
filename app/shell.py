@@ -190,8 +190,8 @@ TONES = {
 }
 # How each status starts, so that a page need not choose a color.
 STARTS = (
-    (("Waiting", "Changed", "Needs", "Approved, but", "In the base, "), "wait"),
-    (("Approved", "In the base", "Planning"), "good"),
+    (("Waiting", "Changed", "Needs", "Approved, but", "In the main forecast, "), "wait"),
+    (("Approved", "In the main forecast", "Planning"), "good"),
 )
 
 

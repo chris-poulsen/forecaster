@@ -2,12 +2,14 @@
 
 from collections.abc import Sequence
 from dataclasses import dataclass
+from itertools import cycle, pairwise
 
 import bend_notes
 import pandas as pd
 import plotly.graph_objects as go
 import shell
 import streamlit as st
+from what_if_colors import DASHES
 
 from forecaster.bends import Note
 from forecaster.forecasts.record import Case, Forecast
@@ -19,13 +21,15 @@ ACTUAL_COLOR = "#8a8f98"
 KIND_NAMES = {
     "base": "Main forecast",
     "without": "Main forecast before assumptions",
-    "upside": "Upside (higher)",
-    "downside": "Downside (lower)",
+    "upside": "Upside",
+    "downside": "Downside",
 }
 WITHOUT = "Without assumptions"
 HISTORY_YEARS = 3
 HOVER_DATES = {"week": "Week of %-d %b %Y", "month": "%b %Y", "quarter": "Q%q %Y"}
-MOST_SCENARIOS = 2
+PLOT_HEIGHT = 270
+LABEL_HEIGHT = 17
+"""Rough sizes in pixels, used to keep the labels at the ends of lines apart."""
 
 
 # A saved forecast never changes, so its values can be kept. The list and cases can grow.
@@ -59,8 +63,12 @@ def line(
 
 def against_base(values: pd.Series, base: pd.Series, target: Target) -> str:
     if target.is_rate:
-        return f"{(values - base).mean():+.1f} points against the main forecast"
-    return f"{values.sum() / base.sum() - 1:+.1%} against the main forecast"
+        gap = (values - base).mean()
+        amount, higher = f"{abs(gap):.1f} points", gap > 0
+    else:
+        gap = values.sum() / base.sum() - 1
+        amount, higher = f"{abs(gap):.1%}", gap > 0
+    return f"{amount} {'higher' if higher else 'lower'} than the main forecast"
 
 
 def band(
@@ -98,6 +106,18 @@ def layout(figure: go.Figure, **yaxis) -> go.Figure:
     return figure
 
 
+def spread(values: Sequence[float], span: float) -> list[float]:
+    """Return how many pixels to move each label up or down so that none covers another."""
+    places = [value / (span or 1) * PLOT_HEIGHT for value in values]
+    order = sorted(range(len(places)), key=places.__getitem__)
+    moved = list(places)
+    for below, above in pairwise(order):
+        moved[above] = max(moved[above], moved[below] + LABEL_HEIGHT)
+    # The main forecast's label stays beside its line, and the others move around it.
+    shift = moved[0] - places[0]
+    return [new - shift - old for new, old in zip(moved, places, strict=True)]
+
+
 def chart(
     target: Target,
     happened: pd.Series,
@@ -105,17 +125,20 @@ def chart(
     scenarios: dict[str, pd.Series],
     bands: dict[str, pd.DataFrame] | None = None,
     name: str = "Main forecast",
-    marked: str | None = None,
+    colors: dict[str, str] | None = None,
+    ends: dict[str, str] | None = None,
+    picked: str | None = None,
     notes: Sequence[Note] = (),
 ) -> go.Figure:
     """Draw what happened in gray, and the forecast in the series' color.
 
     ``base`` is the only solid forecast line, called ``name``. ``bands`` holds the low and high
-    estimates of the scenarios that have them. The last figure is written beside the scenario
-    ``marked``, or else beside the main forecast. ``notes`` are numbered on the base case's line.
+    estimates of the scenarios that have them. ``colors`` holds the scenarios with a color of their
+    own, and ``ends`` the words beside the end of their lines. The one ``picked`` is thicker.
+    The main forecast's last figure is always written beside it. ``notes`` are numbered on its line.
     """
-    ending = (scenarios[marked] if marked else base).iloc[[-1]]
-    ends = shell.in_words(target, ending.iloc[0])
+    colors, ends = colors or {}, ends or {}
+    figure_at_end = shell.in_words(target, base.iloc[-1])
     number = "%{y:.1f}%" if target.is_rate else "%{y:,.0f}"
     if target.is_average:
         number = "%{y:,.1f}"
@@ -134,13 +157,13 @@ def chart(
             hovertemplate=number,
         )
     )
-    for limits in (bands or {}).values():
+    for title, limits in (bands or {}).items():
         figure.add_scatter(
             x=[*limits.index, *limits.index[::-1]],
             y=[*limits["high"], *limits["low"][::-1]],
             fill="toself",
             mode="lines",
-            fillcolor=shade(target.color),
+            fillcolor=shade(colors.get(title, target.color)),
             line={"width": 0},
             hoverinfo="skip",
             showlegend=False,
@@ -153,53 +176,68 @@ def chart(
         line={"color": target.color, "width": 3},
         hovertemplate=number,
     )
-    # The last figure is written beside its line, so that it needs no hovering.
-    figure.add_annotation(
-        x=ending.index[0],
-        y=ending.iloc[0] * (target.dollars or 1),
-        text=f"<b>{ends}</b>",
-        xanchor="left",
-        xshift=6,
-        showarrow=False,
-        font={"color": target.color},
-    )
     if len(happened):
         figure.add_vline(
             x=happened.index[-1],
             line={"color": "rgba(128,128,128,0.6)", "width": 1, "dash": "dot"},
         )
-    for dash, (title, values) in zip(("dash", "dot", "dashdot"), scenarios.items(), strict=False):
+    for dash, (title, values) in zip(cycle(DASHES), scenarios.items(), strict=False):
         figure.add_scatter(
             x=values.index,
             y=values,
             name=title,
             mode="lines",
-            line={"color": target.color, "width": 2, "dash": dash},
+            line={
+                "color": colors.get(title, target.color),
+                "width": 4 if title == picked else 2,
+                "dash": dash,
+            },
             hovertemplate=number,
+        )
+    # Words at the ends of lines say which is which without hovering, or telling colors apart.
+    labels = [(base.iloc[-1], figure_at_end, target.color)]
+    labels += [
+        (scenarios[t].iloc[-1], text, colors.get(t, target.color)) for t, text in ends.items()
+    ]
+    # Income and prices are far from zero, so starting there would hide where they are heading.
+    # The same holds for several what-ifs, which would be squeezed together.
+    far = target.dollars or target.is_average or bool(colors)
+    drawn = pd.concat([happened, base, *scenarios.values()])
+    span = drawn.max() - (drawn.min() if far else min(drawn.min(), 0))
+    moves = spread([value for value, *_ in labels], span)
+    for (value, text, color), move in zip(labels, moves, strict=True):
+        figure.add_annotation(
+            x=base.index[-1],
+            y=value,
+            text=f"<b>{text}</b>",
+            xanchor="left",
+            xshift=6,
+            yshift=move,
+            showarrow=False,
+            font={"color": color},
         )
     bend_notes.mark(figure, notes, base)
     scale = {"ticksuffix": "%"} if target.is_rate else {"tickformat": "~s"}
     if target.dollars:
         scale = {"tickformat": "$~s"}
-    # Income and prices are far from zero, so starting there would hide where they are heading.
-    far = target.dollars or target.is_average
     layout(figure, rangemode="normal" if far else "tozero", **scale)
     figure.update_xaxes(hoverformat=HOVER_DATES[target.frequency])
-    figure.update_layout(margin={"r": 88})
+    # The legend takes a row for each line, so a taller chart keeps its plot the same size.
+    figure.update_layout(margin={"r": 88}, height=360 + 19 * len(colors))
     figure.update_xaxes(range=[(happened if len(happened) else base).index[0], base.index[-1]])
     return figure
 
 
-def shading(bands: dict[str, pd.DataFrame], chosen: list[str], state: str, target: Target) -> str:
+def shading(bands: dict[str, pd.DataFrame], chosen: list[str]) -> str:
     """Explain the shaded areas of the chart, where there are any."""
     text = ""
     if not bands["Base"].empty:
-        text = " The shaded area around it is meant to hold 8 in 10 outcomes."
-        if state == ALL_STATES:
-            joined = "averages" if target.is_rate or target.is_average else "adds up"
-            text += f" For all states it {joined} the ranges of each area."
+        text = " The shaded area is the range, designed to cover 8 in 10 outcomes."
     if chosen:
-        text += " Each scenario has its own shaded range."
+        text += (
+            " Each what-if has its own color. They are separate, so their effects are not added "
+            "together. The vertical axis does not start at zero."
+        )
     return text
 
 

@@ -34,6 +34,11 @@ Not changed: the words inside story, assumption and scenario files. Editing an a
 scenario ends its approval or answer, so those need rewording one at a time, with a new review.
 Descriptions already saved with a forecast version never change.
 
+**1 January 2027, the executive-writing standard** ([#122](https://github.com/chris-poulsen/forecaster/issues/122)).
+Home and every forecast step were reread as a first-time visitor and rewritten: the answer first, each
+number with what it measures, and "main forecast" instead of "base". The two assumptions were
+reworded too. Their files record the earlier version (`reworded`), so an approval still stands.
+
 ## Where it stands
 
-Built, waiting for review. Next: read through the hosted app as a first-time visitor.
+Built. Not yet rewritten to the newer standard: Learn, Research and the page for your own numbers.
