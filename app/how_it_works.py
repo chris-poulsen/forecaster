@@ -523,8 +523,10 @@ def explain(hidden: frozenset[str]) -> None:
         "on or off, change their size, or add a change of your own. The sizes you enter are your "
         "own guesses, and we do not test them. Only you see the result. The shared forecast stays "
         "as it is, and we store nothing, so save your copy to a file to keep it.\n\n"
-        "**Planned:** a way to propose your change for the shared list, and a comparison on the "
-        "review date of whether the assumption helped."
+        "**To suggest a change for everyone,** propose it from your copy. The page shows what will "
+        "be shared, and nothing else is sent. It joins the list marked as your own guess, and "
+        "changes the shared forecast only if a person approves it.\n\n"
+        "**Planned:** a comparison on the review date of whether the assumption helped."
     )
 
     section("How we check that an event matters")

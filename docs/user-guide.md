@@ -109,7 +109,7 @@ Three more buttons sit beside the steps.
 
 | Button | What it shows |
 | --- | --- |
-| Your copy | Change the forecast for yourself: switch shared assumptions on or off, resize them, or add a change of your own. The shared forecast stays as it is. Nothing is stored, so save your copy to a file and open it here next time |
+| Your copy | Change the forecast for yourself: switch shared assumptions on or off, resize them, or add a change of your own. The shared forecast stays as it is. Nothing is stored, so save your copy to a file and open it here next time. You can also propose one of your changes for everyone. The page shows what will be shared, and it then waits under **Weigh changes** for someone to approve it |
 | Track record | For SNAP and the unemployment rate, how forecasts did on past months: errors by period and by year, and forecasts against what happened. For SNAP, the last table shows whether stories helped, over all states. It does not predict future months |
 | Versions | Every saved version with its description, date and who ran it. Search them, and choose one for details |
 

@@ -8,6 +8,8 @@ from concurrent.futures import ThreadPoolExecutor
 
 import streamlit as st
 
+from forecaster.assumptions import listed as every_assumption
+
 
 @st.cache_data(ttl=600, show_spinner=False)
 def scenarios(_store) -> list:
@@ -21,6 +23,12 @@ def assumptions(_store) -> tuple[list, list]:
 
 
 @st.cache_data(ttl=600, show_spinner=False)
+def listed(_store) -> list:
+    """Return every assumption, with those that people proposed."""
+    return every_assumption(_store)
+
+
+@st.cache_data(ttl=600, show_spinner=False)
 def _together(_stores: dict) -> dict:
     """Read every kind of decision at once. One that fails is left out."""
     readers = {
@@ -29,6 +37,7 @@ def _together(_stores: dict) -> dict:
             _stores["assumptions"].answers(),
             _stores["assumptions"].decisions(),
         ),
+        "proposals": lambda: every_assumption(_stores["assumptions"]),
         "sources": lambda: _stores["sources"].read(),
         "stories": lambda: _stores["stories"].read(),
     }
@@ -43,14 +52,19 @@ def _together(_stores: dict) -> dict:
     return found
 
 
+def complete(found: dict, stores: dict) -> bool:
+    """Whether every kind of decision was read, and the proposals that go with them."""
+    return {*stores, "proposals"} <= set(found)
+
+
 def everything(stores: dict) -> dict:
     found = _together(stores)
-    if len(found) < len(stores):
+    if not complete(found, stores):
         # Try again on the next visit, rather than keep a list with a part missing.
         _together.clear()
     return found
 
 
 def clear() -> None:
-    for read in (scenarios, assumptions, _together):
+    for read in (scenarios, assumptions, listed, _together):
         read.clear()

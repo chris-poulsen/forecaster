@@ -35,7 +35,7 @@ def main() -> None:
             continue
         observations, read_at = figures[target.series]
         approved = assumptions.active(
-            assumptions.load_all(), stored.answers(), stored.decisions(), target.series, today
+            assumptions.listed(stored), stored.answers(), stored.decisions(), target.series, today
         )
         outcomes = history(observations, target)
         saved = base.update(store, outcomes, read_at, run_by, target, approved)

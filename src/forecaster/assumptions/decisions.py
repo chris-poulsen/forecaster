@@ -13,8 +13,9 @@ from dataclasses import asdict, dataclass, fields, replace
 from datetime import UTC, date, datetime
 from pathlib import Path
 
-from forecaster.assumptions.assumption import Answer, Assumption, Source
+from forecaster.assumptions.assumption import Answer, Assumption, Source, load_all
 from forecaster.assumptions.effect import sized
+from forecaster.assumptions.proposal import Proposal, Refused, as_assumption
 
 APPROVE, RESEARCH, DECLINE, WITHDRAW = "approve", "research", "decline", "withdraw"
 DECISIONS = (APPROVE, RESEARCH, DECLINE, WITHDRAW)
@@ -164,6 +165,7 @@ def status(
 
 
 DECISION_COLUMNS = tuple(field.name for field in fields(Decision))
+PROPOSAL_COLUMNS = tuple(field.name for field in fields(Proposal))
 ANSWER_COLUMNS = ("assumption", *(field.name for field in fields(Answer)))
 CREATE = (
     "CREATE TABLE IF NOT EXISTS {schema}.assumption_decisions "
@@ -173,6 +175,10 @@ CREATE = (
     "(assumption STRING, question STRING, text STRING, basis STRING, known_on DATE, "
     "answered_by STRING, answered TIMESTAMP, low DOUBLE, mid DOUBLE, high DOUBLE, day DATE, "
     "sources STRING)",
+    "CREATE TABLE IF NOT EXISTS {schema}.assumption_proposals "
+    "(series STRING, title STRING, direction STRING, low DOUBLE, mid DOUBLE, high DOUBLE, "
+    "starts DATE, months DOUBLE, reason STRING, against STRING, review DATE, proposer STRING, "
+    "proposed TIMESTAMP)",
 )
 
 
@@ -224,6 +230,12 @@ def as_decision(row: dict) -> Decision:
     return Decision(**{**row, "decided": as_time(row["decided"]), "comment": row["comment"] or ""})
 
 
+def as_proposal(row: dict) -> Proposal:
+    numbers = {name: float(row[name]) for name in ("low", "mid", "high", "months")}
+    days = {name: as_date(row[name]) for name in ("starts", "review")}
+    return Proposal(**{**row, **numbers, **days, "proposed": as_time(row["proposed"])})
+
+
 class FileStore:
     def __init__(self, folder: Path):
         self.folder = folder
@@ -257,6 +269,12 @@ class FileStore:
     def add_answer(self, added: Added) -> None:
         self._append("assumption_answers", ANSWER_COLUMNS, answer_row(added))
 
+    def proposals(self) -> list[Proposal]:
+        return [as_proposal(row) for row in self._rows("assumption_proposals")]
+
+    def propose(self, proposal: Proposal) -> None:
+        self._append("assumption_proposals", PROPOSAL_COLUMNS, asdict(proposal))
+
 
 class TableStore:
     """``connect`` opens a Databricks connection. The weekly load creates the tables."""
@@ -288,3 +306,41 @@ class TableStore:
 
     def add_answer(self, added: Added) -> None:
         self._insert("assumption_answers", ANSWER_COLUMNS, answer_row(added))
+
+    def proposals(self) -> list[Proposal]:
+        try:
+            rows = self._rows("assumption_proposals", PROPOSAL_COLUMNS)
+        except Exception as error:
+            # Until the next weekly load creates the table, there are none. Any other failure is
+            # raised, because a missing proposal would drop out of the base forecast.
+            if "TABLE_OR_VIEW_NOT_FOUND" in str(error):
+                return []
+            raise
+        return [as_proposal(row) for row in rows]
+
+    def propose(self, proposal: Proposal) -> None:
+        self._insert("assumption_proposals", PROPOSAL_COLUMNS, asdict(proposal))
+
+
+MOST_WAITING = 20
+"""Proposals that may wait for a decision at once, because anyone can send one."""
+
+
+def listed(store) -> list[Assumption]:
+    """Return every assumption: those in the library, then those that people proposed."""
+    found = {}
+    for proposal in store.proposals():
+        found.setdefault(proposal.id, as_assumption(proposal))
+    return [*load_all(), *found.values()]
+
+
+def propose(store, proposal: Proposal) -> Assumption:
+    """Save a proposal and return it as an assumption. Raises Refused with a reason to show."""
+    decided = latest(store.decisions())
+    known = {item.id for item in store.proposals()}
+    if proposal.id in known:
+        raise Refused("This change is already on the shared list.")
+    if len(known - set(decided)) >= MOST_WAITING:
+        raise Refused("Too many changes are waiting for a decision. Try again later.")
+    store.propose(proposal)
+    return as_assumption(proposal)

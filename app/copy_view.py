@@ -6,16 +6,19 @@ It is held in memory while the page is open and saved only to the person's own f
 import logging
 import re
 from dataclasses import replace
-from datetime import date
+from datetime import UTC, date, datetime, timedelta
 
 import answers as decided
 import pandas as pd
+import shell
 import streamlit as st
 from assumptions_view import Preview, approved_now
 from forecasts_view import band, line
 
-from forecaster import assumptions, own_copy
+from forecaster import own_copy
+from forecaster.assumptions.decisions import propose
 from forecaster.assumptions.effect import full_effect, level_before
+from forecaster.assumptions.proposal import Proposal, Refused, can_propose
 from forecaster.forecasts import base
 from forecaster.own_copy import HIGHER, LOWER, MOST_CHANGES, Choice, Copy, OwnChange, Problem
 from forecaster.targets import Target
@@ -147,6 +150,99 @@ def own_changes(target: Target, copy: Copy, periods: pd.Series, turn: int) -> No
         st.button("Add it", key=f"own_add_{turn}", on_click=add, args=(target, copy, turn))
 
 
+def send(store, target: Target, change: OwnChange, slot: str) -> None:
+    """Share one change as a proposal. Runs before the page is drawn."""
+    form = st.session_state
+    try:
+        sent = propose(
+            store,
+            Proposal(
+                series=target.series,
+                title=change.title,
+                direction=change.direction,
+                low=form[f"propose_low_{slot}"],
+                mid=change.percent,
+                high=form[f"propose_high_{slot}"],
+                starts=change.starts,
+                months=change.months,
+                reason=form[f"propose_reason_{slot}"],
+                against=form[f"propose_against_{slot}"],
+                review=form[f"propose_review_{slot}"],
+                proposer=form[f"propose_name_{slot}"],
+                proposed=datetime.now(UTC),
+            ),
+        )
+    except Refused as reason:
+        form["copy_notes"] = [f"Not sent: {reason}"]
+        return
+    except Exception:
+        logging.exception("Could not save a proposal")
+        form["copy_notes"] = [
+            "This could not be sent. The weekly data load creates the table for it, so it may "
+            "not exist yet."
+        ]
+        return
+    decided.clear()
+    shell.remember(form[f"propose_name_{slot}"].strip())
+    form["copy_notes"] = [
+        f"Sent: {plain_text(sent.title)}. It now waits under Weigh changes, where anyone can "
+        "approve or decline it. It is on your copy as a shared assumption too, switched off, so "
+        "that it does not count twice."
+    ]
+
+
+def propose_form(target: Target, copy: Copy, store, turn: int) -> None:
+    if not copy.own or not can_propose(target.series):
+        return
+    with st.expander("Propose a change for everyone", icon=":material/group_add:"):
+        place = 0
+        if len(copy.own) > 1:
+            place = st.selectbox(
+                "Which change?",
+                range(len(copy.own)),
+                format_func=lambda one: copy.own[one].title,
+                key=f"propose_which_{turn}",
+            )
+        change, slot = copy.own[place], f"{turn}_{place}"
+        st.markdown(
+            f"**What will be shared:** “{plain_text(change.title)}”, {change.percent:g}% "
+            f"{change.direction} over {change.months:g} months from {change.starts:%B %Y}, and "
+            "what you write here. Anyone who opens this app can read it. The rest of your copy "
+            "is not sent."
+        )
+        left, right = st.columns(2)
+        left.number_input(
+            "It could be as low as, %",
+            0.0,
+            100.0,
+            change.percent / 2,
+            0.5,
+            key=f"propose_low_{slot}",
+        )
+        right.number_input(
+            "Or as high as, %",
+            0.0,
+            100.0,
+            min(change.percent * 1.5, 100.0),
+            0.5,
+            key=f"propose_high_{slot}",
+        )
+        st.text_area("Why would it happen?", max_chars=500, key=f"propose_reason_{slot}")
+        st.text_area("Why could it be wrong?", max_chars=500, key=f"propose_against_{slot}")
+        left, right = st.columns(2)
+        shell.reviewer(left, f"propose_name_{slot}")
+        right.date_input(
+            "Look again on", date.today() + timedelta(days=180), key=f"propose_review_{slot}"
+        )
+        st.caption("Your name is shown beside it. Initials are fine. Do not name other people.")
+        st.button(
+            "Send it",
+            key=f"propose_send_{slot}",
+            on_click=send,
+            args=(store, target, change, slot),
+        )
+
+
 def reopen(target: Target, fresh: Copy, titles: dict[str, str], turn: int) -> None:
     uploaded = st.file_uploader("Open a copy you saved", type=["json"], key=f"copy_file_{turn}")
     if uploaded is None:
@@ -169,17 +265,18 @@ def show(
     st.subheader("Your copy of this forecast")
     st.caption(
         "Change anything here to see what it does. Only you see it, the shared forecast stays as "
-        "it is, and nothing is stored in the app."
+        "it is, and nothing is stored in the app unless you propose a change."
     )
     try:
         added, _ = decided.assumptions(decision_store)
+        every = decided.listed(decision_store)
         agreed = approved_now(decision_store, target.series)
     except Exception:
         logging.exception("Could not read the assumptions")
         st.error("The shared assumptions could not be loaded, so a copy cannot be made now.")
         return None
     shared, plain, _ = base.saved_values(store, forecast)
-    found = [one for one in assumptions.load_all() if one.series == target.series]
+    found = [one for one in every if one.series == target.series]
     known = own_copy.sizes(found, added, outcomes, forecast.data_to)
     approved = {
         one.assumption.id: {
@@ -206,6 +303,7 @@ def show(
     copy = replace(copy, choices=shared_choices(copy, known, turn))
     st.markdown("**Your own changes**")
     own_changes(target, copy, plain["month"], turn)
+    propose_form(target, copy, decision_store, turn)
     st.session_state[held(target)] = copy
 
     values = own_copy.forecast(copy, known, plain, outcomes, forecast.data_to)

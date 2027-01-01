@@ -17,6 +17,7 @@ from forecaster.assumptions.decisions import (
     answers_code,
     current,
     latest,
+    listed,
     overlapped,
     status,
 )
@@ -37,6 +38,7 @@ __all__ = [
     "apply",
     "current",
     "latest",
+    "listed",
     "load_all",
     "overlapped",
     "sized",
