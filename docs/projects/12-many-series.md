@@ -61,6 +61,12 @@ The first weekly load after the library change failed: the series catalogue had 
 that its stored table lacked ([#64](https://github.com/chris-poulsen/forecaster/issues/64)). Each
 file's header is now checked before anything is replaced.
 
+**1 January 2027, a fault in two-year forecasts** ([#124](https://github.com/chris-poulsen/forecaster/issues/124)).
+The owner asked why rent fell 2% in December 2027. The "repeat of last year" method applied growth
+once, so its second year restarted at the first year's level. It now grows in each year
+([results](../forecasts.md)). Learned: an average error can look good while the line has an obvious
+break, so a test now checks that steady growth stays steady.
+
 ## Where it stands
 
 | Step | State |

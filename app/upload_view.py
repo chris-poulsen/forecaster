@@ -17,7 +17,7 @@ import streamlit as st
 from forecasts_view import ACTUAL_COLOR, layout, shade
 
 from forecaster import bends, causes, own_data
-from forecaster.method import METHODS
+from forecaster.method import TITLES
 from forecaster.own_data import AVERAGE, TOTAL, Plan, Problem, Version
 from forecaster.own_events import GUESS
 from forecaster.series.catalogue import CATALOGUE
@@ -31,7 +31,6 @@ KINDS = {
     TOTAL: "A count to add up, such as meals served",
     AVERAGE: "A level, such as an average, a price or a percentage",
 }
-TITLES = {method.id: method.title for method in METHODS}
 
 
 def today() -> date:

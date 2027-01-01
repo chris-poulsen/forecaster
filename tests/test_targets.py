@@ -292,6 +292,16 @@ def test_the_address_opens_one_forecast_with_all_its_parts(folder):
     assert app.dataframe[0].value["ID"].tolist() == ["F-0002"]
 
 
+def test_a_version_with_the_old_fault_warns_about_its_second_year(folder):
+    versions = folder / "forecast_versions.csv"
+    table = pd.read_csv(versions)
+    versions.write_text(table.assign(method="last-year-v1").to_csv(index=False))
+
+    app = visit("one", series="unemployment_rate")
+
+    assert any("second year starts from the wrong level" in one.value for one in app.warning)
+
+
 def test_a_regional_price_has_a_page_for_a_state(folder, monkeypatch):
     prices().to_csv(folder / "food_prices.csv", index=False)
     base.update(forecasts.FileStore(folder), prices(), READ, "test", PRICES)

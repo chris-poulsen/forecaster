@@ -1,4 +1,5 @@
 import sqlite3
+from dataclasses import replace
 from datetime import UTC, date, datetime
 from pathlib import Path
 
@@ -125,6 +126,21 @@ def test_figures_for_months_not_yet_ended_change_nothing():
     expected = base.forecast(households("2026-11-01"), READ).values
 
     pd.testing.assert_frame_equal(base.forecast(later, READ).values, expected)
+
+
+def test_a_version_with_the_old_fault_is_replaced_and_says_why(saved, monkeypatch):
+    """The old method restarted its second year from the first year's level."""
+    months = pd.date_range("2010-01-01", "2026-11-01", freq="MS")
+    values = 100 * 1.003 ** pd.RangeIndex(len(months)).to_numpy()
+    growing = pd.DataFrame({"region": "PA", "month": months, "value": values})
+    new = base.update(saved, growing, READ, "test")
+    assert new.method == "last-year-v2"
+    old = replace(new, method="last-year-v1")
+    monkeypatch.setattr(saved, "forecasts", lambda: [old])
+    values = saved.values(saved.cases(new.ref)[0].ref)
+    monkeypatch.setattr(saved, "values", lambda ref: values.assign(mid=values["mid"] * 0.99))
+
+    assert "We fixed a fault" in base.update(saved, growing, READ, "test").description
 
 
 def test_a_state_that_stopped_reporting_is_left_out():

@@ -31,7 +31,7 @@ def test_a_series_with_a_season_gets_a_method_that_knows_it(frequency):
     size, cycle = CYCLE[frequency] * 12, CYCLE[frequency]
     result = method.run(figures(wander(size, 0.01) * swing(size, cycle), frequency), frequency, 4)
 
-    assert result.method.id in ("same-season-v1", "last-year-v1")
+    assert result.method.id in ("same-season-v1", "last-year-v2")
     assert result.tested["miss"].mean() < result.tested["no_change"].mean()
 
 
@@ -89,7 +89,7 @@ def test_two_years_of_weeks_are_tested_against_the_year_before():
     level = 100 + noise(170, 4)
     result = method.run(figures(level * swing(170, 52), "week"), "week", 13)
 
-    assert result.method.id == "last-year-v1"
+    assert result.method.id == "last-year-v2"
     assert "same-season-v1" not in result.misses
     assert result.values["low"].notna().all()
 
@@ -119,3 +119,13 @@ def test_the_description_reports_no_change_beside_the_choice():
 
     assert "A forecast of no change was off by" in text
     assert "8 in 10" in text
+
+
+def test_a_second_year_carries_on_from_the_first():
+    """Steady growth must not fall back when the second year begins."""
+    result = method.run(figures(100 * 1.003 ** np.arange(180)), "month", 24)
+
+    line = result.values["mid"].to_numpy()
+    assert result.method.id == "last-year-v2"
+    assert np.allclose(line[1:] / line[:-1], 1.003)
+    assert np.allclose(line[0], 100 * 1.003**180)

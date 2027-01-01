@@ -12,7 +12,8 @@ import pandas as pd
 
 from forecaster import method, season
 
-SEASON, REPEAT, ASSUMPTION, WHAT_IF, PLAN = "season", "repeat", "assumption", "what-if", "plan"
+SEASON, REPEAT, FAULT = "season", "repeat", "fault"
+ASSUMPTION, WHAT_IF, PLAN = "assumption", "what-if", "plan"
 LEAST_MOVE = 0.01
 """A rise or fall smaller than this share of the level is not worth a label."""
 LEAST_OF_RANGE = 0.25
@@ -125,6 +126,9 @@ def moves(
         return []
     found = legs(line, least)
     found = sorted(found, key=lambda leg: -abs(line[leg[1]] - line[leg[0]]))[:MOST_MOVES]
+    # An old method fell back to the first year's level when the second began.
+    faulty = method_id == method.FAULTY_LAST_YEAR
+    after_a_year = line.index[0] + pd.DateOffset(years=1) if faulty else None
     swing = _usual(history, frequency) if len(history) else None
     notes = []
     for first, last in sorted(found):
@@ -138,6 +142,17 @@ def moves(
         moved = line[last] / line[first] - 1 if line[first] else 0.0
         seasonal = usual * moved > 0 and abs(usual) >= SEASON_SHARE * abs(moved)
         when = span(first, last, frequency)
+        if faulty and first <= after_a_year < last:
+            notes.append(
+                Note(
+                    first,
+                    last,
+                    FAULT,
+                    "A fault in this version, not a prediction",
+                    f"{when}: {change}. The second year started from the wrong level.",
+                )
+            )
+            continue
         if method_id == method.SAME_SEASON or seasonal:
             notes.append(
                 Note(
@@ -148,7 +163,7 @@ def moves(
                     f"{when}: {change}.",
                 )
             )
-        elif method_id == method.LAST_YEAR:
+        elif method_id in (method.LAST_YEAR, method.FAULTY_LAST_YEAR):
             notes.append(
                 Note(
                     first,

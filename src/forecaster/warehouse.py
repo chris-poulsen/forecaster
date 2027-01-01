@@ -357,6 +357,7 @@ def save_base_case(connection, target: Target) -> str | None:
     covered = assumptions.overlapped(approved)
     for note in scenarios.carry_over(forecasts, latest, scenarios.load_all(), outcomes, covered):
         report(f"  {note}")
+    report(f"  {target.name}: {latest.id} uses {latest.method}. {latest.description}")
     return saved.id if saved else None
 
 

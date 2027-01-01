@@ -25,7 +25,9 @@ TIE = 0.05
 """A method must cut the error of a simpler one by more than this share to be used instead."""
 FEWEST_TESTS = 12
 """Past dates needed before anything but "no change" is trusted, or a range is given."""
-SAME_SEASON, LAST_YEAR = "same-season-v1", "last-year-v1"
+SAME_SEASON, LAST_YEAR = "same-season-v1", "last-year-v2"
+FAULTY_LAST_YEAR = "last-year-v1"
+"""Growth was applied once, so a second year fell back to the first year's level."""
 MOST_TESTS = 240
 """Past dates tested. Longer histories are tested at wider steps."""
 RANGE = (0.1, 0.9)
@@ -45,14 +47,19 @@ def same_season(history: pd.DataFrame, ahead: pd.DatetimeIndex, frequency: str) 
 
 
 def last_year(history: pd.DataFrame, ahead: pd.DatetimeIndex, frequency: str) -> np.ndarray:
-    """Repeat the last year, scaled by how recent figures compare with a year before them."""
+    """Repeat the last year, scaled by how recent figures compare with a year before them.
+
+    Each further year is scaled again, so that it carries on from the one before.
+    """
     cycle, recent = season.CYCLE[frequency], RECENT[frequency]
     if len(history) < cycle + recent:
         raise ValueError("too few figures to compare with a year earlier")
     values = history.to_numpy()
     growth = values[-recent:].mean(axis=0) / values[-recent - cycle : -cycle].mean(axis=0)
     growth = np.where(np.isfinite(growth), growth, np.nan)
-    return values[-cycle:][np.arange(len(ahead)) % cycle] * np.clip(growth, *GROWTH)
+    steps = np.arange(len(ahead))
+    years = steps // cycle + 1
+    return values[-cycle:][steps % cycle] * np.clip(growth, *GROWTH) ** years[:, None]
 
 
 @dataclass(frozen=True)
@@ -86,11 +93,14 @@ METHODS = (
     Method(
         LAST_YEAR,
         "Repeat of last year",
-        "The forecast repeats last year's pattern, adjusted for recent growth.",
+        "The forecast repeats last year's pattern and continues its rate of growth.",
         last_year,
     ),
 )
 """From the simplest to the least simple, which settles a near tie."""
+
+TITLES = {method.id: method.title for method in METHODS} | {FAULTY_LAST_YEAR: "Repeat of last year"}
+"""What to call the method of any saved forecast, including one no longer used."""
 
 
 @dataclass(frozen=True)

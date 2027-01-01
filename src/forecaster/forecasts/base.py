@@ -39,13 +39,24 @@ def forecast(outcomes: pd.DataFrame, read_at: datetime, target: Target = SNAP) -
     return method.run(history, target.frequency, target.ahead)
 
 
+def current_id(previous: Forecast) -> str:
+    """Return the method's id today. The fault changed nothing in a first year."""
+    return method.LAST_YEAR if previous.method == method.FAULTY_LAST_YEAR else previous.method
+
+
+def had_the_fault(previous: Forecast, target: Target) -> bool:
+    return previous.method == method.FAULTY_LAST_YEAR and target.frequency == "month"
+
+
 def why(data_to: date, previous: Forecast | None, target: Target, chosen: method.Method) -> str:
     """Say what led to a new version."""
     month = target.period(data_to)
     if previous is None:
         return f"First saved version, with {target.figures} to {month}."
     switched = ""
-    if chosen.id != previous.method:
+    if had_the_fault(previous, target):
+        switched = " We fixed a fault that restarted the second year from the wrong level."
+    elif chosen.id != current_id(previous):
         switched = f" The tests now favor another method: {chosen.title.lower()}."
     if data_to > previous.data_to:
         return f"New {target.figures} to {month}.{switched}"
@@ -123,11 +134,11 @@ def update(
         if data_to < previous.data_to:
             return None
         before, plain_before, _ = saved_values(store, previous)
-        if previous.method == result.method.id and same_values(plain, plain_before):
+        if current_id(previous) == result.method.id and same_values(plain, plain_before):
             if same_values(ready["values"], before):
                 return None
             reason = changed(approved)
-        elif previous.method == result.method.id and same_values(plain, plain_before, ["mid"]):
+        elif current_id(previous) == result.method.id and same_values(plain, plain_before, ["mid"]):
             added = plain_before["low"].isna().all() and plain["low"].notna().any()
             if added and data_to == previous.data_to:
                 reason = "Adds a range, based on the errors of past forecasts."

@@ -73,3 +73,13 @@ def test_only_the_largest_moves_are_kept():
     notes = bends.moves(line, months([], "2025-01-01"), "month", method.LAST_YEAR)
 
     assert len(notes) == bends.MOST_MOVES
+
+
+def test_an_old_version_says_its_drop_after_a_year_is_a_fault():
+    year = [100 + n for n in range(1, 13)]
+    line = months(year + year, "2026-01-01")
+
+    notes = bends.moves(line, months([100] * 48), "month", method.FAULTY_LAST_YEAR)
+
+    assert [note.kind for note in notes] == [bends.REPEAT, bends.FAULT, bends.REPEAT]
+    assert notes[1].at == pd.Timestamp("2026-12-01")
