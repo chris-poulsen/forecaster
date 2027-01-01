@@ -49,7 +49,7 @@ def waiting(found: dict, links: dict, today: date, hidden: frozenset[str]) -> li
     rows = []
     if "assumptions" in found:
         added, decisions = found["assumptions"]
-        for one in assumptions.load_all():
+        for one in found.get("proposals") or assumptions.load_all():
             status = assumptions.status(one, added, decisions, today)
             if one.series in hidden or not status.startswith(WAITING):
                 continue
@@ -70,7 +70,7 @@ def waiting(found: dict, links: dict, today: date, hidden: frozenset[str]) -> li
     if "scenarios" in found:
         covered = set()
         if "assumptions" in found:
-            every = assumptions.load_all()
+            every = found.get("proposals") or assumptions.load_all()
             for series in {one.series for one in every}:
                 covered |= assumptions.overlapped(
                     assumptions.active(every, added, decisions, series, today)
@@ -161,9 +161,10 @@ def show(
     with left:
         rows = waiting(found, links, datetime.now(UTC).date(), hidden)
         st.subheader("Decisions waiting for a person", anchor=False)
-        if len(found) < len(stores):
+        complete = decided.complete(found, stores)
+        if not complete:
             st.caption("Some decisions could not be read, so this list may be short.")
-        if not rows and len(found) == len(stores):
+        if not rows and complete:
             st.markdown("Nothing needs a decision right now.")
         for one in rows:
             shell.row(**one)

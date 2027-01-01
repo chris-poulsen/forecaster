@@ -23,7 +23,7 @@ Last updated 1 January 2027.
 | [11. More than one forecast series](11-more-series.md) | Built: unemployment rate saved on Databricks, claims and personal income added | Run the weekly load to save the new two |
 | [12. Many series and your own data](12-many-series.md) | In progress: library, compare, a page per forecast, one method, uploads, plans, tests of public data and Claude's assessment built | Try Claude's assessment with a real key |
 | [13. Suggested data sources](13-suggested-sources.md) | Built: three suggestions wait for approval | Run the weekly load, approve, and run it again |
-| [14. Base forecasts, events and assumptions](14-forecast-ecosystem.md) | In progress. Every suitable series has a base forecast, approved assumptions can change it, and events that repeat and links between series are tested. People can change their own copy | Propose an assumption from a copy |
+| [14. Base forecasts, events and assumptions](14-forecast-ecosystem.md) | In progress. Every suitable series has a base forecast, approved assumptions can change it, and events that repeat and links between series are tested. People can change their own copy and propose a change for everyone | Score assumptions on their review date |
 | [15. Redesign](15-redesign.md) | Built and merged | Use it, then design around the first people who are not the owner |
 | [16. Guided tour](16-guided-tour.md) | Built, waiting for review | Try it on the hosted app |
 | [17. Plain language and explained forecasts](17-plain-language.md) | Built, waiting for review | Read the hosted app as a first-time visitor |

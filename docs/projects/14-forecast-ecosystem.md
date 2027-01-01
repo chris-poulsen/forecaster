@@ -74,7 +74,8 @@ November 2026 could remove 16.9% of households by fiscal 2029. It is not final, 
 need an assumption of its own.
 
 **January 2027, private copies.** Each forecast has a **Your copy** page. Changes there are seen only by
-the person who makes them, and are saved only to their own file.
+the person who makes them, and are saved only to their own file. They can
+propose one of their own changes for the shared list, where it waits for approval.
 
 ## Where it stands
 
@@ -85,5 +86,5 @@ the person who makes them, and are saved only to their own file.
 | The assumptions list | Built, with two proposals waiting for a decision |
 | Event checks and scorecards | Built. No forecast uses a result yet |
 | Links between series | Tested. None helped, so none is used, and the SNAP law reaches no other series that we hold |
-| Private copies for users | First version built. A person can change assumptions, add their own and save them to a file. Proposing one for the shared list is next |
+| Private copies for users | Built. A person can change assumptions, add their own, save them to a file and propose one for the shared list |
 | Research agent | First version built. It runs when the owner asks, and got 6 of 8 past sizes close in a first test. Estimates published before nine past events cut the average miss from 19.5% to 12.9% |

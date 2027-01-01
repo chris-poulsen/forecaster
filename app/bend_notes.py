@@ -4,6 +4,7 @@ Numbers keep the chart clean however many there are, and the key works on a phon
 can be hovered over.
 """
 
+import html
 import re
 from collections.abc import Sequence
 
@@ -104,7 +105,11 @@ def mark(figure: go.Figure, notes: Sequence[Note], line: pd.Series, scale: float
         text=[",".join(str(number) for number, _ in group) for group in at.values()],
         textfont={"color": "white", "size": 11},
         textposition="middle center",
-        customdata=["<br>".join(f"{n}. {note.title}" for n, note in g) for g in at.values()],
+        # A title can be one that a person proposed, so none of it is read as markup.
+        customdata=[
+            "<br>".join(f"{n}. {html.escape(note.title, quote=False)}" for n, note in group)
+            for group in at.values()
+        ],
         hovertemplate="%{customdata}<extra></extra>",
         showlegend=False,
         cliponaxis=False,

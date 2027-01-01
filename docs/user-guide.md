@@ -16,7 +16,7 @@ record of similar past events says what it would do.
 | Explore that data in the app | Works |
 | See how past SNAP and unemployment forecasts did, in the app | Works, not accurate enough to plan with |
 | Run a forecast and backtest on made-up data | Works, as a demonstration only |
-| See saved forecasts of SNAP, the unemployment rate, unemployment claims and personal income, and their IDs, in the app | Works, for base cases from simple methods, with a range |
+| See saved forecasts of SNAP, the unemployment rate, unemployment claims and personal income, and their IDs, in the app | Works, for main forecasts from simple methods, with a range |
 | Forecast your own numbers from a spreadsheet, in the app | Works, from past figures and your plans |
 | Forecast a real upcoming event | Not built yet |
 | Get live probabilities from a prediction market | Not built yet |
@@ -116,7 +116,7 @@ Three more buttons sit beside the steps.
 
 | Button | What it shows |
 | --- | --- |
-| Your copy | Change the forecast for yourself: switch shared assumptions on or off, resize them, or add a change of your own. The shared forecast stays as it is. Nothing is stored, so save your copy to a file and open it here next time |
+| Your copy | Change the forecast for yourself: switch shared assumptions on or off, resize them, or add a change of your own. The shared forecast stays as it is. Nothing is stored, so save your copy to a file and open it here next time. You can also propose one of your changes for everyone. The page shows what will be shared, and it then waits under **Known changes** for someone to approve it |
 | Track record | For SNAP and the unemployment rate, how forecasts did on past months: errors by period and by year, and forecasts against what happened. For SNAP, the last table shows whether event timelines helped, over all states. It does not predict future months |
 | Versions | Every saved version with its description, date and who ran it. Search them, and choose one for details |
 

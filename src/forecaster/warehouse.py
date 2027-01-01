@@ -345,7 +345,7 @@ def save_base_case(connection, target: Target) -> str | None:
     forecasts = forecast_store.TableStore(lambda: nullcontext(connection), SCHEMA)
     stored = assumptions.TableStore(lambda: nullcontext(connection), SCHEMA)
     approved = assumptions.active(
-        assumptions.load_all(),
+        assumptions.listed(stored),
         stored.answers(),
         stored.decisions(),
         target.series,
