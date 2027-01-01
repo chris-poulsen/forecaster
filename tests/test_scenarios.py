@@ -1,6 +1,7 @@
 """All figures here are synthetic, apart from the scenario files."""
 
 import os
+import re
 from dataclasses import replace
 from datetime import UTC, date, datetime
 from pathlib import Path
@@ -259,14 +260,14 @@ def press(app: AppTest, label: str) -> AppTest:
 
 
 def statuses(app: AppTest) -> dict[str, str]:
-    """Return what is said under each scenario, after its direction."""
+    """Return what is said under each scenario, after its likelihood and direction."""
     offered = app.radio[0]
-    captions = [text.split(" · ", 1)[1] for text in offered.proto.captions]
+    captions = [" · ".join(text.split(" · ")[2:]) for text in offered.proto.captions]
     return dict(zip(offered.options, captions, strict=True))
 
 
 def test_the_page_records_each_kind_of_answer(page):
-    assert set(statuses(page).values()) == {"Waiting for your answer"}
+    assert set(statuses(page).values()) == {""}
     press(page, "Plan for it")
     assert "Type your name" in page.warning[-1].value
 
@@ -282,6 +283,56 @@ def test_the_page_records_each_kind_of_answer(page):
     assert statuses(page)["A recession begins"].startswith("Not expected, Sam")
     saved = forecasts.FileStore(Path(os.environ["TEST_FORECASTS"]))
     assert len(saved.answers()) == 2
+
+
+def test_every_what_if_says_how_likely_it_is(page):
+    captions = page.radio[0].proto.captions
+    assert all(re.match(r"About \d+% likely by \w+ 2028 · ", text) for text in captions)
+    page.radio(key="scenario_of_snap_households").set_value("pandemic").run()
+    words = " ".join(one.value for one in page.markdown)
+    assert "**How likely is it?** About **4%**" in words and "**What counts:**" in words
+
+
+def test_a_likelihood_past_its_review_date_asks_for_a_new_look(page, monkeypatch):
+    import scenarios_view
+
+    assert not page.warning
+    monkeypatch.setattr(scenarios_view, "today", lambda: date(2028, 1, 1))
+    assert "needs a new look" in page.run().warning[0].value
+
+
+def test_a_what_if_without_a_likelihood_says_so(page, monkeypatch):
+    monkeypatch.setattr(scenarios, "load_likelihoods", dict)
+    page.run()
+    assert not page.exception
+    assert all("ikelihood not researched" in text for text in page.radio[0].proto.captions)
+
+
+def test_every_suggested_scenario_has_one_likelihood():
+    known = scenarios.load_likelihoods()
+
+    assert set(known) == set(LIBRARY)
+    assert known["pandemic"] is known["unemployment-pandemic"]
+    for one in LIBRARY.values():
+        assert scenarios.of_saved(one.series, one.title) is not None
+    assert scenarios.of_saved(PANDEMIC.series, "Something nobody suggested") is None
+
+
+@pytest.mark.parametrize(
+    "change",
+    [
+        {"low": 0},
+        {"high": 100},
+        {"mid": 99},
+        {"sure": "certain"},
+        {"sources": ()},
+        {"researched": date(2020, 1, 1)},
+        {"review": date(2040, 1, 1)},
+    ],
+)
+def test_a_likelihood_that_cannot_be_right_is_refused(change):
+    with pytest.raises(ValueError):
+        replace(scenarios.load_likelihoods()["pandemic"], **change)
 
 
 def test_the_page_says_an_estimate_cannot_be_checked(page):

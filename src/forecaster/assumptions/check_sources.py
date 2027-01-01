@@ -176,9 +176,23 @@ def cited_by_scenarios() -> list[tuple[str, Cited]]:
     ]
 
 
+def cited_by_likelihoods() -> list[tuple[str, Cited]]:
+    """Return the quotes behind how likely each what-if is."""
+    from forecaster.scenarios import load_likelihoods
+
+    return [
+        (
+            f"likelihood, {one.id}",
+            Cited(tuple(Quote(s.publisher, s.url, s.passage) for s in one.sources)),
+        )
+        for one in dict.fromkeys(load_likelihoods().values())
+    ]
+
+
 def main() -> None:
     answers = everything()
-    results = check([*answers, *cited(), *cited_before(), *cited_by_scenarios()], fetch)
+    what_ifs = [*cited_by_scenarios(), *cited_by_likelihoods()]
+    results = check([*answers, *cited(), *cited_before(), *what_ifs], fetch)
     for one in results:
         print(f"{one.status}: {one.where}: {one.publisher} {one.url} {one.detail}".rstrip())
     for where, answer in answers:

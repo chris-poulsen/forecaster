@@ -1,0 +1,16 @@
+scenarios = ["pandemic", "unemployment-pandemic"]
+event = "A new pandemic about as severe as COVID-19 starts"
+by = 2028-12-31
+low = 1
+mid = 4
+high = 8
+sure = "medium"
+how = "One study puts a pandemic like COVID-19 at about 2% in any year, which is 4% over two years. Its lowest figure, 0.3% a year, gives the low end. The high end is 4.2% a year, another estimate for a respiratory pandemic that kills about 10 million people."
+would_change = "A new disease that spreads easily between people, or a World Health Organization emergency for one."
+researched = 2027-01-01
+review = 2027-07-01
+sources = [
+    { publisher = "Duke Global Health Institute", url = "https://globalhealth.duke.edu/news/statistics-say-large-pandemics-are-more-likely-we-thought", published = 2021-08-23, passage = "probability of a pandemic with similar impact to COVID-19 is about 2% in any year" },
+    { publisher = "Duke Global Health Institute, the range", url = "https://globalhealth.duke.edu/news/statistics-say-large-pandemics-are-more-likely-we-thought", published = 2021-08-23, passage = "ranged from 0.3% to 1.9% per year" },
+    { publisher = "Center for Global Development", url = "https://cgdev.org/blog/how-big-risk-epidemics-really", published = 2023-11-13, passage = "4.2 percent probability of a respiratory pandemic causing ~10 million deaths" },
+]

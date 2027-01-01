@@ -7,6 +7,7 @@ import streamlit as st
 
 from forecaster.forecasts.record import Case, Forecast, forecast_id
 from forecaster.method import METHODS
+from forecaster.scenarios import of_saved
 from forecaster.targets import TARGETS
 
 TITLES = {method.id: method.title for method in METHODS}
@@ -106,4 +107,8 @@ def show(store, forecasts: list[Forecast]) -> None:
         )
         for case in cases:
             if case.forecast_ref == forecast.ref:
-                st.markdown(f"**{case.label}: {case.title}.** {case.description}")
+                likely = ""
+                if case.kind not in ("base", "without"):
+                    found = of_saved(forecast.series, case.title)
+                    likely = f" ({found.short if found else 'likelihood not researched'})"
+                st.markdown(f"**{case.label}: {case.title}{likely}.** {case.description}")

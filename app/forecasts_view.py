@@ -11,6 +11,7 @@ import streamlit as st
 
 from forecaster.bends import Note
 from forecaster.forecasts.record import Case, Forecast
+from forecaster.scenarios import of_saved
 from forecaster.series import CATALOGUE
 from forecaster.targets import ALL_STATES, TARGETS, Target, actual, combine, weights
 
@@ -244,6 +245,8 @@ def opened(state: str, target: Target, outcomes: pd.DataFrame, store, forecast) 
 def figures(shown: Opened, target: Target, state: str) -> pd.DataFrame:
     """Return every case of a version as one table, to download."""
     kinds = {"Base": "base case", WITHOUT: "without assumptions"}
+    found = {case.label: of_saved(target.series, case.title) for case in shown.what_ifs}
+    chances = {label: one.mid for label, one in found.items() if one}
     return pd.concat(
         pd.DataFrame(
             {
@@ -251,6 +254,7 @@ def figures(shown: Opened, target: Target, state: str) -> pd.DataFrame:
                 "series": target.series,
                 "kind": kinds.get(label, "what if"),
                 "state": state,
+                "likelihood_percent": chances.get(label),
                 target.frequency: values.index.date,
                 "value": values.to_numpy(),
                 "unit": CATALOGUE[target.series].unit,
@@ -266,9 +270,12 @@ def list_cases(shown: Opened, target: Target) -> None:
     """Describe each case in a block rather than a table, so that it reads well on a phone."""
     for case in shown.cases:
         compared = ""
+        if case in shown.what_ifs:
+            likely = of_saved(target.series, case.title)
+            compared = f" · {likely.short if likely else 'likelihood not researched'}"
         if case.kind != "base":
             change = against_base(shown.lines[case.label], shown.base, target)
-            compared = f" · {change} on average"
+            compared += f" · {change} on average"
         st.markdown(
             f"**{shown.forecast.id} {case.label}** · {KIND_NAMES[case.kind]}{compared}  \n"
             f"**{case.title}.** " + ("" if case.kind == "without" else case.description)

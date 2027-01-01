@@ -20,7 +20,7 @@ from versions_view import read_all_cases
 
 from forecaster import forecasts, scenarios
 from forecaster.forecasts.record import Answer, Forecast
-from forecaster.scenarios import Scenario
+from forecaster.scenarios import Likelihood, Scenario
 from forecaster.targets import ALL_STATES, TARGETS
 
 STRENGTHS = {0.5: "Half as large", 1.0: "As large as before", 1.5: "Half as large again"}
@@ -36,12 +36,46 @@ def status(scenario: Scenario, answers: list[Answer], number: int, labels: dict[
     """Say where a scenario stands, in a few words."""
     answer = scenarios.latest_answers(answers).get(scenario.id)
     if answer is None:
-        return "Waiting for your answer"
+        return ""
     if scenarios.is_waiting(scenario, answers):
         return "Changed since the last answer"
     if answer.answer == "plan" and scenario.title not in labels:
         return f"Planned for earlier, not in {forecasts.forecast_id(number)}"
     return f"{SAID[answer.answer]}, {answer.reviewer}, {answer.answered:%-d %b %Y}"
+
+
+def today() -> date:
+    return datetime.now(UTC).date()
+
+
+def chance(series: str, title: str) -> str:
+    """Return ", about 4% likely" for a saved what-if, or words that say nobody has looked."""
+    found = scenarios.of_saved(series, title)
+    return f", {found.short}" if found else ", likelihood not researched"
+
+
+def likelihood(found: Likelihood | None) -> None:
+    """Draw how likely the chosen what-if is, and where that number comes from."""
+    if found is None:
+        st.markdown("**How likely is it?** Nobody has researched this yet.")
+        return
+    st.markdown(
+        f"**How likely is it?** About **{found.mid:g}%** by {found.by:%B %Y}: {found.words}. "
+        f"It could be from {found.low:g}% to {found.high:g}%."
+    )
+    st.markdown(f"**What counts:** {found.event}, by {found.by:%-d %B %Y}.")
+    if found.is_old(today()):
+        st.warning(f"This was researched on {found.researched:%-d %B %Y} and needs a new look.")
+    with st.expander("Where this percentage comes from"):
+        st.markdown(f"**How we got it:** {found.how}")
+        st.markdown(f"**What would change it:** {found.would_change}")
+        for source in found.sources:
+            st.markdown(f"- “{source.passage}” [{source.publisher}]({source.url})")
+        st.caption(
+            f"Researched by Claude on {found.researched:%-d %B %Y}. It is an estimate, and its "
+            f"certainty is {found.sure}. It is the chance that the event happens, not that the "
+            "figures follow this exact line. It does not change the main forecast."
+        )
 
 
 def starts(data_to: date) -> list[date]:
@@ -134,10 +168,6 @@ def answer_form(store, forecast: Forecast, scenario: Scenario, households: pd.Da
             on_click=record,
             args=(store, forecast, scenario, households, answer),
         )
-    result = st.session_state.pop("scenario_result", None)
-    if result:
-        kind, text = result
-        getattr(st, kind)(text)
     st.caption(
         "Planning for it saves it beside the main forecast and carries it to each new one. "
         "The other two put it away with your comment. It comes back only if the suggestion "
@@ -156,9 +186,13 @@ class WhatIf:
     at: pd.Timestamp
     title: str
     begins: date
+    likely: str
+    """How likely the event is, in a few words."""
 
 
-def choices(target, state: str, scenario: Scenario, forecast: Forecast, base, outcomes) -> WhatIf:
+def choices(
+    target, state: str, scenario: Scenario, forecast: Forecast, base, outcomes, likely: str
+) -> WhatIf:
     """Ask when a scenario starts and how strong it is, and return what that gives."""
     begins = scenarios.first_month(scenario, forecast.data_to)
     left, right = st.columns(2)
@@ -185,7 +219,7 @@ def choices(target, state: str, scenario: Scenario, forecast: Forecast, base, ou
     what_if, expected = line(values, *given), line(base, *given)
     # A rate can rise and fall back, so it is read where it is furthest from the base case.
     at = (what_if - expected).abs().idxmax() if target.is_rate else what_if.index[-1]
-    return WhatIf(what_if, expected, band(values, *given), at, scenario.title, begins)
+    return WhatIf(what_if, expected, band(values, *given), at, scenario.title, begins, likely)
 
 
 def show(
@@ -221,7 +255,7 @@ def show(
         return None
     st.caption(
         "None of these is a prediction. AI suggested them, and past figures or a "
-        "published estimate set their size. Each is added to the main forecast."
+        "published estimate set their size. Each percentage says how likely the event is."
     )
 
     labels: dict[str, str] = {}
@@ -232,7 +266,7 @@ def show(
         (scenario for scenario in scenarios.load_all() if scenario.series == target.series),
         key=lambda scenario: (scenario.continues_from is None, -len(scenario.cases)),
     )
-    library, notes = {}, {}
+    library, notes, known = {}, {}, scenarios.load_likelihoods()
     for scenario in suggested:
         if scenario.id in covered:
             st.info(f"Already in the main forecast, as an assumption: {scenario.title}.")
@@ -247,7 +281,13 @@ def show(
         library[scenario.id] = scenario
         said = status(scenario, answers, forecast.number, labels)
         saved = f", saved as {labels[scenario.title]}" if scenario.title in labels else ""
-        notes[scenario.id] = f"{KIND_NAMES[direction]} · {said}{saved}"
+        likely = (
+            f"{known[scenario.id].short} by {known[scenario.id].by:%B %Y}"
+            if (scenario.id in known)
+            else "likelihood not researched"
+        )
+        answered = f" · {said}{saved}" if said else ""
+        notes[scenario.id] = f"{likely[0].upper()}{likely[1:]} · {KIND_NAMES[direction]}{answered}"
     if not library:
         return None
     chosen = st.radio(
@@ -260,12 +300,27 @@ def show(
     )
     scenario = library[chosen]
     st.markdown(scenario.summary)
-    shown = choices(target, state, scenario, forecast, base, outcomes)
+    found = known.get(scenario.id)
+    likelihood(found)
+    shown = choices(
+        target,
+        state,
+        scenario,
+        forecast,
+        base,
+        outcomes,
+        found.short if found else "likelihood not researched",
+    )
     if scenario.estimate and state in scenario.estimate.untouched:
         st.info("This would not reach this state, so its forecast does not change.")
     elif state != ALL_STATES:
         st.caption("The same percentage is used in every state. Real effects would differ.")
     with st.expander("Why consider it, and what it leaves out"):
         why(scenario)
-    answer_form(store, forecast, scenario, outcomes)
+    with st.expander("Keep it beside the forecast, or say what you think (optional)"):
+        answer_form(store, forecast, scenario, outcomes)
+    result = st.session_state.pop("scenario_result", None)
+    if result:
+        kind, text = result
+        getattr(st, kind)(text)
     return shown

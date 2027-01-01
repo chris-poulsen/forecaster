@@ -125,10 +125,10 @@ def what_ifs() -> str:
         [
             step("1. Suggest", "AI suggests an event and says why it is worth a look."),
             step("2. Measure", "Past figures set the size, not AI."),
-            step("3. Answer", "You plan for it or put it away, and can say why."),
+            step("3. Weigh", "Claude researches how likely it is, and quotes its sources."),
             step(
                 "4. Compare",
-                "What you plan for sits beside the main forecast, and moves to each new one.",
+                "Each line says how likely it is. You can keep one beside the main forecast.",
                 result=True,
             ),
         ]
@@ -669,6 +669,12 @@ def explain(hidden: frozenset[str]) -> None:
         "A rule that has never been tried has no past to measure. For the eligibility rule USDA "
         "proposed in November 2026, we use USDA's own estimate, quote it, and leave out the seven "
         "states it would not reach. Its range is assumed in the same way.\n\n"
+        "**How likely is it?** Every what-if line shows a percentage, such as about 4% for "
+        "another pandemic by the end of 2028. Claude looks for published estimates, says what "
+        "would count and by when, and explains how it reached the number. Where nobody has "
+        "published one, it is a labelled guess. It is the chance that the event happens, not that "
+        "the figures follow that exact line. It never changes the main forecast, and we have not "
+        "tested yet how often these percentages are right.\n\n"
         "The effect is added once, from the month you choose, and never repeats by itself. If you "
         "say you don't expect a scenario, your reason is kept and it is not planned for. So far, "
         "AI suggestions are written during development and do not arrive on a schedule."

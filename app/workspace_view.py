@@ -2,7 +2,6 @@
 
 import logging
 
-import answers as decided
 import forecasts_view
 import pandas as pd
 import series_look
@@ -42,15 +41,11 @@ def search(query: str, saved: list[Forecast], hidden: frozenset[str] = frozenset
     ]
 
 
-def waiting(target: Target, answers) -> int:
-    """Count the suggested scenarios that nobody has answered."""
-    return sum(
-        scenario.series == target.series and scenarios.is_waiting(scenario, answers)
-        for scenario in scenarios.load_all()
-    )
+def what_ifs(target: Target) -> int:
+    return sum(scenario.series == target.series for scenario in scenarios.load_all())
 
 
-def tile(target: Target, state: str, outcomes, versions: list[Forecast], answers, page) -> None:
+def tile(target: Target, state: str, outcomes, versions: list[Forecast], page) -> None:
     with st.container(border=True, height="stretch", key=f"tile_{target.series}_card"):
         st.subheader(series_look.label(target.series))
         series = pd.Series(dtype=float) if outcomes is None else actual(outcomes, target, state)
@@ -72,9 +67,9 @@ def tile(target: Target, state: str, outcomes, versions: list[Forecast], answers
         if versions:
             forecast = versions[-1]
             lines = [f"**{forecast.id}** · {METHOD_TITLES.get(forecast.method, forecast.method)}"]
-            count = waiting(target, answers) if answers is not None else 0
+            count = what_ifs(target)
             if count:
-                lines.append(f"{count} what-if scenario{'s' * (count > 1)} to answer")
+                lines.append(f"{count} what-if scenario{'s' * (count > 1)}")
             st.markdown("  \n".join(lines))
         else:
             st.markdown("Not saved yet")
@@ -103,10 +98,9 @@ def show_list(
     )
     try:
         saved = forecasts_view.read_forecasts(store)
-        answers = decided.scenarios(store) if saved else []
     except Exception:
         logging.exception("Could not load forecasts")
-        saved, answers = [], None
+        saved = []
         st.error(
             "The saved forecasts could not be loaded. The weekly data load creates their tables, "
             "so they may not exist yet."
@@ -126,7 +120,7 @@ def show_list(
         ):
             versions = [forecast for forecast in saved if forecast.series == target.series]
             with column:
-                tile(target, state, histories.get(target.series), versions, answers, page)
+                tile(target, state, histories.get(target.series), versions, page)
     st.caption("Small charts show the last three years, each on its own scale.")
 
 

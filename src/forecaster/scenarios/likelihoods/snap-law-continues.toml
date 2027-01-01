@@ -1,0 +1,14 @@
+scenarios = ["snap-law-continues"]
+event = "SNAP keeps falling at least half as fast as this line, to 7% or more below September 2026"
+by = 2028-09-30
+low = 35
+mid = 60
+high = 80
+sure = "low"
+how = "In our own figures, after SNAP households had fallen more than 5% in a year, they were at least 7% lower two years later about half the time. That rests on only a few separate falls. We raised it to 60% because households were still falling, by 2.5% in the three months to September 2026, and most states start paying part of the benefits in October 2027."
+would_change = "Three months without a fall, a recession, or a law that delays what states have to pay."
+researched = 2027-01-01
+review = 2027-04-01
+sources = [
+    { publisher = "Center on Budget and Policy Priorities", url = "https://www.cbpp.org/research/food-assistance/snap-tracker-people-are-losing-food-assistance-as-the-harmful-2025", published = 2026-12-17, passage = "Starting in October 2027, most states will have to pay between 5 and 15 percent of SNAP benefit costs" },
+]
