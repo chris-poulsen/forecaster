@@ -20,7 +20,14 @@ READ = datetime(2026, 12, 28, 12, tzinfo=UTC)
 DATA_TO = date(2026, 9, 1)
 LIBRARY = {scenario.id: scenario for scenario in scenarios.load_all()}
 RECESSION, PANDEMIC = LIBRARY["recession"], LIBRARY["pandemic"]
-SNAP_LAW = LIBRARY["snap-law-continues"]
+SNAP_LAW, RULE = LIBRARY["snap-law-continues"], LIBRARY["snap-eligibility-rule"]
+VERSIONS = {
+    "pandemic": "a60cd67b26f0",
+    "recession": "9edb29bc88dd",
+    "snap-law-continues": "d35732cb17ba",
+    "unemployment-pandemic": "12cf0c9bacc4",
+    "unemployment-recession": "4be29f2b09db",
+}
 
 
 def households(last: str = "2026-09-01") -> pd.DataFrame:
@@ -51,8 +58,9 @@ def planned(store, scenario=PANDEMIC, **settings) -> forecasts.Case:
     return scenarios.plan(store, forecast, scenario, households(), **given)
 
 
-def test_every_suggestion_reads_and_uses_past_cases():
+def test_every_suggestion_reads_and_has_a_size():
     assert set(LIBRARY) == {
+        "snap-eligibility-rule",
         "recession",
         "pandemic",
         "snap-law-continues",
@@ -60,6 +68,50 @@ def test_every_suggestion_reads_and_uses_past_cases():
         "unemployment-pandemic",
     }
     assert len(RECESSION.cases) == 3
+
+
+def test_an_estimate_builds_to_its_size_and_spares_untouched_states():
+    """The country loses what the estimate says, though Kansas loses nothing."""
+    outcomes = pd.concat(
+        pd.DataFrame({"region": region, "month": pd.to_datetime(["2026-09-01"]), "value": size})
+        for region, size in (("PA", 900.0), ("KS", 100.0))
+    )
+    months = pd.date_range("2026-10-01", periods=26, freq="MS")
+    expected = pd.concat(
+        pd.DataFrame({"region": region, "month": months, "mid": size})
+        for region, size in (("PA", 900.0), ("KS", 100.0))
+    ).reset_index(drop=True)
+
+    values = scenarios.apply(RULE, expected, outcomes, DATA_TO)
+    whole = values.groupby("month")[["low", "mid", "high"]].sum()
+
+    assert whole.loc["2027-10-01", "mid"] == pytest.approx(1000)
+    assert whole.loc["2028-04-01", "mid"] == pytest.approx(1000 - 169 / 2)
+    assert whole.iloc[-1].tolist() == pytest.approx([1000 - 253.5, 831, 1000 - 84.5])
+    assert set(values.loc[values["region"] == "KS", "low"]) == {100.0}
+
+
+def test_an_estimate_ignores_later_figures():
+    expected = base.forecast(households(), READ).values.rename(columns={"period": "month"})
+    figures = households("2028-09-01")
+    figures.loc[figures["month"] > "2026-09-01", "value"] *= 3
+
+    first, second = (
+        scenarios.apply(RULE, expected, one, DATA_TO) for one in (households(), figures)
+    )
+    pd.testing.assert_frame_equal(first, second)
+
+
+def test_an_estimate_must_be_in_its_quote():
+    with pytest.raises(ValueError, match="quote must hold the size"):
+        replace(RULE.estimate, percent_lower=20)
+    with pytest.raises(ValueError, match="either past cases or an estimate"):
+        replace(RULE, cases=PANDEMIC.cases)
+
+
+def test_earlier_answers_still_stand():
+    """A new way to size a scenario must not send the old ones back for review."""
+    assert {id: one.version for id, one in LIBRARY.items() if one.cases} == VERSIONS
 
 
 def test_only_the_change_after_the_trend_is_left():
@@ -230,3 +282,12 @@ def test_the_page_records_each_kind_of_answer(page):
     assert statuses(page)["A recession begins"].startswith("Not expected, Sam")
     saved = forecasts.FileStore(Path(os.environ["TEST_FORECASTS"]))
     assert len(saved.answers()) == 2
+
+
+def test_the_page_says_an_estimate_cannot_be_checked(page):
+    page.radio(key="scenario_of_snap_households").set_value(RULE.id).run()
+
+    assert not page.exception
+    words = " ".join(one.value for one in page.markdown)
+    assert "16.9 percent" in words and "no past figures can check it" in words
+    assert "As large as estimated" in page.selectbox(key=f"strength_{RULE.id}").options

@@ -24,6 +24,7 @@ from forecaster.scenarios import Scenario
 from forecaster.targets import ALL_STATES, TARGETS
 
 STRENGTHS = {0.5: "Half as large", 1.0: "As large as before", 1.5: "Half as large again"}
+ESTIMATED = STRENGTHS | {1.0: "As large as estimated"}
 SAID = {
     "plan": "Planning for it",
     "not expected": "Not expected",
@@ -100,9 +101,16 @@ def record(store, forecast: Forecast, scenario: Scenario, households, answer: st
 
 def why(scenario: Scenario) -> None:
     st.markdown(f"**Why consider it?** {scenario.signs}")
-    names = ", ".join(f"{case.name} ({case.began:%B %Y})" for case in scenario.cases)
-    figures = TARGETS[scenario.series].figures
-    st.markdown(f"**What sets the size?** {figures[0].upper()}{figures[1:]} after: {names}.")
+    if size := scenario.estimate:
+        st.markdown(
+            f"**What sets the size?** An estimate by {size.publisher}, {size.published:%B %Y}: "
+            f"“{size.passage}”. It has not happened before, so no past figures can check it. The "
+            "range, half to one and a half times the estimate, is our assumption."
+        )
+    else:
+        names = ", ".join(f"{case.name} ({case.began:%B %Y})" for case in scenario.cases)
+        figures = TARGETS[scenario.series].figures
+        st.markdown(f"**What sets the size?** {figures[0].upper()}{figures[1:]} after: {names}.")
     st.markdown("**What it leaves out**\n" + "\n".join(f"- {text}" for text in scenario.leaves_out))
     links = ", ".join(f"[{report.publisher}]({report.url})" for report in scenario.reports)
     st.caption(f"Sources: {links}. Drafted by AI on {scenario.drafted:%-d %B %Y}.")
@@ -166,7 +174,7 @@ def choices(target, state: str, scenario: Scenario, forecast: Forecast, base, ou
         "Strength",
         list(STRENGTHS),
         index=1,
-        format_func=STRENGTHS.get,
+        format_func=(ESTIMATED if scenario.estimate else STRENGTHS).get,
         key=f"strength_{scenario.id}",
     )
     values = scenarios.apply(scenario, base, outcomes, forecast.data_to, begins, strength)
@@ -209,8 +217,8 @@ def show(
         st.info(f"The latest forecast of the {target.noun} has no figures for this state.")
         return None
     st.caption(
-        "None of these is a prediction. AI suggested them, and past figures set their size. Each "
-        "is added to the base case."
+        "None of these is a prediction. AI suggested them, and past figures or a "
+        "published estimate set their size. Each is added to the base case."
     )
 
     labels: dict[str, str] = {}
@@ -250,7 +258,9 @@ def show(
     scenario = library[chosen]
     st.markdown(scenario.summary)
     shown = choices(target, state, scenario, forecast, base, outcomes)
-    if state != ALL_STATES:
+    if scenario.estimate and state in scenario.estimate.untouched:
+        st.info("This would not reach this state, so its forecast does not change.")
+    elif state != ALL_STATES:
         st.caption("The same percentage is used in every state. Real effects would differ.")
     with st.expander("Why consider it, and what it leaves out"):
         why(scenario)

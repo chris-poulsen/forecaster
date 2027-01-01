@@ -93,6 +93,7 @@ def number(
     over: str = "Expected",
     at: pd.Timestamp | None = None,
     against: tuple[str, float] | None = None,
+    range_is: str = "meant to hold 8 in 10 outcomes",
 ) -> None:
     """Draw the figure this step gives, with what it is compared with and its range."""
     at = values.index[-1] if at is None else at
@@ -105,7 +106,7 @@ def number(
     under = ""
     if at in limits.index:
         low, high = (shell.in_words(target, limits.loc[at, side]) for side in ("low", "high"))
-        under = f"Range: {low} to {high}, meant to hold 8 in 10 outcomes"
+        under = f"Range: {low} to {high}, {range_is}"
     shell.headline(
         f"{over} in {target.period(at)}", shell.in_words(target, values[at]), versus, under
     )
@@ -307,6 +308,7 @@ def draw_step(
                 "What if: expected",
                 at=picture.at,
                 against=("the base case", picture.expected[picture.at]),
+                range_is="for a smaller or larger effect",
             )
             draw(
                 target,
