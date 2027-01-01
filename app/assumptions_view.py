@@ -51,7 +51,7 @@ def today() -> date:
 
 def approved_now(store, series: str) -> list[Approved]:
     """Return the assumptions that belong in a series' base forecast today."""
-    return assumptions.active(assumptions.load_all(), *decided.assumptions(store), series, today())
+    return assumptions.active(decided.listed(store), *decided.assumptions(store), series, today())
 
 
 def said(answer: Answer) -> str:
@@ -297,6 +297,7 @@ def weigh(
     """Draw the decision on a series' assumptions. Return what the chosen one would change."""
     try:
         added, decisions = decided.assumptions(store)
+        every = decided.listed(store)
     except Exception:
         logging.exception("Could not read the assumptions")
         st.error(
@@ -304,7 +305,7 @@ def weigh(
             "they may not exist yet."
         )
         return None
-    found = {one.id: one for one in assumptions.load_all() if one.series == target.series}
+    found = {one.id: one for one in every if one.series == target.series}
     if not found:
         st.subheader("Nothing to weigh yet")
         st.markdown(
@@ -472,6 +473,7 @@ def show(store, page, forecast_page) -> None:
     )
     try:
         added, decisions = decided.assumptions(store)
+        found = {assumption.id: assumption for assumption in decided.listed(store)}
     except Exception:
         logging.exception("Could not read the assumptions")
         st.error(
@@ -479,7 +481,6 @@ def show(store, page, forecast_page) -> None:
             "they may not exist yet."
         )
         return
-    found = {assumption.id: assumption for assumption in assumptions.load_all()}
     named = st.query_params.get(PARAMETER)
     listed = open_questions([found[named]] if named in found else list(found.values()), added)
     asked = st.query_params.get(QUESTION)

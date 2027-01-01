@@ -333,7 +333,11 @@ off, changes their size and timing, and adds up to five changes of their own.
   latest forecast. The page says what has changed since, and never switches on an assumption the file did
   not know.
 
-Not built: proposing an assumption from a copy, and using a copy with uploaded figures.
+**Proposing one (`assumptions/proposal.py`):** a person can send one of their own changes to the shared list
+([decision 20](decisions/0020-proposals-share-only-what-was-sent.md)). It is marked as judgment and waits
+for approval.
+
+Not built: using a copy with uploaded figures.
 
 ## 6. What Python does and what AI does
 

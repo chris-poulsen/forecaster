@@ -172,11 +172,12 @@ def show_one_offs(store, page) -> None:
     )
     try:
         added, decisions = store.answers(), store.decisions()
+        every = assumptions.listed(store)
     except Exception:
         logging.exception("Could not read the assumptions")
         st.info("The assumptions could not be loaded, so their lists are not shown.")
         return
-    for assumption in assumptions.load_all():
+    for assumption in every:
         standing = approval(assumption, added, decisions)
         target = TARGETS[assumption.series]
         with series_look.card(target, f"one_off_{assumption.id}"):

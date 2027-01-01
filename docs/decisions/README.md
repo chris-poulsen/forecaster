@@ -23,3 +23,4 @@ One short file per choice that would be costly to reverse or that someone will l
 | [0017](0017-answers-carry-their-basis.md) | Every answer says what it rests on | Accepted |
 | [0018](0018-research-runs-in-the-owners-project.md) | Research runs in the owner's Claude project | Accepted |
 | [0019](0019-scenarios-can-use-a-published-estimate.md) | A scenario can use a published estimate | Accepted |
+| [0020](0020-proposals-share-only-what-was-sent.md) | A proposal shares only what its sender chose to send | Accepted |
