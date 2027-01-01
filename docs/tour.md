@@ -46,7 +46,7 @@ Address: `assumptions?tour=research`. Drawn by [`app/assumptions_view.py`](../ap
 
 ## 6. A forecast with its range
 
-Where households receiving SNAP head if nothing new happens, and how wide the range of outcomes is. Numbers on the line say why it moves. Every version is saved and kept.
+Where households receiving SNAP head if nothing new happens, and how wide the range of outcomes is. Where the line rises or falls, numbers say why. Every version is kept.
 
 **Try it:** Open **Track record** to see how far off past forecasts were.
 
@@ -54,7 +54,7 @@ Address: `forecast?series=snap_households&tour=forecast`. Drawn by [`app/workflo
 
 ## 7. What if something big happens?
 
-The dashed line adds a big event to the forecast. AI suggested the events, and past figures or a published estimate set their size. Numbers on the line say why it moves.
+The dashed line adds a big event to the forecast. AI suggested the events, and past figures or a published estimate set their size. Numbers on the chart mark what moves it.
 
 **Try it:** Pick another what-if, or change its **Strength**.
 

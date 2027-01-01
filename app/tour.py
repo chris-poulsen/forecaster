@@ -97,7 +97,7 @@ STOPS = (
         "stay_card",
         "A forecast with its range",
         "Where households receiving SNAP head if nothing new happens, and how wide the range of "
-        "outcomes is. Numbers on the line say why it moves. Every version is saved and kept.",
+        "outcomes is. Where the line rises or falls, numbers say why. Every version is kept.",
         "app/workflow_view.py",
         try_it="Open **Track record** to see how far off past forecasts were.",
         control="go_track-record",
@@ -109,7 +109,7 @@ STOPS = (
         "stay_card",
         "What if something big happens?",
         "The dashed line adds a big event to the forecast. AI suggested the events, and past "
-        "figures or a published estimate set their size. Numbers on the line say why it moves.",
+        "figures or a published estimate set their size. Numbers on the chart mark what moves it.",
         "app/scenarios_view.py",
         try_it="Pick another what-if, or change its **Strength**.",
         control="scenario_of_snap_households",
