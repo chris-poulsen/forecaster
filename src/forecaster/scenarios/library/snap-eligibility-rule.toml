@@ -1,0 +1,27 @@
+title = "The proposed USDA eligibility rule takes effect"
+series = "snap_households"
+summary = "Most states let some households with slightly higher income or savings get SNAP. A rule proposed in November 2026 would end that, so those households would lose it when their case is next reviewed."
+drafted = 2026-12-31
+signs = "USDA proposed it on 10 November 2026, and comments closed on 10 December. It is not final, and no start date has been given. USDA expects the full effect in fiscal 2029, so this starts in October 2027 and builds over a year. A similar rule was proposed in 2019 and never took effect."
+starts_on = 2027-10-01
+leaves_out = [
+    "The start is our guess from USDA's timing. A court or Congress could delay or stop the rule.",
+    "USDA used figures from 2024. SNAP has fallen since, and some of these households may already have left.",
+    "States that allow higher limits would lose more than others. Here every state the rule reaches loses the same share.",
+    "In our test of past events, SNAP cuts were at least twice as large as estimated. The 2019 version of this rule was put at about 9% of households.",
+]
+reports = [
+    { publisher = "USDA, proposed rule", url = "https://public-inspection.federalregister.gov/2026-22936.pdf" },
+    { publisher = "Congressional Research Service, on the rule", url = "https://www.everycrsreport.com/files/2026-12-01_R49525_18db0a8feb8482be089b9949e85897374c97c7a7.pdf" },
+    { publisher = "USDA, states that use the policy", url = "https://fns-prod.azureedge.us/sites/default/files/resource-files/BBCE-States-Chart-June2026.pdf" },
+    { publisher = "USDA, the 2019 proposal", url = "https://www.govinfo.gov/content/pkg/FR-2019-07-24/html/2019-15670.htm" },
+]
+
+[estimate]
+percent_lower = 16.9
+months = 12
+publisher = "US Department of Agriculture"
+url = "https://public-inspection.federalregister.gov/2026-22936.pdf"
+published = 2026-11-10
+passage = "approximately 16.9 percent of participating SNAP households"
+untouched = ["KS", "MS", "MO", "SD", "TN", "UT", "WY"]

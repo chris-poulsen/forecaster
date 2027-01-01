@@ -4,8 +4,12 @@ Each suggestion is one TOML file in ``library``. It names similar past cases, an
 effect is measured from the series' own figures after each one began. AI writes the words and
 picks the cases. It never types the size.
 
+A rule that has never been tried has no past case. Its size can instead be an official estimate,
+quoted word for word with its source, which ``assumptions.check_sources`` looks up.
+
 The effect is a curve counted in months from the scenario's start, and is applied once. It is the
 same percentage in every state, because one state's past figures are too uneven to use alone.
+States an estimate says are untouched are the exception.
 """
 
 import hashlib
@@ -26,14 +30,37 @@ from forecaster.targets import NATIONAL, TARGETS
 LIBRARY = Path(__file__).with_name("library")
 CURVE_MONTHS = 24
 ONE_CASE_RANGE = (0.5, 1.5)
-"""With a single past case nothing shows how much the effect varies. The range is then assumed to
-run from half to one and a half times its size."""
+"""With a single past case or estimate nothing shows how much the effect varies. The range is then
+assumed to run from half to one and a half times its size."""
 
 
 @dataclass(frozen=True)
 class PastCase:
     name: str
     began: date
+
+
+@dataclass(frozen=True)
+class Estimate:
+    """A published size, for an event with no past case."""
+
+    percent_lower: float
+    """The full effect, as a share of the whole country's figure."""
+    months: int
+    """How long the effect takes to build, evenly."""
+    publisher: str
+    url: str
+    published: date
+    passage: str
+    """The words that hold the size."""
+    untouched: tuple[str, ...] = ()
+    """States the event does not reach. The others then carry the whole effect."""
+
+    def __post_init__(self) -> None:
+        if not 0 < self.percent_lower * max(ONE_CASE_RANGE) < 100 or self.months < 1:
+            raise ValueError("an estimate needs a possible size and at least a month to build")
+        if f"{self.percent_lower:g}" not in self.passage:
+            raise ValueError("the quote must hold the size")
 
 
 @dataclass(frozen=True)
@@ -46,12 +73,16 @@ class Scenario:
     signs: str
     """Why it is worth considering now, or that there is no sign of it."""
     leaves_out: tuple[str, ...]
-    cases: tuple[PastCase, ...]
     reports: tuple[Report, ...]
+    cases: tuple[PastCase, ...] = ()
+    estimate: Estimate | None = None
+    """The size, when there is no past case."""
     remove_trend: bool = True
     """Take away the growth of the year before each case, so only the change is left."""
     starts_after: int | None = None
     """The suggested start, in months after the latest figures."""
+    starts_on: date | None = None
+    """The suggested start, for an event tied to the calendar."""
     continues_from: date | None = None
     """Set when the event has already begun. The past case is then read from the same point on,
     and there is no start to choose."""
@@ -59,9 +90,12 @@ class Scenario:
     def __post_init__(self) -> None:
         if self.series not in CATALOGUE:
             raise ValueError(f"unknown series {self.series!r}")
-        if not self.cases or not self.reports or not self.leaves_out:
-            raise ValueError(f"{self.id}: needs a past case, a source and what it leaves out")
-        if (self.starts_after is None) == (self.continues_from is None):
+        if bool(self.cases) == bool(self.estimate):
+            raise ValueError(f"{self.id}: needs either past cases or an estimate")
+        if not self.reports or not self.leaves_out:
+            raise ValueError(f"{self.id}: needs a source and what it leaves out")
+        begins = (self.starts_after, self.starts_on, self.continues_from)
+        if sum(one is not None for one in begins) != 1:
             raise ValueError(f"{self.id}: needs either a start or what it continues from")
 
     @property
@@ -75,14 +109,20 @@ class Scenario:
             self.remove_trend,
             self.continues_from,
         )
+        if self.estimate:  # Left out otherwise, so that earlier answers still stand.
+            parts += (self.estimate, self.starts_on)
         return hashlib.sha256(repr(parts).encode()).hexdigest()[:12]
 
 
 def load(path: Path) -> Scenario:
     raw = tomllib.loads(path.read_text(encoding="utf-8"))
+    estimate = raw.pop("estimate", None)
+    if estimate:
+        estimate = Estimate(**estimate | {"untouched": tuple(estimate.get("untouched", ()))})
     return Scenario(
         id=path.stem,
-        cases=tuple(PastCase(**case) for case in raw.pop("cases")),
+        estimate=estimate,
+        cases=tuple(PastCase(**case) for case in raw.pop("cases", ())),
         reports=tuple(Report(**report) for report in raw.pop("reports")),
         leaves_out=tuple(raw.pop("leaves_out")),
         **raw,
@@ -135,6 +175,8 @@ def effect(scenario: Scenario, outcomes: pd.DataFrame, data_to: date) -> pd.Data
 
     With several past cases these are the smallest, the average and the largest.
     """
+    if scenario.estimate:
+        return estimated(scenario.estimate, 1)
     total = national(outcomes)
     skip = 0
     if scenario.continues_from:
@@ -157,8 +199,36 @@ def effect(scenario: Scenario, outcomes: pd.DataFrame, data_to: date) -> pd.Data
     return pd.DataFrame({"low": ends.min(axis=0), "mid": middle, "high": ends.max(axis=0)})
 
 
+def estimated(estimate: Estimate, carried: float) -> pd.DataFrame:
+    """Return the log change by month from a published size.
+
+    ``carried`` is above 1 where some states are untouched, and the rest carry the whole effect.
+    """
+    built = np.clip(np.arange(CURVE_MONTHS + 1) / estimate.months, 0, 1)
+    least, most = ONE_CASE_RANGE
+    share = estimate.percent_lower / 100 * carried
+    if share * most >= 1:
+        raise ValueError("the estimate is larger than the states it reaches")
+    return pd.DataFrame(
+        {
+            name: np.log(1 - share * size * built)
+            for name, size in (("low", most), ("mid", 1), ("high", least))
+        }
+    )
+
+
+def carried_by_the_rest(untouched: tuple[str, ...], outcomes: pd.DataFrame, by: date) -> float:
+    """Return the whole country's figure as a multiple of the states that are not untouched."""
+    month = pd.to_datetime(outcomes["month"])
+    known = outcomes[month <= pd.Timestamp(by)].sort_values("month")
+    last = known.groupby("region")["value"].last()
+    return float(last.sum() / last[~last.index.isin(untouched)].sum())
+
+
 def first_month(scenario: Scenario, data_to: date) -> date:
     """Return the suggested start. A scenario already under way counts from the latest figures."""
+    if scenario.starts_on:
+        return max(scenario.starts_on, data_to)
     after = scenario.starts_after or 0
     return (pd.Timestamp(data_to) + pd.DateOffset(months=after)).date()
 
@@ -179,13 +249,21 @@ def apply(
     if strength <= 0:
         raise ValueError("a scenario needs a strength above zero")
     starts = starts or first_month(scenario, data_to)
-    curve = effect(scenario, outcomes, data_to) * strength
+    estimate = scenario.estimate
+    if estimate:
+        carried = carried_by_the_rest(estimate.untouched, outcomes, data_to)
+        curve = estimated(estimate, carried) * strength
+    else:
+        curve = effect(scenario, outcomes, data_to) * strength
     month = pd.to_datetime(base["month"])
     since = (month.dt.year - starts.year) * 12 + month.dt.month - starts.month
     rows = curve.iloc[since.clip(0, CURVE_MONTHS)].set_axis(base.index)
     values = base[["region", "month"]].copy()
     for column in ("low", "mid", "high"):
         values[column] = base["mid"] * np.exp(rows[column])
+        if estimate:
+            spared = base["region"].isin(estimate.untouched)
+            values[column] = values[column].where(~spared, base["mid"])
     return values
 
 

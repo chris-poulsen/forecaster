@@ -18,7 +18,7 @@ from collections.abc import Callable, Iterable
 from dataclasses import dataclass
 from html.parser import HTMLParser
 
-from forecaster.assumptions.accuracy.score import Cited, cited, cited_before
+from forecaster.assumptions.accuracy.score import Cited, Quote, cited, cited_before
 from forecaster.assumptions.assumption import MONTHS, NUMBER, PERCENT, QUESTIONS, Answer, load_all
 
 FOUND, MISSING, CLOSED = "found", "NOT ON THE PAGE", "could not open"
@@ -165,9 +165,20 @@ def everything() -> list[tuple[str, Answer]]:
     return found
 
 
+def cited_by_scenarios() -> list[tuple[str, Cited]]:
+    """Return the quote behind every scenario sized by a published estimate."""
+    from forecaster.scenarios import load_all as load_scenarios
+
+    return [
+        (f"scenario, {one.id}", Cited((Quote(size.publisher, size.url, size.passage),)))
+        for one in load_scenarios()
+        if (size := one.estimate)
+    ]
+
+
 def main() -> None:
     answers = everything()
-    results = check([*answers, *cited(), *cited_before()], fetch)
+    results = check([*answers, *cited(), *cited_before(), *cited_by_scenarios()], fetch)
     for one in results:
         print(f"{one.status}: {one.where}: {one.publisher} {one.url} {one.detail}".rstrip())
     for where, answer in answers:

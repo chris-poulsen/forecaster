@@ -4,6 +4,7 @@ on:
   pull_request:
     paths:
       - "src/forecaster/assumptions/**"
+      - "src/forecaster/scenarios/**"
       - ".github/workflows/check-sources.yml"
   workflow_dispatch:
 
