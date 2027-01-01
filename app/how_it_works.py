@@ -12,6 +12,7 @@ import links_view
 import pandas as pd
 import streamlit as st
 
+from forecaster import checks, links
 from forecaster.backtest.monthly import MONTHS_AHEAD, RECENT
 from forecaster.backtest.snap import MODELS, PERIODS
 from forecaster.checks import CHECKS
@@ -21,6 +22,8 @@ from forecaster.method import METHODS, MOST_TESTS
 from forecaster.series import CATALOGUE
 from forecaster.targets import TARGETS
 
+REPOSITORY = "https://github.com/chris-poulsen/forecaster"
+DOCS = f"{REPOSITORY}/blob/main/docs"
 DRIVERS = sorted({driver for model in MODELS.values() for driver in model.drivers})
 FIRST_YEAR = PERIODS["All"][0].year
 
@@ -364,6 +367,7 @@ SECTIONS = (
     "How new information earns its place",
     "What information we have",
     "What comes next",
+    "Under the hood",
 )
 """Every heading of the page, in order, for the list beside it."""
 
@@ -376,7 +380,52 @@ def section(title: str) -> None:
     st.header(title, anchor=anchor(title))
 
 
-def show(hidden: frozenset[str] = frozenset()) -> None:
+def pipeline() -> str:
+    return flow(
+        [
+            step("Public sources", "Government agencies publish figures, disasters and rules."),
+            step("Weekly load", "A scheduled job on GitHub downloads and checks them."),
+            step("Database", "Databricks keeps each series and the versions we have seen."),
+            step("Forecasts", "Tested methods make new versions. Old ones are never changed."),
+            step(
+                "This app", "Reads the database. People's decisions are saved to it.", result=True
+            ),
+        ]
+    )
+
+
+def under_the_hood(hidden: frozenset[str], saved: int) -> None:
+    """Say what runs behind the pages. The counts come from the code and the database."""
+    section("Under the hood")
+    st.html(status(True) + pipeline())
+    shown = [series for series in CATALOGUE if series not in hidden]
+    counts = {
+        "public series": len(shown),
+        "with a forecast": sum(series in TARGETS for series in shown),
+        "event checks": len(checks.load_all()),
+        "links tested": len(links.load_all()),
+    }
+    if saved:
+        counts["saved forecast versions"] = saved
+    with st.container(horizontal=True):
+        for name, count in counts.items():
+            st.metric(name[0].upper() + name[1:], f"{count:,}", width="content")
+    st.markdown(
+        "Every change to the code is proposed as a pull request, where automated tests and "
+        "style checks run. Tests also change later figures and require the same forecast, so "
+        "that no forecast can use what was not yet known."
+    )
+    st.markdown(
+        "**Technical documentation**\n\n"
+        f"- [Architecture]({DOCS}/architecture.md): how the parts fit and what each guarantees\n"
+        f"- [Data sources]({DOCS}/data-sources.md): what we load and what its terms allow\n"
+        f"- [Decisions]({DOCS}/decisions/README.md): why it was built this way\n"
+        f"- [Operations]({DOCS}/operations.md): how it keeps running\n"
+        f"- [Tests]({REPOSITORY}/tree/main/tests): what is checked on every change"
+    )
+
+
+def show(hidden: frozenset[str] = frozenset(), saved: int = 0) -> None:
     st.html(STYLE)
     side, text = st.columns([1, 3], gap="large")
     with side:
@@ -384,6 +433,8 @@ def show(hidden: frozenset[str] = frozenset()) -> None:
         st.markdown(f'<div class="contents">{links}</div>', unsafe_allow_html=True)
     with text:
         explain(hidden)
+        with st.container(key="under_the_hood"):
+            under_the_hood(hidden, saved)
 
 
 def explain(hidden: frozenset[str]) -> None:
