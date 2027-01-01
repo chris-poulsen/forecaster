@@ -1,8 +1,10 @@
 title = "Another pandemic starts"
 series = "snap_households"
-summary = "A new disease closes businesses and many people lose work at once. The size is what followed the start of COVID-19, which included looser SNAP rules and larger benefits."
+summary = "A new disease closes businesses, and many people lose work at once. The dashed line adds the rise that followed COVID-19, when the government also loosened SNAP rules and raised benefits."
 drafted = 2026-12-28
-signs = "There is no sign of one in the stories we follow. It is offered because it would be large, not because it is likely."
+# Only the words changed, so earlier answers still stand.
+reworded = ["d405a97bb0f1", "a60cd67b26f0"]
+signs = "We see no sign of one. It is included because its effect would be large."
 starts_after = 6
 leaves_out = [
     "COVID-19 is the only case, so the range is an assumption: half to one and a half times its size.",

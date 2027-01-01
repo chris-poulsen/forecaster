@@ -215,7 +215,7 @@ or Medicaid benefits at either of two dates.
 
 **How likely each one is.** Each event has a file in
 [`src/forecaster/scenarios/likelihoods/`](../src/forecaster/scenarios/likelihoods/) with a low,
-middle and high chance, what counts, by when, how the number was reached and quoted sources. Every
+middle and high chance, what has to happen, by when, how the number was reached and quoted sources. Every
 line that is not the base case shows it, and so does the `likelihood_percent` column of a download.
 It never changes a forecast ([decision 21](decisions/0021-what-ifs-state-their-likelihood.md)). To
 update one, ask Claude in the project: the `research-assumption` skill says how.

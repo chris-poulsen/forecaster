@@ -1,8 +1,10 @@
 title = "A recession begins"
 series = "snap_households"
-summary = "Jobs and spending fall across the country, and more households qualify for SNAP and apply. The size is the average of what followed three past recessions, after taking away the growth already under way."
+summary = "Jobs and spending fall, and more households qualify for SNAP. The dashed line adds the average rise that followed three past recessions, beyond any growth already under way."
 drafted = 2026-12-28
-signs = "Not the usual expectation. A December 2026 survey of former Federal Reserve officials expects a soft landing, but some of them described a recession if spending on AI falls sharply. The Federal Reserve raised interest rates in September and December 2026, which can slow hiring."
+# Only the words changed, so earlier answers still stand.
+reworded = ["96127c056309", "9edb29bc88dd"]
+signs = "It is not the main expectation. A December 2026 survey of former Federal Reserve officials points to slower growth without a recession, though some expected one if spending on AI falls sharply. The Federal Reserve raised interest rates in September and December 2026, which can slow hiring."
 starts_after = 6
 leaves_out = [
     "SNAP rules also changed in the years after 2001 and 2007, and part of the rise came from that.",

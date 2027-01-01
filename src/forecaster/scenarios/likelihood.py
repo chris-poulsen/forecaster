@@ -15,8 +15,6 @@ from forecaster.assumptions.assumption import SURE, Source
 from forecaster.scenarios.scenario import Scenario, load_all
 
 FOLDER = Path(__file__).with_name("likelihoods")
-WORDS = ((5, "very unlikely"), (20, "unlikely"), (40, "less likely than not"))
-WORDS += ((61, "could go either way"), (80, "likely"), (101, "very likely"))
 
 
 @dataclass(frozen=True)
@@ -24,13 +22,15 @@ class Likelihood:
     id: str
     scenarios: tuple[str, ...]
     event: str
-    """What has to happen for it to count, so that it can be checked afterwards."""
+    """What has to happen for it to count. Completes "a 40% chance that ..."."""
     by: date
     low: float
     """The smallest, likeliest and largest chance, in percent."""
     mid: float
     high: float
     sure: str
+    rests_on: str
+    """Why we are that sure of it, in a sentence or two."""
     how: str
     """How the number was reached, including what is only judgment."""
     would_change: str
@@ -52,11 +52,11 @@ class Likelihood:
 
     @property
     def short(self) -> str:
-        return f"about {self.mid:g}% likely"
+        return f"{self.mid:g}% chance"
 
     @property
-    def words(self) -> str:
-        return next(words for below, words in WORDS if self.mid < below)
+    def sentence(self) -> str:
+        return f"a **{self.mid:g}% chance** that {self.event} by {self.by:%B %Y}"
 
     def is_old(self, today: date) -> bool:
         return today >= self.review

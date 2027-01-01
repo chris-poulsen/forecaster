@@ -272,7 +272,7 @@ def list_cases(shown: Opened, target: Target) -> None:
         compared = ""
         if case in shown.what_ifs:
             likely = of_saved(target.series, case.title)
-            compared = f" · {likely.short if likely else 'likelihood not researched'}"
+            compared = f" · {likely.short if likely else 'chance not yet researched'}"
         if case.kind != "base":
             change = against_base(shown.lines[case.label], shown.base, target)
             compared += f" · {change} on average"

@@ -110,5 +110,5 @@ def show(store, forecasts: list[Forecast]) -> None:
                 likely = ""
                 if case.kind not in ("base", "without"):
                     found = of_saved(forecast.series, case.title)
-                    likely = f" ({found.short if found else 'likelihood not researched'})"
+                    likely = f" ({found.short if found else 'chance not yet researched'})"
                 st.markdown(f"**{case.label}: {case.title}{likely}.** {case.description}")

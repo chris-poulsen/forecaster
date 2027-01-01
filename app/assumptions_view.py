@@ -78,10 +78,10 @@ def size_text(assumption: Assumption, answers: dict[str, Answer], outcomes, data
     size = full_effect(answers, level_before(assumption, outcomes, data_to).sum())
     where = "in the states it covers" if assumption.states else "in every state"
     return (
-        f"At its full effect it makes the figure about "
-        f"**{size['mid']:.1%} {assumption.direction}** {where} "
-        f"(from {size['low']:.1%} to {size['high']:.1%}). It builds evenly over "
-        f"{answers['timing'].mid:g} months from {assumption.starts:%B %Y}."
+        f"We estimate that this would leave the {TARGETS[assumption.series].noun} "
+        f"**{size['mid']:.1%} {assumption.direction}** {where}, "
+        f"{answers['timing'].mid:g} months after {assumption.starts:%B %Y}. The effect could be as "
+        f"small as {size['low']:.1%} or as large as {size['high']:.1%}."
     )
 
 

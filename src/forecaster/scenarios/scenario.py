@@ -86,6 +86,9 @@ class Scenario:
     continues_from: date | None = None
     """Set when the event has already begun. The past case is then read from the same point on,
     and there is no start to choose."""
+    reworded: tuple[str, str] | None = None
+    """The version these words have, and the one they replace without changing what it says. Any
+    later change to the idea or its size no longer matches, so it is reviewed again."""
 
     def __post_init__(self) -> None:
         if self.series not in CATALOGUE:
@@ -111,7 +114,9 @@ class Scenario:
         )
         if self.estimate:  # Left out otherwise, so that earlier answers still stand.
             parts += (self.estimate, self.starts_on)
-        return hashlib.sha256(repr(parts).encode()).hexdigest()[:12]
+        found = hashlib.sha256(repr(parts).encode()).hexdigest()[:12]
+        new, old = self.reworded or ("", "")
+        return old if found == new else found
 
 
 def load(path: Path) -> Scenario:
@@ -119,8 +124,10 @@ def load(path: Path) -> Scenario:
     estimate = raw.pop("estimate", None)
     if estimate:
         estimate = Estimate(**estimate | {"untouched": tuple(estimate.get("untouched", ()))})
+    reworded = raw.pop("reworded", None)
     return Scenario(
         id=path.stem,
+        reworded=tuple(reworded) if reworded else None,
         estimate=estimate,
         cases=tuple(PastCase(**case) for case in raw.pop("cases", ())),
         reports=tuple(Report(**report) for report in raw.pop("reports")),

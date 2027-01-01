@@ -45,9 +45,12 @@ links, never copies of pages.
 Use this when a person asks how likely a what-if is, when one passes its `review` date, or when you
 add a scenario. Each event has one file in `src/forecaster/scenarios/likelihoods/`.
 
-1. Say exactly what counts and by when, so that anyone can check it later. Use the last month of the
-   forecast or the end of that year.
-2. Look for published probabilities first, then for how often it happened before. Do not use Kalshi
+1. Write `event` so that it completes "a 40% chance that ...", and so that anyone can check later
+   whether it happened. Use the last month of the forecast or the end of that year as the date.
+   In `rests_on`, say in a sentence or two why we are that confident. Use the `executive-writing`
+   skill for every field.
+2. Check `events/snap_policy.csv` and the stories first, in case a newer law or ruling overtakes a
+   source. Then look for published probabilities, then for how often it happened before. Do not use Kalshi
    or Polymarket figures. Turn yearly chances into the whole period: 1 - (1 - a) x (1 - b).
 3. Give a low, middle and high percentage. Where sources differ, widen the range.
 4. If nobody has published one, give your judgment, say so in `how`, and set `sure` to "low". Say

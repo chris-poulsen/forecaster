@@ -287,10 +287,14 @@ def test_the_page_records_each_kind_of_answer(page):
 
 def test_every_what_if_says_how_likely_it_is(page):
     captions = page.radio[0].proto.captions
-    assert all(re.match(r"About \d+% likely by \w+ 2028 · ", text) for text in captions)
+    assert all(
+        re.match(r"\d+% chance by \w+ 2028 · (Raises|Lowers) the forecast", text)
+        for text in captions
+    )
     page.radio(key="scenario_of_snap_households").set_value("pandemic").run()
     words = " ".join(one.value for one in page.markdown)
-    assert "**How likely is it?** About **4%**" in words and "**What counts:**" in words
+    assert "We estimate a **4% chance** that a new pandemic as severe as COVID-19 starts" in words
+    assert "Our confidence in this estimate is medium." in words
 
 
 def test_a_likelihood_past_its_review_date_asks_for_a_new_look(page, monkeypatch):
@@ -298,14 +302,20 @@ def test_a_likelihood_past_its_review_date_asks_for_a_new_look(page, monkeypatch
 
     assert not page.warning
     monkeypatch.setattr(scenarios_view, "today", lambda: date(2028, 1, 1))
-    assert "needs a new look" in page.run().warning[0].value
+    assert "due for an update" in page.run().warning[0].value
 
 
 def test_a_what_if_without_a_likelihood_says_so(page, monkeypatch):
     monkeypatch.setattr(scenarios, "load_likelihoods", dict)
     page.run()
     assert not page.exception
-    assert all("ikelihood not researched" in text for text in page.radio[0].proto.captions)
+    assert all("Chance not yet researched" in text for text in page.radio[0].proto.captions)
+
+
+def test_rewording_keeps_answers_until_the_idea_changes():
+    for one in LIBRARY.values():
+        assert one.version == one.reworded[1]
+        assert replace(one, signs="Something new happened").version not in one.reworded
 
 
 def test_every_suggested_scenario_has_one_likelihood():
@@ -340,5 +350,5 @@ def test_the_page_says_an_estimate_cannot_be_checked(page):
 
     assert not page.exception
     words = " ".join(one.value for one in page.markdown)
-    assert "16.9 percent" in words and "no past figures can check it" in words
-    assert "As large as estimated" in page.selectbox(key=f"strength_{RULE.id}").options
+    assert "16.9 percent" in words and "no past figures can check that estimate" in words
+    assert "Same as the estimate" in page.selectbox(key=f"strength_{RULE.id}").options

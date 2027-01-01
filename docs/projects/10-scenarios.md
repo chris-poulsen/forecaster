@@ -25,8 +25,10 @@ method handles this yet.
 **1 January 2027, how likely each one is**
 ([#119](https://github.com/chris-poulsen/forecaster/issues/119)). Every what-if now states a
 researched chance: another pandemic about 4%, a recession about 30%, the USDA eligibility rule about
-40%, and a further SNAP fall about 60%. The last two are mostly judgment. Answering a what-if is now
-optional ([decision 21](../decisions/0021-what-ifs-state-their-likelihood.md)).
+40%, and a further SNAP fall about 50%. The last two are mostly judgment. Answering a what-if is now
+optional. The
+SNAP figure was first put at 60%, using a 2027 start for new state costs that a December 2026 law had
+already moved to 2029 ([decision 21](../decisions/0021-what-ifs-state-their-likelihood.md)).
 
 ## Where it stands
 

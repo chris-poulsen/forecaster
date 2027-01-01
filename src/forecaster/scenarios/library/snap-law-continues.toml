@@ -1,8 +1,10 @@
 title = "The fall since the 2025 SNAP law continues"
 series = "snap_households"
-summary = "Stricter work and eligibility rules keep removing households, instead of the fall stopping now. The size is what happened from the same point after the 1996 welfare law, which also limited who could get SNAP."
+summary = "Stricter work and eligibility rules keep removing households. The dashed line follows what happened after the 1996 welfare law, which also restricted who could receive SNAP."
 drafted = 2026-12-28
-signs = "This is already happening. SNAP households fell about 13% in the year to September 2026, and they fell in every month of that year. Since the law was signed they are down 13%, against 16% at the same point after the 1996 law."
+# Only the words changed, so earlier answers still stand.
+reworded = ["c32fef16e628", "d35732cb17ba"]
+signs = "The fall is already under way. SNAP households dropped about 13% in the year to September 2026 and fell every month. At the same point after the 1996 law, they were down 16%."
 remove_trend = false
 continues_from = 2025-07-01
 leaves_out = [

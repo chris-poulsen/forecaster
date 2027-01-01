@@ -1,14 +1,17 @@
 scenarios = ["snap-law-continues"]
-event = "SNAP keeps falling at least half as fast as this line, to 7% or more below September 2026"
+event = "SNAP households fall at least 7% below their September 2026 level"
 by = 2028-09-30
-low = 35
-mid = 60
-high = 80
+low = 30
+mid = 50
+high = 70
 sure = "low"
-how = "In our own figures, after SNAP households had fallen more than 5% in a year, they were at least 7% lower two years later about half the time. That rests on only a few separate falls. We raised it to 60% because households were still falling, by 2.5% in the three months to September 2026, and most states start paying part of the benefits in October 2027."
-would_change = "Three months without a fall, a recession, or a law that delays what states have to pay."
+rests_on = "Few past declines compare with this one. The dashed line shows a steeper fall than that, which is less likely than 50%."
+how = "After SNAP households had fallen more than 5% in a year, they were at least 7% lower two years later about half the time. Recent forecasts are split. Washington State expects its own caseload to fall about 7% in two years, while the Congressional Budget Office's figures suggest that most of the national fall is over. The monthly fall has slowed from about 1.6% in late 2025 to 0.7% in September 2026. A December 2026 law also delayed new costs for states until October 2029, which removes one pressure to cut enrollment."
+would_change = "Three months without a fall, a recession, or another change to SNAP rules."
 researched = 2027-01-01
 review = 2027-04-01
 sources = [
-    { publisher = "Center on Budget and Policy Priorities", url = "https://www.cbpp.org/research/food-assistance/snap-tracker-people-are-losing-food-assistance-as-the-harmful-2025", published = 2026-12-17, passage = "Starting in October 2027, most states will have to pay between 5 and 15 percent of SNAP benefit costs" },
+    { publisher = "Washington State Caseload Forecast Council", url = "https://cfc.wa.gov/sites/default/files/Documents/ForecastNarratives.pdf", published = 2026-11-12, passage = "2028 469,080 -25,595 -5.2% ... 2029 459,129 -9,951 -2.1%" },
+    { publisher = "Congressional Budget Office, average monthly participation", url = "https://cbo.gov/system/files/2026-01/51312-2026-02-snap.pdf", published = 2026-02-28, passage = "39.3 38.2 37.5 37.0" },
+    { publisher = "American Enterprise Institute, on the delay", url = "https://cosm.aei.org/putting-2026-snap-trends-into-historical-context/", published = 2026-12-28, passage = "moving the cost share to FY2030 rather than FY2028" },
 ]

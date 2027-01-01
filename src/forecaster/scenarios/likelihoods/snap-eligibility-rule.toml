@@ -1,12 +1,13 @@
 scenarios = ["snap-eligibility-rule"]
-event = "The USDA rule is final and states have to follow it"
+event = "the proposed USDA rule becomes final and states must follow it"
 by = 2028-09-30
 low = 20
 mid = 40
 high = 60
 sure = "low"
-how = "Our judgment, because nobody has published a figure. We put the chance that USDA finishes the rule in time at about 70%, and the chance that no court or later law stops it at about 60%. Together that is about 40%. History points lower: a similar rule proposed in 2019 was withdrawn, and a court threw out another SNAP limit from that year. This time USDA has more time left before the next president takes office."
-would_change = "A final rule in the Federal Register, a court order, or a law from Congress about it."
+rests_on = "It is our judgment, because nobody has published a figure."
+how = "We put the chance that USDA finishes the rule in time at about 70%. We put the chance that no court or new law then stops it at about 60%. Both must happen, which gives about 40%. History suggests caution: USDA withdrew a similar rule it proposed in 2019, and a court struck down another SNAP restriction from that year. USDA has more time to finish the rule before the next presidential term than it did then."
+would_change = "A final rule from USDA, a court order, or a new law."
 researched = 2027-01-01
 review = 2027-04-01
 sources = [

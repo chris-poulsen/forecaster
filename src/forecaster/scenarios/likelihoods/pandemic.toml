@@ -1,12 +1,13 @@
 scenarios = ["pandemic", "unemployment-pandemic"]
-event = "A new pandemic about as severe as COVID-19 starts"
+event = "a new pandemic as severe as COVID-19 starts"
 by = 2028-12-31
 low = 1
 mid = 4
 high = 8
 sure = "medium"
-how = "One study puts a pandemic like COVID-19 at about 2% in any year, which is 4% over two years. Its lowest figure, 0.3% a year, gives the low end. The high end is 4.2% a year, another estimate for a respiratory pandemic that kills about 10 million people."
-would_change = "A new disease that spreads easily between people, or a World Health Organization emergency for one."
+rests_on = "It rests on two published studies of past epidemics, but pandemics this severe are rare."
+how = "One study puts the risk of a pandemic like COVID-19 at about 2% a year, or 4% over two years. The low end uses that study's lowest figure, 0.3% a year. The high end uses another study's 4.2% a year for a respiratory pandemic that kills about 10 million people."
+would_change = "A new disease that spreads easily between people, or a World Health Organization emergency."
 researched = 2027-01-01
 review = 2027-07-01
 sources = [

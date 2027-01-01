@@ -24,6 +24,8 @@ python -m forecaster.demo
 
 ## Working
 
+- Use the `executive-writing` skill for any words a person will read: app text, chart labels, docs,
+  pull requests and messages to the owner.
 - Write app text for someone who starts on that page. A title has to make sense alone: name the figure or
   event, and do not use a word the page has not explained.
 - Work on a branch and open a pull request that names its issue, such as `Closes #12`. Do not push to `main` or merge.
