@@ -4,74 +4,74 @@
 
 The app's **Take a tour** button walks through these stops. To open one, add its address to the app's address. This page says the same for anyone, such as an agent, who cannot open the app. To run it, see the [user guide](user-guide.md).
 
-## 1. Where things stand
+## 1. Where things stand today
 
-The main figures, what is waiting for a person and what is coming up. The menu follows the work: **Learn** about the past, **Research** what is unsure, then **Forecast**.
+This page shows the latest figures, the decisions waiting for a person and the events coming up. The menu follows the work. **Learn** covers the past, **Research** covers open questions and **Forecast** looks ahead.
 
-**Try it:** Choose a state at the top. The figures follow it.
+**Try it:** Choose a state at the top to see its figures.
 
 Address: `home?tour=home`. Drawn by [`app/home_view.py`](../app/home_view.py).
 
-## 2. Events beside the figures
+## 2. Major events beside SNAP households
 
-Each bar is a major event, such as COVID-19, with a timeline that AI drafted from related events. Darker means more serious. No forecast uses them, because a first test found that they did not help.
+The line shows households receiving SNAP, a food assistance program. Each bar is a major event, such as COVID-19, and is darker when more serious. AI drafted these timelines. No forecast uses them, because a first test found they did not help.
 
-**Try it:** Pick one in **Read about one event**, below the chart.
+**Try it:** Pick an event in **Read about one event**, below the chart.
 
 Address: `stories?tour=stories`. Drawn by [`app/stories_view.py`](../app/stories_view.py).
 
-## 3. What moves together
+## 3. Compare public figures
 
-Need beside what may drive it, from different public sources on the same dates. Moving together does not show that one causes the other.
+These charts show figures from different public sources over the same dates. Lines that move together do not prove that one causes the other.
 
-**Try it:** Switch to **Together, as % change**.
+**Try it:** Choose **Together, as % change** to see the figures on one chart.
 
 Address: `compare?tour=compare`. Drawn by [`app/compare_view.py`](../app/compare_view.py).
 
-## 4. Does an event really matter?
+## 4. Does an event really change the figures?
 
-Each kind of event is tested against each figure. A pairing must pass every check before it counts, and most do not. We show those too.
+We test whether each kind of event really moves each figure. A pairing of the two must pass every check to count. Most tested pairings fail, and the grid shows those too.
 
-**Try it:** Choose a cell to open its scorecard.
+**Try it:** Choose a cell in the grid to see the test results.
 
 Address: `event-checks?tour=checks`. Drawn by [`app/checks_view.py`](../app/checks_view.py).
 
-## 5. AI researches, a person decides
+## 5. AI researches, and a person decides
 
-Where a forecast rests on something unsure, the least certain comes first. Each answer shows its sources and their words. It changes no forecast until a person approves it.
+This page lists open questions behind the forecasts, with the least certain first. Each answer shows and quotes its sources. The research changes no forecast until a person approves it.
 
-**Try it:** Open another question from the list.
+**Try it:** Choose another question from the list.
 
 Address: `assumptions?tour=research`. Drawn by [`app/assumptions_view.py`](../app/assumptions_view.py).
 
-## 6. A forecast with its range
+## 6. The main forecast and its range
 
-Where households receiving SNAP head if nothing new happens, and how wide the range of outcomes is. Where the line rises or falls, numbers say why. Every version is kept.
+The chart shows where SNAP households are heading if nothing new happens. The shaded area shows how far the real figure could differ. The app keeps every saved version of a forecast.
 
-**Try it:** Open **Track record** to see how far off past forecasts were.
+**Try it:** Open **Track record**, above the chart, to see how far off past forecasts were.
 
 Address: `forecast?series=snap_households&tour=forecast`. Drawn by [`app/workflow_view.py`](../app/workflow_view.py).
 
 ## 7. What if something big happens?
 
-Each dashed line shows the forecast if one big event happens. The label beside it gives the chance of that event. AI suggested the events, and past figures or a published estimate set their size.
+Each dashed or dotted line shows the forecast if one major event happens. The label on the line gives the chance of that event. AI suggested the events. Past figures or a published estimate set the size of each effect.
 
-**Try it:** Pick another what-if, or change its **Strength**.
+**Try it:** Pick another what-if from the list, or change its **Strength**.
 
 Address: `forecast?series=snap_households&step=what-ifs&tour=what-ifs`. Drawn by [`app/scenarios_view.py`](../app/scenarios_view.py).
 
-## 8. Your own numbers
+## 8. Forecast your own numbers
 
-An organization can forecast what it counts, such as meals served, with the same kind of method. The file is never stored.
+An organization can forecast something it counts, such as meals served. The app does not store the uploaded file.
 
-**Try it:** Press **Try a made-up example**. Its figures are invented.
+**Try it:** Press **Try a made-up example**. The example figures are invented.
 
 Address: `own-numbers?tour=own-numbers`. Drawn by [`app/upload_view.py`](../app/upload_view.py).
 
 ## 9. Under the hood
 
-What runs behind the pages: public sources, a weekly load, a database that keeps every version, and tests on every change.
+A weekly job downloads public figures and stores them in a database. Tested methods then make the forecasts. Automated tests check every change to the code.
 
-**Try it:** Follow the links to the technical documentation.
+**Try it:** Open the technical documentation from the links below the diagram.
 
 Address: `how-it-works?tour=under-the-hood`. Drawn by [`app/how_it_works.py`](../app/how_it_works.py).

@@ -385,7 +385,7 @@ def pipeline() -> str:
         [
             step("Public sources", "Government agencies publish figures, disasters and rules."),
             step("Weekly load", "A scheduled job on GitHub downloads and checks them."),
-            step("Database", "Databricks keeps each series and the versions we have seen."),
+            step("Database", "Databricks keeps each figure and the versions we have seen."),
             step("Forecasts", "Tested methods make new versions. Old ones are never changed."),
             step(
                 "This app", "Reads the database. People's decisions are saved to it.", result=True
@@ -400,7 +400,7 @@ def under_the_hood(hidden: frozenset[str], saved: int) -> None:
     st.html(status(True) + pipeline())
     shown = [series for series in CATALOGUE if series not in hidden]
     counts = {
-        "public series": len(shown),
+        "public figures": len(shown),
         "with a forecast": sum(series in TARGETS for series in shown),
         "event checks": len(checks.load_all()),
         "links tested": len(links.load_all()),
