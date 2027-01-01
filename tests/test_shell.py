@@ -143,5 +143,5 @@ def test_home_shows_figures_and_survives_a_store_that_fails(tmp_path, monkeypatc
     links = [link.proto.label for link in app.main.get("page_link")]
     assert not any("what-if" in link for link in links)
     assert ("4 event timelines to review" in links) is not broken
-    assert any("may be short" in one.value for one in app.caption) is broken
+    assert any("may be incomplete" in one.value for one in app.caption) is broken
     st.cache_data.clear()

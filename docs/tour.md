@@ -54,7 +54,7 @@ Address: `forecast?series=snap_households&tour=forecast`. Drawn by [`app/workflo
 
 ## 7. What if something big happens?
 
-The dashed line adds a big event to the forecast. AI suggested the events, and past figures or a published estimate set their size. Each one says how likely it is. Numbers on the chart mark what moves it.
+Each dashed line shows the forecast if one big event happens. The label beside it gives the chance of that event. AI suggested the events, and past figures or a published estimate set their size.
 
 **Try it:** Pick another what-if, or change its **Strength**.
 

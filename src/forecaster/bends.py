@@ -32,6 +32,8 @@ class Note:
     kind: str
     title: str
     detail: str
+    color: str | None = None
+    """The color of the line it is about, where that line has its own."""
 
 
 def legs(line: pd.Series, least: float) -> list[tuple[pd.Timestamp, pd.Timestamp]]:

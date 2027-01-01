@@ -463,9 +463,9 @@ def explain(hidden: frozenset[str]) -> None:
     st.html(picking())
     st.markdown(
         "\n".join(f"- **{method.title}.** {method.explained}" for method in METHODS)
-        + "\n\nThe range is meant to hold 8 in 10 outcomes. In tests two years ahead it held about "
-        "7 in 10 for SNAP and the unemployment rate, and fewer in a shock such as 2020. A series "
-        "with too short a history gets no range."
+        + "\n\nThe range is designed to cover 8 in 10 outcomes. In tests two years "
+        "ahead it covered about 7 in 10 for SNAP and the unemployment rate, and fewer in a "
+        "shock such as 2020. A series with too short a history gets no range."
     )
 
     st.markdown(
@@ -657,7 +657,9 @@ def explain(hidden: frozenset[str]) -> None:
     st.html(status(True))
     st.markdown(
         "A scenario shows what one event could do. It is not a prediction. The **Try what-ifs** "
-        "step of a forecast lets you change one and see the result before saving anything."
+        "step of a forecast shows all of them on one chart, each in its own color. Each line "
+        "is the main forecast with one event added, so the effects are never added together. A "
+        "forecast has five what-ifs at most."
     )
     st.html(what_ifs())
     st.markdown(

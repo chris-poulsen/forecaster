@@ -30,6 +30,11 @@ optional. The
 SNAP figure was first put at 60%, using a 2027 start for new state costs that a December 2026 law had
 already moved to 2029 ([decision 21](../decisions/0021-what-ifs-state-their-likelihood.md)).
 
+**1 January 2027, every what-if on one chart** ([#121](https://github.com/chris-poulsen/forecaster/issues/121)).
+The step now draws them all at once, up to five, each in its own color and with its chance beside the
+line. The one being edited is thicker and keeps its range. Effects are not added together. The axis of
+this chart does not start at zero, so that the lines can be told apart.
+
 ## Where it stands
 
 | Part | Status |

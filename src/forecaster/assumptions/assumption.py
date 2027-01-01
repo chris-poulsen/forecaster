@@ -176,6 +176,9 @@ class Assumption:
     # These stay out of ``version``, so research never ends an approval. It waits to be approved.
     findings: tuple[Finding, ...] = field(default=(), repr=False)
     not_found: tuple[NotFound, ...] = field(default=(), repr=False)
+    reworded: tuple[str, str] | None = field(default=None, repr=False)
+    """The version these words have, and the one they replace without changing what it says. Any
+    later change no longer matches, so a person decides again."""
 
     def __post_init__(self) -> None:
         if self.series not in TARGETS:
@@ -192,7 +195,9 @@ class Assumption:
     @property
     def version(self) -> str:
         """Changes with anything a person read before deciding, so that they decide again."""
-        return hashlib.sha256(repr(self).encode()).hexdigest()[:12]
+        found = hashlib.sha256(repr(self).encode()).hexdigest()[:12]
+        new, old = self.reworded or ("", "")
+        return old if found == new else found
 
 
 def _answer(fields: dict, by: str, when: datetime) -> Answer:
@@ -223,11 +228,13 @@ def load(path: Path, research: Path = RESEARCH) -> Assumption:
     proposed = tuple(_answer(fields, DRAFTED_BY, drafted) for fields in raw.pop("answers"))
     findings, not_found = load_research(research / path.name)
     lists = {name: tuple(raw.pop(name, ())) for name in ("leaves_out", "states", "overlaps")}
+    reworded = raw.pop("reworded", None)
     return Assumption(
         id=path.stem,
         proposed=proposed,
         findings=findings,
         not_found=not_found,
+        reworded=tuple(reworded) if reworded else None,
         **lists,
         **raw,
     )

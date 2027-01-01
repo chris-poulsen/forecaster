@@ -4,6 +4,7 @@ import os
 import re
 from dataclasses import replace
 from datetime import UTC, date, datetime
+from itertools import pairwise
 from pathlib import Path
 
 import numpy as np
@@ -16,6 +17,7 @@ from forecaster import forecasts, scenarios
 from forecaster.forecasts import base
 from forecaster.forecasts.record import Answer
 from forecaster.scenarios.scenario import effect
+from forecaster.targets import TARGETS
 
 READ = datetime(2026, 12, 28, 12, tzinfo=UTC)
 DATA_TO = date(2026, 9, 1)
@@ -288,13 +290,39 @@ def test_the_page_records_each_kind_of_answer(page):
 def test_every_what_if_says_how_likely_it_is(page):
     captions = page.radio[0].proto.captions
     assert all(
-        re.match(r"\d+% chance by \w+ 2028 · (Raises|Lowers) the forecast", text)
+        re.match(
+            r"\d+% chance by \w+ 2028 · \d+\.\d% (higher|lower) than the main forecast in", text
+        )
         for text in captions
     )
     page.radio(key="scenario_of_snap_households").set_value("pandemic").run()
     words = " ".join(one.value for one in page.markdown)
     assert "We estimate a **4% chance** that a new pandemic as severe as COVID-19 starts" in words
     assert "Our confidence in this estimate is medium." in words
+
+
+def test_a_forecast_has_no_more_what_ifs_than_it_has_colors():
+    import what_if_colors
+
+    for target in TARGETS.values():
+        suggested = [one for one in LIBRARY.values() if one.series == target.series]
+        colors = what_if_colors.of(target)
+        assert len(suggested) <= what_if_colors.MOST == len(what_if_colors.free(target))
+        assert len(set(colors.values())) == len(suggested)
+        assert target.color not in colors.values()
+
+
+def test_labels_at_the_ends_of_lines_do_not_cover_each_other():
+    import forecasts_view
+
+    ends = [19.4, 19.5, 16.7, 16.6, 19.4]
+    moved = forecasts_view.spread(ends, 8)
+    places = sorted(
+        value / 8 * forecasts_view.PLOT_HEIGHT + move
+        for value, move in zip(ends, moved, strict=True)
+    )
+    assert moved[0] == 0
+    assert all(b - a >= forecasts_view.LABEL_HEIGHT - 0.01 for a, b in pairwise(places))
 
 
 def test_a_likelihood_past_its_review_date_asks_for_a_new_look(page, monkeypatch):

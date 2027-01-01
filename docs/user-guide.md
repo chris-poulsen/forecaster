@@ -105,8 +105,8 @@ names both, so you can share a link to a step.
 | 1. Choose | Go back to every forecast |
 | 2. Main forecast | See the likeliest path if nothing new happens, its range, and the method behind it. Pick an earlier version by its ID ([IDs explained](forecasts.md)) |
 | 3. Known changes | See what a known change, such as a new law, would do to the number, with the case for and against. Approve, decline or withdraw it. Approving makes a new version of the forecast |
-| 4. Try what-ifs | See what a big event suggested by AI, such as a recession, could do, and how likely it is. Change its start or strength. You can keep one beside the forecast, but you do not have to |
-| 5. Use it | Compare up to two what-ifs you planned for, download the figures or copy a link |
+| 4. Try what-ifs | See what a big event suggested by AI, such as a recession, could do, and how likely it is. Each is on the chart in its own color, with its chance beside it. Change the start or strength of the one you choose. You can keep one beside the forecast, but you do not have to |
+| 5. Use it | Compare up to five what-ifs you planned for, download the figures or copy a link |
 
 Numbers on a forecast line mark its larger rises and falls, and a key under the chart says why: the
 usual swing with the time of year, last year's pattern repeated, or something a person added. A flat

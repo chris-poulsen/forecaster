@@ -75,6 +75,12 @@ def approved(assumption, answers=ANSWERS) -> assumptions.Approved:
     return assumptions.Approved(assumption, answers, decide(assumption))
 
 
+def test_rewording_keeps_an_approval_until_the_idea_changes():
+    for one in LIBRARY.values():
+        assert one.version == one.reworded[1]
+        assert replace(one, reason="Something new happened").version not in one.reworded
+
+
 def test_every_proposal_is_complete():
     scenario_ids = {scenario.id for scenario in scenarios.load_all()}
     for assumption in LIBRARY.values():
@@ -241,8 +247,8 @@ def test_the_status_says_where_it_stands():
         return assumptions.status(SNAP_FALL, [], rows, today)
 
     assert status() == "Waiting for your answer"
-    assert status("approve") == "In the base"
-    assert status("approve", today=date(2027, 8, 1)) == "In the base, review due"
+    assert status("approve") == "In the main forecast"
+    assert status("approve", today=date(2027, 8, 1)) == "In the main forecast, review due"
     assert status("decline") == "Declined"
     assert status("approve", "withdraw") == "Withdrawn"
     assert status("research") == "Researching"
@@ -388,7 +394,7 @@ def test_approving_on_the_page_changes_the_forecast_and_withdrawing_undoes_it(fo
     app.button(key=f"approve_{SNAP_FALL.id}").click().run()
     assert not app.exception
     assert "F-0003" in app.success[0].value
-    assert "In the base" in badges(app)
+    assert "In the main forecast" in badges(app)
     assert app.button(key=f"approve_{SNAP_FALL.id}").disabled
     values, plain, _ = base.saved_values(store, store.forecasts()[-1])
     assert values["mid"].sum() < plain["mid"].sum()
@@ -460,7 +466,7 @@ def test_research_waits_for_approval_and_does_not_end_one(tmp_path):
     (kept,) = assumptions.active([after], [], [early], after.series, date(2026, 12, 31))
     assert kept.answers == assumptions.current(before, [])
     status = assumptions.status(after, [], [early], date(2026, 12, 31))
-    assert status == "In the base, with new answers to approve"
+    assert status == "In the main forecast, with new answers to approve"
 
 
 def test_a_persons_later_answer_counts_over_research():

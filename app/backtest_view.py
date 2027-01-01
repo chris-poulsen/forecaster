@@ -18,8 +18,8 @@ EVERY_STATE = "all"
 # Method column in the files, and its name on screen.
 SIMPLE = {
     "unchanged": "No change",
-    "same season": "No change but the season",
-    "baseline": "Seasonal baseline",
+    "same season": "Normal seasonal pattern",
+    "baseline": "Same months last year",
 }
 MODELS = {
     "with income": "Model with income",
@@ -29,10 +29,10 @@ MODELS = {
 }
 NAMES = SIMPLE | MODELS
 EXPLAINED = (
-    "**No change** repeats the latest known number. **No change but the season**, where shown, "
-    "also adds back the usual swing of each month. **Seasonal baseline** takes the same months a "
-    "year earlier, scaled to the recent level. Each **model** corrects the baseline using past "
-    "growth and any other figures named."
+    "**No change** repeats the latest known figure. **Normal seasonal pattern**, where shown, "
+    "adds the normal rise and fall through the year. **Same months last year** repeats those "
+    "months, adjusted to the recent level. Each **model** adjusts that result using past growth "
+    "and any other figures in its name."
 )
 # Chosen to stay apart for color-blind readers, on light and dark cards.
 MODEL_COLOR, BASELINE_COLOR, UNCHANGED_COLOR = "#2a78d6", "#d9581a", "#1baf7a"
@@ -72,15 +72,15 @@ def verdict(overall: pd.Series, first_year: int) -> str:
     """Say in one sentence which method had the lowest error, and by how much."""
     best = overall.idxmin()
     if best in ("unchanged", "same season"):
-        season = " but the season" if best == "same season" else ""
+        season = " beyond the normal seasonal pattern" if best == "same season" else ""
         return (
-            f"Over all years since {first_year}, no method beat assuming that nothing changes"
-            f"{season}, which was off by {overall[best]:.1%} on average."
+            f"Since {first_year}, no method has beaten a forecast of no change{season}. That "
+            f"forecast was off by {overall[best]:.1%} on average."
         )
     return (
-        f"Over all years since {first_year}, {NAMES[best].lower()} had the lowest average error, "
-        f"{overall[best]:.1%}, against {overall['unchanged']:.1%} for assuming that nothing "
-        "changes."
+        f"Since {first_year}, the most accurate method has been the {NAMES[best].lower()}. Its "
+        f"forecasts were off by {overall[best]:.1%} on average, compared with "
+        f"{overall['unchanged']:.1%} for a forecast of no change."
     )
 
 
@@ -91,20 +91,19 @@ def stories_card() -> None:
     with st.container(border=True, key="stories_card"):
         st.subheader("Did adding major events make the SNAP forecast better?")
         st.markdown(
-            "**Not so far.** For forecasts made since 2021, adding the four event timelines "
-            "raised the "
-            f"error of the past growth model from {since['past growth']:.1%} to "
-            f"{since['past growth and stories']:.1%}. Assuming that nothing changes was off by "
-            f"{since['unchanged']:.1%}."
+            "**No.** For forecasts made since 2021, adding four timelines of major events raised "
+            f"the average error of our growth model from {since['past growth']:.1%} to "
+            f"{since['past growth and stories']:.1%}. A forecast of no change was "
+            f"off by {since['unchanged']:.1%}."
         )
         table = errors[list(STORY_COLUMNS)].rename(columns=STORY_COLUMNS)
         table = table.rename(index={"2021 on": "All since 2021"})
         table.index.name = "Forecasts made"
         st.dataframe(table.style.format("{:.1%}"))
         st.caption(
-            "Average error over all states. An event such as COVID-19 brought one sudden rise, and "
-            "the model wrongly expected it to repeat. The events were chosen in December 2026, "
-            "knowing how they turned out."
+            "These are average errors over all states. COVID-19 brought one sudden rise, and the "
+            "model wrongly expected it to repeat. We chose the events in December 2026, when we "
+            "already knew how they had turned out."
         )
 
 
@@ -180,14 +179,15 @@ def folder(target: Target) -> Path:
 
 def show(state: str, target: Target) -> None:
     st.caption(
-        f"{target.name}: how well would we have forecast it in the past, up to six months ahead?"
+        "We replayed past dates, forecast up to six months ahead, and compared each forecast with "
+        "what happened."
     )
     region = EVERY_STATE if state == ALL_STATES else state
     files = [folder(target) / "errors.csv", folder(target) / "paths.csv"]
     if not all(file.exists() for file in files):
         st.info(
-            f"There is no state by state track record for {target.noun} yet. The method was "
-            "still tested on past figures. **Main forecast** says how it did."
+            f"We have not tested forecasts of the {target.noun} state by state yet. The **Main "
+            "forecast** step shows how accurate the method was on past figures."
         )
         return
     errors, paths = load(folder(target), max(file.stat().st_mtime for file in files))
@@ -198,8 +198,8 @@ def show(state: str, target: Target) -> None:
         return
 
     st.warning(
-        "These are tests of forecasts on months that have already happened, not predictions. "
-        "No method is accurate enough to plan with yet."
+        "No method is accurate enough for planning yet. These results test the past and do not "
+        "predict the future."
     )
     periods = pivot(errors, "period")
     overall = periods.loc["All"]
@@ -207,8 +207,8 @@ def show(state: str, target: Target) -> None:
     st.markdown(f"**{verdict(overall, first_year)}**")
 
     with series_look.card(target, "errors"):
-        st.subheader(f"{target.name}: how far off past forecasts were")
-        st.caption("How far off the forecasts were, in percent. Lower is better.")
+        st.subheader(f"{target.name}: average error of past forecasts")
+        st.caption("Average error of each method, in percent. Lower is better.")
         table = periods.rename(columns=NAMES).rename(index={"All": "All years"})
         table.index.name = "Forecasts made"
         # A see-through shade reads in both color modes.
@@ -230,7 +230,7 @@ def show(state: str, target: Target) -> None:
     )
 
     with series_look.card(target, "paths"):
-        st.subheader(f"{target.name}: past forecasts and what really happened")
+        st.subheader(f"{target.name}: past forecasts compared with what happened")
         figure = paths_chart(paths, model)
         if target.is_rate:
             figure.update_traces(hovertemplate="%{y:.1f}%")
@@ -239,27 +239,28 @@ def show(state: str, target: Target) -> None:
         combined = "averaged by labor force" if target.is_rate else "summed"
         total = f" All states are {combined}." if region == EVERY_STATE else ""
         st.caption(
-            "Each short line is one forecast, made every January and July for the six months "
-            f"from then.{total}"
+            f"Each short line is one six-month forecast. We made one every January and July.{total}"
         )
 
     with series_look.card(target, "years"):
-        st.subheader(f"{target.name}: how far off forecasts were each year")
+        st.subheader(f"{target.name}: average forecast error by year")
         shown = list(dict.fromkeys([model, *(m for m in SIMPLE if m in methods)]))
         st.plotly_chart(
             years_chart(pivot(errors, "year"), shown),
             config={"displayModeBar": False},
             key=f"years_{target.series}",
         )
-        st.caption("By the year the forecast was made. The latest year is not complete.")
+        st.caption(
+            "Each point covers the forecasts made in that year. The latest year is incomplete."
+        )
 
     if target is SNAP:
         stories_card()
 
     st.caption(
-        f"Tested on data up to {paths['month'].max():%B %Y}. It uses the latest revised figures, "
-        "so live forecasts would likely do somewhat worse. These results are saved with the app "
-        "and do not update with the weekly data load."
+        f"Tested on data up to {paths['month'].max():%B %Y}. The tests use "
+        "revised figures, so live forecasts would probably be less accurate. The weekly data load "
+        "does not update these results."
     )
     if target.is_rate:
         retrieved = folder(target) / "retrieved.txt"

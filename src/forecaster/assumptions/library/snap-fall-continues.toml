@@ -1,12 +1,14 @@
 title = "SNAP keeps falling under the 2025 law"
 series = "snap_households"
 direction = "lower"
-summary = "Stricter work and eligibility rules, and states' efforts to cut payment errors, keep removing households through 2028, instead of the fall stopping now."
-reason = "The rules are in force, SNAP fell in every month of the last year, and each household meets the new rules when its case is next reviewed. Our base method found that no change was hardest to beat, so on its own it says the fall stops today."
-against = "Participation is already below what the Congressional Budget Office expected for 2028, so the effect may have run its course. The state share of benefits was put off to October 2029, which eases the pressure on states."
+summary = "Stricter work and eligibility rules keep removing households from SNAP through 2028. States are also removing households as they work to cut payment errors."
+reason = "The rules are in force, and SNAP fell in every month of the last year. Each household meets the new rules only when its case is next reviewed, so more losses are likely. Without this change, the main forecast assumes that SNAP stays at today's level."
+against = "SNAP already has fewer people than the Congressional Budget Office expected for 2028, so most of the fall may be over. A December 2026 law also delayed new costs for states until October 2029, which gives them less reason to cut enrollment."
 known_on = 2025-07-04
 starts = 2026-10-01
 drafted = 2026-12-30
+# Only the words changed, so an earlier decision still stands.
+reworded = ["d36bfa5a020e", "5c04bc1ec5f1"]
 overlaps = ["snap-law-continues"]
 leaves_out = [
     "The same percentage is used in every state. States hit harder so far may have less left to lose.",

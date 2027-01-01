@@ -35,7 +35,7 @@ from forecaster.assumptions.decisions import APPROVE, DECLINE, WITHDRAW, Added, 
 from forecaster.assumptions.effect import full_effect, level_before
 from forecaster.bends import Note
 from forecaster.forecasts import base
-from forecaster.targets import TARGETS
+from forecaster.targets import PROPER_NAMES, TARGETS
 
 PARAMETER = "assumption"
 QUESTION = "question"
@@ -76,10 +76,12 @@ def said(answer: Answer) -> str:
 def size_text(assumption: Assumption, answers: dict[str, Answer], outcomes, data_to: date) -> str:
     """Say the full effect as a share of the series where it applies."""
     size = full_effect(answers, level_before(assumption, outcomes, data_to).sum())
+    name = TARGETS[assumption.series].name
+    if name.split()[0] not in PROPER_NAMES:
+        name = name[0].lower() + name[1:]
     where = "in the states it covers" if assumption.states else "in every state"
     return (
-        f"We estimate that this would leave the {TARGETS[assumption.series].noun} "
-        f"**{size['mid']:.1%} {assumption.direction}** {where}, "
+        f"We estimate that {name} would be **{size['mid']:.1%} {assumption.direction}** {where} "
         f"{answers['timing'].mid:g} months after {assumption.starts:%B %Y}. The effect could be as "
         f"small as {size['low']:.1%} or as large as {size['high']:.1%}."
     )
@@ -267,8 +269,8 @@ def decision_form(forecast_store, store, assumption, answers, outcomes, standing
         )
     result_of(assumption)
     st.caption(
-        "Approving means that you want this in the main forecast, not that you checked the "
-        "figures. Names are not checked."
+        "**Approve** adds this change to the main forecast for everyone, and you can withdraw it "
+        "later. It does not mean that you checked the figures."
     )
 
 
@@ -349,7 +351,7 @@ def weigh(
     st.markdown(assumption.summary)
     shown = None
     if not assumptions.sized(answers):
-        st.warning("This has no size yet, so it cannot change a forecast.")
+        st.warning("Nobody has estimated the size of this change yet, so it cannot be added.")
     else:
         try:
             data_to = pd.to_datetime(outcomes["month"]).max().date()
@@ -359,9 +361,9 @@ def weigh(
                 st.info("This does not change the forecast for the chosen state.")
         except ValueError as reason:
             st.warning(f"This cannot be sized: {reason}.")
-    st.markdown(f"**For:** {assumption.reason}")
-    st.markdown(f"**Against:** {assumption.against}")
-    with st.expander("What it leaves out"):
+    st.markdown(f"**Why it may happen:** {assumption.reason}")
+    st.markdown(f"**Why it may not:** {assumption.against}")
+    with st.expander("Limits of this estimate"):
         st.markdown("\n".join(f"- {text}" for text in assumption.leaves_out))
     if research_page:
         st.page_link(
@@ -463,8 +465,8 @@ def evidence(one: Open, store, forecast_page, status: str) -> None:
         with st.expander("About this assumption", icon=":material/info:"):
             shell.badge(status)
             st.markdown(assumption.summary)
-            st.markdown(f"**For:** {assumption.reason}")
-            st.markdown(f"**Against:** {assumption.against}")
+            st.markdown(f"**Why it may happen:** {assumption.reason}")
+            st.markdown(f"**Why it may not:** {assumption.against}")
             st.markdown(
                 "**What it leaves out**\n"
                 + "\n".join(f"- {text}" for text in assumption.leaves_out)

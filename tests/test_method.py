@@ -117,5 +117,5 @@ def test_zeros_and_an_empty_area_do_not_break_it():
 def test_the_description_reports_no_change_beside_the_choice():
     text = method.run(figures(wander(144, 0.01) * swing(144, 12)), "month", 6).describe()
 
-    assert "Assuming no change at all was off by" in text
+    assert "A forecast of no change was off by" in text
     assert "8 in 10" in text

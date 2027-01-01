@@ -419,7 +419,7 @@ def show_plan(plan: Plan) -> None:
         st.caption(
             "The solid colored line is the forecast."
             + (" The dotted line leaves out your plans." if version.without is not None else "")
-            + (" The shaded area is meant to hold 8 in 10 outcomes." if ranged else "")
+            + (" The shaded area is designed to cover 8 in 10 outcomes." if ranged else "")
         )
         if version.kind == TOTAL:
             together = float(f"{values['mid'].sum():.3g}")

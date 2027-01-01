@@ -67,26 +67,26 @@ class Method:
 METHODS = (
     Method(
         "no-change-v1",
-        "Nothing changes",
-        "It stays at the latest figure.",
+        "No change",
+        "The forecast stays at the latest figure.",
         no_change,
     ),
     Method(
         "recent-average-v1",
         "Recent average",
-        "It stays at the average of the latest three months.",
+        "The forecast stays at the average of the latest three months.",
         recent_average,
     ),
     Method(
         SAME_SEASON,
-        "Nothing changes but the season",
-        "It stays at the latest figure, apart from the usual swing with the time of year.",
+        "Normal seasonal pattern",
+        "The forecast stays at the latest figure, plus the normal rise and fall through the year.",
         same_season,
     ),
     Method(
         LAST_YEAR,
-        "Like last year",
-        "It repeats the last year, scaled by how recent figures compare with a year before.",
+        "Repeat of last year",
+        "The forecast repeats last year's pattern, adjusted for recent growth.",
         last_year,
     ),
 )
@@ -112,23 +112,23 @@ class Result:
         """Say what the method does, how it was chosen and how it did, for a saved forecast."""
         said = [self.method.explained]
         if self.tests < FEWEST_TESTS:
-            return f"{said[0]} There are too few figures to test other methods or give a range."
+            return f"{said[0]} We have too few figures to test other methods or give a range."
         off = self.misses[self.method.id]
         said.append(
-            f"It was the simplest of {len(self.misses)} methods that did about as well as the "
-            f"best, in tests on {self.tests} past dates since {self.since:%Y}. On average it "
-            f"was off by {off:.1%} of the usual level."
+            f"We tested {len(self.misses)} methods on {self.tests} past dates since "
+            f"{self.since:%Y} and chose the simplest one that was about as accurate as the best. "
+            f"Its forecasts were off by {off:.1%} of the usual level on average."
         )
         still = METHODS[0].id
         if self.method.id != still:
-            said.append(f"Assuming no change at all was off by {self.misses[still]:.1%}.")
+            said.append(f"A forecast of no change was off by {self.misses[still]:.1%}.")
         if len(self.tested):
             said.append(
-                "The range is meant to hold 8 in 10 outcomes. In those tests it held "
+                "We aim for the range to cover 8 in 10 outcomes. In these tests it covered "
                 f"{self.tested['covered'].mean():.0%}."
             )
         if LAST_YEAR not in self.misses:
-            said.append("There is too little history to see a pattern through the year.")
+            said.append("We have too little history to measure a seasonal pattern.")
         return " ".join(said)
 
 
