@@ -8,6 +8,7 @@ import shell
 import stories_view
 import streamlit as st
 import suggestions_view
+import tour
 
 from forecaster import assumptions, dashboard, scenarios, suggestions
 from forecaster.stories import load_all as load_stories
@@ -142,6 +143,10 @@ def show(
     hidden: frozenset[str] = frozenset(),
 ) -> None:
     """``links`` holds every page by its address."""
+    if not tour.running():
+        with st.container(horizontal=True, vertical_alignment="center"):
+            tour.button(key="tour_home", type="primary", width="content")
+            st.caption("New here? See what this app does in about three minutes.")
     with st.container(key="pairs"):
         for column, target in zip(st.columns(len(FEATURED)), FEATURED.values(), strict=True):
             with column:

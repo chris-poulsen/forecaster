@@ -54,6 +54,9 @@ streamlit run app/streamlit_app.py
 Without Databricks credentials the app reads the files in `data/`. With them it reads the stored
 tables (see [Operations](operations.md)).
 
+New to the app? Press **Take a tour** for nine stops across it. [The tour](tour.md) can also be
+read on its own.
+
 The menu on the left has four places, which follow the work: **Home**, **Learn**, **Research** and
 **Forecast**. On a phone it is along the bottom. The bar at the top stays in view and holds the state,
 and the dates where a page has them. Both choices are kept from page to page. The state is also in the

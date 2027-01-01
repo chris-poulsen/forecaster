@@ -459,6 +459,11 @@ def show(
     ``hidden`` holds the series nobody has approved yet. Without ``claude`` everything but the
     assessment works.
     """
+    with st.container(key="own_numbers"):
+        page(read, hidden, claude)
+
+
+def page(read: Callable, hidden: frozenset[str], claude: assess_view.Claude | None) -> None:
     st.markdown("Forecast something you count, such as meals served each week.")
     st.info(
         "Upload totals only, never records about people. Your file is read on the app's server "
@@ -487,7 +492,7 @@ def show(
             "One column of dates and one of numbers, by day, week, month or quarter. Two years or "
             "more give a better forecast."
         )
-        st.button("Try a made-up example", on_click=use_example)
+        st.button("Try a made-up example", key="own_try", on_click=use_example)
     try:
         table = st.session_state.get(TABLE)
         if uploaded is not None:

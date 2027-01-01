@@ -6,7 +6,7 @@ What has been done, why, what happened and where each effort stands. For individ
 
 ## Status
 
-Last updated 31 December 2026.
+Last updated 1 January 2027.
 
 | Project | Status | Next step |
 | --- | --- | --- |
@@ -25,6 +25,7 @@ Last updated 31 December 2026.
 | [13. Suggested data sources](13-suggested-sources.md) | Built: three suggestions wait for approval | Run the weekly load, approve, and run it again |
 | [14. Base forecasts, events and assumptions](14-forecast-ecosystem.md) | In progress. Every suitable series has a base forecast, approved assumptions can change it, and events that repeat and links between series are tested. People can change their own copy and propose a change for everyone | Score assumptions on their review date |
 | [15. Redesign](15-redesign.md) | Built and merged | Use it, then design around the first people who are not the owner |
+| [16. Guided tour](16-guided-tour.md) | Built, waiting for review | Try it on the hosted app |
 
 ```mermaid
 flowchart LR
@@ -44,6 +45,7 @@ flowchart LR
     K --> N[14. Base forecasts and assumptions]:::current
     H --> N
     N --> O[15. Redesign]:::current
+    O --> P[16. Guided tour]
     classDef current stroke-width:3px
 ```
 

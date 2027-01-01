@@ -29,7 +29,11 @@ description: Read before starting any development task in this repository, inclu
 3. If the way a forecast is made, tested or fed changed, update `app/how_it_works.py`. Its
    readers are not technical, so use plain words and check the diagrams on a phone width too.
    Move a part from "Planned" to "Working today" only when it is in `main` with this change.
-4. If this finishes a milestone or a major feature, update its project page and the status table
+4. If you changed a page that the tour stops on (`STOPS` in `app/tour.py`), reread the stop and
+   look at it in the app. A test checks that what it points at is still there, not that its words
+   are still true. A new page needs a stop or an entry in `SKIPPED`. After changing a stop, run
+   `python app/export_tour.py`.
+5. If this finishes a milestone or a major feature, update its project page and the status table
    in `docs/projects/README.md`. Say what was done, why, what happened and where it stands.
    Small fixes and routine commits do not need an entry.
-5. Fill in the pull request template and name the issue.
+6. Fill in the pull request template and name the issue.

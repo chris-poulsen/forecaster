@@ -215,8 +215,10 @@ def show(state: str, read: Reader, store, months: int | None) -> None:
     if not picked:
         st.info("Choose at least one series, or one of the suggested sets.")
         return
+    # The choice of view and the charts share a box, so that the tour can outline them together.
+    charts = st.container(key="compare_charts")
     view = (
-        st.segmented_control(
+        charts.segmented_control(
             "View",
             [SEPARATE, TOGETHER],
             default=SEPARATE,
@@ -251,10 +253,11 @@ def show(state: str, read: Reader, store, months: int | None) -> None:
         for series in happened
         if not (values := base_case(store, series, state, observations)).empty
     }
-    if view == TOGETHER:
-        draw_together(happened, ahead, styles)
-    else:
-        draw_separately(state, happened, ahead, styles)
+    with charts:
+        if view == TOGETHER:
+            draw_together(happened, ahead, styles)
+        else:
+            draw_separately(state, happened, ahead, styles)
     if ahead:
         st.caption(
             "Thick lines are saved base cases. They come from simple methods, and are not yet "
