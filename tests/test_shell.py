@@ -66,7 +66,8 @@ def test_home_lists_each_decision_and_where_to_make_it():
 def test_a_decision_leaves_the_list_once_it_is_made():
     one = next(one for one in assumptions.load_all() if one.id == "snap-fall-continues")
     code = assumptions.answers_code(assumptions.current(one, []))
-    when = datetime.now(UTC)  # After any research, which an earlier approval would not cover.
+    # After any research, which an earlier approval would not cover, but not after TODAY.
+    when = datetime(2026, 12, 31, 23, 59, tzinfo=UTC)
     approved = assumptions.Decision(one.id, one.version, code, "approve", "Ana", when)
 
     rows = waiting(decided=[approved])

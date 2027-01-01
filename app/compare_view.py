@@ -15,6 +15,31 @@ from forecaster.targets import TARGETS, history, place
 SEPARATE, TOGETHER = "Each on its own scale", "Together, as % change"
 BOX = "compare_box"
 SLOTS = "compare_slots"
+SET = "compare_set"
+# Series that are interesting together, and why. Compare starts with the first set. None of them
+# may need approval first.
+SETS = {
+    "Need and its drivers": (
+        ["snap_households", "medicaid_enrollment", "unemployment_rate", "food_prices"],
+        "Two programs that many of the same households use, beside two pressures on a budget: "
+        "losing work and the price of food.",
+    ),
+    "Losing work": (
+        ["initial_claims", "unemployment_rate", "employment", "snap_households"],
+        "New claims are published weekly, so they can show a change before the monthly job "
+        "figures. SNAP is one place people may turn next.",
+    ),
+    "Cost of living": (
+        ["food_prices", "rent_prices", "energy_prices", "personal_income"],
+        "Three bills that are hard to avoid, beside the income that pays them. "
+        "**Together, as % change** shows which rose faster.",
+    ),
+    "Public support": (
+        ["snap_households", "medicaid_enrollment", "medicaid_benefits", "transfer_receipts"],
+        "How many get help, beside the dollars paid. The last includes SNAP and Medicaid, so "
+        "they partly move together by definition.",
+    ),
+}
 # A color and a dash for each place, so that color is never all that tells two lines apart. The
 # order was checked for color-blind readers on the light and the dark card.
 LOOKS = [
@@ -156,8 +181,26 @@ def remember() -> None:
     st.session_state[CHOSEN] = list(st.session_state[BOX])
 
 
+def use_set() -> None:
+    # Choosing the open set again would close it, which here means nothing.
+    if name := st.session_state[SET]:
+        st.session_state[CHOSEN] = list(SETS[name][0])
+
+
+def suggest() -> None:
+    """Offer the suggested sets, and say why the one on show is interesting."""
+    if CHOSEN not in st.session_state:
+        st.session_state[CHOSEN] = list(next(iter(SETS.values()))[0])
+    shown = next((name for name, (ids, _) in SETS.items() if set(ids) == set(chosen())), None)
+    st.session_state[SET] = shown
+    st.pills("Suggested", list(SETS), key=SET, on_change=use_set)
+    if shown:
+        st.caption(SETS[shown][1])
+
+
 def show(state: str, read: Reader, store, months: int | None) -> None:
     """``months`` is how far back to show, or None for everything."""
+    suggest()
     # The box is filled from the list each time, because Streamlit forgets boxes on other pages.
     st.session_state[BOX] = list(chosen())
     picked = st.multiselect(
@@ -170,7 +213,7 @@ def show(state: str, read: Reader, store, months: int | None) -> None:
         placeholder="Type to search, or use the Series library",
     )
     if not picked:
-        st.info("Choose at least one series.")
+        st.info("Choose at least one series, or one of the suggested sets.")
         return
     view = (
         st.segmented_control(
