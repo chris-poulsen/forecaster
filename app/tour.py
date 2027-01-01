@@ -40,66 +40,69 @@ STOPS = (
         "home",
         "home",
         "pairs",
-        "Where things stand",
-        "The main figures, what is waiting for a person and what is coming up. The menu follows "
-        "the work: **Learn** about the past, **Research** what is unsure, then **Forecast**.",
+        "Where things stand today",
+        "This page shows the latest figures, the decisions waiting for a person and the events "
+        "coming up. The menu follows the work. **Learn** covers the past, **Research** covers "
+        "open questions and **Forecast** looks ahead.",
         "app/home_view.py",
-        try_it="Choose a state at the top. The figures follow it.",
+        try_it="Choose a state at the top to see its figures.",
         control="state",
     ),
     Stop(
         "stories",
         "stories",
         "story_card",
-        "Events beside the figures",
-        "Each bar is a major event, such as COVID-19, with a timeline that AI drafted from "
-        "related events. Darker means more serious. No forecast uses them, because a first test "
-        "found that they did not help.",
+        "Major events beside SNAP households",
+        "The line shows households receiving SNAP, a food assistance program. Each bar is a "
+        "major event, such as COVID-19, and is darker when more serious. AI drafted these "
+        "timelines. No forecast uses them, because a first test found they did not help.",
         "app/stories_view.py",
-        try_it="Pick one in **Read about one event**, below the chart.",
+        try_it="Pick an event in **Read about one event**, below the chart.",
         control="story_shown",
     ),
     Stop(
         "compare",
         "compare",
         "compare_charts",
-        "What moves together",
-        "Need beside what may drive it, from different public sources on the same dates. Moving "
-        "together does not show that one causes the other.",
+        "Compare public figures",
+        "These charts show figures from different public sources over the same dates. Lines that "
+        "move together do not prove that one causes the other.",
         "app/compare_view.py",
-        try_it="Switch to **Together, as % change**.",
+        try_it="Choose **Together, as % change** to see the figures on one chart.",
         control="compare_view",
     ),
     Stop(
         "checks",
         "event-checks",
         "event_checks_card",
-        "Does an event really matter?",
-        "Each kind of event is tested against each figure. A pairing must pass every check "
-        "before it counts, and most do not. We show those too.",
+        "Does an event really change the figures?",
+        "We test whether each kind of event really moves each figure. A pairing of the two must "
+        "pass every check to count. Most tested pairings fail, and the grid shows those too.",
         "app/checks_view.py",
-        try_it="Choose a cell to open its scorecard.",
+        try_it="Choose a cell in the grid to see the test results.",
         control="checks_grid",
     ),
     Stop(
         "research",
         "assumptions",
         "question_card",
-        "AI researches, a person decides",
-        "Where a forecast rests on something unsure, the least certain comes first. Each answer "
-        "shows its sources and their words. It changes no forecast until a person approves it.",
+        "AI researches, and a person decides",
+        "This page lists open questions behind the forecasts, with the least certain first. Each "
+        "answer shows and quotes its sources. The research changes no forecast until a person "
+        "approves it.",
         "app/assumptions_view.py",
-        try_it="Open another question from the list.",
+        try_it="Choose another question from the list.",
     ),
     Stop(
         "forecast",
         "forecast",
         "stay_card",
-        "A forecast with its range",
-        "Where households receiving SNAP head if nothing new happens, and how wide the range of "
-        "outcomes is. Where the line rises or falls, numbers say why. Every version is kept.",
+        "The main forecast and its range",
+        "The chart shows where SNAP households are heading if nothing new happens. The shaded "
+        "area shows how far the real figure could differ. The app keeps every saved version of a "
+        "forecast.",
         "app/workflow_view.py",
-        try_it="Open **Track record** to see how far off past forecasts were.",
+        try_it="Open **Track record**, above the chart, to see how far off past forecasts were.",
         control="go_track-record",
         params=SNAP_FORECAST,
     ),
@@ -108,11 +111,11 @@ STOPS = (
         "forecast",
         "stay_card",
         "What if something big happens?",
-        "Each dashed line shows the forecast if one big event happens. The label beside it gives "
-        "the chance of that event. AI suggested the events, and past figures or a published "
-        "estimate set their size.",
+        "Each dashed or dotted line shows the forecast if one major event happens. The label on "
+        "the line gives the chance of that event. AI suggested the events. Past figures or a "
+        "published estimate set the size of each effect.",
         "app/scenarios_view.py",
-        try_it="Pick another what-if, or change its **Strength**.",
+        try_it="Pick another what-if from the list, or change its **Strength**.",
         control="scenario_of_snap_households",
         params=SNAP_FORECAST | {"step": "what-ifs"},
     ),
@@ -120,11 +123,11 @@ STOPS = (
         "own-numbers",
         "own-numbers",
         "own_numbers",
-        "Your own numbers",
-        "An organization can forecast what it counts, such as meals served, with the same kind of "
-        "method. The file is never stored.",
+        "Forecast your own numbers",
+        "An organization can forecast something it counts, such as meals served. The app does "
+        "not store the uploaded file.",
         "app/upload_view.py",
-        try_it="Press **Try a made-up example**. Its figures are invented.",
+        try_it="Press **Try a made-up example**. The example figures are invented.",
         control="own_try",
     ),
     Stop(
@@ -132,10 +135,10 @@ STOPS = (
         "how-it-works",
         "under_the_hood",
         "Under the hood",
-        "What runs behind the pages: public sources, a weekly load, a database that keeps every "
-        "version, and tests on every change.",
+        "A weekly job downloads public figures and stores them in a database. Tested methods "
+        "then make the forecasts. Automated tests check every change to the code.",
         "app/how_it_works.py",
-        try_it="Follow the links to the technical documentation.",
+        try_it="Open the technical documentation from the links below the diagram.",
     ),
 )
 

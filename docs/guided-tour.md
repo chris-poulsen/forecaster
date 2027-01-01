@@ -46,15 +46,15 @@ works out.
 
 | # | Page | Outlined | What it shows | Try it |
 | --- | --- | --- | --- | --- |
-| 1 | Home | Figures and what waits | The state of things, and what needs a person | Change the state |
-| 2 | Learn, Stories | Chart with phase bars | Events beside the figures | Pick a story |
-| 3 | Learn, Compare | The charts | Need beside its drivers | Switch to "Together, as % change" |
-| 4 | Learn, Event checks | The grid | We test whether an event really moves a series, and say when it does not | Choose a cell |
-| 5 | Research, Open questions | A question and its sources | AI researches, a person approves | Open another question |
-| 6 | Forecast, base | Number and range | What happens if nothing new comes along | Open Track record |
-| 7 | Forecast, what-ifs | Dashed line | What a big event could do | Pick a what-if, change its strength |
-| 8 | Forecast, Your own numbers | Upload box | The same method on your figures | Try the made-up example |
-| 9 | How it works | Under the hood | Public sources, weekly load, database, tests, saved versions | Follow the links to the technical docs |
+| 1 | Home | Latest figures | Where things stand, and what needs a person | Change the state |
+| 2 | Learn, Event timelines | Chart with a bar for each event | Major events beside the figures | Pick an event |
+| 3 | Learn, Compare | The charts | Public figures over the same dates | Switch to "Together, as % change" |
+| 4 | Learn, What affects what | The grid | Whether an event really moves a figure | Choose a cell |
+| 5 | Research, Open questions | A question and its sources | AI researches, a person decides | Choose another question |
+| 6 | Forecast, main forecast | Number and range | What happens if nothing new comes along | Open Track record |
+| 7 | Forecast, what-ifs | One chart of every what-if | What a major event could do, and its chance | Pick a what-if, change its strength |
+| 8 | Forecast, Your own numbers | Upload box | A forecast of your own figures | Try the made-up example |
+| 9 | How it works | Under the hood | The weekly load, database and tests | Follow the links to the technical docs |
 
 **Nothing in the tour saves anything.** Anyone can approve on the live app and approvals are kept for
 good, so no stop asks a visitor, or an agent, to approve, plan or review. No stop asks Claude either,
