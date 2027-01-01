@@ -31,6 +31,7 @@ Condensed map for agents. Code wins over this page; fix the page if they disagre
 | `own_events.py` | `Event`, `share`, `effects`, `forecast` -> `Outcome`: a person's own plans, measured from past ones of the same kind. `own_data` calls it and saves the result |
 | `assess.py` | `ask(send, plan, state, today, document)` -> `Assessment`, `request`, `facts`, `read_answer`, `read_document`: Claude's part of uploads (decision 0014). Never tell it a test result; tests use a stand-in `send` |
 | `causes.py` | `offered()`, `standing(values, series, dates)`, `adjust(history, frequency, chosen, values, public)` -> `Outcome(values, causes)`, `figures_for(observations, series, state)`: tests public series on uploaded figures, as published by each past date, and uses at most one. `own_events.forecast` calls it |
+| `bends.py` | `moves(line, history, frequency, method_id, rate)` -> `Note`s saying why a forecast rises or falls; `app/bend_notes.py` draws them. It never names an outside event as a cause |
 | `season.py` | `factors(history, frequency)`, `carry_forward(history, ahead, frequency)`: usual swing, median of 5 years; `CYCLE`, `STEP` by frequency |
 | `backtest/any_series.py` | tries `method.run` on every local series |
 | `suggestions/` | `Suggestion`, `load_all()`, `parse`, `approved(suggestions, decisions)`, `hidden(ids)`, `FileStore`, `TableStore`; one TOML file per suggestion in `library/`, which also describes its series |
@@ -125,6 +126,8 @@ key and value columns, `seen_at`, `removed`. It is append-only and cannot be reb
 
 ## Traps
 
+- On screen, code's "story" is an "event timeline", a "base case" is the "main forecast" and a "series"
+  is a "figure". Addresses, keys and saved data keep the old names.
 - App tests run without a browser, so they do not see styles. After a change to `shell.STYLE`, look at a page in light, dark and at a phone's width.
 - Any edit to an assumption's TOML file ends its approval. A person's added answer does not, but needs
   a new approval to count.

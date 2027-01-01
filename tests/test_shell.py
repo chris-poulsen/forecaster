@@ -59,7 +59,7 @@ def test_home_lists_each_decision_and_where_to_make_it():
         "series": "snap_households",
         "step": "weigh",
     }
-    assert rows["what_ifs_snap_households"]["title"] == "4 what-ifs for SNAP households"
+    assert rows["what_ifs_snap_households"]["title"] == "4 what-if scenarios for SNAP households"
     assert {"stories", "sources"} <= set(rows)
 
 
@@ -74,7 +74,7 @@ def test_a_decision_leaves_the_list_once_it_is_made():
 
     assert "weigh_snap-fall-continues" not in rows
     # The scenario that the assumption already covers no longer needs an answer.
-    assert rows["what_ifs_snap_households"]["title"] == "3 what-ifs for SNAP households"
+    assert rows["what_ifs_snap_households"]["title"] == "3 what-if scenarios for SNAP households"
 
 
 def test_coming_up_leaves_out_other_states_and_replaced_dates():
@@ -142,7 +142,7 @@ def test_home_shows_figures_and_survives_a_store_that_fails(tmp_path, monkeypatc
     assert app.metric[0].value == "2.0 million"
     assert any("Far ahead" in one.value for one in app.markdown)
     links = [link.proto.label for link in app.main.get("page_link")]
-    assert "4 what-ifs for SNAP households" in links
-    assert ("4 stories to review" in links) is not broken
+    assert "4 what-if scenarios for SNAP households" in links
+    assert ("4 event timelines to review" in links) is not broken
     assert any("may be short" in one.value for one in app.caption) is broken
     st.cache_data.clear()

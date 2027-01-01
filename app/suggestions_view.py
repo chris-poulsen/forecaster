@@ -108,8 +108,8 @@ def card(store, suggestion: Suggestion, decision: Decision | None, changed: Call
 def show(store, changed: Callable) -> None:
     """``changed`` is called after a decision, so that other pages list the right series."""
     st.markdown(
-        "Public sources an AI thinks are worth adding. Nothing is downloaded from one until a "
-        "person approves it."
+        "More public data could make the forecasts better. These are sources an AI thinks are "
+        "worth adding. Nothing is downloaded from one until a person approves it."
     )
     try:
         last = suggestions.latest(store.read())

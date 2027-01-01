@@ -1,20 +1,23 @@
 """Reads saved forecasts and draws them. Every page that shows a forecast uses this."""
 
+from collections.abc import Sequence
 from dataclasses import dataclass
 
+import bend_notes
 import pandas as pd
 import plotly.graph_objects as go
 import shell
 import streamlit as st
 
+from forecaster.bends import Note
 from forecaster.forecasts.record import Case, Forecast
 from forecaster.series import CATALOGUE
 from forecaster.targets import ALL_STATES, TARGETS, Target, actual, combine, weights
 
 ACTUAL_COLOR = "#8a8f98"
 KIND_NAMES = {
-    "base": "Base case",
-    "without": "Base case before assumptions",
+    "base": "Main forecast",
+    "without": "Main forecast before assumptions",
     "upside": "Upside (higher)",
     "downside": "Downside (lower)",
 }
@@ -55,8 +58,8 @@ def line(
 
 def against_base(values: pd.Series, base: pd.Series, target: Target) -> str:
     if target.is_rate:
-        return f"{(values - base).mean():+.1f} points against base"
-    return f"{values.sum() / base.sum() - 1:+.1%} against base"
+        return f"{(values - base).mean():+.1f} points against the main forecast"
+    return f"{values.sum() / base.sum() - 1:+.1%} against the main forecast"
 
 
 def band(
@@ -100,14 +103,15 @@ def chart(
     base: pd.Series,
     scenarios: dict[str, pd.Series],
     bands: dict[str, pd.DataFrame] | None = None,
-    name: str = "Base case",
+    name: str = "Main forecast",
     marked: str | None = None,
+    notes: Sequence[Note] = (),
 ) -> go.Figure:
     """Draw what happened in gray, and the forecast in the series' color.
 
     ``base`` is the only solid forecast line, called ``name``. ``bands`` holds the low and high
     estimates of the scenarios that have them. The last figure is written beside the scenario
-    ``marked``, or else beside the base case.
+    ``marked``, or else beside the main forecast. ``notes`` are numbered on the base case's line.
     """
     ending = (scenarios[marked] if marked else base).iloc[[-1]]
     ends = shell.in_words(target, ending.iloc[0])
@@ -172,6 +176,7 @@ def chart(
             line={"color": target.color, "width": 2, "dash": dash},
             hovertemplate=number,
         )
+    bend_notes.mark(figure, notes, base)
     scale = {"ticksuffix": "%"} if target.is_rate else {"tickformat": "~s"}
     if target.dollars:
         scale = {"tickformat": "$~s"}

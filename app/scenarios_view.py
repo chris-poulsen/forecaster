@@ -139,8 +139,9 @@ def answer_form(store, forecast: Forecast, scenario: Scenario, households: pd.Da
         kind, text = result
         getattr(st, kind)(text)
     st.caption(
-        "Planning for it saves it beside the base case and carries it to each new one. The other "
-        "two put it away with your comment. It comes back only if the suggestion changes. You "
+        "Planning for it saves it beside the main forecast and carries it to each new one. "
+        "The other two put it away with your comment. It comes back only if the suggestion "
+        "changes. You "
         "can answer again at any time. Names are not checked."
     )
 
@@ -153,6 +154,8 @@ class WhatIf:
     expected: pd.Series
     limits: pd.DataFrame
     at: pd.Timestamp
+    title: str
+    begins: date
 
 
 def choices(target, state: str, scenario: Scenario, forecast: Forecast, base, outcomes) -> WhatIf:
@@ -182,7 +185,7 @@ def choices(target, state: str, scenario: Scenario, forecast: Forecast, base, ou
     what_if, expected = line(values, *given), line(base, *given)
     # A rate can rise and fall back, so it is read where it is furthest from the base case.
     at = (what_if - expected).abs().idxmax() if target.is_rate else what_if.index[-1]
-    return WhatIf(what_if, expected, band(values, *given), at)
+    return WhatIf(what_if, expected, band(values, *given), at, scenario.title, begins)
 
 
 def show(
@@ -198,7 +201,7 @@ def show(
     Return the chosen one to chart. Those in ``covered`` are already in the base case as an
     approved assumption.
     """
-    st.subheader("What if something big happens?")
+    st.subheader(f"{target.name}: what if something big happens?")
     if not any(scenario.series == target.series for scenario in scenarios.load_all()):
         st.markdown(f"No scenario has been suggested for {target.noun} yet.")
         return None
@@ -218,7 +221,7 @@ def show(
         return None
     st.caption(
         "None of these is a prediction. AI suggested them, and past figures or a "
-        "published estimate set their size. Each is added to the base case."
+        "published estimate set their size. Each is added to the main forecast."
     )
 
     labels: dict[str, str] = {}
@@ -232,7 +235,7 @@ def show(
     library, notes = {}, {}
     for scenario in suggested:
         if scenario.id in covered:
-            st.info(f"Already in the base case, as an assumption: {scenario.title}.")
+            st.info(f"Already in the main forecast, as an assumption: {scenario.title}.")
             continue
         try:
             values = scenarios.apply(scenario, base, outcomes, forecast.data_to)

@@ -75,7 +75,7 @@ def grid(links: dict[str, Link], found: dict[str, dict]) -> pd.DataFrame:
     for link in links.values():
         rows[link.series][KINDS[link.events]] = mark(found.get(link.id))
     table = pd.DataFrame.from_dict(rows, orient="index")[list(KINDS.values())]
-    table.insert(0, "Series", [TARGETS[series].name for series in table.index])
+    table.insert(0, "Figure", [TARGETS[series].name for series in table.index])
     return table
 
 
@@ -164,7 +164,7 @@ def show_link(link: Link, card: dict) -> None:
 
 
 def show_one_offs(store, page) -> None:
-    st.header("Rare and one-off events")
+    st.header("Rare events, which cannot be tested this way")
     st.markdown(
         "Events such as a new law have too few past cases to test. They are never marked as "
         "proven. A person can approve one as an assumption, and it should first have everything "
@@ -199,7 +199,8 @@ def show_one_offs(store, page) -> None:
 def show(table: pd.DataFrame | None, store, assumptions_page) -> None:
     """``table`` holds the latest scorecards, or is None to show those kept with the app."""
     st.markdown(
-        "Does a kind of event really move a series? Each pair has to pass eight checks. "
+        "Do hurricanes raise unemployment claims? Does a shutdown change SNAP? Each pairing of "
+        "an event and a figure has to pass eight checks before we believe it. "
         "**How it works** explains them."
     )
     table = saved() if table is None else table
@@ -210,10 +211,10 @@ def show(table: pd.DataFrame | None, store, assumptions_page) -> None:
     enough = sum(len(card["cases"]) >= FEWEST for card in found.values())
     chance = lucky(found)
     luck = "fewer than 1" if chance < 1 else f"about {chance:.0f}"
-    st.header("Events that repeat")
+    st.header("Events that have happened many times")
     with st.container(border=True, key="event_checks_card"):
         st.markdown(
-            f"**{len(found)} of {len(links)}** pairs have been tested, and **{passed}** passed. "
+            f"**{len(found)} of {len(links)}** pairings have been tested, and **{passed}** passed. "
             f"{enough} had the {FEWEST} or more past cases that a full test needs. If no event "
             f"had any effect, we would still expect {luck} to pass by luck. "
             "Choose a cell to see why."
@@ -227,7 +228,7 @@ def show(table: pd.DataFrame | None, store, assumptions_page) -> None:
             key="checks_grid",
         )
         st.caption(
-            f"A number is how many checks the pair passed. It needs all 8. "
+            f"A number is how many checks the pairing passed. It needs all 8. "
             f"Waiting means that its figures have not been tested yet. Last run on "
             f"{pd.Timestamp(table['run_on'].max()):%-d %B %Y}. No forecast uses these results "
             "yet, including those that passed."
@@ -244,7 +245,7 @@ def show(table: pd.DataFrame | None, store, assumptions_page) -> None:
     # The best result comes first when the event changes.
     order = sorted(mine, key=lambda series: rank(found[mine[series]]), reverse=True)
     series = right.selectbox(
-        "Series",
+        "Figure",
         order,
         index=order.index(start.series) if kind == start.events else 0,
         format_func=lambda key: f"{TARGETS[key].name} ({mark(found[mine[key]])})",

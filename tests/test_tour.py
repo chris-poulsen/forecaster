@@ -148,14 +148,14 @@ def test_every_stop_finds_what_it_points_at(app, stop):
 def test_the_button_starts_the_tour_and_next_moves_on(app):
     visit(app, "home").button(key="tour_start").click().run()
 
-    assert app.title[0].value == "Home"
+    assert app.title[0].value == "Where things stand today"
     assert app.query_params[tour.PARAMETER] in (["home"], "home")
 
     app.button(key="tour_next").click().run()
-    assert app.title[0].value == "Stories"
+    assert app.title[0].value == "Major events that may affect SNAP"
 
     app.button(key="tour_back").click().run()
-    assert app.title[0].value == "Home"
+    assert app.title[0].value == "Where things stand today"
 
     app.button(key="tour_end").click().run()
     assert tour.PARAMETER not in app.query_params

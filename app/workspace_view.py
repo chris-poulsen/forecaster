@@ -74,7 +74,7 @@ def tile(target: Target, state: str, outcomes, versions: list[Forecast], answers
             lines = [f"**{forecast.id}** · {METHOD_TITLES.get(forecast.method, forecast.method)}"]
             count = waiting(target, answers) if answers is not None else 0
             if count:
-                lines.append(f"{count} what-if{'s' * (count > 1)} waiting")
+                lines.append(f"{count} what-if scenario{'s' * (count > 1)} to answer")
             st.markdown("  \n".join(lines))
         else:
             st.markdown("Not saved yet")
@@ -97,7 +97,10 @@ def show_list(
 
     ``hidden`` holds the suggested series that nobody has approved.
     """
-    st.markdown(f"Choose what to forecast. Figures are for {place(state).replace('All', 'all')}.")
+    st.markdown(
+        "Choose a figure to see where it may be heading. Figures are for "
+        f"{place(state).replace('All', 'all')}."
+    )
     try:
         saved = forecasts_view.read_forecasts(store)
         answers = decided.scenarios(store) if saved else []

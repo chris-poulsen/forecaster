@@ -59,7 +59,8 @@ def show(store, forecasts: list[Forecast]) -> None:
         st.error("The versions could not be loaded. Please try again in a few minutes.")
         return
     st.caption(
-        "A version never changes, and new figures make a new one. Choose a row for its details."
+        "Every saved copy of this forecast. A version never changes, and new figures make a new "
+        "one. Choose a row for its details."
     )
     table = versions(forecasts, cases)
     with st.container(border=True, key="versions_card"):
