@@ -1,0 +1,17 @@
+scenarios = ["snap-eligibility-rule"]
+event = "the proposed USDA rule becomes final and states must follow it"
+by = 2028-09-30
+low = 20
+mid = 40
+high = 60
+sure = "low"
+rests_on = "It is our judgment, because nobody has published a figure."
+how = "We put the chance that USDA finishes the rule in time at about 70%. We put the chance that no court or new law then stops it at about 60%. Both must happen, which gives about 40%. History suggests caution: USDA withdrew a similar rule it proposed in 2019, and a court struck down another SNAP restriction from that year. USDA has more time to finish the rule before the next presidential term than it did then."
+would_change = "A final rule from USDA, a court order, or a new law."
+researched = 2027-01-01
+review = 2027-04-01
+sources = [
+    { publisher = "USDA, withdrawing the 2019 version", url = "https://www.fna.usda.gov/snap/fr-061021", published = 2021-06-10, passage = "the proposed rule is being withdrawn" },
+    { publisher = "USDA, on the 2019 work rule", url = "https://www.govinfo.gov/content/pkg/FR-2021-06-30/html/2021-14045.htm", published = 2021-06-30, passage = "the U.S. District Court for the District of Columbia vacated the 2019 Final Rule" },
+    { publisher = "The Money Overview, on states that object", url = "https://themoneyoverview.com/trump-administrations-usda-estimates-two-proposed-snap-rules-end/", published = 2026-12-14, passage = "contrary to federal law and arbitrary and capricious" },
+]

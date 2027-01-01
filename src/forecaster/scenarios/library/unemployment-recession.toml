@@ -1,8 +1,10 @@
 title = "A recession begins"
 series = "unemployment_rate"
-summary = "Jobs and spending fall across the country and unemployment climbs. The size is the average of what followed three past recessions, with the usual swings through the year taken out."
+summary = "Jobs and spending fall, and unemployment climbs. The dashed line adds the average rise that followed three past recessions, after removing normal seasonal changes."
 drafted = 2026-12-29
-signs = "Not the usual expectation. A December 2026 survey of former Federal Reserve officials expects a soft landing, but some of them described a recession if spending on AI falls sharply. The Federal Reserve raised interest rates in September and December 2026, which can slow hiring."
+# Only the words changed, so earlier answers still stand.
+reworded = ["37a076ede96a", "4be29f2b09db"]
+signs = "It is not the main expectation. A December 2026 survey of former Federal Reserve officials points to slower growth without a recession, though some expected one if spending on AI falls sharply. The Federal Reserve raised interest rates in September and December 2026, which can slow hiring."
 starts_after = 6
 remove_trend = false
 leaves_out = [

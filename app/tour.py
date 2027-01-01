@@ -109,7 +109,8 @@ STOPS = (
         "stay_card",
         "What if something big happens?",
         "The dashed line adds a big event to the forecast. AI suggested the events, and past "
-        "figures or a published estimate set their size. Numbers on the chart mark what moves it.",
+        "figures or a published estimate set their size. Each one says how likely it is."
+        " Numbers on the chart mark what moves it.",
         "app/scenarios_view.py",
         try_it="Pick another what-if, or change its **Strength**.",
         control="scenario_of_snap_households",

@@ -69,15 +69,17 @@ def added(
     if at is None or changed.empty:
         return ()
     if pd.Timestamp(starts) < changed.index[0]:
-        detail = "Already under way."
+        detail = "This is already under way."
     else:
-        detail = f"Begins {pd.Timestamp(starts):%b %Y}."
+        detail = f"This begins in {pd.Timestamp(starts):%b %Y}."
     end = before.get(changed.index[-1])
     if end:
         share = changed.iloc[-1] / end - 1
         if abs(share) >= 0.0005:
             way = "higher" if share > 0 else "lower"
-            detail += f" By the end, the line is {abs(share):.1%} {way} than without it."
+            detail += (
+                f" It leaves the forecast {abs(share):.1%} {way} by {changed.index[-1]:%b %Y}."
+            )
     return (Note(at, None, kind, title, detail),)
 
 

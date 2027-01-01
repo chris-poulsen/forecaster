@@ -1,7 +1,9 @@
 title = "The proposed USDA eligibility rule takes effect"
 series = "snap_households"
-summary = "Most states let some households with slightly higher income or savings get SNAP. A rule proposed in November 2026 would end that, so those households would lose it when their case is next reviewed."
+summary = "Most states give SNAP to some households with slightly higher income or savings. A rule proposed in November 2026 would end that, and those households would lose SNAP at their next review."
 drafted = 2026-12-31
+# Only the words changed, so earlier answers still stand.
+reworded = ["2a5995089841", "b7a541f8c565"]
 signs = "USDA proposed it on 10 November 2026, and comments closed on 10 December. It is not final, and no start date has been given. USDA expects the full effect in fiscal 2029, so this starts in October 2027 and builds over a year. A similar rule was proposed in 2019 and never took effect."
 starts_on = 2027-10-01
 leaves_out = [

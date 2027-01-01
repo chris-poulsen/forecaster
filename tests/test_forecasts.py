@@ -276,7 +276,10 @@ def test_the_page_lists_ids_and_keeps_scenarios_off_until_chosen(tmp_path, monke
     assert app.multiselect[0].value == []
     cases = [text.value for text in app.markdown if text.value.startswith("**F-")]
     assert cases[0].startswith("**F-0002 Base** · Main forecast  \n**Nothing changes.**")
-    assert cases[1].startswith("**F-0002 U1** · Upside (higher) · +10.0% against the main forecast")
+    assert cases[1].startswith(
+        "**F-0002 U1** · Upside (higher) · chance not yet researched · +10.0% "
+        "against the main forecast"
+    )
     app.multiselect[0].select("U1").run()
     assert not app.exception
 

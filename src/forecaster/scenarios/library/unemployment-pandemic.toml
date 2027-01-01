@@ -1,8 +1,10 @@
 title = "Another pandemic starts"
 series = "unemployment_rate"
-summary = "A new disease closes businesses and many people lose work at once. The size is what followed the start of COVID-19, with the usual swings through the year taken out."
+summary = "A new disease closes businesses, and many people lose work at once. The dashed line adds the rise that followed COVID-19, after removing normal seasonal changes."
 drafted = 2026-12-29
-signs = "There is no sign of one in the stories we follow. It is offered because it would be large, not because it is likely."
+# Only the words changed, so earlier answers still stand.
+reworded = ["4013afed6a47", "12cf0c9bacc4"]
+signs = "We see no sign of one. It is included because its effect would be large."
 starts_after = 6
 remove_trend = false
 leaves_out = [

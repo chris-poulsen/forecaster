@@ -10,7 +10,7 @@ import streamlit as st
 import suggestions_view
 import tour
 
-from forecaster import assumptions, dashboard, scenarios, suggestions
+from forecaster import assumptions, dashboard, suggestions
 from forecaster.stories import load_all as load_stories
 from forecaster.targets import FEATURED, TARGETS, Target, actual
 
@@ -67,36 +67,6 @@ def waiting(found: dict, links: dict, today: date, hidden: frozenset[str]) -> li
                     else {"series": one.series, "step": "weigh"},
                 }
             )
-    if "scenarios" in found:
-        covered = set()
-        if "assumptions" in found:
-            every = found.get("proposals") or assumptions.load_all()
-            for series in {one.series for one in every}:
-                covered |= assumptions.overlapped(
-                    assumptions.active(every, added, decisions, series, today)
-                )
-        for target in TARGETS.values():
-            if target.series in hidden:
-                continue
-            count = sum(
-                one.series == target.series
-                and one.id not in covered
-                and scenarios.is_waiting(one, found["scenarios"])
-                for one in scenarios.load_all()
-            )
-            if count:
-                rows.append(
-                    {
-                        "name": f"what_ifs_{target.series}",
-                        "page": links["forecast"],
-                        "title": counted(count, "what-if scenario", "what-if scenarios")
-                        + f" for {target.name}",
-                        "detail": "Plan for each one, or put it away.",
-                        "icon": ":material/alt_route:",
-                        "label": ("Waiting", None),
-                        "params": {"series": target.series, "step": "what-ifs"},
-                    }
-                )
     if "stories" in found:
         count = stories_view.waiting(load_stories(), found["stories"])
         if count:

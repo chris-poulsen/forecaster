@@ -22,11 +22,20 @@ expect this" and the reason, are kept.
 September 2026, and in every month of it. The downside may be likelier than the base case. No tested
 method handles this yet.
 
+**1 January 2027, how likely each one is**
+([#119](https://github.com/chris-poulsen/forecaster/issues/119)). Every what-if now states a
+researched chance: another pandemic about 4%, a recession about 30%, the USDA eligibility rule about
+40%, and a further SNAP fall about 50%. The last two are mostly judgment. Answering a what-if is now
+optional. The
+SNAP figure was first put at 60%, using a 2027 start for new state costs that a December 2026 law had
+already moved to 2029 ([decision 21](../decisions/0021-what-ifs-state-their-likelihood.md)).
+
 ## Where it stands
 
 | Part | Status |
 | --- | --- |
-| Five suggestions (three SNAP, two unemployment), answers and saving | Built |
+| Six suggestions (four SNAP, two unemployment), answers and saving | Built |
+| A researched likelihood on each | Built. Not scored yet |
 | Planned scenarios added to each new forecast | Built. The weekly load runs this step |
 | Suggestions on a schedule | Not built. Needs a paid Claude API key |
 | Scenarios in a person's own words | Not built |

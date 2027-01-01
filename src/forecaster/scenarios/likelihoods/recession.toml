@@ -1,0 +1,17 @@
+scenarios = ["recession", "unemployment-recession"]
+event = "a US recession begins"
+by = 2028-12-31
+low = 15
+mid = 30
+high = 40
+sure = "medium"
+rests_on = "Published estimates for the next 12 months range from 8% to 20%, and few look further ahead."
+how = "Three estimates put the risk over the next 12 months at 8%, 16% and 20%. We took the middle one and assumed the same risk in the second year, which gives 30%. The lowest and highest estimates, treated the same way, give 15% and about 36%. We rounded the top up to 40%. As a check, six recessions began between 1980 and 2026, a rate of about 24% for any two years. The National Bureau of Economic Research decides when a recession began."
+would_change = "Rising unemployment claims, falling employment, or further interest rate increases."
+researched = 2027-01-01
+review = 2027-04-01
+sources = [
+    { publisher = "CycleWatch, its own model", url = "https://cyclewatch.org/recession/editions/2026-12-24.html", published = 2026-12-24, passage = "8.1%, well below the 25% alarm line" },
+    { publisher = "CycleWatch, quoting the New York Fed's model", url = "https://cyclewatch.org/recession/editions/2026-12-24.html", published = 2026-12-24, passage = "yield-curve model 16% (Nov 2026 data)" },
+    { publisher = "Nacionale, reporting Goldman Sachs", url = "https://www.nacionale.com/en/articles/is-us-heading-for-recession-goldman-raises-odds-20-percent-december-2026", published = 2026-12-15, passage = "chance of a US recession in the next 12 months to 20% from 15%" },
+]
