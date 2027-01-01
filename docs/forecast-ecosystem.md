@@ -323,6 +323,18 @@ first load none did, and the 2025 SNAP law did not carry through to food prices 
 - They can propose a new assumption for the shared list. Only the text they choose to send is shared,
   never their figures, and it waits for approval like any other.
 
+**Built (`own_copy.py`):** on a forecast's **Your copy** page, a person switches shared assumptions on or
+off, changes their size and timing, and adds up to five changes of their own.
+
+- A copy starts as the shared forecast, without its assumptions, plus the approved ones.
+- A resized assumption keeps its range in proportion. A change of the person's own moves the whole range,
+  because nothing measures how wrong it could be.
+- Nothing is stored. The saved file holds the choices, not figures, so opening it applies them to the
+  latest forecast. The page says what has changed since, and never switches on an assumption the file did
+  not know.
+
+Not built: proposing an assumption from a copy, and using a copy with uploaded figures.
+
 ## 6. What Python does and what AI does
 
 | Python (almost free, repeatable) | AI (paid, used where judgment is needed) |

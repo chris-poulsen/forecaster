@@ -26,6 +26,7 @@ Condensed map for agents. Code wins over this page; fix the page if they disagre
 | `targets.py` | `Target` (`frequency`, `ahead`, `period(day)`, `format`), `TARGETS`, `history(observations, target)`, `actual(outcomes, target, state)`, `combine(values, target, state, weights)`; rates are weighted by labor force and need a `weight` column |
 | `method.py` | `prepare(table, frequency)`, `run(history, frequency, steps)` -> `Result(method, values, misses, tested)`, `METHODS`: tests simple methods on any series, picks one, gives an 80% range |
 | `own_data.py` | `read_table`, `columns`, `check` -> `Figures`, `forecast` -> `Version`, `to_file`, `from_file`: figures a person uploads; raises `Problem` with text to show. Never store, cache or log them (decision 0011) |
+| `own_copy.py` | `Copy`, `Choice`, `OwnChange`, `start`, `refresh`, `forecast`, `to_file`, `from_file`: a person's own changes to a shared forecast. Session and file only, and never saved to a store |
 | `own_events.py` | `Event`, `share`, `effects`, `forecast` -> `Outcome`: a person's own plans, measured from past ones of the same kind. `own_data` calls it and saves the result |
 | `assess.py` | `ask(send, plan, state, today, document)` -> `Assessment`, `request`, `facts`, `read_answer`, `read_document`: Claude's part of uploads (decision 0014). Never tell it a test result; tests use a stand-in `send` |
 | `causes.py` | `offered()`, `standing(values, series, dates)`, `adjust(history, frequency, chosen, values, public)` -> `Outcome(values, causes)`, `figures_for(observations, series, state)`: tests public series on uploaded figures, as published by each past date, and uses at most one. `own_events.forecast` calls it |
@@ -82,7 +83,7 @@ Outside the package, in `app/`:
 | `shell.py` | What every page shares: styles, `row`, `badge`, `headline`, `in_words`, `moved`, the state in the address, the remembered name. Containers get their look from their `key`, such as `card`, `row_` and `_isopen` |
 | `answers.py` | People's decisions, read once and kept. Call `clear()` after saving one |
 | `home_view.py` | Home: figures, what waits for a person (`waiting`), what is coming up |
-| `workflow_view.py` | One forecast at `/forecast?series=<id>&step=<step>`. Steps: `base`, `weigh`, `what-ifs`, `use`, and `track-record`, `versions` |
+| `workflow_view.py` | One forecast at `/forecast?series=<id>&step=<step>`. Steps: `base`, `weigh`, `what-ifs`, `use`, and `your-copy`, `track-record`, `versions` |
 | `workspace_view.py` | All forecasts |
 | `forecasts_view.py` | Reads and charts saved forecasts, for every page that shows one |
 | `assumptions_view.py` | `show` is Open questions in Research, `weigh` is the forecast step with the approval |
@@ -90,6 +91,7 @@ Outside the package, in `app/`:
 | `stories_view.py` | `show` is Stories in Learn, `reviews` is Story reviews in Research |
 | `compare_view.py`, `library_view.py`, `checks_view.py`, `links_view.py` | The other Learn pages |
 | `suggestions_view.py` | Data sources in Research |
+| `copy_view.py` | The `your-copy` step |
 | `upload_view.py`, `assess_view.py` | Your own numbers, session only, and its Claude part with the limits on use |
 | `how_it_works.py` | Plain-language page. Update it when the logic changes |
 | `series_look.py`, `static/` | Icons of each series; the logo and the font |

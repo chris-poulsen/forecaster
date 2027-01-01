@@ -8,6 +8,7 @@ import logging
 
 import assumptions_view
 import backtest_view
+import copy_view
 import forecasts_view
 import pandas as pd
 import scenarios_view
@@ -23,7 +24,7 @@ from forecaster.targets import Target, place
 
 STEP = "step"
 CHOOSE, BASE, WEIGH, WHAT_IF, USE = "choose", "base", "weigh", "what-ifs", "use"
-RECORD, VERSIONS = "track-record", "versions"
+COPY, RECORD, VERSIONS = "your-copy", "track-record", "versions"
 STEPS = {
     CHOOSE: ("1. Choose", "Go back to every forecast"),
     BASE: ("2. Start from the base", "What happens if nothing new comes along"),
@@ -32,6 +33,7 @@ STEPS = {
     USE: ("5. Use it", "Compare, download or share it"),
 }
 BEHIND = {
+    COPY: ("Your copy", ":material/edit_note:", "Change it for yourself. The shared one stays"),
     RECORD: ("Track record", ":material/fact_check:", "How far off past forecasts were"),
     VERSIONS: ("Versions", ":material/history:", "Every saved version, who ran it and why"),
 }
@@ -275,6 +277,8 @@ def draw_step(
                 state, target, outcomes, store, forecast, covered(assumption_store, target.series)
             )
             onward(WHAT_IF)
+        elif now == COPY:
+            picture = copy_view.show(state, target, outcomes, store, assumption_store, forecast)
         else:
             compared = use_step(shown, target, state)
     with left, st.container(border=True, key="stay_card"):
@@ -299,6 +303,27 @@ def draw_step(
                 "A preview, before anything is saved. It leaves out any other change that was "
                 "approved."
             )
+        elif now == COPY and picture:
+            number(
+                target,
+                happened,
+                picture.changed,
+                picture.limits,
+                "On your copy, expected",
+                against=("the shared forecast", picture.before.iloc[-1]),
+                range_is="as in the shared forecast"
+                if picture.changed.equals(picture.before)
+                else "moved by your changes",
+            )
+            draw(
+                target,
+                happened,
+                picture.changed,
+                {"Shared forecast": picture.before},
+                {"Your copy": picture.limits},
+                name="Your copy",
+            )
+            note = "The solid line is your copy. The dashed line is the shared forecast."
         elif now == WHAT_IF and picture:
             number(
                 target,
