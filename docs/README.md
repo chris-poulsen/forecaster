@@ -8,6 +8,7 @@
 | [Architecture](architecture.md) | See how the parts fit together and what each one guarantees |
 | [Saved forecasts](forecasts.md) | Understand forecast IDs, scenarios and where they are stored |
 | [Design: base forecasts, events and assumptions](forecast-ecosystem.md) | See what we plan to build next, and the future research agent |
+| [Design: guided tour](guided-tour.md) | See the proposed tour of the app and how it stays current |
 | [Operations](operations.md) | Keep the weekly data load and the app running |
 | [Data sources](data-sources.md) | Check what data we use or plan to use, and what its terms allow |
 | [Projects](projects/README.md) | Learn what has been done, why, how it went and what is next |

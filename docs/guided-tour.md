@@ -1,0 +1,107 @@
+# Design: guided tour
+
+Status: **proposed, not built.** Written 1 January 2027. The project page is
+[16. Guided tour](projects/16-guided-tour.md).
+
+## Goal
+
+A **Take a tour** button, for a person or an agent, that shows what the app does and how to use it. It
+follows the user flows (Home, Learn, Research, Forecast), picks the most visual parts, and ends on how
+the system works underneath.
+
+## What Streamlit supports
+
+Checked against Streamlit 1.69, which the app uses.
+
+| Option | What it is | Verdict |
+| --- | --- | --- |
+| Built in | We found no tour feature in the package or its docs. It does have the pieces: pages can be opened from code with an address, containers can be styled by their `key`, and custom components run [without an iframe](https://docs.streamlit.io/develop/api-reference/custom-components/st.components.v2.component) | Enough to make our own |
+| [`streamlit-tour`](https://pypi.org/project/streamlit-tour/) 1.1.0 | A third-party wrapper of [Driver.js](https://driverjs.com/), BSD-3, that dims the page and points at a widget by its `key` | Not recommended |
+| Our own card | A small card drawn by Streamlit, with an outline around the thing it describes | **Recommended** |
+| Our own component on Driver.js | The dimmed spotlight look, across pages | More code and a JavaScript library to maintain, mainly for looks |
+
+Why not `streamlit-tour`: its code has no way to move between pages, and our tour crosses nine. It is
+young (five releases, the latest in April 2026). It draws in JavaScript, which our tests cannot see.
+
+## How it looks
+
+These are mock-ups from a throwaway trial on real public data, not the built feature.
+
+| Desktop | Phone |
+| --- | --- |
+| ![A tour stop on Stories](images/tour/mock-stop.png) | ![The same stop on a phone](images/tour/mock-stop-phone.png) |
+
+- The button is in the header beside **How it works**, and on Home.
+- The card stays in the corner, or above the bottom menu on a phone. The page is not dimmed or blocked,
+  so a visitor can use it while the card is open.
+- **Next** opens the next page and outlines one thing on it.
+- Each stop has its own address, such as `stories?tour=stories`, so a stop can be linked or reloaded.
+  Stops are named, not numbered, so reordering them does not break links.
+- A visitor who wanders off gets **Back to the tour**.
+
+## The stops
+
+About three minutes. The text is a draft. Figures are read from the app and never typed into a stop.
+
+| # | Page | Outlined | What it shows | Try it |
+| --- | --- | --- | --- | --- |
+| 1 | Home | Figures and what waits | The state of things, and what needs a person | Change the state |
+| 2 | Learn, Stories | Chart with phase bars | Events beside the figures | Pick a story |
+| 3 | Learn, Compare | The charts | Need beside its drivers | Switch to "Together, as % change" |
+| 4 | Learn, Event checks | The grid | We test whether an event really moves a series, and say when it does not | Choose a cell |
+| 5 | Research, Open questions | A question and its sources | AI researches, a person approves | Open another question |
+| 6 | Forecast, base | Number and range | What happens if nothing new comes along | Open Track record |
+| 7 | Forecast, what-ifs | Dashed line | What a big event could do | Pick a what-if, change its strength |
+| 8 | Forecast, Your own numbers | Upload box | The same method on your figures | Try the made-up example |
+| 9 | How it works | Under the hood | Public sources, weekly load, database, tests, saved versions | Follow the links to the technical docs |
+
+**Nothing in the tour saves anything.** Anyone can approve on the live app and approvals are kept for
+good, so no stop asks a visitor, or an agent, to approve, plan or review. No stop asks Claude either,
+which costs money.
+
+### The ending
+
+[How it works](../app/how_it_works.py) explains forecasting to non-technical readers. It says little
+about the engineering. We propose a short **Under the hood** section there: one diagram from public
+sources to the app, counts read from the code (sources, series, event checks, saved versions), and
+links to [architecture](architecture.md), [decisions](decisions/README.md),
+[data sources](data-sources.md) and the tests. The other choice is to add only the links.
+
+## How people and agents take it
+
+| Who | How |
+| --- | --- |
+| A person | The button, or a link to any stop |
+| An agent with a browser | The same. The card is ordinary text and buttons on the page |
+| An agent or person without a browser | `docs/tour.md`, linked from the README and the [agent context](agents/context.md): each stop's page, what to look at, what to try and which code draws it |
+
+The app needs a browser to run its pages, so the text version is what an agent reads without one.
+`docs/tour.md` is written from the same list as the in-app tour (`python app/export_tour.py`), so there
+is one thing to edit.
+
+## Keeping it current
+
+All stops live in one list in `app/tour.py`. Each names its page, the `key` of what it outlines, any
+control it asks the visitor to use, and its words.
+
+Tests, run on every pull request as the others are:
+
+1. Every stop's page opens, and still draws the outlined `key` and the named control. We checked that
+   Streamlit's test tool can see keys.
+2. Every page in the menu is either a stop or listed as left out, with a reason. A new page cannot be
+   added without deciding.
+3. `docs/tour.md` matches the list.
+
+Tests cannot tell that words have gone stale or that an outline looks wrong. For that, `CLAUDE.md`, the
+`develop` skill and the pull request template will each say: when you change a page the tour stops on,
+reread its stop and look at it.
+
+## Building it
+
+One pull request: `app/tour.py`, the button, the Under the hood section, `docs/tour.md` and the tests.
+
+Still to try:
+
+- Scrolling to an outlined item that is below the fold. It needs a few lines of JavaScript.
+- Dark mode.
+- Stops 6 and 7 in tests, which need a saved forecast made from synthetic figures.
