@@ -21,7 +21,7 @@ from forecasts_view import WITHOUT, Opened, against_base
 from workspace_view import opened
 
 from forecaster import assumptions, bends
-from forecaster.method import METHODS
+from forecaster.method import FAULTY_LAST_YEAR, METHODS
 from forecaster.series import CATALOGUE, library
 from forecaster.targets import Target, actual, place
 
@@ -189,6 +189,11 @@ def base_step(shown: Opened, target: Target) -> None:
     forecast = shown.forecast
     st.subheader(f"{target.name}: the forecast if nothing new happens")
     method = METHODS_BY_ID.get(forecast.method)
+    if forecast.method == FAULTY_LAST_YEAR and target.frequency == "month":
+        st.warning(
+            "This version has a fault: its second year starts from the wrong level. Do not use "
+            "figures more than a year ahead. The next weekly data load saves a corrected version."
+        )
     st.markdown(method.explained if method else shown.cases[0].description)
     st.markdown(target.assumes)
     st.markdown(f"It uses figures up to {target.period(forecast.data_to)}.")

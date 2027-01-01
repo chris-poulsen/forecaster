@@ -10,7 +10,7 @@ import streamlit as st
 
 from forecaster import scenarios
 from forecaster.forecasts.record import Forecast
-from forecaster.method import METHODS
+from forecaster.method import TITLES
 from forecaster.series import CATALOGUE, library
 from forecaster.targets import TARGETS, Target, actual, place
 
@@ -19,7 +19,6 @@ OPEN = "open_forecast"
 PARAMETER = "series"
 COLUMNS = 2
 SPARK_YEARS = 3
-METHOD_TITLES = {method.id: method.title for method in METHODS}
 
 
 def search(query: str, saved: list[Forecast], hidden: frozenset[str] = frozenset()) -> list[Target]:
@@ -68,7 +67,7 @@ def tile(target: Target, state: str, outcomes, versions: list[Forecast], page) -
             forecast = versions[-1]
             lines = [
                 f"Latest forecast: **{forecast.id}**. "
-                f"Method: {METHOD_TITLES.get(forecast.method, forecast.method).lower()}."
+                f"Method: {TITLES.get(forecast.method, forecast.method).lower()}."
             ]
             count = what_ifs(target)
             if count:

@@ -19,6 +19,7 @@ from forecaster.bends import Note
 LOOKS = {
     bends.SEASON: ("circle", "#5f6875"),
     bends.REPEAT: ("square", "#5f6875"),
+    bends.FAULT: ("x", "#b03a48"),
     bends.ASSUMPTION: ("diamond", "#7a5af0"),
     bends.WHAT_IF: ("diamond", "#c2408f"),
     bends.PLAN: ("diamond", "#7a5af0"),
@@ -33,8 +34,8 @@ WHY = {
 
 def ordered(notes: Sequence[Note]) -> list[Note]:
     """Return the notes by date. Things people added are kept first when there are too many."""
-    added = [n for n in notes if n.kind not in (bends.SEASON, bends.REPEAT)]
     own = [n for n in notes if n.kind in (bends.SEASON, bends.REPEAT)]
+    added = [n for n in notes if n not in own]
     return sorted((added + own)[:MOST], key=lambda n: n.at)
 
 

@@ -6,11 +6,9 @@ import pandas as pd
 import streamlit as st
 
 from forecaster.forecasts.record import Case, Forecast, forecast_id
-from forecaster.method import METHODS
+from forecaster.method import TITLES
 from forecaster.scenarios import of_saved
 from forecaster.targets import TARGETS
-
-TITLES = {method.id: method.title for method in METHODS}
 
 
 @st.cache_data(ttl=600, show_spinner=False)

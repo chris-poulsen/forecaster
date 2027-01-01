@@ -91,11 +91,11 @@ are shared, so F-0001 may be SNAP and F-0002 unemployment.
 | `no-change-v1` | Holds the latest figure |
 | `recent-average-v1` | Holds the average of the latest three months |
 | `same-season-v1` | Holds the latest figure, adding back the usual swing with the time of year, taken from the middle of the last five years |
-| `last-year-v1` | Repeats the last year, scaled by how recent figures compare with a year before them |
+| `last-year-v2` | Repeats the last year, scaled by how recent figures compare with a year before them. Each further year is scaled again |
 
 It needs weekly, monthly or quarterly figures. A miss is a share of the area's average over the year
 before. A method that needs years of figures is tested only if a year of past dates (at least 12) is
-left to test it: `same-season-v1` needs about five years and `last-year-v1` about two and a quarter.
+left to test it: `same-season-v1` needs about five years and `last-year-v2` about two and a quarter.
 With fewer than 12 past dates the answer is "no change" without a range.
 
 **How the choice did.** One year ahead, except the unemployment rate, averaged over past dates and areas:
@@ -107,19 +107,37 @@ With fewer than 12 past dates the answer is "no change" without a range.
 | Unemployment claims | `same-season-v1` | 38.1% | 47.2% | 80% |
 | Medicaid enrollment | `no-change-v1` | 4.6% | 3.8% | 74% |
 | Medicaid benefits | `no-change-v1` | 8.1% | 8.2% | 80% |
-| Personal income | `last-year-v1` | 2.4% | 4.4% | 86% |
-| Government benefits | `last-year-v1` | 6.1% | 6.5% | 85% |
+| Personal income | `last-year-v2` | 2.4% | 4.4% | 86% |
+| Government benefits | `last-year-v2` | 6.1% | 6.5% | 85% |
 
 Medicaid enrollment did worse than "no change": it has few years, and most of them were the
 pandemic freeze on removals and its end. Over two years SNAP's range held 71% and unemployment's
 69%. Repeat this with `python -m forecaster.backtest.any_series`. Unemployment was tested on the
 figures saved with the app's track record. Prices and employment have not been tried, because they need a
 BLS key. Their first saved forecasts say how the method did.
+
+**The fault in `last-year-v1`** ([#124](https://github.com/chris-poulsen/forecaster/issues/124)). It scaled by growth
+once, so the second year of a monthly forecast fell back to the level of the first. Scaling each year
+again changed its average miss two years ahead as follows:
+
+| Series | `last-year-v1` | `last-year-v2` | No change |
+| --- | --- | --- | --- |
+| Synthetic steady growth, like rent | 2.0% | 0.3% | 3.8% |
+| Personal income | 5.1% | 4.0% | 7.8% |
+| Government benefits | 9.4% | 9.5% | 11.4% |
+| SNAP households | 8.1% | 9.4% | 8.3% |
+| Medicaid enrollment | 8.2% | 10.7% | 6.7% |
+| Medicaid benefits | 12.9% | 14.9% | 14.0% |
+| Unemployment rate | 24.4% | 31.1% | 22.2% |
+
+It helps series that grow steadily and hurts those that turn, for which the tests pick another method.
+Quarterly forecasts stop at a year, so the fault never reached them. Saved `last-year-v1` versions
+stay as they were, marked with the fault.
+
 All figures are the latest revisions, so real forecasts would do somewhat worse.
 
 A base case starts after the latest period known. It covers 24 months of monthly figures, 52
-weeks of weekly ones and 4 quarters of quarterly ones. Quarterly figures stop at a year because `last-year-v1` would repeat the same
-level in a second one. A state with nothing in the six months before the latest figure is left out.
+weeks of weekly ones and 4 quarters of quarterly ones. A state with nothing in the six months before the latest figure is left out.
 The `month` column of `forecast_values` holds the first day of the week, month or quarter.
 
 The claims forecast starts from a single week, and weekly claims are noisy. Run on the figures to
