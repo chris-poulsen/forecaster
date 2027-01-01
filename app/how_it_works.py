@@ -519,7 +519,12 @@ def explain(hidden: frozenset[str]) -> None:
         "those estimates cut the average miss from 19.5% to 12.9%, and helped in 8 of 9. But the "
         "true figure was inside the published range only 3 times, so treat a range as too narrow. "
         "The one that got worse had a second event going on that we had not added.\n\n"
-        "**Planned:** a comparison on the review date of whether the assumption helped."
+        "**If you disagree,** open **Your copy** on any forecast. You can switch these assumptions "
+        "on or off, change their size, or add a change of your own. The sizes you enter are your "
+        "own guesses, and we do not test them. Only you see the result. The shared forecast stays "
+        "as it is, and we store nothing, so save your copy to a file to keep it.\n\n"
+        "**Planned:** a way to propose your change for the shared list, and a comparison on the "
+        "review date of whether the assumption helped."
     )
 
     section("How we check that an event matters")
