@@ -144,7 +144,8 @@ def why(scenario: Scenario) -> None:
         st.markdown(
             f"**How we sized the effect:** {size.publisher} estimated it in "
             f"{size.published:%B %Y}: “{size.passage}”. Nothing like it has "
-            "happened before, so no past figures can check that estimate. The shaded range runs from half the estimate to one and a half times "
+            "happened before, so no past figures can check that estimate. "
+            "The shaded range runs from half the estimate to one and a half times "
             "it, which is our assumption."
         )
     else:

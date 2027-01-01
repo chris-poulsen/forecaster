@@ -425,8 +425,8 @@ def draw_step(
                 ),
             )
             note = (
-                "The dashed line shows the forecast if this event happens. The shaded area shows the "
-                "range if the effect is smaller or larger."
+                "The dashed line shows the forecast if this event happens. The shaded area "
+                "shows the range if the effect is smaller or larger."
             )
         else:
             labels = compared if now == USE else []
