@@ -11,7 +11,9 @@ from forecaster.series import CATALOGUE, Series, library
 from forecaster.targets import ALL_STATES, TARGETS
 
 CHOSEN = "compared"
-"""The series being compared, kept from page to page. The Compare page shows the same list."""
+"""The series being compared, kept from page to page. The Compare page shows the same list.
+
+It is not set until someone chooses, so that Compare can start with a suggestion."""
 TURN = "library_turn"
 REFUSED = "library_refused"
 SPARK_YEARS = 3
@@ -21,7 +23,7 @@ Reader = Callable[[tuple[str, ...], pd.Timestamp | None], pd.DataFrame]
 
 
 def chosen() -> list[str]:
-    return st.session_state.setdefault(CHOSEN, [])
+    return st.session_state.get(CHOSEN, [])
 
 
 @st.cache_data(ttl=6 * 3600, show_spinner="Loading the latest figures")

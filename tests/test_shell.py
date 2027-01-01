@@ -65,8 +65,11 @@ def test_home_lists_each_decision_and_where_to_make_it():
 
 def test_a_decision_leaves_the_list_once_it_is_made():
     one = next(one for one in assumptions.load_all() if one.id == "snap-fall-continues")
-    code = assumptions.answers_code(assumptions.current(one, []))
-    when = datetime(2026, 12, 31, tzinfo=UTC)
+    answers = assumptions.current(one, [])
+    code = assumptions.answers_code(answers)
+    # After every answer, because an approval covers only the answers given before it.
+    when = datetime(2026, 12, 31, 23, 59, tzinfo=UTC)
+    assert all(answer.answered <= when for answer in answers.values() if answer.answered)
     approved = assumptions.Decision(one.id, one.version, code, "approve", "Ana", when)
 
     rows = waiting(decided=[approved])

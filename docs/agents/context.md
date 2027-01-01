@@ -145,8 +145,9 @@ key and value columns, `seen_at`, `removed`. It is append-only and cannot be reb
   Forecasts list reads only their last five years.
 - A suggested source is in `TARGETS` before approval, with no figures. Pages must hide it.
 - `Series.notice` holds words the publisher requires; Compare shows them.
-- The list of compared series is `st.session_state["compared"]`. The library table takes a new key
-  after every tick, so that a tick never lands on another row.
+- The list of compared series is `st.session_state["compared"]`, which is unset until someone
+  chooses. Compare then starts with the first of `compare_view.SETS`. The library table takes a new
+  key after every tick, so that a tick never lands on another row.
 - New series go in `observations` only. Claims and SNAP also have their own tables because the
   app reads them.
 

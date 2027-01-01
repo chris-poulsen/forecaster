@@ -10,7 +10,7 @@ from streamlit.testing.v1 import AppTest
 from streamlit.util import calc_hash
 
 from forecaster import suggestions
-from forecaster.series import CATALOGUE
+from forecaster.series import CATALOGUE, library
 from forecaster.series.catalogue import SUGGESTED
 
 APP = Path(__file__).resolve().parents[1] / "app" / "streamlit_app.py"
@@ -198,10 +198,37 @@ def test_chosen_series_are_compared_and_stay_chosen(app, figures):
     assert set(ticked[ticked].index) == {"medicaid_enrollment", "food_prices"}
 
 
-def test_compare_asks_for_a_series_when_none_is_chosen(app):
+def test_compare_starts_with_a_suggested_set(app, figures):
+    visit(app, "compare")
+    first = app.multiselect[0].value
+    assert first == ["snap_households", "medicaid_enrollment", "unemployment_rate", "food_prices"]
+    assert app.pills(key="compare_set").value == "Need and its drivers"
+
+    app.pills(key="compare_set").set_value("Cost of living").run()
+    assert not app.exception
+    assert "rent_prices" in app.multiselect[0].value
+
+    app.multiselect[0].unselect("rent_prices").run()
+    assert app.pills(key="compare_set").value is None
+
+
+def test_an_emptied_comparison_stays_empty(app, figures):
+    visit(app, "compare")
+    app.multiselect[0].set_value([]).run()
+    visit(app, "library")
     visit(app, "compare")
 
-    assert app.info[0].value == "Choose at least one series."
+    assert app.multiselect[0].value == []
+    assert app.info[0].value.startswith("Choose at least one series")
+
+
+def test_suggested_sets_need_no_approval(monkeypatch):
+    monkeypatch.syspath_prepend(str(APP.parent))
+    sets = importlib.import_module("compare_view").SETS
+
+    for ids, _ in sets.values():
+        assert set(ids) <= set(CATALOGUE) - set(SUGGESTED)
+        assert len(ids) <= library.MOST_COMPARED
 
 
 def test_how_it_works_lists_what_the_forecast_uses(app):
