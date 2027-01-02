@@ -33,6 +33,7 @@ Condensed map for agents. Code wins over this page; fix the page if they disagre
 | `assess.py` | `ask(send, plan, state, today, document)` -> `Assessment`, `request`, `facts`, `read_answer`, `read_document`: Claude's part of uploads (decision 0014). Never tell it a test result; tests use a stand-in `send` |
 | `causes.py` | `offered()`, `standing(values, series, dates)`, `adjust(history, frequency, chosen, values, public)` -> `Outcome(values, causes)`, `figures_for(observations, series, state)`: tests public series on uploaded figures, as published by each past date, and uses at most one. `own_events.forecast` calls it |
 | `bends.py` | `moves(line, history, frequency, method_id, rate)` -> `Note`s saying why a forecast rises or falls; `app/bend_notes.py` draws them. It never names an outside event as a cause |
+| `areas.py` | `level_of(code)`, `state_of`, `name_of`, `within(state)`: state, county and city codes; lists in `areas_lists/` (decision 0022) |
 | `season.py` | `factors(history, frequency)`, `carry_forward(history, ahead, frequency)`: usual swing, median of 5 years; `CYCLE`, `STEP` by frequency |
 | `backtest/any_series.py` | tries `method.run` on every local series |
 | `suggestions/` | `Suggestion`, `load_all()`, `parse`, `approved(suggestions, decisions)`, `hidden(ids)`, `FileStore`, `TableStore`; one TOML file per suggestion in `library/`, which also describes its series |
@@ -114,6 +115,9 @@ Also `app/export_backtest.py` (writes `app/backtest/*.csv`), `.github/workflows/
 | `fema_events` | `id (fema-{incidentId}-{state}), category, region, start, severity` | state code |
 | `fema_declarations` | raw FEMA columns, all STRING | `state` |
 
+County and city figures have `series, level, region (FIPS), period, value` and pass
+`series.validate_local`. They are never mixed into `observations`. None are loaded yet.
+
 Databricks tables add `loaded_at`. Declarations, claims and SNAP also have a `_history` table, as does `observations`:
 key and value columns, `seen_at`, `removed`. It is append-only and cannot be rebuilt.
 
@@ -128,6 +132,9 @@ key and value columns, `seen_at`, `removed`. It is append-only and cannot be reb
 - Tests make no network calls.
 
 ## Traps
+
+- Connecticut has two sets of county codes: eight counties and, from 2022, nine planning regions.
+  A county source may use either, so check before matching them.
 
 - On screen, code's "story" is an "event timeline", a "base case" is the "main forecast" and a "series"
   is a "figure". Addresses, keys and saved data keep the old names.

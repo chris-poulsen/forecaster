@@ -6,17 +6,23 @@ One row per series, region and period, with these columns:
     region  state or territory code, or a census region such as ``south``
     period  first day of the week (a Monday), month, quarter or year
     value   the figure, in the series' unit
+
+Figures for a county or city have the same columns and ``level``, which says which of the two each
+row is. Their ``region`` is a Census code (see ``forecaster.areas``). They are kept apart from the
+table above, so that adding up a series never counts a county and its state twice.
 """
 
 from datetime import date
 
 import pandas as pd
 
+from forecaster import areas
 from forecaster.series.catalogue import CATALOGUE
 from forecaster.states import CENSUS_REGIONS, REGION_OF, STATES
 
 COLUMNS = ["series", "region", "period", "value"]
 KEYS = ["series", "region", "period"]
+LOCAL_COLUMNS = ["series", "level", "region", "period", "value"]
 
 LENGTHS = {
     "week": pd.DateOffset(weeks=1),
@@ -32,12 +38,12 @@ STARTS = {
 }
 
 
-def validate(observations: pd.DataFrame) -> pd.DataFrame:
-    """Return the table sorted, or raise ValueError if it breaks the format above."""
-    missing = set(COLUMNS) - set(observations.columns)
+def _checked(observations: pd.DataFrame, columns: list[str]) -> pd.DataFrame:
+    """Return those columns, or raise ValueError for what any observations table must not have."""
+    missing = set(columns) - set(observations.columns)
     if missing:
         raise ValueError(f"observations are missing columns: {sorted(missing)}")
-    table = observations[COLUMNS]
+    table = observations[columns]
     if table.empty or table.isna().any().any():
         raise ValueError("observations are empty or have empty values")
     if table.duplicated(KEYS).any():
@@ -46,13 +52,29 @@ def validate(observations: pd.DataFrame) -> pd.DataFrame:
     if unknown:
         raise ValueError(f"observations have unknown series: {sorted(unknown)}")
     for series, rows in table.groupby("series"):
-        areas = STATES if CATALOGUE[series].area == "state" else CENSUS_REGIONS
-        unknown = set(rows["region"]) - set(areas)
-        if unknown:
-            raise ValueError(f"{series} has unknown regions: {sorted(unknown)}")
         days = pd.DatetimeIndex(rows["period"])
         if not STARTS[CATALOGUE[series].frequency](days).all():
             raise ValueError(f"{series}: a period does not start on the right day")
+    return table
+
+
+def validate(observations: pd.DataFrame) -> pd.DataFrame:
+    """Return the table of state or region figures sorted, or raise ValueError."""
+    table = _checked(observations, COLUMNS)
+    for series, rows in table.groupby("series"):
+        known = STATES if CATALOGUE[series].area == "state" else CENSUS_REGIONS
+        unknown = set(rows["region"]) - set(known)
+        if unknown:
+            raise ValueError(f"{series} has unknown regions: {sorted(unknown)}")
+    return table.sort_values(KEYS, ignore_index=True)
+
+
+def validate_local(observations: pd.DataFrame) -> pd.DataFrame:
+    """Return the table of county and city figures sorted, or raise ValueError."""
+    table = _checked(observations, LOCAL_COLUMNS)
+    for code, level in table[["region", "level"]].drop_duplicates().itertuples(index=False):
+        if level not in areas.LOCAL or areas.level_of(code) != level:
+            raise ValueError(f"{code!r} is not the code of a {level}")
     return table.sort_values(KEYS, ignore_index=True)
 
 

@@ -15,7 +15,7 @@ from datetime import date, timedelta
 import numpy as np
 import pandas as pd
 
-from forecaster import causes, own_events, season
+from forecaster import areas, causes, own_events, season
 from forecaster.causes import Cause
 from forecaster.own_events import Effect, Event
 from forecaster.states import STATES
@@ -299,6 +299,8 @@ class Plan:
 
     name: str
     versions: tuple[Version, ...] = field(default_factory=tuple)
+    area: str | None = None
+    """The code of the state, county or city the figures are about, if the person said."""
 
 
 def forecast(
@@ -348,7 +350,7 @@ def replan(
     figures = Figures(last.figures, last.frequency, last.kind)
     version = forecast(figures, len(last.values), today, events, state, public)
     kept = plan.versions[:-1] if last.made == today else plan.versions
-    return Plan(plan.name, (*kept, version)[-MOST_VERSIONS:])
+    return Plan(plan.name, (*kept, version)[-MOST_VERSIONS:], plan.area)
 
 
 EVENT_COLUMNS = ("Plan", "First day", "Last day", "Your guess (%)")
@@ -437,7 +439,10 @@ def to_file(plan: Plan) -> str:
         }
         for version in plan.versions
     ]
-    return json.dumps({"format": FORMAT, "version": 1, "name": plan.name, "versions": versions})
+    saved = {"format": FORMAT, "version": 1, "name": plan.name, "versions": versions}
+    if plan.area:
+        saved["area"] = plan.area
+    return json.dumps(saved)
 
 
 def _table(rows: list, names: list[str], frequency: str) -> pd.DataFrame:
@@ -511,7 +516,10 @@ def from_file(content: bytes) -> Plan:
                     tuple(_saved_cause(*cause) for cause in tested),
                 )
             )
-        return Plan(clean_name(str(saved["name"])), tuple(versions))
+        area = saved.get("area")
+        if area is not None and areas.level_of(area) == areas.REGION:
+            raise ValueError("area")
+        return Plan(clean_name(str(saved["name"])), tuple(versions), area)
     except (ValueError, KeyError, TypeError, IndexError, AttributeError, RecursionError):
         raise Problem("This is not a forecast file saved from this page.") from None
 

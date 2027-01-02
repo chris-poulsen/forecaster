@@ -488,6 +488,10 @@ def explain(hidden: frozenset[str]) -> None:
     st.markdown("An organization can forecast something it counts, without an account.")
     st.html(bringing())
     st.markdown(
+        "You can say which state, county or city your figures are from. It is kept in your saved "
+        "file. Public figures are still by state or region, so tests use your state."
+    )
+    st.markdown(
         "With a shorter history, fewer methods can be tested. Following last year's pattern takes "
         "a little over two years of figures. Open the saved file next time to add newer figures "
         "and see how the earlier forecast did."

@@ -16,7 +16,7 @@ import plotly.graph_objects as go
 import streamlit as st
 from forecasts_view import ACTUAL_COLOR, layout, shade
 
-from forecaster import bends, causes, own_data
+from forecaster import areas, bends, causes, own_data
 from forecaster.method import TITLES
 from forecaster.own_data import AVERAGE, TOTAL, Plan, Problem, Version
 from forecaster.own_events import GUESS
@@ -149,6 +149,31 @@ def read_upload(uploaded) -> pd.DataFrame:
     return own_data.read_table(content, uploaded.name)
 
 
+def choose_area() -> str | None:
+    """Ask where the figures are from. Return the county, city or state chosen, or None."""
+    turn = st.session_state.get(TURN, 0)
+    left, right = st.columns(2)
+    state = left.selectbox(
+        "State these figures are from (optional)",
+        sorted(STATES, key=STATES.get),
+        index=None,
+        format_func=STATES.get,
+        placeholder="Choose",
+        key=f"own_state_{turn}",
+    )
+    local = areas.within(state) if state else {}
+    place = right.selectbox(
+        "County or city (optional)",
+        list(local),
+        index=None,
+        format_func=local.get,
+        placeholder="Choose" if local else "Choose a state first",
+        disabled=not local,
+        key=f"own_place_{turn}_{state}",
+    )
+    return place or state
+
+
 def choose(table: pd.DataFrame, plan: Plan | None, read: Callable) -> None:
     """Ask what the columns mean, show what was found, and make the forecast."""
     dates, numbers = own_data.columns(table)
@@ -195,6 +220,7 @@ def choose(table: pd.DataFrame, plan: Plan | None, read: Callable) -> None:
         for notice in figures.notices:
             st.markdown(f"- {notice}")
         st.line_chart(history, height=180, color=COLOR, x_label="", y_label="")
+        area = plan.area if plan else choose_area()
 
         left, right = st.columns(2)
         name = plan.name if plan else ""
@@ -221,7 +247,7 @@ def choose(table: pd.DataFrame, plan: Plan | None, read: Callable) -> None:
                 version = own_data.forecast(figures, choices[ahead], today(), events, state, public)
             versions = (*plan.versions, version) if plan else (version,)
             st.session_state[PLAN] = Plan(
-                own_data.clean_name(name), versions[-own_data.MOST_VERSIONS :]
+                own_data.clean_name(name), versions[-own_data.MOST_VERSIONS :], area
             )
             next_turn()
             refresh_plans()
@@ -290,10 +316,11 @@ def choose_causes(plan: Plan, read: Callable, hidden: frozenset[str]) -> None:
     with st.form(f"own_causes_{st.session_state.get(EDITS, 0)}"):
         left, right = st.columns([1, 2])
         codes = sorted(STATES, key=STATES.get)
+        known = last.state or (areas.state_of(plan.area) if plan.area else None)
         state = left.selectbox(
             "Your state",
             codes,
-            index=codes.index(last.state) if last.state else None,
+            index=codes.index(known) if known else None,
             format_func=STATES.get,
             placeholder="Choose",
         )
@@ -393,6 +420,8 @@ def edit_plans(plan: Plan, read: Callable) -> None:
 
 def show_plan(plan: Plan) -> None:
     st.header(plan.name)
+    if plan.area:
+        st.caption(f"Figures for {areas.name_of(plan.area)}.")
     if st.session_state.get(EXAMPLE):
         st.info("This is an example. All of its figures are made up.")
     versions = list(range(len(plan.versions)))[::-1]
