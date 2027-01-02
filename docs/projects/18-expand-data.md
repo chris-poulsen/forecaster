@@ -118,6 +118,26 @@ last week. It has only run on synthetic figures. No daily source, daily load or 
 exists yet, so the issue stays open.
 
 
+**1 January 2027, emergency call test
+([#133](https://github.com/chris-poulsen/forecaster/issues/133)).** Fire department calls per day,
+2012 to 30 December 2026. The figure is the average miss looking a week ahead, as a share of the
+usual daily calls, over 417 weeks from 2019.
+
+| | Seattle | San Francisco |
+| --- | --- | --- |
+| Same day last week (baseline) | 9.8% | 8.1% |
+| Average of that weekday over four weeks | 7.8% | 6.5% |
+| The same, adjusted for the weather that happened | 7.6% | 6.2% |
+| Very hot weeks only, without weather | 8.6% | 7.4% |
+| Very hot weeks only, with that weather | 7.9% | 6.2% |
+
+- **A better forecast is easy to get.** Averaging four weeks cuts the miss by about a fifth. It is
+  still a simple method, and the more elaborate ones here did no better.
+- **Weather adds little on most days**, and more in very hot weeks, mostly in San Francisco.
+- **These weather results are a ceiling.** They use the weather that happened. Forecasts issued at
+  the time would do worse, and are not yet tested, so #133 stays open.
+- **The range held.** It covered 85% of outcomes, against 80% intended.
+
 ## Where it stands
 
 | Task | State |
@@ -128,7 +148,7 @@ exists yet, so the issue stays open.
 | [#131](https://github.com/chris-poulsen/forecaster/issues/131) Show county figures in the app | Built. Accuracy still to be measured |
 | [#138](https://github.com/chris-poulsen/forecaster/issues/138) Add a map to the Learn pages | Done |
 | [#132](https://github.com/chris-poulsen/forecaster/issues/132) Handle daily figures | Method built. No daily source or load yet |
-| [#133](https://github.com/chris-poulsen/forecaster/issues/133) Test a daily emergency call forecast | Not started |
+| [#133](https://github.com/chris-poulsen/forecaster/issues/133) Test a daily emergency call forecast | First test done. Forecast weather not yet tried |
 | [#134](https://github.com/chris-poulsen/forecaster/issues/134) Add sources for legal aid and local need | Poverty built. Disability blocked, evictions and layoffs not checked |
 
 Suggested order: #128 and #129 together, then #130, then #132 and #133. #128 can change the rest.

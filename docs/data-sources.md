@@ -214,6 +214,21 @@ spreadsheet a year from `www2.census.gov`, no key. Checked on 1 January 2027.
 - **All states together** shows the plain average of the state rates, which is not the national rate.
 - **Who it serves.** Legal aid, food banks and others sizing local need. Not forecast.
 
+## Emergency calls and weather
+
+Used only by the test in `python -m forecaster.backtest.calls`. Nothing is loaded weekly yet.
+Checked on 1 January 2027.
+
+| Source | Terms | What we ask for |
+| --- | --- | --- |
+| [Seattle Real Time Fire 911 Calls](https://data.seattle.gov/d/kzjm-xkqj) | Public domain | Calls per day |
+| [San Francisco fire and medical calls](https://data.sf.gov/d/nuek-vuh3) | [PDDL](https://opendatacommons.org/licenses/pddl/1-0/), public domain | Calls per day |
+| [NOAA GHCN-Daily](https://registry.opendata.aws/noaa-ghcn/) | Open, cite NOAA | Daily high, low and rain at one station per city |
+
+- **Totals only.** The city files hold an address for each call. We never download those rows.
+- **Late days.** The latest two days are left out, because they are still filling in.
+- **Weather is what happened**, not what was forecast at the time.
+
 ## Medicaid and CHIP enrollment
 
 [Terms](https://www.usa.gov/government-works): listed by the source as a U.S. government work. Checked on 25 December 2026.
