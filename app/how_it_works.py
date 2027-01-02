@@ -477,6 +477,14 @@ def explain(hidden: frozenset[str]) -> None:
     )
 
     st.markdown(
+        "**Counties.** Choose a state and then a county to forecast its unemployment rate or "
+        "number of employed people. It goes through the same four steps, on that county's "
+        "figures alone, and shows how far off it has been. It is made on request, is not saved and "
+        "takes no assumptions or what-ifs. Small counties swing more, so expect larger misses. "
+        "Other county figures can be seen on the Trends and Map pages but are not forecast."
+    )
+
+    st.markdown(
         "**Why a forecast line rises and falls.** Numbers on a forecast chart mark the larger "
         "moves and say why. A move is either the usual swing with the time of year, last year's "
         "pattern repeated, or something a person added, such as an assumption, a what-if or a "
