@@ -35,6 +35,7 @@ import home_view  # noqa: E402
 import how_it_works  # noqa: E402
 import library_view  # noqa: E402
 import links_view  # noqa: E402
+import map_view  # noqa: E402
 import shell  # noqa: E402
 import stories_view  # noqa: E402
 import suggestions_view  # noqa: E402
@@ -256,6 +257,27 @@ def read_observations(series: tuple[str, ...], since: pd.Timestamp | None = None
     table = local_observations()
     table = table[table["series"].isin(series)]
     return table if since is None else table[table["period"] >= since]
+
+
+@st.cache_data(ttl=6 * 3600, max_entries=60, show_spinner="Loading county figures")
+def read_counties(series: str, state_number: str) -> pd.DataFrame:
+    """Return one series for the counties of one state. Raises if none are loaded at all."""
+    settings = databricks_settings()
+    if settings:
+        with connect(settings) as connection, connection.cursor() as cursor:
+            # Both values come from fixed lists, never from what a visitor typed.
+            cursor.execute(
+                f"SELECT region, period, value FROM {warehouse.SCHEMA}.local_observations "
+                f"WHERE series = '{series}' AND region LIKE '{state_number}%'"
+            )
+            rows = [list(row) for row in cursor.fetchall()]
+        table = pd.DataFrame(rows, columns=["region", "period", "value"])
+    else:
+        path = ROOT / "data" / "local_observations.csv"
+        table = pd.read_csv(path, dtype={"region": str})
+        mine = (table["series"] == series) & table["region"].str.startswith(state_number)
+        table = table.loc[mine, ["region", "period", "value"]]
+    return table.assign(period=pd.to_datetime(table["period"]))
 
 
 def read_shared(settings: dict) -> dict[str, pd.DataFrame]:
@@ -726,6 +748,11 @@ def compare_page(state: str) -> None:
     source_note()
 
 
+def map_page(state: str) -> None:
+    map_view.show(state, read_observations, read_counties, hidden_series())
+    source_note()
+
+
 def how_it_works_page() -> None:
     try:
         saved = len(forecasts_view.read_forecasts(forecasts()))
@@ -805,6 +832,12 @@ MENU = (
                 compare_page,
                 ranged=True,
                 heading="Compare public figures side by side",
+            ),
+            Page(
+                "Map",
+                "map",
+                map_page,
+                heading="Public figures on a map",
             ),
             Page(
                 "Event timelines",
