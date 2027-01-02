@@ -94,6 +94,11 @@ because several states report the whole state under one county's number. The las
 change took about four and a half minutes. Its time and Databricks use with counties are still to be
 recorded.
 
+**1 January 2027, map ([#138](https://github.com/chris-poulsen/forecaster/issues/138)).** The
+**Map** page under Learn colors states by a figure, and a chosen state's counties once county
+figures are loaded. Areas without a figure are left empty, never shown as zero. Forecast pages
+still work by state only.
+
 ## Where it stands
 
 | Task | State |
@@ -102,7 +107,7 @@ recorded.
 | [#129](https://github.com/chris-poulsen/forecaster/issues/129) Keep figures by county and city | Done |
 | [#130](https://github.com/chris-poulsen/forecaster/issues/130) Load county figures from current sources | Built. Waits for its first load |
 | [#131](https://github.com/chris-poulsen/forecaster/issues/131) Show county figures in the app | Not started |
-| [#138](https://github.com/chris-poulsen/forecaster/issues/138) Add a map to the Learn pages | Not started |
+| [#138](https://github.com/chris-poulsen/forecaster/issues/138) Add a map to the Learn pages | Built |
 | [#132](https://github.com/chris-poulsen/forecaster/issues/132) Handle daily figures | Not started |
 | [#133](https://github.com/chris-poulsen/forecaster/issues/133) Test a daily emergency call forecast | Not started |
 | [#134](https://github.com/chris-poulsen/forecaster/issues/134) Add sources for legal aid and local need | Not started |

@@ -71,6 +71,7 @@ come. Choose any of them to go straight to where it is dealt with.
 | --- | --- |
 | Trends | Chart SNAP households, the unemployment rate or unemployment claims, change the dates and smooth the line. Choose a major event to shade when it was under way, or turn on **Disasters** to mark when they began |
 | Compare | Starts with a suggested set of series, with three more sets to try, or choose your own. See up to six series for a state or all states together, each on its own scale or all as % change from the first date they share. Saved forecasts appear for figures that have one |
+| Map | Color the states by how much a figure changed in a year, or by its latest value. Choose a state at the top to see its counties, where the figure has county values. Empty areas have no figure |
 | Event timelines | See how serious each major event was, beside SNAP households, then read one: what caused each phase, how it could affect SNAP, and what the AI was unsure about. There are four, all drafted by AI. No forecast uses them, because a first test found that they did not help |
 | All events | Filter and search every event the project holds: disasters, federal nutrition rules, SNAP rule changes and the events behind each timeline. Dates still to come are at the top. **Status** says when a date was replaced, and by which |
 | What affects what: Events | See whether a kind of event, such as a hurricane, really moves a series. Choose a cell for its scorecard of eight checks, with who decided each one. Rare events show what they need before approval |

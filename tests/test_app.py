@@ -70,6 +70,7 @@ PAGES = {
     "home": "Where things stand today",
     "overview": "SNAP and unemployment: how they have changed",
     "compare": "Compare public figures side by side",
+    "map": "Public figures on a map",
     "stories": "Major events that may affect SNAP",
     "events": "Disasters, rule changes and other dated events",
     "event-checks": "Which kinds of events really change the figures?",
@@ -97,9 +98,10 @@ def test_the_pages_of_an_area_are_one_click_apart(app, figures):
     visit(app, "event-checks")
 
     links = [link.proto.label for link in app.main.get("page_link")]
-    assert links[1:9] == [
+    assert links[1:10] == [
         "Trends",
         "Compare",
+        "Map",
         "Event timelines",
         "All events",
         "What affects what",

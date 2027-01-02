@@ -9,6 +9,14 @@ County and city names and codes in `src/forecaster/areas_lists/` are from the U.
 Connecticut's planning regions from the 2024 Gazetteer. They are U.S. government works, downloaded
 on 1 January 2027. Cities are incorporated places only.
 
+## Map outlines
+
+The shapes on the Map page come from the Census Bureau's
+[cartographic boundary files](https://www.census.gov/geographies/mapping-files/time-series/geo/cartographic-boundary.html)
+for 2024 at 1:20,000,000, which are public domain. They are stored in `app/static/`, with
+coordinates rounded to three decimals and Alaska's islands kept on one side of the date line.
+Connecticut appears as planning regions, so county figures under its old county codes do not show.
+
 ## County figures
 
 Loaded weekly into `local_observations`, apart from the state figures

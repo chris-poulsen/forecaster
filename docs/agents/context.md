@@ -118,8 +118,9 @@ Also `app/export_backtest.py` (writes `app/backtest/*.csv`), `.github/workflows/
 County and city figures have `series, level, region (FIPS), period, value` and pass
 `series.validate_local`. They are never mixed into `observations`. The weekly load writes
 `local_observations` (`series/local.py`, where `FREQUENCIES` can differ from the catalogue: county
-income is yearly) and `fema_county_events` (`id, county, category, start, declared`). Nothing reads
-them yet. County SNAP has January and July only, so do not fill the months between.
+income is yearly) and `fema_county_events` (`id, county, category, start, declared`). The Map page
+(`app/map_view.py`) reads `local_observations`, or `data/local_observations.csv` from
+`forecaster.pull`. County SNAP has January and July only, so do not fill the months between.
 
 Databricks tables add `loaded_at`. Declarations, claims and SNAP also have a `_history` table, as does `observations`:
 key and value columns, `seen_at`, `removed`. It is append-only and cannot be rebuilt.

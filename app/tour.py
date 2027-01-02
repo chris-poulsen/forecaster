@@ -150,6 +150,7 @@ SKIPPED = {
     "story-reviews": "Its actions save approvals.",
     "suggestions": "Its actions save approvals.",
     "forecasts": "The tour opens one forecast directly.",
+    "map": "Compare already introduces the public figures. The map shows them by place.",
 }
 """The pages that the tour leaves out, and why. A new page needs a stop or an entry here."""
 
