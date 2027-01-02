@@ -30,6 +30,7 @@ import assess_view  # noqa: E402
 import assumptions_view  # noqa: E402
 import checks_view  # noqa: E402
 import compare_view  # noqa: E402
+import county_view  # noqa: E402
 import forecasts_view  # noqa: E402
 import home_view  # noqa: E402
 import how_it_works  # noqa: E402
@@ -409,6 +410,14 @@ def overview(state: str) -> None:
         or offered[0]
     )
     measure = MEASURES[name]
+    picked = county_view.pick(measure.table, state, read_counties)
+    if picked:
+        months = months_shown()
+        latest = picked[1]["period"].max()
+        since = None if months is None else latest - pd.DateOffset(months=months)
+        county_view.history(measure.table, *picked, measure.heading, since, measure.color)
+        source_note()
+        return
     if measure.target:
         series = actual(tables[measure.table], measure.target, state)
     else:
@@ -711,6 +720,12 @@ def forecast_page(state: str) -> None:
         return
     target = workspace_view.opened()
     extra = target is not None and target.series not in FEATURED
+    if target is not None:
+        picked = county_view.pick(target.series, state, read_counties)
+        if picked:
+            county_view.forecast(target, *picked)
+            source_note()
+            return
     histories = loaded[0] | (other_histories([target.series]) if extra else {})
     workflow_view.show(
         state, histories, forecasts(), assumption_store(), LINKS["forecasts"], LINKS["assumptions"]

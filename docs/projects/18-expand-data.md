@@ -112,7 +112,7 @@ has not been measured.
 | [#128](https://github.com/chris-poulsen/forecaster/issues/128) Ask five organizations what they need | Not started |
 | [#129](https://github.com/chris-poulsen/forecaster/issues/129) Keep figures by county and city | Done |
 | [#130](https://github.com/chris-poulsen/forecaster/issues/130) Load county figures from current sources | Done |
-| [#131](https://github.com/chris-poulsen/forecaster/issues/131) Show county figures in the app | Not started |
+| [#131](https://github.com/chris-poulsen/forecaster/issues/131) Show county figures in the app | Built. Accuracy still to be measured |
 | [#138](https://github.com/chris-poulsen/forecaster/issues/138) Add a map to the Learn pages | Done |
 | [#132](https://github.com/chris-poulsen/forecaster/issues/132) Handle daily figures | Not started |
 | [#133](https://github.com/chris-poulsen/forecaster/issues/133) Test a daily emergency call forecast | Not started |

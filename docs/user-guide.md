@@ -69,7 +69,7 @@ come. Choose any of them to go straight to where it is dealt with.
 
 | Page | What you can do there |
 | --- | --- |
-| Trends | Chart SNAP households, the unemployment rate or unemployment claims, change the dates and smooth the line. Choose a major event to shade when it was under way, or turn on **Disasters** to mark when they began |
+| Trends | Chart SNAP households, the unemployment rate or unemployment claims, change the dates and smooth the line. Choose a major event to shade when it was under way, or turn on **Disasters** to mark when they began. With a state chosen, pick a county to see its own figures, where there are any |
 | Compare | Starts with a suggested set of series, with three more sets to try, or choose your own. See up to six series for a state or all states together, each on its own scale or all as % change from the first date they share. Saved forecasts appear for figures that have one |
 | Map | Color the states by how much a figure changed in a year, or by its latest value. Choose a state at the top to see its counties, where the figure has county values. Empty areas have no figure |
 | Event timelines | See how serious each major event was, beside SNAP households, then read one: what caused each phase, how it could affect SNAP, and what the AI was unsure about. There are four, all drafted by AI. No forecast uses them, because a first test found that they did not help |
@@ -90,7 +90,7 @@ come. Choose any of them to go straight to where it is dealt with.
 
 | Page | What you can do there |
 | --- | --- |
-| All forecasts | See the main forecast of every weekly, monthly or quarterly series with its latest figure, find one by name, topic or ID, and open it |
+| All forecasts | See the main forecast of every weekly, monthly or quarterly series with its latest figure, find one by name, topic or ID, and open it. With a state chosen, the unemployment rate and employment can also be forecast for one county, with how far off that has been |
 | Your own numbers | Upload totals you count, such as meals served, and get a forecast. Nothing is stored ([how](#using-your-own-data)) |
 
 **How it works**, at the top right, explains how a forecast is made, with diagrams. The app follows your
