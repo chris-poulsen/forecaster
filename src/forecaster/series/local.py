@@ -21,7 +21,7 @@ import pandas as pd
 from forecaster import areas
 from forecaster.download import TIMEOUT_SECONDS, download
 from forecaster.outcomes import snap
-from forecaster.series import bea, bls
+from forecaster.series import bea, bls, saipe
 from forecaster.series.observations import validate_local
 from forecaster.states import STATE_NUMBERS
 
@@ -31,6 +31,8 @@ FREQUENCIES = {
     "snap_households": "month",
     "personal_income": "year",
     "population": "year",
+    "people_in_poverty": "year",
+    "poverty_rate": "year",
 }
 """How often each county series comes, which may differ from the state series of the same id."""
 
@@ -265,8 +267,14 @@ def read_snap(folder: Path) -> pd.DataFrame:
     return parse_snap(download(snap_zip_url(page), folder / "snap_counties.zip"))
 
 
+def read_poverty(folder: Path) -> pd.DataFrame:
+    rows = saipe.counties(saipe.read(saipe.fetch(folder)))
+    return validate_local(rows, FREQUENCIES)
+
+
 SOURCES: dict[str, Callable[[Path], pd.DataFrame]] = {
     "County unemployment (BLS)": read_bls,
     "County income and population (BEA)": read_bea,
     "County SNAP households": read_snap,
+    "County poverty (Census)": read_poverty,
 }

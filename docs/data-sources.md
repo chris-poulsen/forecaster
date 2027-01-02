@@ -198,6 +198,22 @@ Same terms and key as state unemployment.
 - **Seasonally adjusted.** BEA has no unadjusted quarterly figures by state in this file. A revised quarter can reflect later ones, so a backtest will look somewhat better than a live forecast.
 - **Delay.** 100 days after the quarter ends: the third quarter of 2026 came out on 23 December and the fourth is due on 31 March. For population, 120 days after the year ends is an estimate; on 25 December 2026 the newest year was 2025.
 
+## Poverty estimates (Census SAIPE)
+
+[Small Area Income and Poverty Estimates](https://www.census.gov/programs-surveys/saipe.html),
+public domain ([open data](https://www.census.gov/about/policies/open-gov/open-data.html)). One
+spreadsheet a year from `www2.census.gov`, no key. Checked on 1 January 2027.
+
+- **Values.** People in poverty and the poverty rate, yearly from 2010, as `people_in_poverty` and
+  `poverty_rate`. State totals go to `observations` and counties to `local_observations`.
+- **Coverage.** 50 states and DC, and 3,151 counties over the years. Puerto Rico is published
+  separately and not loaded. Connecticut changes from counties to planning regions.
+- **Estimates, not counts.** A small county's figure can be off by a fifth or more. The file gives a
+  range, which we do not load.
+- **Delay.** About a year. The 2025 file was out on 1 January 2027; 380 days is the assumed delay.
+- **All states together** shows the plain average of the state rates, which is not the national rate.
+- **Who it serves.** Legal aid, food banks and others sizing local need. Not forecast.
+
 ## Medicaid and CHIP enrollment
 
 [Terms](https://www.usa.gov/government-works): listed by the source as a U.S. government work. Checked on 25 December 2026.
@@ -244,5 +260,10 @@ Checked on 25 December 2026. Use them to find out what exists, then load it from
 - **[Google Trends](https://developers.google.com/search/apis/trends).** The official API is open only to approved testers and covers the last five years. Do not scrape the website instead.
 
 ## Waiting for a way to get it
+
+**Social Security disability workload.** Applications and decisions by state, monthly, at
+[SSA](https://www.ssa.gov/disability/data/ssa-sa-mowl.htm), for legal aid groups. On 1 January 2027
+the site refused automated requests ("Access Denied"), so a weekly load cannot fetch it. The files
+would have to be downloaded by hand, or SSA asked for a way to fetch them.
 
 **SNAP household sample.** USDA's [public use files](https://snapqcdata.net/datafiles) describe a sample of SNAP households each year since 1996, by state, including adults who could face the work time limit. The site refuses automated downloads, so the files have to be downloaded by hand. Commit only totals by state, never household rows.

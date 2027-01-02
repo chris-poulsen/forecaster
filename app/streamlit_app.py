@@ -49,7 +49,7 @@ from forecaster import assumptions, dashboard, suggestions, warehouse  # noqa: E
 from forecaster.events import policy, rules  # noqa: E402
 from forecaster.forecasts import store as forecast_store  # noqa: E402
 from forecaster.outcomes import claims, snap  # noqa: E402
-from forecaster.series import bea, bls, medicaid, sources, waivers  # noqa: E402
+from forecaster.series import bea, bls, medicaid, saipe, sources, waivers  # noqa: E402
 from forecaster.states import STATES  # noqa: E402
 from forecaster.stories import load_all as load_stories  # noqa: E402
 from forecaster.stories import store  # noqa: E402
@@ -237,6 +237,7 @@ def local_observations() -> pd.DataFrame:
         "SQINC.zip": lambda path: bea.load(path.parent),
         "medicaid.csv": medicaid.load,
         "waivers": waivers.load,
+        "saipe": saipe.load,
     }
     for suggestion in suggestions.load_all():
         readers[f"suggested/{suggestion.id}.csv"] = functools.partial(suggestions.parse, suggestion)

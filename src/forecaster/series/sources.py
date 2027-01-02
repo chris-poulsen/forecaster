@@ -8,7 +8,7 @@ import pandas as pd
 
 from forecaster import suggestions
 from forecaster.outcomes import claims, snap
-from forecaster.series import bea, bls, medicaid, waivers
+from forecaster.series import bea, bls, medicaid, saipe, waivers
 from forecaster.series.observations import COLUMNS, from_outcomes
 from forecaster.suggestions.suggestion import fetch as fetch_suggested
 
@@ -37,6 +37,10 @@ def read_waivers(folder: Path) -> pd.DataFrame:
     return waivers.load(waivers.fetch(folder / "waivers"))
 
 
+def read_poverty(folder: Path) -> pd.DataFrame:
+    return saipe.load(saipe.fetch(folder))
+
+
 SOURCES: dict[str, Callable[[Path], pd.DataFrame]] = {
     "Unemployment claims": read_claims,
     "SNAP households": read_snap,
@@ -44,6 +48,7 @@ SOURCES: dict[str, Callable[[Path], pd.DataFrame]] = {
     "BEA": read_bea,
     "Medicaid": read_medicaid,
     "SNAP waivers": read_waivers,
+    "Poverty": read_poverty,
 }
 """Each returns observations. Claims and SNAP read files that were downloaded earlier."""
 
