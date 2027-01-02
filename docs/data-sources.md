@@ -25,7 +25,7 @@ publisher's state figures. Code is in `series/local.py`.
 
 | Figure | From | How often | Checked on 1 January 2027 |
 | --- | --- | --- | --- |
-| Unemployment rate and employed people | BLS LAUS, from 2008 | Monthly | Not yet run against BLS, whose daily limit without a key was used up |
+| Unemployment rate and employed people | BLS LAUS, from 2008 | Monthly | Loaded on 1 January 2027 |
 | Personal income and population | BEA table CAINC1, from 1969 | Yearly | 3,099 counties, to 2025 |
 | SNAP households | USDA county file, from 2008 | January and July | 2,275 counties in July 2025 |
 

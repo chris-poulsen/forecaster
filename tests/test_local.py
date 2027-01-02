@@ -99,7 +99,7 @@ def test_disasters_are_listed_by_county():
     ]
 
 
-def test_county_figures_load_into_their_own_table(tmp_path):
+def test_county_figures_load_into_their_own_table(tmp_path, capsys):
     class Cursor:
         statements = []
 
@@ -125,3 +125,4 @@ def test_county_figures_load_into_their_own_table(tmp_path):
     sql = " ".join(Cursor.statements)
     assert "CREATE OR REPLACE TABLE workspace.forecaster.local_observations AS" in sql
     assert "level STRING" in sql and "local_observations_history" in sql
+    assert "forecaster.local_observations: 0 rows" in capsys.readouterr().out

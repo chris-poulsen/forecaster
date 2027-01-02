@@ -295,7 +295,7 @@ def load_observations(
         )
     cursor.execute(f"CREATE OR REPLACE TABLE {SCHEMA}.{name} AS {query}")
     record_versions(cursor, table)
-    report(f"{SCHEMA}.observations: {current_rows(cursor, 'observations'):,} rows")
+    report(f"{SCHEMA}.{name}: {current_rows(cursor, name):,} rows")
     return shrunken
 
 
