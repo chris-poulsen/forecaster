@@ -32,7 +32,7 @@ class Series:
     name: str
     unit: str
     frequency: str
-    """``week`` (starting Monday), ``month``, ``quarter`` or ``year``."""
+    """``day``, ``week`` (starting Monday), ``month``, ``quarter`` or ``year``."""
     lag_days: int
     """Days from the end of a period until its value is published. Err on the late side."""
     category: str
@@ -52,7 +52,7 @@ class Series:
         return self.name.split(",")[0]
 
     def __post_init__(self) -> None:
-        if self.frequency not in ("week", "month", "quarter", "year"):
+        if self.frequency not in ("day", "week", "month", "quarter", "year"):
             raise ValueError(f"{self.id}: unknown frequency {self.frequency!r}")
         if self.area not in ("state", "census region"):
             raise ValueError(f"{self.id}: unknown area {self.area!r}")

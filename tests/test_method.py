@@ -29,7 +29,10 @@ def swing(size: int, cycle: int) -> np.ndarray:
 @pytest.mark.parametrize("frequency", list(CYCLE))
 def test_a_series_with_a_season_gets_a_method_that_knows_it(frequency):
     size, cycle = CYCLE[frequency] * 12, CYCLE[frequency]
-    result = method.run(figures(wander(size, 0.01) * swing(size, cycle), frequency), frequency, 4)
+    # A few days are too short for the time of year to matter, so look a quarter ahead.
+    ahead = 91 if frequency == "day" else 4
+    history = figures(wander(size, 0.01) * swing(size, cycle), frequency)
+    result = method.run(history, frequency, ahead)
 
     assert result.method.id in ("same-season-v1", "last-year-v2")
     assert result.tested["miss"].mean() < result.tested["no_change"].mean()

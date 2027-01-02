@@ -111,6 +111,13 @@ states and counties and show on the Map page. Social Security's disability files
 added: its site refuses automated requests. Eviction filings and layoff notices are not yet
 checked.
 
+**1 January 2027, daily method
+([#132](https://github.com/chris-poulsen/forecaster/issues/132)).** The forecasting method now takes
+daily figures. It keeps the usual week and time of year, and its simplest choice is the same day
+last week. It has only run on synthetic figures. No daily source, daily load or quota measurement
+exists yet, so the issue stays open.
+
+
 ## Where it stands
 
 | Task | State |
@@ -120,7 +127,7 @@ checked.
 | [#130](https://github.com/chris-poulsen/forecaster/issues/130) Load county figures from current sources | Done |
 | [#131](https://github.com/chris-poulsen/forecaster/issues/131) Show county figures in the app | Built. Accuracy still to be measured |
 | [#138](https://github.com/chris-poulsen/forecaster/issues/138) Add a map to the Learn pages | Done |
-| [#132](https://github.com/chris-poulsen/forecaster/issues/132) Handle daily figures | Not started |
+| [#132](https://github.com/chris-poulsen/forecaster/issues/132) Handle daily figures | Method built. No daily source or load yet |
 | [#133](https://github.com/chris-poulsen/forecaster/issues/133) Test a daily emergency call forecast | Not started |
 | [#134](https://github.com/chris-poulsen/forecaster/issues/134) Add sources for legal aid and local need | Poverty built. Disability blocked, evictions and layoffs not checked |
 
