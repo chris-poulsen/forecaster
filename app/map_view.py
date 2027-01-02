@@ -214,10 +214,11 @@ def show(
     place = f"{STATES[state]} counties" if counties else "States"
     date = when(latest, frequency)
     with st.container(border=True, key="map_card"):
+        figure_name = within_sentence(series.title)
         if view == CHANGE:
-            st.markdown(f"**{place}: change in {within_sentence(series.title)} in the year to {date}**")
+            st.markdown(f"**{place}: change in {figure_name} in the year to {date}**")
         else:
-            st.markdown(f"**{place}: {within_sentence(series.title)} in {date}**")
+            st.markdown(f"**{place}: {figure_name} in {date}**")
         theme = st.context.theme.type or "light"
         st.plotly_chart(chart(found, series, view, state, theme), config={"displayModeBar": False})
         key = "Red is higher than a year earlier and blue is lower. " if view == CHANGE else ""
