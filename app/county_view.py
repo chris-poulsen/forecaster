@@ -22,6 +22,7 @@ from forecaster.targets import Target
 PARAMETER = "county"
 """In the address, the chosen county's code."""
 WHOLE = "Whole state"
+PERCENT = {"unemployment_rate", "poverty_rate"}
 FORECAST = frozenset(series for series, every in local.FREQUENCIES.items() if every == "month") - {
     # Published for January and July only, which is too few to forecast by month.
     "snap_households"
@@ -66,7 +67,7 @@ def short(code: str) -> str:
 
 
 def written(series: str, value: float) -> str:
-    if series == "unemployment_rate":
+    if series in PERCENT:
         return f"{value:.1f}%"
     if series == "personal_income":
         return f"${value / 1e6:,.1f} billion" if value >= 1e6 else f"${value / 1e3:,.1f} million"
@@ -86,7 +87,7 @@ def history(series: str, code: str, data: pd.DataFrame, heading: str, since, col
         anchor=False,
     )
     shown = values if since is None else values[values.index >= since]
-    rate = series == "unemployment_rate"
+    rate = series in PERCENT
     sparse = local.FREQUENCIES[series] == "year" or series == "snap_households"
     figure = go.Figure(
         go.Scatter(

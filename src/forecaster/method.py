@@ -17,7 +17,7 @@ import pandas as pd
 
 from forecaster import season
 
-RECENT = {"week": 13, "month": 3, "quarter": 1}
+RECENT = {"day": 28, "week": 13, "month": 3, "quarter": 1}
 """Periods averaged to give a recent level."""
 GROWTH = (0.5, 2.0)
 """Growth beyond this is not repeated, so that a series starting from almost nothing cannot soar."""
@@ -35,11 +35,17 @@ RANGE = (0.1, 0.9)
 
 
 def no_change(history: pd.DataFrame, ahead: pd.DatetimeIndex, frequency: str) -> np.ndarray:
+    if frequency == "day":
+        # The latest day says little about tomorrow's weekday, so repeat the latest week.
+        return history.iloc[-7:].to_numpy()[np.arange(len(ahead)) % 7]
     return np.tile(history.iloc[-1].to_numpy(), (len(ahead), 1))
 
 
 def recent_average(history: pd.DataFrame, ahead: pd.DatetimeIndex, frequency: str) -> np.ndarray:
-    return np.tile(history.iloc[-RECENT[frequency] :].mean().to_numpy(), (len(ahead), 1))
+    recent = history.iloc[-RECENT[frequency] :]
+    if frequency == "day":
+        return recent.groupby(recent.index.day_of_week).mean().loc[ahead.day_of_week].to_numpy()
+    return np.tile(recent.mean().to_numpy(), (len(ahead), 1))
 
 
 def same_season(history: pd.DataFrame, ahead: pd.DatetimeIndex, frequency: str) -> np.ndarray:
@@ -99,6 +105,23 @@ METHODS = (
 )
 """From the simplest to the least simple, which settles a near tie."""
 
+DAILY = {
+    "no-change-v1": ("Same day last week", "The forecast repeats the latest week."),
+    "recent-average-v1": (
+        "Recent weekdays",
+        "Each day gets the average of the same weekday over the latest four weeks.",
+    ),
+    SAME_SEASON: (
+        "Time of year and weekday",
+        "Each day gets its weekday's recent level, plus the normal rise and fall through the year.",
+    ),
+    LAST_YEAR: (
+        "Repeat of last year",
+        "The forecast repeats the same weeks last year and continues their rate of growth.",
+    ),
+}
+"""What each method does with a daily series, as a title and an explanation."""
+
 TITLES = {method.id: method.title for method in METHODS} | {FAULTY_LAST_YEAR: "Repeat of last year"}
 """What to call the method of any saved forecast, including one no longer used."""
 
@@ -117,10 +140,12 @@ class Result:
     tested: pd.DataFrame
     """A row per date on which the choice itself was tested: what was chosen, its average miss,
     that of no change, and the share of figures inside the range."""
+    frequency: str = "month"
 
     def describe(self) -> str:
         """Say what the method does, how it was chosen and how it did, for a saved forecast."""
-        said = [self.method.explained]
+        daily = self.frequency == "day"
+        said = [DAILY[self.method.id][1] if daily else self.method.explained]
         if self.tests < FEWEST_TESTS:
             return f"{said[0]} We have too few figures to test other methods or give a range."
         off = self.misses[self.method.id]
@@ -131,7 +156,8 @@ class Result:
         )
         still = METHODS[0].id
         if self.method.id != still:
-            said.append(f"A forecast of no change was off by {self.misses[still]:.1%}.")
+            simple = "Repeating last week" if daily else "A forecast of no change"
+            said.append(f"{simple} was off by {self.misses[still]:.1%}.")
         if len(self.tested):
             said.append(
                 "We aim for the range to cover 8 in 10 outcomes. In these tests it covered "
@@ -186,7 +212,10 @@ def _replay(
     # From here each of these methods has the figures it needs, so that all face the same tests.
     first, methods = start or _start(len(values), frequency)
     origins = np.arange(first, len(values) - 1)
-    origins = origins[:: -(-len(origins) // MOST_TESTS) or 1]
+    stride = -(-len(origins) // MOST_TESTS) or 1
+    if frequency == "day" and stride % 7 == 0:
+        stride += 1  # Or every test would start on the same weekday.
+    origins = origins[::stride]
     misses = np.full((len(METHODS), len(origins), steps, values.shape[1]), np.nan)
     for row, origin in enumerate(origins):
         known = history.iloc[: origin + 1]
@@ -305,4 +334,4 @@ def _run(history: pd.DataFrame, frequency: str, steps: int) -> Result:
     }
     since = history.index[origins[0]] if len(origins) else None
     tested = _test_choice(origins, misses, history.index)
-    return Result(METHODS[chosen], values, errors, len(origins), since, tested)
+    return Result(METHODS[chosen], values, errors, len(origins), since, tested, frequency)

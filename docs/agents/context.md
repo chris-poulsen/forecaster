@@ -26,7 +26,7 @@ Condensed map for agents. Code wins over this page; fix the page if they disagre
 | Path | Key symbols |
 | --- | --- |
 | `targets.py` | `Target` (`frequency`, `ahead`, `period(day)`, `format`), `TARGETS`, `history(observations, target)`, `actual(outcomes, target, state)`, `combine(values, target, state, weights)`; rates are weighted by labor force and need a `weight` column |
-| `method.py` | `prepare(table, frequency)`, `run(history, frequency, steps)` -> `Result(method, values, misses, tested)`, `METHODS`: tests simple methods on any series, picks one, gives an 80% range |
+| `method.py` | `prepare(table, frequency)`, `run(history, frequency, steps)` -> `Result(method, values, misses, tested)`, `METHODS`: tests simple methods on any series, picks one, gives an 80% range. Also takes `day`: a year is 364 days, "no change" repeats the last week (`DAILY` has the wording). No daily series is loaded yet |
 | `own_data.py` | `read_table`, `columns`, `check` -> `Figures`, `forecast` -> `Version`, `to_file`, `from_file`: figures a person uploads; raises `Problem` with text to show. Never store, cache or log them (decision 0011) |
 | `own_copy.py` | `Copy`, `Choice`, `OwnChange`, `start`, `refresh`, `forecast`, `to_file`, `from_file`: a person's own changes to a shared forecast. Session and file only, and never saved to a store |
 | `own_events.py` | `Event`, `share`, `effects`, `forecast` -> `Outcome`: a person's own plans, measured from past ones of the same kind. `own_data` calls it and saves the result |
@@ -118,7 +118,7 @@ Also `app/export_backtest.py` (writes `app/backtest/*.csv`), `.github/workflows/
 County and city figures have `series, level, region (FIPS), period, value` and pass
 `series.validate_local`. They are never mixed into `observations`. The weekly load writes
 `local_observations` (`series/local.py`, where `FREQUENCIES` can differ from the catalogue: county
-income is yearly) and `fema_county_events` (`id, county, category, start, declared`). The Map page
+income and poverty are yearly) and `fema_county_events` (`id, county, category, start, declared`). The Map page
 (`app/map_view.py`) reads `local_observations`, or `data/local_observations.csv` from
 `forecaster.pull`.
 Trends and the page of one forecast can show one county (`app/county_view.py`). A county forecast of

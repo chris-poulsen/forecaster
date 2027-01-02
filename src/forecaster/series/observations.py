@@ -4,7 +4,7 @@ One row per series, region and period, with these columns:
 
     series  id in the catalogue
     region  state or territory code, or a census region such as ``south``
-    period  first day of the week (a Monday), month, quarter or year
+    period  the day, or the first day of the week (a Monday), month, quarter or year
     value   the figure, in the series' unit
 
 Figures for a county or city have the same columns and ``level``, which says which of the two each
@@ -25,12 +25,14 @@ KEYS = ["series", "region", "period"]
 LOCAL_COLUMNS = ["series", "level", "region", "period", "value"]
 
 LENGTHS = {
+    "day": pd.DateOffset(days=1),
     "week": pd.DateOffset(weeks=1),
     "month": pd.DateOffset(months=1),
     "quarter": pd.DateOffset(months=3),
     "year": pd.DateOffset(years=1),
 }
 STARTS = {
+    "day": lambda days: days == days.normalize(),
     "week": lambda days: days.day_of_week == 0,
     "month": lambda days: days.is_month_start,
     "quarter": lambda days: days.is_quarter_start,

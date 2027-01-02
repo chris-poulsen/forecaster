@@ -10,7 +10,7 @@ import pandas as pd
 from forecaster import suggestions
 from forecaster.events import fema, rules
 from forecaster.outcomes import claims, snap
-from forecaster.series import bea, bls, local, medicaid, waivers
+from forecaster.series import bea, bls, local, medicaid, saipe, waivers
 from forecaster.series.sources import collect
 from forecaster.suggestions.suggestion import fetch
 
@@ -50,6 +50,9 @@ def main() -> None:
 
     waived = waivers.load(waivers.fetch(DATA / "waivers"))
     print(f"SNAP waivers: {len(waived):,} state quarters to {waived['period'].max():%Y-%m}")
+
+    poor = saipe.load(saipe.fetch(DATA))
+    print(f"Poverty: {len(poor):,} state values to {poor['period'].max():%Y}")
 
     counties = fema.by_county(pd.read_csv(DATA / "fema_declarations.csv", dtype=str))
     print(f"County disasters: {len(counties):,} events in counties")
