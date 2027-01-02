@@ -43,6 +43,8 @@ BLS_MOSTLY = 0.9
 SNAP_FIRST_YEAR = 2008
 SNAP_MOSTLY = 0.75
 """Share of a state's households that county offices must hold for its counties to be used."""
+SNAP_SHORTEST = 0.7
+"""Share of a county's name that a shortened office name must keep."""
 SNAP_ROW = re.compile(r"^(\d{5})\d{2} ([A-Z]{2}) \w+ (.*)$")
 SNAP_HOUSEHOLDS = 11
 """Column holding all households, with and without other public assistance."""
@@ -176,6 +178,24 @@ def _county_name(code: str) -> str:
     return _plain(re.sub(kinds, "", name))
 
 
+def _named(county: str, office: str) -> bool:
+    """Say whether an office is named after a county, allowing letters to be left out.
+
+    The file writes San Bernardino as ``SAN BRNDINO``. The office's number has already pointed at
+    the county, so a shortened name is enough to confirm it.
+    """
+    full = _county_name(county)
+    if full in _plain(office):
+        return True
+    short = _plain(re.split(r" (?:CO|COUNTY)\b", office.upper())[0])
+    letters = iter(full)
+    return (
+        short[:3] == full[:3]
+        and len(short) >= SNAP_SHORTEST * len(full)
+        and all(letter in letters for letter in short)
+    )
+
+
 def parse_snap_month(rows: Iterable[Sequence]) -> dict[str, float]:
     """Return households by county code from one January or July file.
 
@@ -185,7 +205,6 @@ def parse_snap_month(rows: Iterable[Sequence]) -> dict[str, float]:
     households.
     """
     known = set(county_codes())
-    names = {code: _county_name(code) for code in known}
     households: dict[str, float] = {}
     state_of: dict[str, str] = {}
     doubtful: set[str] = set()
@@ -199,7 +218,7 @@ def parse_snap_month(rows: Iterable[Sequence]) -> dict[str, float]:
         if not isinstance(count, int | float) or count <= 0:
             continue
         totals[state] = totals.get(state, 0) + count
-        if code in known and areas.state_of(code) == state and names[code] in _plain(office):
+        if code in known and areas.state_of(code) == state and _named(code, office):
             households[code] = households.get(code, 0) + float(count)
             state_of[code] = state
         else:

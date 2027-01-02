@@ -22,6 +22,11 @@ def test_county_offices_are_added_up():
     assert local.parse_snap_month(rows) == {"06037": 120.0, "06029": 30.0}
 
 
+def test_a_shortened_county_name_still_counts():
+    rows = [office("0607105 CA EBT SAN BRNDINO CO DPSS AU", 200)]
+    assert local.parse_snap_month(rows) == {"06071": 200.0}
+
+
 def test_a_state_that_reports_as_one_office_gives_no_counties():
     # The code looks like Albany County's, but the office is the state's.
     assert local.parse_snap_month([office("3600101 NY EBT NEW YORK STATE", 900)]) == {}
