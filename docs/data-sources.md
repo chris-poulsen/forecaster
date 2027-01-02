@@ -2,6 +2,13 @@
 
 Terms were last checked on 24 December 2026, unless a section gives a later date. Check them again before building on a source.
 
+## Area codes
+
+County and city names and codes in `src/forecaster/areas_lists/` are from the U.S. Census Bureau's
+[2020 code lists](https://www.census.gov/library/reference/code-lists/ansi.html), with
+Connecticut's planning regions from the 2024 Gazetteer. They are U.S. government works, downloaded
+on 1 January 2027. Cities are incorporated places only.
+
 ## Prediction markets
 
 | Source | Status | What the terms mean for us |

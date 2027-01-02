@@ -150,7 +150,8 @@ Open **Your own numbers** in the app and upload a CSV or Excel file with one col
 of numbers, by day, week, month or quarter. Upload totals only, never records about people.
 
 1. Check what was found. The page lists gaps, repeats and rows it left out. Daily figures become
-   weekly.
+   weekly. You can say which state, county or city the figures are from. It is kept in your saved
+   file. Public figures are still by state or region, so tests of public data use your state.
 2. Choose how far ahead to forecast. The range and test results come from your own history.
 3. **Save this forecast** before you leave. Nothing is stored in the app, so this file is the only
    copy.

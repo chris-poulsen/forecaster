@@ -25,3 +25,4 @@ One short file per choice that would be costly to reverse or that someone will l
 | [0019](0019-scenarios-can-use-a-published-estimate.md) | A scenario can use a published estimate | Accepted |
 | [0020](0020-proposals-share-only-what-was-sent.md) | A proposal shares only what its sender chose to send | Accepted |
 | [0021](0021-what-ifs-state-their-likelihood.md) | Each what-if states how likely it is | Accepted |
+| [0022](0022-local-figures-are-kept-apart.md) | County and city figures use Census codes and are kept apart | Proposed |

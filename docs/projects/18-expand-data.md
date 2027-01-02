@@ -81,12 +81,17 @@ would help. Nothing was tested yet. Two things the review found:
 - The tool has no daily figures, which the emergency call test needs.
 - Figures are stored only by state or census region, so a city or county group could not be matched.
 
+**1 January 2027, a format for county and city figures
+([#129](https://github.com/chris-poulsen/forecaster/issues/129)).** Counties and cities have Census
+codes, and an upload can say which one it covers
+([decision 22](../decisions/0022-local-figures-are-kept-apart.md)). No county figures are loaded yet.
+
 ## Where it stands
 
 | Task | State |
 | --- | --- |
 | [#128](https://github.com/chris-poulsen/forecaster/issues/128) Ask five organizations what they need | Not started |
-| [#129](https://github.com/chris-poulsen/forecaster/issues/129) Keep figures by county and city | Not started |
+| [#129](https://github.com/chris-poulsen/forecaster/issues/129) Keep figures by county and city | Format and uploads built |
 | [#130](https://github.com/chris-poulsen/forecaster/issues/130) Load county figures from current sources | Not started |
 | [#131](https://github.com/chris-poulsen/forecaster/issues/131) Show county figures in the app | Not started |
 | [#132](https://github.com/chris-poulsen/forecaster/issues/132) Handle daily figures | Not started |
