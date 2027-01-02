@@ -71,6 +71,8 @@ BLS_PRICES = "U.S. Bureau of Labor Statistics, Consumer Price Index"
 BEA = "U.S. Bureau of Economic Analysis, regional accounts"
 BEA_TERMS = "https://apps.bea.gov/API/_pdf/bea_api_tos.pdf"
 USDA_TERMS = "https://www.usda.gov/policies-and-links"
+CENSUS = "U.S. Census Bureau, Small Area Income and Poverty Estimates"
+CENSUS_TERMS = "https://www.census.gov/about/policies/open-gov/open-data.html"
 BLS_TERMS = "https://www.bls.gov/developers/termsOfService.htm"
 BLS_NOTICE = (
     "BLS.gov cannot vouch for the data or analyses derived from these data after the data have "
@@ -198,6 +200,27 @@ CATALOGUE = {
             BEA,
             BEA_TERMS,
             notice=BEA_NOTICE,
+        ),
+        Series(
+            "people_in_poverty",
+            "People in poverty, yearly estimate",
+            "people",
+            "year",
+            380,
+            "income and wages",
+            CENSUS,
+            CENSUS_TERMS,
+        ),
+        Series(
+            "poverty_rate",
+            "Poverty rate, yearly estimate",
+            "percent",
+            "year",
+            380,
+            "income and wages",
+            CENSUS,
+            CENSUS_TERMS,
+            combine="average",
         ),
         Series(
             "medicaid_enrollment",

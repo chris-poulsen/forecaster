@@ -118,7 +118,7 @@ Also `app/export_backtest.py` (writes `app/backtest/*.csv`), `.github/workflows/
 County and city figures have `series, level, region (FIPS), period, value` and pass
 `series.validate_local`. They are never mixed into `observations`. The weekly load writes
 `local_observations` (`series/local.py`, where `FREQUENCIES` can differ from the catalogue: county
-income is yearly) and `fema_county_events` (`id, county, category, start, declared`). The Map page
+income and poverty are yearly) and `fema_county_events` (`id, county, category, start, declared`). The Map page
 (`app/map_view.py`) reads `local_observations`, or `data/local_observations.csv` from
 `forecaster.pull`.
 Trends and the page of one forecast can show one county (`app/county_view.py`). A county forecast of
