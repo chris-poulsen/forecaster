@@ -99,15 +99,21 @@ recorded.
 figures are loaded. Areas without a figure are left empty, never shown as zero. Forecast pages
 still work by state only.
 
+**1 January 2027, first county load.** [The load](https://github.com/chris-poulsen/forecaster/actions/runs/53240937688)
+succeeded, including county unemployment from BLS. County figures took 260 seconds and the whole run
+about 9 minutes, against about 4 and a half before. It stored 59,929 county disaster rows. The log
+showed the state table's row count in place of the county table's, which is now fixed. Databricks use
+has not been measured.
+
 ## Where it stands
 
 | Task | State |
 | --- | --- |
 | [#128](https://github.com/chris-poulsen/forecaster/issues/128) Ask five organizations what they need | Not started |
 | [#129](https://github.com/chris-poulsen/forecaster/issues/129) Keep figures by county and city | Done |
-| [#130](https://github.com/chris-poulsen/forecaster/issues/130) Load county figures from current sources | Built. Waits for its first load |
+| [#130](https://github.com/chris-poulsen/forecaster/issues/130) Load county figures from current sources | Done |
 | [#131](https://github.com/chris-poulsen/forecaster/issues/131) Show county figures in the app | Not started |
-| [#138](https://github.com/chris-poulsen/forecaster/issues/138) Add a map to the Learn pages | Built |
+| [#138](https://github.com/chris-poulsen/forecaster/issues/138) Add a map to the Learn pages | Done |
 | [#132](https://github.com/chris-poulsen/forecaster/issues/132) Handle daily figures | Not started |
 | [#133](https://github.com/chris-poulsen/forecaster/issues/133) Test a daily emergency call forecast | Not started |
 | [#134](https://github.com/chris-poulsen/forecaster/issues/134) Add sources for legal aid and local need | Not started |
