@@ -24,6 +24,8 @@ and Medicaid) and writes these tables in `workspace.forecaster`:
 | `event_scorecards` | the result of every event check, one row per pair, as JSON. Rebuilt by each load, after the forecasts |
 | `series_links` | the test of every link between two series, one row per link, as JSON. Rebuilt by each load |
 | `observations` | series, region and period, for every series in `series` |
+| `local_observations` | series, county and period ([county figures](data-sources.md#county-figures)) |
+| `fema_county_events` | incident and county |
 | `forecast_versions`, `forecast_cases`, `forecast_values`, `scenario_answers` | saved forecasts, and answers to suggested scenarios. Added to, never rebuilt ([saved forecasts](forecasts.md)) |
 
 `observations` is the shared table that forecasts will use. Claims and SNAP are in it as well as
@@ -31,9 +33,9 @@ in their own tables, which the app still reads. If a source fails, or a series a
 fewer rows, its stored rows are kept, the other series are loaded, and the run ends as failed
 with the reason. The log ends with the rows, areas and dates held for each series.
 
-Four history tables keep every version of a row that a load has seen:
-`fema_declarations_history`, `unemployment_claims_history`, `snap_households_history` and
-`observations_history`.
+Five history tables keep every version of a row that a load has seen:
+`fema_declarations_history`, `unemployment_claims_history`, `snap_households_history`,
+`observations_history` and `local_observations_history`.
 Each load adds the rows that are new or changed, and marks rows the source no longer lists as
 `removed`. Nothing in them is overwritten, so **do not drop them: they cannot be rebuilt**. FEMA
 events have no history of their own because they are worked out from the declarations.
@@ -55,6 +57,9 @@ WHERE age = 1 AND NOT removed
 
 In the main tables, each row has a `loaded_at` time. Every table is rebuilt from the full file, so running the load
 again is safe.
+
+County figures load last, so that a slow county source holds up nothing else. The log says how many
+seconds they took. County unemployment uses about 130 of the 500 requests BLS allows a day.
 
 It needs three repository secrets: `DATABRICKS_HOST`, `DATABRICKS_HTTP_PATH` and
 `DATABRICKS_TOKEN`.

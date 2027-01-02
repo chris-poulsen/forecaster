@@ -9,6 +9,29 @@ County and city names and codes in `src/forecaster/areas_lists/` are from the U.
 Connecticut's planning regions from the 2024 Gazetteer. They are U.S. government works, downloaded
 on 1 January 2027. Cities are incorporated places only.
 
+## County figures
+
+Loaded weekly into `local_observations`, apart from the state figures
+([decision 22](decisions/0022-local-figures-are-kept-apart.md)). The terms are those of the same
+publisher's state figures. Code is in `series/local.py`.
+
+| Figure | From | How often | Checked on 1 January 2027 |
+| --- | --- | --- | --- |
+| Unemployment rate and employed people | BLS LAUS, from 2008 | Monthly | Not yet run against BLS, whose daily limit without a key was used up |
+| Personal income and population | BEA table CAINC1, from 1969 | Yearly | 3,099 counties, to 2025 |
+| SNAP households | USDA county file, from 2008 | January and July | 2,275 counties in July 2025 |
+
+- **SNAP is not available everywhere.** The file lists offices. States that report as one office or
+  by region give no counties. In July 2025, counties in 31 states could be checked against the state
+  figure, and the middle state matched to within 0.1%. Florida (77%) and Colorado (78%) fall short
+  because some office names do not match their county. Shortened names, such as SAN BRNDINO, are accepted.
+- **A January or July can lack whole states.** The January 2025 file has nothing for seven
+  southeastern states, including Georgia and North Carolina.
+- **A county office may serve its neighbors**, so a county's households can include theirs.
+- **BEA joins some small Virginia cities to a county.** Those joined areas are left out.
+- **Disasters by county** are in `fema_county_events`, from the declarations already loaded.
+  Declarations for a whole state name no county and stay in `fema_events` only.
+
 ## Prediction markets
 
 | Source | Status | What the terms mean for us |

@@ -5,10 +5,13 @@ Run with ``python -m forecaster.pull``. Files are saved in ``data/``, which Git 
 
 from pathlib import Path
 
+import pandas as pd
+
 from forecaster import suggestions
 from forecaster.events import fema, rules
 from forecaster.outcomes import claims, snap
-from forecaster.series import bea, bls, medicaid, waivers
+from forecaster.series import bea, bls, local, medicaid, waivers
+from forecaster.series.sources import collect
 from forecaster.suggestions.suggestion import fetch
 
 DATA = Path("data")
@@ -47,6 +50,17 @@ def main() -> None:
 
     waived = waivers.load(waivers.fetch(DATA / "waivers"))
     print(f"SNAP waivers: {len(waived):,} state quarters to {waived['period'].max():%Y-%m}")
+
+    counties = fema.by_county(pd.read_csv(DATA / "fema_declarations.csv", dtype=str))
+    print(f"County disasters: {len(counties):,} events in counties")
+    found = collect(DATA, local.SOURCES)
+    for name, reason in (found.skipped | found.failed).items():
+        print(f"{name}: skipped, {reason}")
+    if not found.observations.empty:
+        found.observations.to_csv(DATA / "local_observations.csv", index=False)
+        for series, rows in found.observations.groupby("series"):
+            areas = rows["region"].nunique()
+            print(f"County {series}: {len(rows):,} values for {areas:,} counties")
 
     decided = suggestions.FileStore(DATA / "source_approvals.csv").read()
     for suggestion in suggestions.approved(suggestions.load_all(), decided):

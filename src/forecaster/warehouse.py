@@ -9,6 +9,7 @@ revise figures without saying so, so every version seen is also kept in a ``_his
 
 import os
 import tempfile
+import time
 from contextlib import nullcontext
 from dataclasses import asdict, dataclass
 from datetime import UTC, datetime
@@ -22,7 +23,7 @@ from forecaster.events import fema, policy, rules
 from forecaster.forecasts import base
 from forecaster.forecasts import store as forecast_store
 from forecaster.outcomes import claims, snap
-from forecaster.series import CATALOGUE
+from forecaster.series import CATALOGUE, local
 from forecaster.series.sources import SOURCES, approved_sources, collect
 from forecaster.stories import store
 from forecaster.suggestions import decisions
@@ -148,6 +149,37 @@ def federal_rules(folder: Path) -> Table:
     return Table("federal_rules", path, columns, len(found))
 
 
+def county_disasters(folder: Path) -> Table:
+    """Return the table of FEMA events by county, from the declarations already downloaded."""
+    declarations = pd.read_csv(folder / "fema_declarations.csv", dtype=str)
+    found = fema.by_county(declarations)
+    path = folder / "fema_county_events.csv"
+    found.to_csv(path, index=False)
+    columns = "id STRING, county STRING, category STRING, start DATE, declared DATE"
+    return Table("fema_county_events", path, columns, len(found))
+
+
+def load_counties(cursor, folder: Path) -> list[str]:
+    """Load county figures and disasters. Returns a line about each thing that went wrong."""
+    started = time.monotonic()
+    problems = []
+    try:
+        load(cursor, [county_disasters(folder)])
+    except Exception as error:
+        problems.append(f"county disasters: {error}")
+    collected = collect(folder, local.SOURCES)
+    for name, reason in collected.skipped.items():
+        report(f"Skipped {name}: {reason}")
+    problems += [f"{name}: {reason}" for name, reason in collected.failed.items()]
+    if not collected.observations.empty:
+        shrunken = load_observations(
+            cursor, collected.observations, folder, name="local_observations"
+        )
+        problems += [f"county {s}: far fewer rows than before, so not replaced" for s in shrunken]
+    report(f"County figures took {time.monotonic() - started:,.0f} seconds")
+    return problems
+
+
 def current_rows(cursor, name: str) -> int:
     """Return the number of rows in a table, or 0 if it does not exist yet."""
     cursor.execute(f"SHOW TABLES IN {SCHEMA} LIKE '{name}'")
@@ -221,15 +253,20 @@ def upload(cursor, table: Table) -> str:
     )
 
 
-def load_observations(cursor, observations: pd.DataFrame, folder: Path) -> list[str]:
+def load_observations(
+    cursor, observations: pd.DataFrame, folder: Path, name: str = "observations"
+) -> list[str]:
     """Replace the series that arrived and keep the stored rows of those that did not.
+
+    ``name`` is ``observations`` for state and region figures, or ``local_observations`` for county
+    figures, which have a ``level`` column.
 
     Returns the ids of series that shrank too much, which are also left as they were.
     """
-    stored = current_rows(cursor, "observations") > 0
+    stored = current_rows(cursor, name) > 0
     before = {}
     if stored:
-        cursor.execute(f"SELECT series, COUNT(*) FROM {SCHEMA}.observations GROUP BY series")
+        cursor.execute(f"SELECT series, COUNT(*) FROM {SCHEMA}.{name} GROUP BY series")
         before = dict(tuple(row) for row in cursor.fetchall())
     rows = observations["series"].value_counts()
     shrunken = [s for s in rows.index if rows[s] < before.get(s, 0) * SMALLEST_SHARE]
@@ -237,10 +274,12 @@ def load_observations(cursor, observations: pd.DataFrame, folder: Path) -> list[
     if arrived.empty:
         return shrunken
 
+    level = "level STRING, " if "level" in arrived else ""
+    columns = ", ".join(c for c in arrived.columns)
     table = Table(
-        "observations",
-        folder / "observations.csv",
-        "series STRING, region STRING, period DATE, value DOUBLE",
+        name,
+        folder / f"{name}.csv",
+        f"series STRING, {level}region STRING, period DATE, value DOUBLE",
         len(arrived),
         keys=("series", "region", "period"),
         values=("value",),
@@ -251,10 +290,10 @@ def load_observations(cursor, observations: pd.DataFrame, folder: Path) -> list[
         record_versions(cursor, table)
         replaced = ", ".join(f"'{series}'" for series in sorted(set(arrived["series"])))
         query += (
-            f" UNION ALL SELECT series, region, period, value, loaded_at "
-            f"FROM {SCHEMA}.observations WHERE series NOT IN ({replaced})"
+            f" UNION ALL SELECT {columns}, loaded_at "
+            f"FROM {SCHEMA}.{name} WHERE series NOT IN ({replaced})"
         )
-    cursor.execute(f"CREATE OR REPLACE TABLE {SCHEMA}.observations AS {query}")
+    cursor.execute(f"CREATE OR REPLACE TABLE {SCHEMA}.{name} AS {query}")
     record_versions(cursor, table)
     report(f"{SCHEMA}.observations: {current_rows(cursor, 'observations'):,} rows")
     return shrunken
@@ -476,6 +515,12 @@ def main() -> None:
                     load(cursor, [linked])
             except Exception as error:
                 unsaved.append(f"links between series: {error}")
+            # Last, so that the slow county sources cannot hold up anything above.
+            try:
+                with connection.cursor() as cursor:
+                    unsaved += load_counties(cursor, Path(folder))
+            except Exception as error:
+                unsaved.append(f"county figures: {error}")
     for name, reason in collected.skipped.items():
         report(f"Skipped {name}: {reason}")
     problems = [f"{name}: {reason}" for name, reason in collected.failed.items()]
