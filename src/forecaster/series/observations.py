@@ -38,7 +38,9 @@ STARTS = {
 }
 
 
-def _checked(observations: pd.DataFrame, columns: list[str]) -> pd.DataFrame:
+def _checked(
+    observations: pd.DataFrame, columns: list[str], frequencies: dict[str, str]
+) -> pd.DataFrame:
     """Return those columns, or raise ValueError for what any observations table must not have."""
     missing = set(columns) - set(observations.columns)
     if missing:
@@ -48,19 +50,19 @@ def _checked(observations: pd.DataFrame, columns: list[str]) -> pd.DataFrame:
         raise ValueError("observations are empty or have empty values")
     if table.duplicated(KEYS).any():
         raise ValueError("observations have more than one row for the same series and period")
-    unknown = set(table["series"]) - set(CATALOGUE)
+    unknown = set(table["series"]) - set(frequencies)
     if unknown:
         raise ValueError(f"observations have unknown series: {sorted(unknown)}")
     for series, rows in table.groupby("series"):
         days = pd.DatetimeIndex(rows["period"])
-        if not STARTS[CATALOGUE[series].frequency](days).all():
+        if not STARTS[frequencies[series]](days).all():
             raise ValueError(f"{series}: a period does not start on the right day")
     return table
 
 
 def validate(observations: pd.DataFrame) -> pd.DataFrame:
     """Return the table of state or region figures sorted, or raise ValueError."""
-    table = _checked(observations, COLUMNS)
+    table = _checked(observations, COLUMNS, {s.id: s.frequency for s in CATALOGUE.values()})
     for series, rows in table.groupby("series"):
         known = STATES if CATALOGUE[series].area == "state" else CENSUS_REGIONS
         unknown = set(rows["region"]) - set(known)
@@ -69,9 +71,15 @@ def validate(observations: pd.DataFrame) -> pd.DataFrame:
     return table.sort_values(KEYS, ignore_index=True)
 
 
-def validate_local(observations: pd.DataFrame) -> pd.DataFrame:
-    """Return the table of county and city figures sorted, or raise ValueError."""
-    table = _checked(observations, LOCAL_COLUMNS)
+def validate_local(
+    observations: pd.DataFrame, frequencies: dict[str, str] | None = None
+) -> pd.DataFrame:
+    """Return the table of county and city figures sorted, or raise ValueError.
+
+    ``frequencies`` says how often each series comes where that differs from the catalogue.
+    """
+    known = {s.id: s.frequency for s in CATALOGUE.values()} | (frequencies or {})
+    table = _checked(observations, LOCAL_COLUMNS, known)
     for code, level in table[["region", "level"]].drop_duplicates().itertuples(index=False):
         if level not in areas.LOCAL or areas.level_of(code) != level:
             raise ValueError(f"{code!r} is not the code of a {level}")

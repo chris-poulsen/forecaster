@@ -65,25 +65,28 @@ def requests(last_year: int) -> list[dict]:
     ]
 
 
+def ask(body: dict, key: str) -> dict:
+    """Send one request to BLS and return its reply, or raise OSError."""
+    request = urllib.request.Request(
+        URL,
+        json.dumps({**body, "registrationkey": key}).encode(),
+        {"Content-Type": "application/json"},
+    )
+    with urllib.request.urlopen(request, timeout=TIMEOUT_SECONDS) as response:
+        reply = json.load(response)
+    if reply.get("status") != "REQUEST_SUCCEEDED":
+        # BLS repeats the key in some messages, and the load's log is public.
+        reason = " ".join(map(str, reply.get("message", []))).replace(key, "[key]")
+        raise OSError(f"BLS refused the request: {reason}")
+    return reply
+
+
 def fetch(path: Path) -> Path:
     """Download every series and save the replies to ``path``."""
     key = os.environ.get(KEY_NAME, "").strip()
     if not key:
         raise MissingKey(f"{KEY_NAME} is not set")
-    replies = []
-    for body in requests(date.today().year):
-        request = urllib.request.Request(
-            URL,
-            json.dumps({**body, "registrationkey": key}).encode(),
-            {"Content-Type": "application/json"},
-        )
-        with urllib.request.urlopen(request, timeout=TIMEOUT_SECONDS) as response:
-            reply = json.load(response)
-        if reply.get("status") != "REQUEST_SUCCEEDED":
-            # BLS repeats the key in some messages, and the load's log is public.
-            reason = " ".join(map(str, reply.get("message", []))).replace(key, "[key]")
-            raise OSError(f"BLS refused the request: {reason}")
-        replies.append(reply)
+    replies = [ask(body, key) for body in requests(date.today().year)]
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(replies))
     return path

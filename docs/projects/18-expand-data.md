@@ -86,14 +86,23 @@ would help. Nothing was tested yet. Two things the review found:
 codes, and an upload can say which one it covers
 ([decision 22](../decisions/0022-local-figures-are-kept-apart.md)). No county figures are loaded yet.
 
+**1 January 2027, county loaders
+([#130](https://github.com/chris-poulsen/forecaster/issues/130)).** The weekly load now fetches
+county unemployment, SNAP, income, population and disasters
+([details](../data-sources.md#county-figures)). USDA's county file needed checking office by office,
+because several states report the whole state under one county's number. The last load before this
+change took about four and a half minutes. Its time and Databricks use with counties are still to be
+recorded.
+
 ## Where it stands
 
 | Task | State |
 | --- | --- |
 | [#128](https://github.com/chris-poulsen/forecaster/issues/128) Ask five organizations what they need | Not started |
-| [#129](https://github.com/chris-poulsen/forecaster/issues/129) Keep figures by county and city | Format and uploads built |
-| [#130](https://github.com/chris-poulsen/forecaster/issues/130) Load county figures from current sources | Not started |
+| [#129](https://github.com/chris-poulsen/forecaster/issues/129) Keep figures by county and city | Done |
+| [#130](https://github.com/chris-poulsen/forecaster/issues/130) Load county figures from current sources | Built. Waits for its first load |
 | [#131](https://github.com/chris-poulsen/forecaster/issues/131) Show county figures in the app | Not started |
+| [#138](https://github.com/chris-poulsen/forecaster/issues/138) Add a map to the Learn pages | Not started |
 | [#132](https://github.com/chris-poulsen/forecaster/issues/132) Handle daily figures | Not started |
 | [#133](https://github.com/chris-poulsen/forecaster/issues/133) Test a daily emergency call forecast | Not started |
 | [#134](https://github.com/chris-poulsen/forecaster/issues/134) Add sources for legal aid and local need | Not started |

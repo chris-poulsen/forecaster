@@ -84,6 +84,28 @@ def parse(declarations: pd.DataFrame, as_of: date | None = None) -> list[Event]:
     return sorted(events, key=lambda e: (e.start, e.id))
 
 
+def by_county(declarations: pd.DataFrame) -> pd.DataFrame:
+    """Return one row per event and county named in its declarations.
+
+    ``declared`` is the first day the county's declaration was known, as far as the file says.
+    Declarations for a whole state name no county and are left to ``parse``.
+    """
+    columns = [*COLUMNS, "fipsStateCode", "fipsCountyCode"]
+    rows = declarations[columns].dropna()
+    rows = rows[(rows["fipsCountyCode"] != "000") & (rows["declarationDate"].str[:10] >= "1964")]
+    rows = rows.assign(
+        county=rows["fipsStateCode"] + rows["fipsCountyCode"],
+        id="fema-" + rows["incidentId"] + "-" + rows["state"],
+        category=rows["incidentType"].str.strip().str.lower().str.replace(" ", "_"),
+        start=rows["incidentBeginDate"].str[:10],
+        declared=rows["declarationDate"].str[:10],
+    )
+    found = rows.groupby(["id", "county"], as_index=False).agg(
+        category=("category", "first"), start=("start", "min"), declared=("declared", "min")
+    )
+    return found[["id", "county", "category", "start", "declared"]]
+
+
 def fetch(path: Path) -> Path:
     """Download every declaration to ``path``."""
     return download(URL, path)
