@@ -94,3 +94,5 @@ would help. Nothing was tested yet. Two things the review found:
 | [#134](https://github.com/chris-poulsen/forecaster/issues/134) Add sources for legal aid and local need | Not started |
 
 Suggested order: #128 and #129 together, then #130, then #132 and #133. #128 can change the rest.
+
+Scoring saved forecasts ([#135](https://github.com/chris-poulsen/forecaster/issues/135)) is tracked apart, and matters just as much.
