@@ -766,6 +766,10 @@ def explain(hidden: frozenset[str]) -> None:
         "- **More scenarios.** Have AI suggest new ones as news arrives, and let you describe "
         "your own in plain words.\n"
         "- **Scores.** Measure each saved forecast against what happened.\n"
+        "- **Daily forecasts.** For figures such as emergency calls. The method can already "
+        "follow the usual week and time of year. A first test on Seattle and "
+        "San Francisco fire calls was about a fifth closer than repeating last week. No daily "
+        "figures are in the app yet.\n"
         "- **Better forecasts.** Let other information, such as unemployment claims, into the "
         "forecast when it proves more accurate, and show the reasons."
     )

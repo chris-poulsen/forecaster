@@ -99,7 +99,7 @@ def test_every_scenario_belongs_to_a_forecast_series():
 def test_every_series_is_forecast_except_yearly_ones_and_rules():
     left_out = set(CATALOGUE) - set(TARGETS)
 
-    assert left_out == {"population", "snap_time_limit_waiver"}
+    assert left_out == {"population", "people_in_poverty", "poverty_rate", "snap_time_limit_waiver"}
     for target in TARGETS.values():
         assert target.forecast_type and target.assumes and target.noun
 

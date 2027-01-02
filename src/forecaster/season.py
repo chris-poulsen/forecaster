@@ -6,14 +6,16 @@ YEARS = 5
 """Recent years that set the pattern. The middle one counts, so one odd year does not."""
 FEWEST_YEARS = 3
 """Years needed before the pattern can be measured."""
-CYCLE = {"week": 52, "month": 12, "quarter": 4}
-"""Periods in a year."""
-STEP = {"week": "7D", "month": "MS", "quarter": "QS"}
+CYCLE = {"day": 364, "week": 52, "month": 12, "quarter": 4}
+"""Periods in a year. A year of days is 52 whole weeks, so that the weekdays line up."""
+STEP = {"day": "D", "week": "7D", "month": "MS", "quarter": "QS"}
+WEEKS = 4
+"""Recent weeks that set the level of each weekday in a daily series."""
 
 
 def position(index: pd.DatetimeIndex, frequency: str) -> pd.Index:
     """Return where each period sits in its year, such as 1 for January."""
-    if frequency == "week":
+    if frequency in ("day", "week"):
         # Some years have a week 53, too rarely to have a pattern of its own.
         return pd.Index(index.isocalendar().week.clip(upper=52).astype(int))
     return index.month if frequency == "month" else index.quarter
@@ -43,8 +45,19 @@ def carry_forward(
     """Hold each column's latest value, adding back the usual swing of each period.
 
     ``history`` has a row per period and a column per area, with any gaps already decided.
+    A daily series also keeps its usual week: each weekday starts from its own recent level.
     """
     swing = factors(history, frequency)
+    if frequency == "day":
+        recent = history.iloc[-7 * WEEKS :]
+        level = recent / swing.loc[position(recent.index, frequency)].to_numpy()
+        usual = level.groupby(recent.index.day_of_week).mean()
+        return pd.DataFrame(
+            swing.loc[position(ahead, frequency)].to_numpy()
+            * usual.loc[ahead.day_of_week].to_numpy(),
+            index=ahead,
+            columns=history.columns,
+        )
     latest = history.iloc[-1] / swing.loc[position(history.index[-1:], frequency)[0]]
     return pd.DataFrame(
         swing.loc[position(ahead, frequency)].to_numpy() * latest.to_numpy(),
