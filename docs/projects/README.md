@@ -27,6 +27,7 @@ Last updated 1 January 2027.
 | [15. Redesign](15-redesign.md) | Built and merged | Use it, then design around the first people who are not the owner |
 | [16. Guided tour](16-guided-tour.md) | Built, waiting for review | Try it on the hosted app |
 | [17. Plain language and explained forecasts](17-plain-language.md) | Built, waiting for review | Read the hosted app as a first-time visitor |
+| [18. Expand data in the tool](18-expand-data.md) | Started: planned, nothing built | Ask organizations what they need, and keep figures by county |
 
 ```mermaid
 flowchart LR
@@ -48,6 +49,8 @@ flowchart LR
     N --> O[15. Redesign]:::current
     O --> P[16. Guided tour]
     O --> Q[17. Plain language]
+    M --> R[18. Expand data]:::current
+    L --> R
     classDef current stroke-width:3px
 ```
 
